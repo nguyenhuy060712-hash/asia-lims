@@ -1,0 +1,67 @@
+{
+  "code": "BM-ONG-THUY-TINH",
+  "version": 1,
+  "name": "Ống nhựa – độ bền áp suất thủy tĩnh (80 °C)",
+  "standard": "TCVN 6149",
+  "parameterCodes": [
+    "CT-19-11"
+  ],
+  "rows": {
+    "count": 0,
+    "label": "Lần",
+    "labels": []
+  },
+  "formulas": [],
+  "requirementSet": "YC-ONG",
+  "verification": [
+    "V17"
+  ],
+  "inputs": [
+    {
+      "key": "gio",
+      "label": "Thời gian thử",
+      "unit": "h",
+      "perRow": false,
+      "range": [
+        1,
+        1000
+      ]
+    },
+    {
+      "key": "kq",
+      "label": "Kết quả",
+      "perRow": false,
+      "kind": "chon",
+      "options": [
+        "Đạt – không rò rỉ, không vỡ",
+        "Không đạt"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "key": "thuy_tinh",
+      "label": "Độ bền áp suất thủy tĩnh",
+      "expr": "NEU(kq == \"Đạt – không rò rỉ, không vỡ\", 1, 2)",
+      "step": 1,
+      "text": {
+        "1": "Đạt – không rò rỉ, không vỡ",
+        "2": "Không đạt"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "name": "Ca mẫu",
+      "source": "Ca tự tạo – Excel không có số liệu",
+      "sample": {},
+      "inputs": {
+        "gio": 165,
+        "kq": "Đạt – không rò rỉ, không vỡ"
+      },
+      "expect": {
+        "pass": true
+      }
+    }
+  ]
+}

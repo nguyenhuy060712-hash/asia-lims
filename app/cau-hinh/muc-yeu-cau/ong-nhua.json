@@ -1,0 +1,164 @@
+{
+  "code": "YC-ONG",
+  "version": 1,
+  "name": "Ống nhựa gân xoắn HDPE luồn cáp – mức yêu cầu",
+  "document": "TCVN 8699:2011 – như Excel ASIA, cần QLKT đối chiếu bản gốc",
+  "rules": [
+    {
+      "key": "mau",
+      "label": "Màu sắc",
+      "result": "mau_kq",
+      "op": "<=",
+      "value": 2,
+      "print": "Màu cam hoặc trắng"
+    },
+    {
+      "key": "nq",
+      "label": "Ngoại quan",
+      "result": "nq_kq",
+      "op": "=",
+      "value": 1,
+      "print": "Bề mặt trong và ngoài nhẵn, không có vết xước"
+    },
+    {
+      "key": "de",
+      "label": "Đường kính ngoài",
+      "result": "de_tb",
+      "op": "between",
+      "by": "dn",
+      "printAll": true,
+      "table": {
+        "195": [
+          191,
+          199
+        ]
+      },
+      "print": "{min} – {max} mm"
+    },
+    {
+      "key": "e",
+      "label": "Độ dày thành ống",
+      "result": "e_tb",
+      "op": ">=",
+      "by": "dn",
+      "printAll": true,
+      "table": {
+        "195": 2.8
+      },
+      "print": "≥ {v} mm"
+    },
+    {
+      "key": "p",
+      "label": "Bước ren",
+      "result": "p_tb",
+      "op": "between",
+      "by": "dn",
+      "printAll": true,
+      "table": {
+        "195": [
+          43.5,
+          46.5
+        ]
+      },
+      "print": "{min} – {max} mm"
+    },
+    {
+      "key": "h",
+      "label": "Độ cao bước ren",
+      "result": "h_tb",
+      "op": "between",
+      "by": "dn",
+      "printAll": true,
+      "table": {
+        "195": [
+          21.5,
+          22.5
+        ]
+      },
+      "print": "{min} – {max} mm"
+    },
+    {
+      "key": "nen",
+      "label": "Độ biến dạng khi nén",
+      "result": "bd",
+      "op": "<=",
+      "value": 3.5,
+      "print": "≤ {v} %"
+    },
+    {
+      "key": "vicat",
+      "label": "Nhiệt độ hóa mềm Vicat",
+      "result": "vicat",
+      "op": ">=",
+      "value": 76,
+      "print": "≥ {v} °C"
+    },
+    {
+      "key": "dien_ap",
+      "label": "Điện áp đánh thủng",
+      "result": "dien_ap",
+      "op": "=",
+      "value": 1,
+      "print": "Không bị đánh thủng"
+    },
+    {
+      "key": "hut",
+      "label": "Độ hấp thụ nước",
+      "result": "hut",
+      "op": "<=",
+      "value": 5,
+      "print": "≤ {v} %"
+    },
+    {
+      "key": "hp",
+      "label": "Độ hồi phục sau nén 60 %",
+      "result": "hp",
+      "op": ">=",
+      "value": 90,
+      "print": "≥ {v} %"
+    },
+    {
+      "key": "chay",
+      "label": "Thời gian tự tắt khi thử cháy",
+      "result": "chay",
+      "op": "<=",
+      "value": 30,
+      "print": "≤ {v} s (mồi 55 s)"
+    },
+    {
+      "key": "ben_mau",
+      "label": "Độ bền màu",
+      "result": "ben_mau",
+      "op": "=",
+      "value": 0,
+      "print": "Không đổi màu"
+    },
+    {
+      "key": "hoa_chat",
+      "label": "Độ bền hóa chất",
+      "result": "hoa_chat",
+      "op": "<=",
+      "value": 0.5,
+      "print": "± 0,5 %"
+    },
+    {
+      "key": "thuy_tinh",
+      "label": "Độ bền áp suất thủy tĩnh",
+      "result": "thuy_tinh",
+      "op": "=",
+      "value": 1,
+      "print": "Không rò rỉ, không vỡ"
+    },
+    {
+      "key": "uon",
+      "label": "Độ cong góc uốn",
+      "result": "uon",
+      "op": ">=",
+      "value": 30,
+      "print": "≥ {v}°"
+    }
+  ],
+  "verification": [
+    "V17"
+  ]
+}

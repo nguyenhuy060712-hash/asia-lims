@@ -1,0 +1,79 @@
+{
+  "code": "BM-ONG-UON",
+  "version": 1,
+  "name": "Ống nhựa – tính uốn cong",
+  "standard": "TCVN 8699:2011",
+  "parameterCodes": [
+    "CT-19-12"
+  ],
+  "rows": {
+    "count": 0,
+    "label": "Lần",
+    "labels": []
+  },
+  "formulas": [],
+  "requirementSet": "YC-ONG",
+  "verification": [
+    "V17"
+  ],
+  "inputs": [
+    {
+      "key": "L",
+      "label": "Độ dài dây cung",
+      "unit": "mm",
+      "perRow": false,
+      "range": [
+        10,
+        10000
+      ],
+      "required": false
+    },
+    {
+      "key": "f",
+      "label": "Độ cao cung",
+      "unit": "mm",
+      "perRow": false,
+      "range": [
+        1,
+        5000
+      ],
+      "required": false
+    },
+    {
+      "key": "goc",
+      "label": "Độ cong góc uốn (đo)",
+      "unit": "°",
+      "perRow": false,
+      "range": [
+        0,
+        180
+      ]
+    }
+  ],
+  "results": [
+    {
+      "key": "uon",
+      "label": "Độ cong góc uốn",
+      "unit": "°",
+      "expr": "goc",
+      "step": 1
+    }
+  ],
+  "cases": [
+    {
+      "name": "Lô 240470.01",
+      "source": "Excel ống HDPEx sheet 25 (lô 240470.01, HDPEx/195): dây cung 1950, cao cung 150, góc 42°",
+      "sample": {},
+      "inputs": {
+        "L": 1950,
+        "f": 150,
+        "goc": 42
+      },
+      "expect": {
+        "uon": 42,
+        "pass": true
+      }
+    }
+  ],
+  "notes": "Excel ghi góc 42° cùng dây cung/độ cao cung – chưa rõ công thức suy góc; phần mềm nhập góc đo trực tiếp (V17)."
+}

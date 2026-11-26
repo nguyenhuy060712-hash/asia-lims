@@ -1,0 +1,85 @@
+{
+  "code": "BM-ONG-CHAY",
+  "version": 1,
+  "name": "Ống nhựa – thử cháy",
+  "standard": "TCVN 8699:2011",
+  "parameterCodes": [
+    "CT-19-08"
+  ],
+  "rows": {
+    "count": 0,
+    "label": "Lần",
+    "labels": []
+  },
+  "formulas": [],
+  "requirementSet": "YC-ONG",
+  "verification": [
+    "V17"
+  ],
+  "inputs": [
+    {
+      "key": "t_moi",
+      "label": "Thời gian mồi cháy",
+      "unit": "s",
+      "perRow": false,
+      "range": [
+        1,
+        600
+      ]
+    },
+    {
+      "key": "t_tat",
+      "label": "Thời gian tự tắt sau khi bỏ mồi",
+      "unit": "s",
+      "perRow": false,
+      "range": [
+        0,
+        600
+      ]
+    }
+  ],
+  "results": [
+    {
+      "key": "chay",
+      "label": "Thời gian tự tắt",
+      "unit": "s",
+      "expr": "t_tat",
+      "step": 1
+    }
+  ],
+  "warnings": [
+    {
+      "code": "SAI_LECH_PP",
+      "level": "canh_bao",
+      "when": "t_moi != 55",
+      "message": "Thời gian mồi khác 55 s – ghi sai lệch phương pháp"
+    }
+  ],
+  "cases": [
+    {
+      "name": "Lô 240470.01",
+      "source": "Excel ống HDPEx sheet 25 (lô 240470.01, HDPEx/195): mồi 55 s, tắt sau 7 s",
+      "sample": {},
+      "inputs": {
+        "t_moi": 55,
+        "t_tat": 7
+      },
+      "expect": {
+        "chay": 7,
+        "pass": true
+      }
+    },
+    {
+      "name": "Mồi 40 s → cảnh báo sai lệch phương pháp",
+      "source": "Ca tự tạo",
+      "sample": {},
+      "inputs": {
+        "t_moi": 40,
+        "t_tat": 7
+      },
+      "expect": {
+        "flags": "SAI_LECH_PP"
+      }
+    }
+  ]
+}

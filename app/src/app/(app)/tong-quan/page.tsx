@@ -22,8 +22,8 @@ const STEPS = [
   ["B9", "Cốt liệu mịn: thành phần hạt + Mk + lọt 140 µm (bao cấp phối theo loại cát), bùn bụi sét, tạp chất hữu cơ, Cl⁻, kiềm-silic; bổ sung mã Cl⁻/kiềm vào danh mục", "done"],
   ["B10", "Gạch bê tông: nén có hệ số hình dạng K (bảng tra nội suy 2 chiều), độ rỗng từ kích thước đo, độ thấm, hút nước, khuyết tật; số viên cần nhận", "done"],
   ["B11", "Keo dán gạch: bám dính F1–F4 (quy tắc ±20 %, còn < 5 mẫu thì thử lại), thời gian mở (≥ mốc lớn nhất); bổ sung nhóm keo & ống nhựa vào danh mục", "done"],
-  ["B12", "Ống nhựa HDPE/PVC", "next"],
-  ["B13", "Phần hoàn thiện: năng lực khi nhận, thầu phụ, môi trường, dữ liệu máy, giao nhận mẫu", ""],
+  ["B12", "Ống nhựa HDPE: 12 chỉ tiêu (màu, ngoại quan, kích thước + dung sai theo DN, nén, Vicat, điện áp, hấp thụ nước, hồi phục, cháy, bền màu, hóa chất, thủy tĩnh, uốn) – khớp Excel sheet 25", "done"],
+  ["B13", "Phần hoàn thiện: năng lực khi nhận, thầu phụ, môi trường, dữ liệu máy, giao nhận mẫu", "next"],
 ] as const;
 
 async function OverviewPageContent() {

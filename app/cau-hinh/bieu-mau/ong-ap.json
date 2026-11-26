@@ -1,0 +1,57 @@
+{
+  "code": "BM-ONG-DIEN-AP",
+  "version": 1,
+  "name": "Ống nhựa – độ bền điện áp đánh thủng (10 kV/mm, 1 phút)",
+  "standard": "TCVN 8699:2011",
+  "parameterCodes": [
+    "CT-19-05"
+  ],
+  "rows": {
+    "count": 0,
+    "label": "Lần",
+    "labels": []
+  },
+  "formulas": [],
+  "requirementSet": "YC-ONG",
+  "verification": [
+    "V17"
+  ],
+  "inputs": [
+    {
+      "key": "kq",
+      "label": "Kết quả",
+      "perRow": false,
+      "kind": "chon",
+      "options": [
+        "Không bị đánh thủng",
+        "Bị đánh thủng"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "key": "dien_ap",
+      "label": "Điện áp đánh thủng 10 kV/mm trong 1 phút",
+      "expr": "NEU(kq == \"Không bị đánh thủng\", 1, 2)",
+      "step": 1,
+      "text": {
+        "1": "Không bị đánh thủng",
+        "2": "Bị đánh thủng"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "name": "Lô 240470.01",
+      "source": "Excel ống HDPEx sheet 25 (lô 240470.01, HDPEx/195)",
+      "sample": {},
+      "inputs": {
+        "kq": "Không bị đánh thủng"
+      },
+      "expect": {
+        "dien_ap": "Không bị đánh thủng",
+        "pass": true
+      }
+    }
+  ]
+}

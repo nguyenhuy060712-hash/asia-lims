@@ -1,0 +1,74 @@
+{
+  "code": "BM-ONG-HUT",
+  "version": 1,
+  "name": "Ống nhựa – độ hấp thụ nước (60 °C/5 h)",
+  "standard": "TCVN 8699:2011",
+  "parameterCodes": [
+    "CT-19-06"
+  ],
+  "rows": {
+    "count": 0,
+    "label": "Lần",
+    "labels": []
+  },
+  "formulas": [],
+  "requirementSet": "YC-ONG",
+  "verification": [
+    "V17"
+  ],
+  "inputs": [
+    {
+      "key": "m0",
+      "label": "Khối lượng trước ngâm",
+      "unit": "g",
+      "perRow": false,
+      "range": [
+        0.1,
+        10000
+      ]
+    },
+    {
+      "key": "m1",
+      "label": "Khối lượng sau ngâm",
+      "unit": "g",
+      "perRow": false,
+      "range": [
+        0.1,
+        10000
+      ]
+    }
+  ],
+  "results": [
+    {
+      "key": "hut",
+      "label": "Độ hấp thụ nước",
+      "unit": "%",
+      "expr": "(m1 - m0) / m0 * 100",
+      "step": 0.001
+    }
+  ],
+  "stages": [
+    {
+      "name": "Ngâm nước 60 °C",
+      "hours": 5
+    },
+    {
+      "name": "Lau khô, cân"
+    }
+  ],
+  "cases": [
+    {
+      "name": "Lô 240470.01",
+      "source": "Excel ống HDPEx sheet 25 (lô 240470.01, HDPEx/195): kết quả 0,054 % – khối lượng DỰNG LẠI",
+      "sample": {},
+      "inputs": {
+        "m0": 100.0,
+        "m1": 100.054
+      },
+      "expect": {
+        "hut": 0.054,
+        "pass": true
+      }
+    }
+  ]
+}

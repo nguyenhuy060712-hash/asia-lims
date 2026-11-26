@@ -1,0 +1,66 @@
+{
+  "code": "BM-ONG-BEN-MAU",
+  "version": 1,
+  "name": "Ống nhựa – độ bền màu trong dung dịch (60 °C/5 h)",
+  "standard": "TCVN 8699:2011",
+  "parameterCodes": [
+    "CT-19-09"
+  ],
+  "rows": {
+    "count": 4,
+    "label": "Dung dịch",
+    "labels": [
+      "HNO₃ 0,3 %",
+      "NaOH 0,4 %",
+      "NaCl 0,1 %",
+      "H₂SO₄ 0,3 %"
+    ]
+  },
+  "formulas": [],
+  "requirementSet": "YC-ONG",
+  "verification": [
+    "V17"
+  ],
+  "inputs": [
+    {
+      "key": "doi",
+      "label": "Đổi màu (0 = không, 1 = có)",
+      "perRow": true,
+      "range": [
+        0,
+        1
+      ]
+    }
+  ],
+  "results": [
+    {
+      "key": "ben_mau",
+      "label": "Độ bền màu trong dung dịch",
+      "expr": "LON_NHAT(doi)",
+      "step": 1,
+      "text": {
+        "0": "Không đổi màu",
+        "1": "Có dung dịch làm đổi màu"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "name": "Lô 240470.01",
+      "source": "Excel ống HDPEx sheet 25 (lô 240470.01, HDPEx/195): cả 4 dung dịch không đổi màu",
+      "sample": {},
+      "inputs": {
+        "doi": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expect": {
+        "ben_mau": "Không đổi màu",
+        "pass": true
+      }
+    }
+  ]
+}

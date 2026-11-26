@@ -1,0 +1,78 @@
+{
+  "code": "BM-ONG-HOI-PHUC",
+  "version": 1,
+  "name": "Ống nhựa – nén biến dạng 60 % và độ hồi phục sau 10 h",
+  "standard": "TCVN 8699:2011",
+  "parameterCodes": [
+    "CT-19-07"
+  ],
+  "rows": {
+    "count": 0,
+    "label": "Lần",
+    "labels": []
+  },
+  "formulas": [],
+  "requirementSet": "YC-ONG",
+  "verification": [
+    "V17"
+  ],
+  "inputs": [
+    {
+      "key": "d0",
+      "label": "Đường kính ngoài trước khi nén",
+      "unit": "mm",
+      "perRow": false,
+      "range": [
+        10,
+        1000
+      ]
+    },
+    {
+      "key": "d2",
+      "label": "Đường kính ngoài sau 10 h hồi phục",
+      "unit": "mm",
+      "perRow": false,
+      "range": [
+        10,
+        1000
+      ]
+    }
+  ],
+  "results": [
+    {
+      "key": "hp",
+      "label": "Độ hồi phục đường kính sau 10 h",
+      "unit": "%",
+      "expr": "d2 / d0 * 100",
+      "step": 0.01
+    }
+  ],
+  "stages": [
+    {
+      "name": "Nén biến dạng 60 % đường kính",
+      "hours": 1
+    },
+    {
+      "name": "Hồi phục",
+      "hours": 10
+    },
+    {
+      "name": "Đo lại"
+    }
+  ],
+  "cases": [
+    {
+      "name": "Lô 240470.01",
+      "source": "Excel ống HDPEx sheet 25 (lô 240470.01, HDPEx/195): 193,25 → 182,5 mm → 94,44 %",
+      "sample": {},
+      "inputs": {
+        "d0": 193.25,
+        "d2": 182.5
+      },
+      "expect": {
+        "hp": 94.44,
+        "pass": true
+      }
+    }
+  ]
+}

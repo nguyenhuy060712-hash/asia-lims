@@ -1,0 +1,96 @@
+{
+  "code": "BM-ONG-HOA-CHAT",
+  "version": 1,
+  "name": "Ống nhựa – độ bền chịu ăn mòn hóa học (60 °C/5 h)",
+  "standard": "TCVN 8699:2011",
+  "parameterCodes": [
+    "CT-19-10"
+  ],
+  "rows": {
+    "count": 5,
+    "label": "Dung dịch",
+    "labels": [
+      "NaCl 0,1 %",
+      "H₂SO₄ 0,3 %",
+      "HNO₃ 0,4 %",
+      "NaOH 0,4 %",
+      "Ethyl alcohol 95 %"
+    ]
+  },
+  "formulas": [
+    {
+      "key": "dm",
+      "label": "Thay đổi khối lượng",
+      "unit": "%",
+      "perRow": true,
+      "expr": "(m1 - m0) / m0 * 100"
+    },
+    {
+      "key": "dm_abs",
+      "perRow": true,
+      "expr": "TRI_TUYET_DOI(dm)"
+    }
+  ],
+  "requirementSet": "YC-ONG",
+  "verification": [
+    "V17"
+  ],
+  "inputs": [
+    {
+      "key": "m0",
+      "label": "Khối lượng trước",
+      "unit": "g",
+      "perRow": true,
+      "range": [
+        0.1,
+        10000
+      ]
+    },
+    {
+      "key": "m1",
+      "label": "Khối lượng sau",
+      "unit": "g",
+      "perRow": true,
+      "range": [
+        0.1,
+        10000
+      ]
+    }
+  ],
+  "results": [
+    {
+      "key": "hoa_chat",
+      "label": "Thay đổi khối lượng lớn nhất",
+      "unit": "%",
+      "expr": "LON_NHAT(dm_abs)",
+      "step": 0.01
+    }
+  ],
+  "cases": [
+    {
+      "name": "Lô 240470.01",
+      "source": "Excel ống HDPEx sheet 25 (lô 240470.01, HDPEx/195): Δm 0,05 / 0,03 / 0,04 / 0,02 / 0,05 % – khối lượng DỰNG LẠI",
+      "sample": {},
+      "inputs": {
+        "m0": [
+          100,
+          100,
+          100,
+          100,
+          100
+        ],
+        "m1": [
+          100.05,
+          100.03,
+          100.04,
+          100.02,
+          100.05
+        ]
+      },
+      "expect": {
+        "hoa_chat": 0.05,
+        "pass": true
+      }
+    }
+  ]
+}

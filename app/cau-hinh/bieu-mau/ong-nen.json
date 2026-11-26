@@ -1,0 +1,76 @@
+{
+  "code": "BM-ONG-NEN",
+  "version": 1,
+  "name": "Ống nhựa – độ bền nén",
+  "standard": "TCVN 8699:2011",
+  "parameterCodes": [
+    "CT-19-03"
+  ],
+  "rows": {
+    "count": 0,
+    "label": "Lần",
+    "labels": []
+  },
+  "formulas": [],
+  "requirementSet": "YC-ONG",
+  "verification": [
+    "V17"
+  ],
+  "inputs": [
+    {
+      "key": "Fn",
+      "label": "Lực nén",
+      "unit": "N",
+      "perRow": false,
+      "range": [
+        10,
+        100000
+      ]
+    },
+    {
+      "key": "d0",
+      "label": "Đường kính ngoài trước khi nén",
+      "unit": "mm",
+      "perRow": false,
+      "range": [
+        10,
+        1000
+      ]
+    },
+    {
+      "key": "d1",
+      "label": "Đường kính ngoài sau khi nén",
+      "unit": "mm",
+      "perRow": false,
+      "range": [
+        10,
+        1000
+      ]
+    }
+  ],
+  "results": [
+    {
+      "key": "bd",
+      "label": "Độ biến dạng đường kính ngoài",
+      "unit": "%",
+      "expr": "(d0 - d1) / d0 * 100",
+      "step": 0.01
+    }
+  ],
+  "cases": [
+    {
+      "name": "Lô 240470.01",
+      "source": "Excel ống HDPEx sheet 25 (lô 240470.01, HDPEx/195): lực 1466,25 N; 193,25 → 187,47 mm → 2,99 %",
+      "sample": {},
+      "inputs": {
+        "Fn": 1466.25,
+        "d0": 193.25,
+        "d1": 187.47
+      },
+      "expect": {
+        "bd": 2.99,
+        "pass": true
+      }
+    }
+  ]
+}

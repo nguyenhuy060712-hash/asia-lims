@@ -1,0 +1,54 @@
+{
+  "code": "BM-ONG-VICAT",
+  "version": 1,
+  "name": "Ống nhựa – nhiệt độ hóa mềm Vicat",
+  "standard": "TCVN 6147-1:2003",
+  "parameterCodes": [
+    "CT-19-04"
+  ],
+  "rows": {
+    "count": 0,
+    "label": "Lần",
+    "labels": []
+  },
+  "formulas": [],
+  "requirementSet": "YC-ONG",
+  "verification": [
+    "V17"
+  ],
+  "inputs": [
+    {
+      "key": "tv",
+      "label": "Nhiệt độ khi kim lún 3 mm (đọc trên máy)",
+      "unit": "°C",
+      "perRow": false,
+      "range": [
+        20,
+        300
+      ]
+    }
+  ],
+  "results": [
+    {
+      "key": "vicat",
+      "label": "Nhiệt độ hóa mềm Vicat",
+      "unit": "°C",
+      "expr": "tv",
+      "step": 1
+    }
+  ],
+  "cases": [
+    {
+      "name": "Lô 240470.01",
+      "source": "Excel ống HDPEx sheet 25 (lô 240470.01, HDPEx/195): 92 °C",
+      "sample": {},
+      "inputs": {
+        "tv": 92
+      },
+      "expect": {
+        "vicat": 92,
+        "pass": true
+      }
+    }
+  ]
+}
