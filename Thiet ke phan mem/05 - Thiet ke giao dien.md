@@ -1,0 +1,312 @@
+# PHẦN MỀM QUẢN LÝ PHÒNG THÍ NGHIỆM – CÔNG TY ASIA
+## Tài liệu 05: THIẾT KẾ GIAO DIỆN & TRẢI NGHIỆM (UI/UX)
+
+*Phiên bản 1.0 · 26/11/2026 · Đi kèm Tài liệu 03 v2.2 · Trạng thái: chờ duyệt, CHƯA CODE*
+
+> Mục tiêu: một phần mềm **trông và dùng như sản phẩm chuyên nghiệp** – rõ ràng, nhanh, đáng tin – cho người làm thí nghiệm, không phải một "form nhập liệu". Tài liệu này là **chuẩn bắt buộc**: mọi màn hình khi code phải tuân theo; nghiệm thu giao diện theo checklist mục 12.
+
+---
+
+## MỤC LỤC
+1. Định hướng thiết kế
+2. Hệ thống thiết kế (màu, chữ, khoảng cách, biểu tượng)
+3. Khung ứng dụng & điều hướng
+4. Bộ thành phần giao diện
+5. Mẫu tương tác chuẩn
+6. Thiết kế chi tiết các màn hình chính
+7. Trạng thái: rỗng, đang tải, lỗi, mất mạng
+8. Ngôn ngữ hiển thị (microcopy) tiếng Việt
+9. Thiết bị: máy tính, máy tính bảng tại phòng thí nghiệm, điện thoại
+10. Khả năng tiếp cận
+11. Quy trình thiết kế & kiểm thử trải nghiệm
+12. Checklist nghiệm thu giao diện
+
+---
+
+## 1. ĐỊNH HƯỚNG THIẾT KẾ
+
+### 1.1. Tính cách sản phẩm
+| Tính từ | Thể hiện thế nào |
+|---|---|
+| **Chính xác** | Số căn phải, cùng độ rộng chữ số; đơn vị luôn hiện; làm tròn đúng; không có số "trôi" |
+| **Đáng tin** | Mọi kết quả có nguồn gốc (bấm vào thấy công thức, số đo, phiên bản cấu hình, nhãn xác minh); không có thao tác "âm thầm" |
+| **Điềm tĩnh** | Nền trung tính, màu chỉ dùng để báo trạng thái; không trang trí thừa, không hiệu ứng lòe loẹt |
+| **Nhanh** | Phản hồi tức thì, phím tắt, thao tác hàng loạt, tự lưu |
+| **Dẫn đường** | Mỗi màn hình trả lời "việc tiếp theo của tôi là gì"; trạng thái tự chuyển |
+
+### 1.2. Năm nguyên tắc
+1. **Dữ liệu là nhân vật chính** – khung giao diện lùi lại, bảng số và kết quả nổi lên.
+2. **Một màn hình – một việc chính** – có một nút hành động chính rõ ràng (màu đậm), còn lại là phụ.
+3. **Ngoại lệ nổi bật, bình thường im lặng** – cái đạt không cần màu xanh chói; cái cần chú ý mới có màu.
+4. **Không bắt người dùng nhớ** – gợi ý, điền sẵn, hiện mức yêu cầu ngay cạnh ô nhập.
+5. **Mọi thứ có thể hoàn tác hoặc có lý do** – xóa/sửa quan trọng phải có xác nhận hoặc lý do; thao tác nhỏ có "Hoàn tác".
+
+### 1.3. Tham chiếu chất lượng
+Mức hoàn thiện ngang các phần mềm doanh nghiệp hiện đại hàng đầu (bảng dữ liệu dày đặc nhưng thoáng, điều hướng bằng bàn phím, bảng lệnh Ctrl+K). Không sao chép giao diện của sản phẩm nào; bộ nhận diện theo **logo và màu của ASIA**.
+
+---
+
+## 2. HỆ THỐNG THIẾT KẾ (DESIGN SYSTEM)
+Tất cả giá trị dưới đây là **"token"** (biến dùng chung) – đổi một chỗ, toàn hệ thống đổi theo (ví dụ đổi màu thương hiệu khi có logo ASIA).
+
+### 2.1. Màu sắc
+**Màu thương hiệu (tạm, sẽ khớp logo ASIA khi có):**
+| Token | Sáng | Tối | Dùng cho |
+|---|---|---|---|
+| `brand-600` | #1F4E8C (xanh lam đậm – kỹ thuật, tin cậy) | #6E9BE0 | Nút chính, liên kết, mục menu đang chọn |
+| `brand-50` | #EEF4FB | #16233A | Nền nhấn nhẹ, hàng đang chọn |
+
+**Màu trung tính (chiếm ~90 % giao diện):** thang 10 mức từ `gray-25` (#FBFCFD, nền trang) đến `gray-900` (#101828, chữ chính). Chữ phụ `gray-600`, đường kẻ `gray-200`.
+
+**Màu ngữ nghĩa – chỉ dùng cho trạng thái:**
+| Ý nghĩa | Token | Ví dụ dùng |
+|---|---|---|
+| Đạt / Hoàn thành | `success` xanh lá #12805C | ✓ cạnh mức yêu cầu, trạng thái "Đã phát hành" |
+| Không đạt / Quá hạn / Chặn | `danger` đỏ #C0362C | Kết quả không đạt, cờ Chặn, quá hạn |
+| Cảnh báo / Sắp hạn | `warning` hổ phách #B54708 | Cờ Cảnh báo, sắp đến hạn, 🟡 xác minh thứ cấp |
+| Thông tin | `info` xanh lam #175CD3 | Ghi chú, cờ Thông tin |
+| **Đang sấy/ngâm/dưỡng hộ** | `curing` tím #6941C6 | Thẻ đếm ngược công đoạn |
+| Chưa làm / Nháp | `neutral` xám | Trạng thái chờ |
+
+**Quy tắc:** mỗi màu trạng thái luôn đi kèm **biểu tượng + chữ** (không dùng màu đơn thuần); độ tương phản chữ/nền ≥ 4,5:1 ở cả chế độ sáng và tối.
+
+### 2.2. Chữ
+- **Phông giao diện:** một phông sans-serif hiện đại **hỗ trợ đầy đủ dấu tiếng Việt** và có **chữ số đều độ rộng** (tabular numbers) – ứng viên: Inter, Be Vietnam Pro (chọn và kiểm tra khi code, ưu tiên phông tự lưu trên máy chủ để chạy nhanh, không phụ thuộc mạng ngoài).
+- **Số liệu trong bảng:** bật chữ số đều độ rộng, căn phải, cùng số chữ số thập phân trong một cột.
+| Cấp | Cỡ / dòng | Đậm | Dùng |
+|---|---|---|---|
+| Tiêu đề trang | 24 / 32 | 600 | "Phiên thử PT26-00321" |
+| Tiêu đề khối | 18 / 28 | 600 | "Kết quả", "Mức yêu cầu" |
+| Nội dung | 14 / 20 | 400 | Mặc định toàn hệ thống |
+| Nhãn, chú thích | 12 / 16 | 500 | Nhãn ô nhập, chú thích bảng |
+| Số lớn (KPI) | 30 / 38 | 600 | Thẻ số liệu tổng quan |
+Cỡ chữ tối thiểu 12; trên máy tính bảng phòng thí nghiệm nội dung 16.
+
+### 2.3. Khoảng cách, bo góc, đổ bóng
+- Lưới **4 px**: 4 · 8 · 12 · 16 · 24 · 32 · 48.
+- Bo góc: 6 px (ô nhập, nút), 10 px (thẻ, hộp thoại).
+- Đổ bóng rất nhẹ, chỉ cho lớp nổi (menu, hộp thoại); thẻ thường dùng viền 1 px.
+- **Hai mật độ hiển thị**: *Thoải mái* (hàng bảng 44 px) và *Gọn* (36 px) – người dùng tự chọn; TNV nhập nhiều thường chọn Gọn.
+
+### 2.4. Biểu tượng & hình minh họa
+- Một bộ biểu tượng nét mảnh thống nhất (chọn bộ mã nguồn mở khi code), kích thước 16/20 px.
+- Biểu tượng riêng cho nhóm vật liệu (gạch, đá, cát, keo, ống) để quét mắt nhanh.
+- Không dùng ảnh minh họa trang trí; trạng thái rỗng dùng hình đơn giản một màu.
+
+### 2.5. Chuyển động
+Ngắn (150–200 ms), chỉ để báo thay đổi (mở ngăn kéo, xuất hiện thông báo, ô vừa tính xong nháy nhẹ). Tôn trọng cài đặt "giảm chuyển động" của hệ điều hành.
+
+### 2.6. Chế độ sáng/tối
+Có cả hai; mặc định theo hệ điều hành; người dùng đổi được. PDF phiếu luôn in nền trắng.
+
+---
+
+## 3. KHUNG ỨNG DỤNG & ĐIỀU HƯỚNG
+
+### 3.1. Bố cục khung
+```
+┌───────────────────────────────────────────────────────────────────────────────────────┐
+│ ▣ ASIA LIMS   │ 🔍 Tìm hoặc gõ lệnh…  Ctrl+K │            🟡 2 cờ  🔔 5   ☀/☾   VC ▾   │ ← thanh trên 56 px
+├───────────────┼───────────────────────────────────────────────────────────────────────┤
+│ ● Hôm nay   12│ Trang chủ › Phiên thử › PT26-00321                                     │ ← đường dẫn
+│ ○ Tiếp nhận   │ ┌───────────────────────────────────────────────────────────────────┐ │
+│ ○ Mẫu         │ │ TIÊU ĐỀ TRANG                     [Hành động phụ] [HÀNH ĐỘNG CHÍNH]│ │ ← đầu trang
+│ ○ Phiên thử  3│ │ dòng mô tả / trạng thái                                            │ │
+│ ○ Soát xét  46│ ├───────────────────────────────────────────────────────────────────┤ │
+│ ○ Duyệt     15│ │                                                                     │ │
+│ ○ Tra cứu     │ │                     VÙNG NỘI DUNG                                   │ │
+│ ○ Công nợ     │ │                                                                     │ │
+│ ─── Quản lý ──│ │                                                                     │ │
+│ ○ Danh mục    │ │                                                                     │ │
+│ ○ Cấu hình  ● │ └───────────────────────────────────────────────────────────────────┘ │
+│ ○ Quản trị    │                                                                         │
+│ [«] Thu gọn   │                                                     ┌─ Ngăn kéo phải ─┐ │ ← chi tiết mở bên phải
+└───────────────┴─────────────────────────────────────────────────────└─────────────────┘─┘
+```
+- **Thanh bên trái** 240 px, thu gọn còn 64 px (chỉ biểu tượng); số đếm việc cạnh mục (Soát xét 46).
+- **Menu theo vai trò** – TNV chỉ thấy Hôm nay, Phiên thử, Tra cứu.
+- **Ngăn kéo bên phải** (drawer) để xem chi tiết mà không rời danh sách.
+- **Đầu trang chuẩn**: tiêu đề + trạng thái + tối đa 1 nút chính + các nút phụ gom vào "⋯".
+
+### 3.2. Bảng lệnh Ctrl+K
+Gõ bất kỳ: số phiếu, mã mẫu, số tem, tên khách, tên chỉ tiêu, hoặc lệnh ("tạo phiếu", "mở phiên thử nén gạch", "ghi môi trường") → kết quả nhóm theo loại, Enter để mở. Lịch sử gần đây hiện sẵn khi mở.
+
+### 3.3. Thông báo
+Chuông: việc mới được giao, phiếu bị trả lại, cờ Chặn, sắp hạn, cấu hình hết hạn xác minh. Mỗi thông báo bấm vào đi thẳng tới chỗ cần xử lý. Tóm tắt cuối ngày cho GĐ.
+
+---
+
+## 4. BỘ THÀNH PHẦN GIAO DIỆN
+| Thành phần | Quy chuẩn |
+|---|---|
+| **Nút** | 4 cấp: *Chính* (nền brand, 1 nút/vùng) · *Phụ* (viền) · *Nhẹ* (chữ) · *Nguy hiểm* (đỏ, luôn kèm xác nhận). Cao 36 px (máy tính), 44 px (máy tính bảng). Có trạng thái đang xử lý (vòng quay trong nút, khóa bấm lặp) |
+| **Ô nhập số** | Căn phải, hiện đơn vị phía sau (kN, g, mm); chấp nhận dấu phẩy và chấm; tự định dạng khi rời ô (1.234,5); cảnh báo dải hợp lý ngay dưới ô |
+| **Ô chọn có tìm** | Gõ 2–3 ký tự là gợi ý; mục gần dùng lên đầu; cho tạo mới tại chỗ (khách hàng mới) |
+| **Lưới nhập liệu (data grid)** | Thành phần quan trọng nhất – xem 4.1 |
+| **Thẻ trạng thái (badge)** | Biểu tượng + chữ + màu ngữ nghĩa; 1 bảng màu duy nhất cho toàn hệ thống (mục 2.1) |
+| **Chip cờ nghi ngờ** | 3 mức: ⓘ Thông tin · ⚠ Cảnh báo · ⛔ Chặn; bấm mở ngăn kéo giải thích + nút gỡ cờ (kèm lý do) |
+| **Nhãn xác minh** | 🟢 🟡 🔴 ⚫ cạnh mỗi thành phần cấu hình và trong popover "Nguồn gốc kết quả" |
+| **Dòng thời gian** | Lịch sử mẫu: tiếp nhận → phân công → công đoạn → nhập → soát xét → duyệt → trả; mỗi mốc có người, giờ |
+| **Thẻ đếm ngược công đoạn** | Màu tím, "Ngâm nước · còn 6 giờ 20 phút · xong 16/04 10:00" |
+| **Bước tiến (stepper)** | Cho quy trình nhiều bước (tạo phiếu, phát hành cấu hình) |
+| **Ngăn kéo / Hộp thoại** | Ngăn kéo để xem/sửa chi tiết; hộp thoại chỉ cho xác nhận ngắn. Không lồng hộp thoại |
+| **Thông báo nổi (toast)** | Góc dưới phải, tự tắt 5 giây; có nút "Hoàn tác" cho thao tác đảo ngược được |
+| **Khung xem PDF** | Hiển thị phiếu thật cạnh dữ liệu; phóng to, chuyển trang, tải về |
+| **Bộ lọc & "Chế độ xem đã lưu"** | Lọc nhiều điều kiện, lưu thành chế độ xem cá nhân hoặc dùng chung ("Mẫu gạch quá hạn của tôi") |
+| **Thẻ số liệu (KPI)** | Số lớn + so với kỳ trước (▲▼ %) + biểu đồ nhỏ 30 ngày |
+| **Quét mã QR** | Nút máy ảnh mở khung quét; quét liên tục để thêm nhiều mẫu vào phiên thử |
+
+### 4.1. Lưới nhập liệu (dùng cho Phiên thử, Tiếp nhận hàng loạt, bảng cấu hình)
+- **Cột cố định** bên trái (mã mẫu, viên), cuộn ngang phần còn lại; **đầu cột dính** khi cuộn dọc.
+- **Bàn phím như Excel**: Tab/Shift+Tab ngang, Enter/Shift+Enter dọc, mũi tên di chuyển, F2 sửa, Esc hủy, Ctrl+Z hoàn tác.
+- **Dán khối từ Excel/Google Sheets**: dán nhiều hàng × cột một lần; hiện xem trước "Sẽ điền 15 ô" trước khi áp dụng.
+- **Ô nhập** nền trắng; **ô tự tính** nền xám nhạt, chữ nghiêng nhẹ, không sửa được; bấm vào ô tính → popover công thức + giá trị đầu vào.
+- **Trạng thái ô**: bình thường · đang lưu (chấm mờ) · đã lưu · lỗi (viền đỏ + lời nhắc) · cảnh báo (viền vàng) · bị loại theo tiêu chuẩn (gạch ngang + chú thích "Loại – lệch 38 % > 35 %").
+- **Hàng tổng hợp** (TB, min) dính dưới nhóm mẫu; cột "So yêu cầu" luôn hiện.
+- Hiệu năng: mượt với 500 hàng (phiên thử lớn).
+
+---
+
+## 5. MẪU TƯƠNG TÁC CHUẨN
+| Mẫu | Quy chuẩn |
+|---|---|
+| **Tự lưu** | Lưu sau mỗi ô (≤ 1 giây); chỉ báo "Đã lưu 10:42 ✓" ở đầu trang; không có nút "Lưu" ở màn hình nhập |
+| **Mất mạng** | Dải vàng trên cùng "Mất kết nối – dữ liệu đang giữ trên máy, sẽ đồng bộ khi có mạng"; khi có mạng lại: "Đã đồng bộ 12 thay đổi" |
+| **Xung đột** | Hai người sửa cùng ô: hiện cả hai giá trị, người sau chọn; ghi nhật ký |
+| **Thao tác hàng loạt** | Chọn nhiều hàng → thanh hành động nổi dưới đáy ("Đã chọn 13 · Chấp nhận · Phân công cho… · Xuất Excel") |
+| **Xác nhận nguy hiểm** | Hủy phiếu, phát hành bản thay thế, gỡ cờ Chặn: hộp thoại nêu rõ hậu quả + ô lý do bắt buộc; nút đỏ ghi đúng hành động ("Hủy phiếu 18901.26"), không ghi "OK" |
+| **Hoàn tác** | Thao tác nhỏ (đổi phân công, xóa dòng nháp) có "Hoàn tác" 5 giây thay vì hỏi lại |
+| **Nguồn gốc kết quả** | Mọi số kết quả: di chuột/chạm giữ → "Tính từ: 5 viên · công thức BM v2 · TCVN 6355-2 🟡 · thiết bị MN01" |
+| **Phím tắt** | `?` mở bảng phím tắt; gợi ý phím tắt hiện cạnh nút khi di chuột |
+| **Trạng thái tự chuyển** | Không có nút "Chuyển trạng thái"; hệ thống chuyển và báo nhẹ ("Mẫu M26-004512 đã sang Chờ soát xét") |
+
+---
+
+## 6. THIẾT KẾ CHI TIẾT CÁC MÀN HÌNH CHÍNH
+*(Bố cục đã phác thảo trong Tài liệu 03 mục 13.4; dưới đây là quy chuẩn chi tiết vùng, trạng thái, hành vi.)*
+
+### 6.1. Hôm nay (TNV, Trưởng phòng)
+- **Đầu trang**: lời chào + ngày + 3 thẻ số: *Đến hạn thử* · *Đang sấy/ngâm* · *Quá hạn*.
+- **Cột trái (2/3)**: các nhóm việc theo thứ tự ưu tiên – *Cần thử lại* (đỏ) → *Đến ngày thử* → *Cần chuẩn bị/đưa vào ngâm* → *Đang chờ* (thẻ tím đếm ngược). Mỗi nhóm gom theo chỉ tiêu, nút "Mở phiên thử" / "In phiếu ghi giấy".
+- **Cột phải (1/3)**: *Môi trường hôm nay* (phòng/thiết bị đã ghi ✓ / chưa ghi – nút Ghi ngay) · *Thiết bị sắp hết hạn* · *Cờ đang mở của tôi*.
+- Trưởng phòng có thêm bộ lọc theo TNV và nhóm vật liệu.
+- Rỗng: "Hôm nay không có việc đến hạn 🎉 – Xem việc ngày mai".
+
+### 6.2. Tiếp nhận – tạo phiếu yêu cầu
+- **Bước 1 Khách hàng** (ô chọn có tìm) → thẻ tóm tắt cài đặt khách (sửa riêng cho phiếu này).
+- **Bước 2 Mẫu**: lưới hàng loạt (mỗi hàng 1 mẫu), cột thay đổi theo loại sản phẩm; dán từ Excel; nút nhân bản hàng; cột "Viên nhận / cần" có thanh tiến độ màu; cột cờ (K04, K05).
+- **Bước 3 Chỉ tiêu & giá**: danh sách theo gói; giá áp dụng sửa tại chỗ (vượt giới hạn → cờ K11); bật thuê ngoài.
+- **Thanh tóm tắt dính đáy**: số mẫu · tổng tiền · hạn trả dự kiến · nút **Xác nhận tiếp nhận** (khóa khi còn cờ Chặn, di chuột hiện lý do).
+- Sau xác nhận: màn hình "Đã tiếp nhận" + nút **In tem (20)** + **Gửi xác nhận cho khách**.
+
+### 6.3. Phiên thử (máy tính & máy tính bảng)
+- **Đầu trang**: tên chỉ tiêu, tiêu chuẩn (có nhãn xác minh), phiên bản biểu mẫu; chọn **Cách nhập** (Trực tiếp / Từ phiếu giấy + ảnh).
+- **Dải bối cảnh**: thiết bị (thẻ có hạn HC), môi trường (đã ghi ✓ / ghi ngay), ngày thử, số mẫu trong mẻ, nút **Quét thêm mẫu**.
+- **Lưới nhập** (mục 4.1) nhóm theo mẫu; cột phải cố định "TB / So yêu cầu / Cờ".
+- **Bảng phụ bên phải (thu gọn được)**: mẫu đang chọn – thuộc tính, mức yêu cầu áp dụng, công thức, ảnh.
+- **Chân trang**: tiến độ "Xong 7/12" + **Xong mẻ** (khóa khi còn cờ Chặn).
+- **Máy tính bảng**: mỗi mẫu một thẻ lớn, ô nhập 48 px, bàn phím số, vuốt sang mẫu kế; quét tem để nhảy đúng mẫu.
+
+### 6.4. Soát xét theo ngoại lệ
+- **Ba làn**: ✅ Toàn đạt không cờ · ⚠ Có cờ/cảnh báo · ❌ Không đạt.
+- Làn ✅: danh sách gọn + "Xem nhanh" (bảng kết quả tóm tắt từng mẫu) + **Chấp nhận tất cả** (xác nhận số lượng).
+- Mở 1 mẫu: **màn chia đôi** – trái: bảng kết quả, các cờ (phải xử lý từng cờ), nhãn xác minh 🟡 cần tick; phải: **xem trước PDF thật**. Nút: **Chấp nhận** · **Trả lại** (chọn ô + lý do → TNV thấy đúng ô bị đánh dấu).
+- Phím: J/K mẫu kế/trước, A chấp nhận, R trả lại.
+
+### 6.5. Duyệt (máy tính & điện thoại)
+- Danh sách phiếu chờ duyệt, bộ lọc mặc định "đã soát xét, không cờ".
+- Điện thoại: thẻ phiếu (mã, loại, khách, ✓ toàn đạt), chọn tất cả → **Duyệt & phát hành N phiếu** → xác nhận bằng mã PIN/sinh trắc học của điện thoại (bước xác thực lại cho hành động quan trọng).
+- Phiếu có cờ/không đạt phải mở xem PDF trước khi duyệt.
+- Sau duyệt: tiến trình nền "Đang sinh 13 PDF…" → thông báo hoàn tất.
+
+### 6.6. Chi tiết mẫu
+- Đầu trang: mã mẫu, tên nguyên văn, khách, trạng thái, hạn trả.
+- Tab: **Tổng quan** (chỉ tiêu + trạng thái + kết quả) · **Số liệu** (theo phiên thử) · **Phân viên** (sơ đồ viên: thử/dự phòng/lưu/đã dùng) · **Tài liệu** (PDF các phiên bản) · **Lịch sử** (dòng thời gian + nhật ký) · **Cờ**.
+
+### 6.7. Cấu hình & Sổ xác minh
+- Cây bên trái: Biểu mẫu · Bảng tra · Mức yêu cầu · Số mẫu · Mẫu in · Văn bản theo dõi.
+- Mỗi mục: tiêu đề + phiên bản + trạng thái + **nhãn xác minh tổng** (thấp nhất trong các thành phần).
+- Chế độ xem bảng sửa được (bảng tra, mức yêu cầu); chế độ xem công thức dạng đọc (tiếng Việt, có đơn vị).
+- **So sánh phiên bản**: hai cột, ô thay đổi tô màu.
+- **Chạy ca kiểm tra**: danh sách ca, ✓/✗, chênh lệch.
+- **Xác minh**: mỗi thành phần có nút "Xác minh" → nhập nguồn (văn bản, điều/mục, tải ảnh trang) → chọn mức → lưu.
+- **Tồn đọng xác minh**: bảng V01–V21 lọc theo mức, hạn, người phụ trách.
+
+### 6.8. Tổng quan Giám đốc
+- Hàng KPI: mẫu nhận/trả tháng · thời gian trả TB · % trễ · phiếu phát hành lại · công nợ > 30 ngày.
+- Biểu đồ: khối lượng theo tuần (cột), theo nhóm vật liệu, theo khách hàng (top 10); thời gian trả theo tuần (đường).
+- Danh sách cảnh báo đỏ: quá hạn, cờ Chặn tồn, cấu hình quá hạn xác minh, thiết bị hết hạn.
+- Mọi số bấm vào được → danh sách chi tiết đã lọc sẵn.
+
+---
+
+## 7. TRẠNG THÁI RỖNG, ĐANG TẢI, LỖI, MẤT MẠNG
+| Trạng thái | Quy chuẩn |
+|---|---|
+| **Rỗng** | Giải thích ngắn vì sao rỗng + 1 hành động ("Chưa có phiếu nào hôm nay · Tạo phiếu yêu cầu") |
+| **Đang tải** | Khung xương (skeleton) đúng hình dạng nội dung; không quay vòng toàn màn hình; > 3 giây hiện chữ "Đang tải dữ liệu tháng 11…" |
+| **Lỗi** | Nói rõ chuyện gì, người dùng làm gì được ("Không lưu được ô Lực viên 3 do mất kết nối · Thử lại"); không hiện mã lỗi kỹ thuật cho người dùng (mã lỗi ở mục "Chi tiết" cho quản trị) |
+| **Không có quyền** | "Bạn chưa có quyền duyệt phiếu. Liên hệ Quản trị" – không để nút bấm được rồi mới báo lỗi |
+| **Mất mạng** | Mục 5 |
+
+---
+
+## 8. NGÔN NGỮ HIỂN THỊ (MICROCOPY)
+- **Tiếng Việt chuẩn ngành**, dùng đúng thuật ngữ trên phiếu ASIA và tiêu chuẩn: "Thử nghiệm viên", "Mức yêu cầu", "Biên bản thử nghiệm", "Độ hút nước", "Lực phá hủy".
+- **Câu ngắn, chủ động**: "Ghi nhiệt độ – độ ẩm Lab 1" thay vì "Vui lòng tiến hành ghi nhận thông số môi trường".
+- **Nút là động từ + đối tượng**: "Duyệt 13 phiếu", "Trả lại mẫu", không "OK"/"Xác nhận" chung chung.
+- **Số**: dấu phẩy thập phân, dấu chấm hàng nghìn (1.234,5); số chữ số thập phân theo độ chính xác báo cáo.
+- **Ngày giờ**: dd/mm/yyyy, 24 giờ (15/04/2026 10:42); thời gian tương đối khi gần ("2 giờ trước").
+- **Đơn vị**: luôn có, đúng ký hiệu (MPa, kN, %, L/m².h, N/mm², °C).
+- **Thông báo lỗi**: Chuyện gì + Vì sao + Làm gì.
+- **Từ điển thuật ngữ** dùng chung giữa giao diện, PDF và tài liệu hướng dẫn (lưu trong kho cấu hình).
+
+---
+
+## 9. THIẾT BỊ
+| Thiết bị | Người dùng | Thiết kế |
+|---|---|---|
+| **Máy tính (≥ 1280 px)** | Tiếp nhận, TP, GĐ, QLKT, Kế toán | Đầy đủ; mật độ gọn; phím tắt |
+| **Máy tính bảng 10–11" (khuyến nghị đặt cạnh máy nén, cân)** | TNV | Ô và nút ≥ 44–48 px; chữ 16; một cột; quét QR bằng camera; dùng được khi đeo găng (nút to, cách xa) |
+| **Điện thoại (≥ 360 px)** | GĐ (duyệt), TNV (tra cứu, quét), TP | Danh sách thẻ; thanh điều hướng dưới; chỉ các tác vụ phù hợp: duyệt, xem, quét, ghi môi trường |
+| **Máy in nhãn** | Tiếp nhận | Mẫu tem 50×30 mm, xem trước khi in |
+| **Máy in A4** | Tiếp nhận | PDF phiếu, phiếu ghi số liệu giấy |
+Ứng dụng web **cài được lên màn hình chính** máy tính bảng/điện thoại như một ứng dụng (không cần qua kho ứng dụng).
+
+---
+
+## 10. KHẢ NĂNG TIẾP CẬN
+- Đạt chuẩn **WCAG 2.2 mức AA** (tương phản, kích thước vùng bấm, điều hướng bàn phím, viền focus rõ).
+- Không truyền đạt chỉ bằng màu (luôn kèm biểu tượng + chữ).
+- Toàn bộ thao tác chính làm được bằng bàn phím.
+- Nhãn ô nhập rõ ràng, đọc được bằng trình đọc màn hình.
+- Phóng to trình duyệt 200 % không vỡ bố cục.
+
+---
+
+## 11. QUY TRÌNH THIẾT KẾ & KIỂM THỬ TRẢI NGHIỆM
+| Bước | Việc | Đầu ra |
+|---|---|---|
+| D1 | Chốt bộ nhận diện: logo, màu ASIA → cập nhật token mục 2 | Bảng token chính thức |
+| D2 | **Bản mẫu độ trung thực cao, bấm thử được** (dữ liệu giả) cho 6 màn hình: Hôm nay, Tiếp nhận, Phiên thử (máy tính + máy tính bảng), Soát xét, Duyệt (điện thoại), Cấu hình & Sổ xác minh | Đường dẫn xem trên trình duyệt |
+| D3 | **Thử với người thật**: 1 tiếp nhận, 2 TNV, 1 TP, GĐ – mỗi người làm 3–5 nhiệm vụ thật (ví dụ "nhập phiên thử nén 5 mẫu gạch từ phiếu giấy") | Thời gian, lỗi, chỗ lúng túng |
+| D4 | Sửa theo góp ý, thử lại nhiệm vụ khó | Bản mẫu v2 |
+| D5 | Chốt mẫu phiếu PDF + tem | Mẫu in duyệt |
+| D6 | Khi code: dựng **thư viện thành phần** trước (nút, ô nhập, lưới, badge…) rồi mới ghép màn hình → mọi màn hình đồng nhất | Thư viện thành phần |
+| D7 | Mỗi màn hình hoàn thành: chụp ảnh so với bản mẫu, chạy kiểm tra tự động khả năng tiếp cận | Báo cáo kiểm tra |
+**Chỉ số trải nghiệm mục tiêu:** nhập 1 phiên 5 mẫu gạch (nén) ≤ 3 phút từ phiếu giấy; tạo phiếu 10 mẫu bằng dán Excel ≤ 2 phút; GĐ duyệt 15 phiếu toàn đạt trên điện thoại ≤ 1 phút; người mới làm được nhiệm vụ cơ bản sau ≤ 30 phút hướng dẫn.
+
+---
+
+## 12. CHECKLIST NGHIỆM THU GIAO DIỆN (mỗi màn hình)
+- [ ] Đúng token màu, chữ, khoảng cách; không có màu/kích thước "tự chế".
+- [ ] Có đúng 1 hành động chính; nhãn nút là động từ + đối tượng.
+- [ ] Số căn phải, chữ số đều độ rộng, có đơn vị, đúng số chữ số thập phân.
+- [ ] Đủ các trạng thái: rỗng, đang tải, lỗi, không có quyền, mất mạng.
+- [ ] Thao tác chính làm được bằng bàn phím; có phím tắt cho thao tác lặp lại.
+- [ ] Màu trạng thái luôn kèm biểu tượng + chữ; tương phản đạt AA ở sáng và tối.
+- [ ] Hiển thị đúng trên máy tính, máy tính bảng, điện thoại (theo bảng mục 9).
+- [ ] Kết quả nào cũng xem được nguồn gốc (công thức, số đo, phiên bản, nhãn xác minh).
+- [ ] Cờ nghi ngờ hiện đúng chỗ, gỡ được kèm lý do, chặn đúng hành động.
+- [ ] Tự lưu hoạt động; mất mạng không mất dữ liệu.
+- [ ] Đã thử với ít nhất 1 người dùng thật của vai trò liên quan.

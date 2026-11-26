@@ -1,7 +1,8 @@
 # PHẦN MỀM QUẢN LÝ PHÒNG THÍ NGHIỆM – CÔNG TY ASIA
 ## Tài liệu 03: THIẾT KẾ CHI TIẾT GIAI ĐOẠN 0 & GIAI ĐOẠN 1
 
-*Phiên bản 2.1 · Ngày 26/11/2026 · Trạng thái: chờ duyệt, CHƯA CODE*
+*Phiên bản 2.2 · Ngày 26/11/2026 · Trạng thái: chờ duyệt, CHƯA CODE*
+*Giao diện chi tiết: [05 – Thiết kế giao diện & trải nghiệm](05%20-%20Thiet%20ke%20giao%20dien.md)*
 *Kèm theo: [03b – Phụ lục đặc tả phép thử](03b%20-%20Phu%20luc%20dac%20ta%20phep%20thu.md) · Căn cứ phản biện: [04 – Phản biện thiết kế](04%20-%20Phan%20bien%20thiet%20ke.md)*
 
 ### Lịch sử phiên bản
@@ -10,6 +11,7 @@
 | 1.0 | Bản đầu |
 | 2.0 | Tích hợp phản biện Tài liệu 04 (chia GĐ 1a/1b, phân viên, công đoạn & dưỡng hộ, phiên thử theo mẻ, phiếu ghi giấy, cấu hình "AI soạn – người duyệt", tiền tối thiểu, làm tròn, sai lệch phương pháp, thầu phụ, xem xét yêu cầu, danh sách + "Hôm nay", soát xét theo ngoại lệ, duyệt trên điện thoại, KPI, QR tối giản) |
 | **2.1** | Theo trả lời của ASIA: **không mã hóa mẫu** (bỏ phần ráp mã); **không in kết luận** trên phiếu cho tổ chức chứng nhận; TNV **vừa ghi giấy vừa nhập trực tiếp**; **số lượng mẫu, phân viên, mẫu lưu** do thiết kế tính theo tiêu chuẩn (mục 4.3); **thuê ngoài** do ASIA tự quyết từng chỉ tiêu; **giá theo chỉ tiêu, sửa được khi lập phiếu/đơn hàng** (bỏ bảng giá theo khách); **làm tròn** theo tiêu chuẩn (mục 5.3); **phương án máy in nhãn** (mục 15.2). Tra văn bản gốc: **độ hút nước gạch chia khối lượng mẫu khô** (TCVN 6355-4); **quy tắc loại mẫu lệch** của TCVN 6355-2 (35 %) và TCVN 7899-2 (±20 %); **thời gian mở** keo dán gạch |
+| **2.2** | Theo yêu cầu "cái nào nghi ngờ thì phần mềm phải có duyệt/kiểm tra": thêm **Sổ xác minh cấu hình** (mỗi công thức/ngưỡng/bảng tra có nguồn + mức xác minh), **phát hành có điều kiện**, **cờ nghi ngờ khi chạy**, **truy vết phiếu bị ảnh hưởng**, **theo dõi hiệu lực văn bản** (mục 21–23). Đã tra hiệu lực trên cổng VSQI ngày 26/11/2026; phát hiện **bộ TCVN 91045:2026 – Phương pháp thử viên xây** đang ban hành dần và **dự thảo QCVN 16:2026/BXD** dự kiến hiệu lực 01/01/2027. Giao diện chi tiết tách sang Tài liệu 05 |
 
 ---
 
@@ -34,6 +36,9 @@
 18. Kế hoạch triển khai & nghiệm thu
 19. Các điểm còn cần ASIA xác nhận
 20. Nguồn tra cứu
+21. Hiệu lực văn bản (tra VSQI 26/11/2026)
+22. Sổ xác minh cấu hình & cơ chế duyệt điểm nghi ngờ
+23. Kiểm tra nghi ngờ khi vận hành & truy vết ảnh hưởng
 
 ---
 
@@ -739,7 +744,7 @@ Chỉ: số phiếu, ngày phát hành, trạng thái (còn hiệu lực / bị 
 | B1 | Nền móng: dự án, CSDL, đăng nhập, phân quyền, nhật ký, môi trường thử nghiệm trên VPS | 0 | Đăng nhập, vai trò |
 | B2 | Danh mục + nhập chỉ tiêu & giá từ bảng đơn giá + cài đặt khách | 0 | Danh mục |
 | B3 | Bộ máy công thức (gồm loại mẫu lệch, làm tròn) + kho cấu hình + màn hình Cấu hình | 0 | Sửa 1 bảng, chạy thử |
-| B4 | Cấu hình **Gạch đất sét + Cốt liệu lớn** (số mẫu, công đoạn, biểu mẫu, mức YC, mẫu in), ca kiểm tra | 1a | Bảng đối chiếu |
+| B4 | Cấu hình **Gạch đất sét + Cốt liệu lớn** (số mẫu, công đoạn, biểu mẫu, mức YC, mẫu in), ca kiểm tra; **QLKT xác minh bản gốc V01–V05, V09–V13** (mục 22); sổ xác minh, cờ nghi ngờ, theo dõi văn bản | 1a | Bảng đối chiếu + sổ xác minh |
 | B5 | Tiếp nhận hàng loạt + giá áp dụng, kiểm đủ số lượng, phân viên, tem, công đoạn & "Hôm nay", phiên thử (giấy/trực tiếp), môi trường | 1a | Nhận mẫu → nhập xong |
 | B6 | Soát xét theo ngoại lệ, duyệt (cả điện thoại), PDF, QR, trả KQ, mẫu lưu, bản thay thế, thử lại | 1a | Phiếu đúng mẫu |
 | B7 | Tiền tối thiểu, tra cứu, KPI cơ bản, thông báo, báo không phù hợp | 1a | Công nợ, KPI |
@@ -788,4 +793,115 @@ Chỉ: số phiếu, ngày phát hành, trạng thái (còn hiệu lực / bị 
 - [TCVN 7572-1:2006 – Lấy mẫu cốt liệu (caselaw.vn)](https://caselaw.vn/van-ban-phap-luat/255496-tieu-chuan-viet-nam-tcvn-7572-1-2006-ve-cot-lieu-cho-be-tong-va-vua-phuong-phap-thu-phan-1-lay-mau-nam-2006) – Bảng 2, Bảng 3
 - [TCVN 7899-2:2008 – Phương pháp thử vữa, keo dán gạch (caselaw.vn)](https://caselaw.vn/van-ban-phap-luat/254217-tieu-chuan-quoc-gia-tcvn-7899-2-2008-iso-13007-2-2005-ve-gach-gom-op-lat-vua-keo-chit-mach-va-dan-gach-phan-2-phuong-phap-thu-vua-keo-dan-gach-nam-2008)
 - Máy in nhãn: [Xprinter XP-365B – Hacom](https://hacom.vn/may-in-tem-nhan-ma-vach-xprinter-xp-365b) · [An Phát](https://www.anphatpc.com.vn/may-in-tem-nhan-ma-vach-xprinter-xp-365b-usb-lan.html) · [Máy in mã vạch – Phong Vũ](https://phongvu.vn/c/may-in-ma-vach-tem-nhan) · [Meta.vn](https://meta.vn/may-in-ma-vach-c698?brands=953)
-*Lưu ý: các trang trên là cơ sở dữ liệu văn bản/nhà bán lẻ; khi cấu hình chính thức, QLKT đối chiếu bản tiêu chuẩn gốc ASIA đang lưu.*
+- [Cổng tiêu chuẩn VSQI – tra cứu](https://tieuchuan.vsqi.gov.vn/tim-kiem) · [Danh mục tiêu chuẩn tháng 9, 10/2026](https://tieuchuan.vsqi.gov.vn/danh-muc-tieu-chuan-thang-9-102026-t800.html)
+- [Dự thảo QCVN 16 mới – Báo Xây dựng](https://baoxaydung.vn/bo-xay-dung-hoan-thien-quy-chuan-moi-ve-san-pham-hang-hoa-vat-lieu-xay-dung-trong-thang-9-192260906192321073.htm) · [QCVN 16:2023 & TT 41/2026 – ISSQ](https://issq.org.vn/tin-tuc/qcvn-16-2023-bxd-va-nhung-thay-doi-theo-thong-tu-41-2026-tt-bxd/)
+- [Bộ tiêu chuẩn viên xây theo định hướng mới – Tạp chí VL&XD](https://ojs.jomc.vn/index.php/vn/article/view/1099)
+*Lưu ý: các trang trên là cơ sở dữ liệu văn bản/nhà bán lẻ; khi cấu hình chính thức, QLKT đối chiếu bản tiêu chuẩn gốc ASIA đang lưu (mục 22).*
+
+---
+
+## 21. HIỆU LỰC VĂN BẢN (tra cổng tiêu chuẩn VSQI và Bộ Xây dựng ngày 26/11/2026)
+| Văn bản | Phiên bản mới nhất tìm thấy | Ghi chú |
+|---|---|---|
+| TCVN 6355-1…8 (gạch xây – phương pháp thử) | **2009** (bản 1998 đã được thay) | Vẫn là bản mới nhất cho nén, uốn, hút nước |
+| **TCVN 91045-x:2026 – Phương pháp thử viên xây** (theo EN 772) | **Mới 2026**: Phần 7 (hút nước viên đất sét chống ẩm – đun sôi), Phần 16 (kích thước), Phần 20 (độ phẳng mặt) | ⚠️ **Đang ban hành dần**. Khi có phần nén/hút nước có thể thay TCVN 6355 → phần mềm nhắc, tạo biểu mẫu mới (mục 22) |
+| TCVN 1450 (gạch rỗng đất sét nung) | 2009 | |
+| TCVN 1451 (gạch đặc đất sét nung) | 1998 | |
+| TCVN 6477 (gạch bê tông) | 2016 | Bản 1999, 2011 đã thay; số hiệu "6477:2022" trên mạng **không có** trong CSDL quốc gia |
+| TCVN 7570 (cốt liệu – yêu cầu) | 2006 | |
+| TCVN 7572-1…20 (cốt liệu – phương pháp thử) | 2006; **có thêm 7572-21, 7572-22:2018** | ASIA xem có cần thêm chỉ tiêu phần 21, 22 |
+| TCVN 14135-x:2026 (cốt liệu xây dựng **đường bộ** – phương pháp thử) | 2026 (mới) | Chỉ áp dụng nếu ASIA thử cốt liệu đường bộ |
+| TCVN 9205 (cát nghiền) | 2012 | |
+| TCVN 7899-1…4 (vữa, keo dán gạch) | 2008 | |
+| TCVN 8699 (ống nhựa luồn cáp) | 2011 | |
+| QCVN 16:2023/BXD | Sửa đổi bởi **TT 41/2026** (hiệu lực 01/07/2026); VBHN 138/2026 | ⚠️ **Dự thảo QCVN 16:2026/BXD** dự kiến hiệu lực **01/01/2027** – chưa thấy văn bản ký ban hành |
+| NĐ 62/2016 (TN chuyên ngành XD) | Hợp nhất 54/VBHN-BXD (2026) | Bỏ LAS-XD, tự công bố năng lực |
+| ISO/IEC 17025 | 2017 | Chưa thấy bản mới |
+
+*Hạn chế: trang chi tiết từng tiêu chuẩn trên VSQI báo lỗi máy chủ; mới xác nhận được qua danh sách tìm kiếm (bản mới nhất có trong CSDL). Vì vậy mọi cấu hình phải qua sổ xác minh ở mục 22.*
+
+---
+
+## 22. SỔ XÁC MINH CẤU HÌNH & CƠ CHẾ DUYỆT ĐIỂM NGHI NGỜ
+**Nguyên tắc: không công thức, ngưỡng, bảng tra, số mẫu, làm tròn nào được dùng để phát hành phiếu nếu không rõ nguồn và mức xác minh.**
+
+### 22.1. Nhãn xác minh cho mỗi thành phần cấu hình
+| Mức | Ý nghĩa | Được dùng thế nào |
+|---|---|---|
+| 🟢 **Đã xác minh bản gốc** | QLKT đối chiếu bản tiêu chuẩn/quy chuẩn gốc; ghi điều/mục, đính kèm trang | Dùng bình thường |
+| 🟡 **Xác minh qua nguồn thứ cấp** | Có nguồn tin cậy nhưng chưa đối chiếu bản gốc | Chỉ qua **phát hành có điều kiện** |
+| 🔴 **Chưa xác minh / nghi ngờ** | Từ Excel cũ hoặc suy luận | **Không được phát hành**; chỉ dùng ở môi trường thử nghiệm |
+| ⚫ **Quyết định nội bộ ASIA** | Không do tiêu chuẩn quy định (số mẫu lưu, hạn lưu, giới hạn sửa giá…) | Dùng khi GĐ đã duyệt |
+Mỗi nhãn ghi: nguồn (văn bản, điều/mục, liên kết/tệp), người xác minh, ngày, ghi chú.
+
+### 22.2. Phát hành có điều kiện
+- Biểu mẫu có thành phần 🟡 chỉ phát hành khi **GĐ duyệt** kèm **hạn hoàn tất xác minh** (mặc định 30 ngày).
+- Mọi kết quả dùng cấu hình đó tự gắn cờ **"Cấu hình chưa xác minh đầy đủ"**: khi soát xét, TP phải **tick xác nhận đã kiểm tra tay**; lưu nhật ký.
+- Quá hạn chưa xác minh → **khóa** biểu mẫu với mẫu mới, báo GĐ.
+- Màn hình **"Tồn đọng xác minh"**: còn bao nhiêu thành phần 🟡/🔴, hạn, người phụ trách.
+
+### 22.3. Sổ xác minh ban đầu (trạng thái 26/11/2026)
+| Mã | Thành phần | Nguồn hiện có | Mức | Việc cần làm |
+|---|---|---|---|---|
+| V01 | Độ hút nước gạch: X = (m₁ − m₀)/m₀ × 100, TB 5 mẫu, 0,1 %; sấy, ngâm 24 h | TCVN 6355-4:2009 mục 2, 4, 5, 6 (đọc toàn văn trên CSDL pháp luật) | 🟡 → 🟢 khi QLKT ký | Đối chiếu bản gốc, ký |
+| V02 | Nén gạch: S = TB hai mặt ép; loại 1 mẫu lệch > 35 %; 2 mẫu → thử lại; 0,1 MPa | TCVN 6355-2:2009 (trích dẫn CSDL) | 🟡 | Đối chiếu bản gốc |
+| V03 | Thời gian chờ lớp làm phẳng trước khi nén | Chưa có | 🔴 | Tra TCVN 6355-2 |
+| V04 | Uốn gạch: công thức 3PL/(2bh²), khoảng gối, làm tròn | Excel + thông lệ | 🔴 | Tra TCVN 6355-3 |
+| V05 | Mức yêu cầu gạch đất sét theo mác (nén, uốn); hút nước ≤ 16 % | Excel; QCVN 16:2023 Phụ lục F (nguồn thứ cấp) | 🟡 | Đối chiếu VBHN 138/2026, TCVN 1450:2009, 1451:1998 |
+| V06 | Gạch BT: 3 viên nén, 0,1 MPa; mức theo mác 3,5/3,1 … 20/18 | TCVN 6477:2016 (nguồn thứ cấp khớp Excel) | 🟡 | Đối chiếu bản gốc |
+| V07 | Hệ số hình dạng K – cách nội suy | Excel (mâu thuẫn L14) | 🔴 | TCVN 6477 Phụ lục A |
+| V08 | Gạch BT – độ thấm, độ rỗng, làm tròn | Excel | 🔴 | TCVN 6477 |
+| V09 | Cốt liệu – khối lượng mẫu Bảng 2, Bảng 3 | TCVN 7572-1:2006 (toàn văn CSDL) | 🟡 → 🟢 khi QLKT ký | Ký; chốt cách áp hệ số "4 lần" |
+| V10 | Cốt liệu – thành phần hạt, Mk, bùn bụi sét, thoi dẹt, LA, nén dập | Excel + thông lệ | 🟡 | TCVN 7572-2, -8, -11, -12, -13 |
+| V11 | Cl⁻ = 0,0355 × (V₁N₁ − V₂N₂)/m × 100 | Excel | 🔴 | TCVN 7572-15 |
+| V12 | Kiềm-silic: Sc, Rc, đường ranh giới vùng | Excel | 🔴 | TCVN 7572-14 |
+| V13 | Mác đá theo nén dập (Bảng 6), bao cấp phối, mức sỏi | Excel | 🔴 | TCVN 7570:2006 |
+| V14 | Cát: bao cấp phối, lọt 140 µm, mức bùn/sét | Excel (mẫu phiếu cũ QCVN 16:2019) | 🔴 | TCVN 9205:2012, 7570, QCVN 16 |
+| V15 | Keo: quy tắc ±20 %, định nghĩa thời gian mở | TCVN 7899-2 (nguồn thứ cấp) | 🟡 | Đối chiếu bản gốc |
+| V16 | Keo: mức C1/C2, điều kiện dưỡng hộ, môi trường thử | Excel | 🔴 | TCVN 7899-1, -2 |
+| V17 | Ống HDPE: toàn bộ mức yêu cầu & phương pháp | Excel | 🔴 | TCVN 8699:2011 + tiêu chuẩn viện dẫn |
+| V18 | Làm tròn các chỉ tiêu ghi "đối chiếu" ở mục 5.3 | Thông lệ | 🟡/🔴 | Theo từng tiêu chuẩn |
+| V19 | Số mẫu dự phòng, số mẫu lưu (mục 4.3) | Thiết kế đề xuất | ⚫ | GĐ duyệt |
+| V20 | Hạn lưu mẫu 30 ngày | Thiết kế đề xuất | ⚫ | GĐ duyệt |
+| V21 | Giới hạn % sửa giá theo vai trò | Chưa có | ⚫ | GĐ quyết |
+
+**Hệ quả cho kế hoạch:** GĐ 1a cần V01–V05, V09–V13 đạt 🟢 (hoặc 🟡 có điều kiện) trước khi chạy chính thức → **bước B4 thêm việc "QLKT xác minh bản gốc"**; Claude hỗ trợ trích đúng điều/mục khi ASIA cung cấp bản tiêu chuẩn đang lưu.
+
+---
+
+## 23. KIỂM TRA NGHI NGỜ KHI VẬN HÀNH & TRUY VẾT ẢNH HƯỞNG
+
+### 23.1. Cờ nghi ngờ tự động (mức: Thông tin / Cảnh báo / Chặn)
+| # | Kiểm tra | Mức | Ai gỡ |
+|---|---|---|---|
+| K01 | Giá trị ngoài **dải hợp lý** (gõ nhầm đơn vị, thừa số 0) | Chặn | TNV sửa hoặc TP chấp nhận có lý do |
+| K02 | Viên lệch nhiều so với các viên khác (trước khi áp quy tắc tiêu chuẩn) | Cảnh báo | TP |
+| K03 | Kết quả lệch xa **lịch sử cùng nhà sản xuất/mỏ** (ví dụ > 3 độ lệch chuẩn) | Cảnh báo | TP |
+| K04 | Tên mẫu nguyên văn mâu thuẫn thuộc tính (mác, kích thước) | Chặn tại tiếp nhận | Tiếp nhận xác nhận với khách |
+| K05 | Mẫu nhận thiếu số lượng | Cảnh báo / Chặn nếu không đủ để thử | Tiếp nhận |
+| K06 | Thiết bị quá hạn hiệu chuẩn / chưa kiểm tra giữa kỳ | Chặn | QL thiết bị |
+| K07 | Môi trường ngoài khoảng / chưa ghi | Chặn kết thúc mẻ | TNV/TP |
+| K08 | Ngày thử không khớp công đoạn (ngâm chưa đủ 24 h…) | Chặn | TP chấp nhận có lý do = **sai lệch phương pháp** in lên phiếu |
+| K09 | Kết quả dùng cấu hình 🟡 (mục 22.2) | Cảnh báo bắt buộc tick | TP |
+| K10 | Số liệu sửa sau khi nộp soát xét | Thông tin + lý do bắt buộc | — |
+| K11 | Giá áp dụng lệch giá danh mục quá giới hạn | Chặn | Người có quyền |
+| K12 | Kết quả "quá đẹp" (nhiều viên trùng giá trị, chuỗi số lặp) | Cảnh báo | TP |
+| K13 | Chọn "nhập từ giấy" nhưng chưa đính ảnh phiếu | Cảnh báo | TNV |
+Mọi cờ và cách gỡ lưu nhật ký; **không duyệt được phiếu còn cờ "Chặn"**.
+
+### 23.2. Truy vết phiếu bị ảnh hưởng
+1. QLKT đánh dấu thành phần cấu hình/thiết bị **"Có vấn đề từ ngày …"**.
+2. Hệ thống liệt kê **mọi phiếu đã phát hành** dùng thành phần/thiết bị đó trong khoảng thời gian liên quan.
+3. Mỗi phiếu: tính lại bằng cấu hình đúng → so chênh lệch → **kết luận có thay đổi không**.
+4. GĐ quyết: không ảnh hưởng / phát hành bản thay thế / báo khách → ghi **sự không phù hợp** (ISO/IEC 17025 mục 7.10).
+
+### 23.3. Theo dõi văn bản
+- Danh mục **văn bản theo dõi** (mục 21), trạng thái, ngày kiểm tra gần nhất.
+- **Nhắc QLKT kiểm tra hằng tháng** (VSQI, Bộ Xây dựng); sự kiện cài sẵn:
+  - **01/12/2026** – chuẩn bị bộ mức yêu cầu cho QCVN 16:2026/BXD (nếu được ban hành, dự kiến hiệu lực 01/01/2027).
+  - **TCVN 91045** – khi có phần nén/hút nước → xem xét thay TCVN 6355.
+- Văn bản đổi → tạo **phiên bản cấu hình mới** nhãn 🔴 → đi lại quy trình mục 22; không bao giờ "âm thầm" đổi.
+
+### 23.4. Bổ sung màn hình & dữ liệu
+- Màn hình: **S26 Sổ xác minh & tồn đọng** · **S27 Văn bản theo dõi** · **S28 Truy vết ảnh hưởng** · **S29 Danh sách cờ nghi ngờ**.
+- Bảng: `XacMinh` (thành phần, mức, nguồn, người, ngày, hạn) · `CoNghiNgo` (đối tượng, loại, mức, trạng thái, người gỡ, lý do) · `VanBanTheoDoi` · `DanhGiaAnhHuong`.
