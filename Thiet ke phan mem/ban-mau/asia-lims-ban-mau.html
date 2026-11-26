@@ -1,0 +1,672 @@
+<title>ASIA LIMS – Bản mẫu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Bố cục: khung ứng dụng doanh nghiệp – thanh bên trái + vùng làm việc; dữ liệu là nhân vật chính, màu chỉ báo trạng thái */
+:root{
+  --bg:#F6F8FB; --surface:#FFFFFF; --surface-2:#F1F4F8; --line:#E2E7EE; --line-2:#CBD3DE;
+  --fg:#101828; --fg-2:#475467; --fg-3:#667085;
+  --brand:#1F4E8C; --brand-hover:#173D6E; --brand-soft:#EAF1FA; --brand-fg:#FFFFFF;
+  --ok:#12805C; --ok-soft:#E7F6EF; --warn:#B54708; --warn-soft:#FEF4E6; --bad:#C0362C; --bad-soft:#FDECEA;
+  --info:#175CD3; --info-soft:#EAF2FF; --cure:#6941C6; --cure-soft:#F2EEFC;
+  --calc:#F3F5F8; --focus:#5B8DEF;
+  --f-ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-head:"Be Vietnam Pro","Inter",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --row:40px; --r:6px; --r2:10px;
+  --shadow:0 8px 24px rgba(16,24,40,.12),0 2px 6px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E131B; --surface:#151C27; --surface-2:#1B2431; --line:#263142; --line-2:#334155;
+  --fg:#E7ECF3; --fg-2:#A9B4C4; --fg-3:#8492A6;
+  --brand:#6E9BE0; --brand-hover:#8DB1E8; --brand-soft:#18263B; --brand-fg:#0B1220;
+  --ok:#3CCB8E; --ok-soft:#10291F; --warn:#F5A54A; --warn-soft:#2E2111; --bad:#F2766B; --bad-soft:#33171A;
+  --info:#7AAAF5; --info-soft:#14223A; --cure:#B39CF2; --cure-soft:#221B38; --calc:#1A2230; --focus:#8DB1E8;
+  --shadow:0 8px 24px rgba(0,0,0,.45); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E131B; --surface:#151C27; --surface-2:#1B2431; --line:#263142; --line-2:#334155;
+  --fg:#E7ECF3; --fg-2:#A9B4C4; --fg-3:#8492A6;
+  --brand:#6E9BE0; --brand-hover:#8DB1E8; --brand-soft:#18263B; --brand-fg:#0B1220;
+  --ok:#3CCB8E; --ok-soft:#10291F; --warn:#F5A54A; --warn-soft:#2E2111; --bad:#F2766B; --bad-soft:#33171A;
+  --info:#7AAAF5; --info-soft:#14223A; --cure:#B39CF2; --cure-soft:#221B38; --calc:#1A2230; --focus:#8DB1E8;
+  --shadow:0 8px 24px rgba(0,0,0,.45); color-scheme:dark}
+:root[data-density="compact"]{--row:34px}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-ui);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;text-align:right}
+.mono{font-family:var(--f-mono);font-size:12.5px}
+h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance}
+h1{font-size:22px;line-height:30px;font-weight:600}
+h2{font-size:16px;line-height:24px;font-weight:600}
+h3{font-size:14px;line-height:20px;font-weight:600}
+.muted{color:var(--fg-3)} .sm{font-size:12px;line-height:16px}
+.eyebrow{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);font-weight:600}
+
+/* Khung */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:56px minmax(0,1fr);height:100%}
+.app.collapsed{grid-template-columns:64px minmax(0,1fr)}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:12px;background:var(--surface);border-bottom:1px solid var(--line);padding-block:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));position:relative;z-index:5}
+.logo{display:flex;align-items:center;gap:10px;width:200px;flex:none}
+.logo-mark{width:30px;height:30px;border-radius:7px;background:var(--brand);color:var(--brand-fg);display:grid;place-items:center;font-family:var(--f-head);font-weight:700;font-size:13px;letter-spacing:.02em}
+.logo b{font-family:var(--f-head);font-weight:700;font-size:15px}
+.logo span{display:block;font-size:11px;color:var(--fg-3);line-height:14px}
+.search{flex:1;max-width:520px;display:flex;align-items:center;gap:8px;height:36px;border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:0 10px;color:var(--fg-3);cursor:pointer;text-align:left}
+.search:hover{border-color:var(--line-2)}
+.kbd{white-space:nowrap;font-family:var(--f-mono);font-size:11px;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--fg-2);background:var(--surface)}
+.top-r{margin-left:auto;display:flex;align-items:center;gap:6px}
+.iconbtn{width:36px;height:36px;display:grid;place-items:center;border:1px solid transparent;background:transparent;border-radius:8px;color:var(--fg-2);cursor:pointer;position:relative}
+.iconbtn:hover{background:var(--surface-2)}
+.dot{position:absolute;top:6px;right:6px;min-width:16px;height:16px;border-radius:8px;background:var(--bad);color:#fff;font-size:10px;line-height:16px;font-weight:600;padding:0 4px}
+.avatar{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 4px;border-radius:8px;cursor:default}
+.avatar i{width:28px;height:28px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-style:normal;font-weight:600;font-size:12px}
+.avatar small{display:block;color:var(--fg-3);font-size:11px;line-height:13px}
+.side{background:var(--surface);border-right:1px solid var(--line);padding:12px 8px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.navgrp{margin:14px 10px 6px}
+.nav{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:7px;color:var(--fg-2);text-decoration:none;font-weight:500;white-space:nowrap}
+.nav:hover{background:var(--surface-2);color:var(--fg)}
+.nav.on{background:var(--brand-soft);color:var(--brand)}
+.nav .cnt{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums;color:var(--fg-3)}
+.nav.on .cnt{color:var(--brand)}
+.nav svg{flex:none}
+.app.collapsed .nav span,.app.collapsed .nav .cnt,.app.collapsed .navgrp,.app.collapsed .side-foot span{display:none}
+.side-foot{margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
+.main{overflow:auto;min-width:0}
+.page{padding-block:20px 96px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));max-width:1440px;margin:0 auto}
+.crumb{font-size:12px;color:var(--fg-3);margin-bottom:6px}
+.phead{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.phead .t{flex:1;min-width:240px}
+.phead .t p{margin:4px 0 0;color:var(--fg-2)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Nút */
+.btn{height:36px;padding:0 14px;border-radius:var(--r);border:1px solid var(--line-2);background:var(--surface);color:var(--fg);font-weight:500;display:inline-flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--surface-2)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--brand-fg)}
+.btn.pri:hover{background:var(--brand-hover)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--brand)}
+.btn.ghost:hover{background:var(--brand-soft)}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sm{height:30px;padding:0 10px;font-size:13px}
+
+/* Thẻ, nhãn */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2)}
+.card-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.card-h .r{margin-left:auto}
+.card-b{padding:16px}
+.badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:500;white-space:nowrap;background:var(--surface-2);color:var(--fg-2)}
+.badge.ok{background:var(--ok-soft);color:var(--ok)} .badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.bad{background:var(--bad-soft);color:var(--bad)} .badge.info{background:var(--info-soft);color:var(--info)}
+.badge.cure{background:var(--cure-soft);color:var(--cure)} .badge.brand{background:var(--brand-soft);color:var(--brand)}
+.vtag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;padding:1px 7px;border-radius:5px;border:1px solid var(--line)}
+.vtag i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.v-g i{background:var(--ok)} .v-y i{background:var(--warn)} .v-r i{background:var(--bad)} .v-k i{background:var(--fg)}
+.flag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;border-radius:5px;padding:2px 7px;cursor:pointer;border:1px solid}
+.flag.f-block{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent);background:var(--bad-soft)}
+.flag.f-warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent);background:var(--warn-soft)}
+.flag.f-info{color:var(--info);border-color:color-mix(in srgb,var(--info) 35%,transparent);background:var(--info-soft)}
+.grid{display:grid;gap:16px}
+.g-4{grid-template-columns:repeat(4,minmax(0,1fr))} .g-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g-main{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.kpi{padding:16px}
+.kpi .v{font-family:var(--f-head);font-size:28px;line-height:36px;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--fg-2);font-weight:500}
+.kpi .d{font-size:12px;color:var(--fg-3)}
+.kpi.bad .v{color:var(--bad)} .kpi.cure .v{color:var(--cure)}
+
+/* Bảng */
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:0 12px;height:var(--row);border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;font-weight:600;color:var(--fg-3);background:var(--surface-2);height:34px;position:sticky;top:0;z-index:1}
+tbody tr:hover td{background:color-mix(in srgb,var(--brand-soft) 45%,transparent)}
+td.wrap{white-space:normal;min-width:220px}
+
+/* Lưới nhập */
+.ig td{padding:0;height:var(--row)}
+.ig td.lbl{padding:0 12px}
+.ig input{width:100%;height:calc(var(--row) - 1px);border:0;background:transparent;padding:0 10px;text-align:right;font-variant-numeric:tabular-nums;border-left:1px solid var(--line)}
+.ig input:focus{outline:2px solid var(--focus);outline-offset:-2px;background:var(--surface)}
+.ig input.err{background:var(--bad-soft);box-shadow:inset 0 0 0 1.5px var(--bad)}
+.ig .calc{background:var(--calc);color:var(--fg-2);text-align:right;padding:0 12px;font-variant-numeric:tabular-nums;border-left:1px solid var(--line);cursor:help}
+.ig .rej{text-decoration:line-through;color:var(--bad)}
+.ig tr.grp td{border-top:2px solid var(--line-2)}
+.ig .sum{background:var(--surface-2);font-weight:600}
+.unit{color:var(--fg-3);font-weight:400;font-size:11px}
+
+/* Nhóm việc */
+.task{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}
+.task .ic{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;flex:none}
+.task .tx{flex:1;min-width:0}
+.task .tx b{display:block;font-weight:600}
+.task .tx span{color:var(--fg-3);font-size:12px}
+.ic.b{background:var(--brand-soft);color:var(--brand)} .ic.c{background:var(--cure-soft);color:var(--cure)} .ic.r{background:var(--bad-soft);color:var(--bad)} .ic.w{background:var(--warn-soft);color:var(--warn)}
+.bar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--cure);border-radius:3px}
+.cure-card{border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:8px}
+
+/* Thanh dính đáy */
+.sticky-foot{position:sticky;bottom:0;margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);box-shadow:var(--shadow);padding:12px 16px;display:flex;gap:20px;align-items:center;flex-wrap:wrap;z-index:3}
+.sticky-foot .st{display:flex;flex-direction:column}
+.sticky-foot .st b{font-family:var(--f-head);font-size:18px;font-variant-numeric:tabular-nums}
+.sticky-foot .sp{flex:1}
+
+/* Tiếp nhận */
+.steps{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:20px;background:var(--surface);border:1px solid var(--line);font-weight:500;color:var(--fg-2)}
+.step i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;background:var(--surface-2)}
+.step.done i{background:var(--ok);color:#fff} .step.on{border-color:var(--brand);color:var(--brand)} .step.on i{background:var(--brand);color:var(--brand-fg)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;font-weight:500;color:var(--fg-2)}
+.inp{height:36px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--surface);padding:0 10px;width:100%}
+.inp:focus{outline:2px solid var(--focus);outline-offset:-1px;border-color:transparent}
+.cust{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.cust dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:13px}
+.cust dt{color:var(--fg-3)} .cust dd{margin:0;font-weight:500}
+.need{display:flex;align-items:center;gap:8px;min-width:120px}
+.need .bar{flex:1;width:60px}
+.need .bar i{background:var(--ok)}
+.need.short .bar i{background:var(--warn)} .need.none .bar i{background:var(--bad)}
+.pricein{width:110px!important;border:1px solid var(--line-2)!important;border-radius:5px;height:30px!important}
+.cellin{width:100%;height:calc(var(--row) - 1px);border:0;background:transparent;padding:0 10px}
+.cellin:focus{outline:2px solid var(--focus);outline-offset:-2px}
+
+/* Soát xét */
+.lane{margin-bottom:14px}
+.lane .card-h{cursor:pointer}
+.lane-list{display:grid}
+.rv{display:grid;grid-template-columns:150px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 16px;border-top:1px solid var(--line);cursor:pointer}
+.rv:hover{background:var(--surface-2)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.pdf{background:#fff;color:#111;border:1px solid var(--line);border-radius:6px;padding:28px 30px;font-family:"Times New Roman",Times,serif;font-size:12.5px;line-height:1.45;position:relative;box-shadow:var(--shadow);overflow:hidden}
+.pdf .wm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:rgba(192,54,44,.10);font:700 40px/1 var(--f-ui);transform:rotate(-24deg);text-align:center}
+.pdf .hd{display:grid;grid-template-columns:1fr 1fr;text-align:center;font-weight:700;font-size:11.5px}
+.pdf h4{text-align:center;font-size:16px;margin:16px 0 8px;letter-spacing:.02em}
+.pdf table td,.pdf table th{border:1px solid #555;padding:3px 6px;height:auto;white-space:normal;background:#fff;color:#111;position:static;font-size:12px}
+.pdf .info td{border:0;padding:1px 4px}
+.pdf .sig{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-weight:700;margin-top:14px;font-size:11.5px}
+.pdf .sig div{height:62px}
+.pdf .cl{font-size:10.5px;font-style:italic;margin-top:10px}
+
+/* Điện thoại */
+.phone-wrap{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.phone{width:360px;max-width:100%;height:700px;border-radius:38px;border:10px solid #1D2430;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);flex:none}
+.phone .sb{height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:12px;font-weight:600}
+.phone .ph{padding:6px 16px 10px;border-bottom:1px solid var(--line);background:var(--surface)}
+.phone .pb{flex:1;overflow:auto;padding:12px;display:grid;gap:10px;align-content:start}
+.phone .pf{padding:12px;border-top:1px solid var(--line);background:var(--surface)}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start}
+.pcard input{width:20px;height:20px;margin:2px 0 0}
+.pnav{display:flex;justify-content:space-around;border-top:1px solid var(--line);background:var(--surface);height:56px;align-items:center;font-size:11px;color:var(--fg-3)}
+.pnav b{color:var(--brand);font-weight:600}
+.notes{flex:1;min-width:260px;max-width:520px}
+.notes li{margin-bottom:8px}
+
+/* Cấu hình */
+.cfg{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px}
+.tree a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;color:var(--fg-2);text-decoration:none;cursor:pointer;font-size:13px}
+.tree a:hover{background:var(--surface-2)}
+.tree a.on{background:var(--brand-soft);color:var(--brand);font-weight:500}
+.tree .tg{padding:10px 10px 4px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tab{padding:10px 14px;border:0;background:none;cursor:pointer;color:var(--fg-3);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab.on{color:var(--brand);border-bottom-color:var(--brand)}
+.banner{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:8px;border:1px solid;margin-bottom:14px}
+.banner.warn{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 30%,transparent)}
+.banner.info{background:var(--info-soft);border-color:color-mix(in srgb,var(--info) 30%,transparent)}
+.banner.ok{background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}
+.chg{background:var(--warn-soft)!important;box-shadow:inset 0 0 0 1.5px var(--warn)}
+.cfgin{width:80px;height:30px;text-align:right;border:1px solid var(--line-2);border-radius:5px;background:var(--surface);padding:0 8px;font-variant-numeric:tabular-nums}
+.case{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--line-2);background:var(--surface);cursor:pointer;font-size:13px}
+.chip.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+
+/* Lớp nổi */
+.toasts{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;z-index:50}
+.toast{background:var(--fg);color:var(--bg);padding:10px 14px;border-radius:8px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center;max-width:380px}
+.toast button{background:none;border:0;color:var(--bg);font-weight:600;text-decoration:underline;cursor:pointer}
+.scrim{position:fixed;inset:0;background:rgba(10,15,25,.45);display:grid;place-items:start center;padding-top:12vh;z-index:40;padding-left:16px;padding-right:16px}
+.dlg{width:560px;max-width:100%;background:var(--surface);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.pal-in{width:100%;height:52px;border:0;border-bottom:1px solid var(--line);padding:0 18px;font-size:16px;background:var(--surface)}
+.pal-in:focus{outline:none}
+.pal-list{max-height:360px;overflow:auto;padding:6px}
+.pal-item{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:7px;cursor:pointer}
+.pal-item.on,.pal-item:hover{background:var(--brand-soft)}
+.pal-item small{margin-left:auto;color:var(--fg-3)}
+.pal-g{padding:8px 12px 4px}
+.dlg-b{padding:18px}
+.dlg-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;background:var(--surface-2)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:420px;max-width:100%;background:var(--surface);box-shadow:var(--shadow);z-index:45;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.drawer .card-h{border-bottom:1px solid var(--line)}
+.drawer .body{padding:16px;overflow:auto;display:grid;gap:12px;align-content:start}
+.proto{font-size:12px;color:var(--fg-3);display:flex;align-items:center;gap:6px}
+.proto i{width:8px;height:8px;border-radius:50%;background:var(--warn);display:inline-block}
+
+/* Màn hình hẹp */
+.bottomnav{display:none}
+@media (max-width:1100px){.g-4{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}.cfg{grid-template-columns:1fr}}
+@media (max-width:860px){
+  .app,.app.collapsed{grid-template-columns:minmax(0,1fr);grid-template-rows:56px minmax(0,1fr) auto}
+  .side{display:none}.logo{width:auto}.logo span,.avatar div,.search .kbd,.search em{display:none}
+  .bottomnav{display:flex;justify-content:space-around;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+  .bottomnav a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:var(--fg-3);text-decoration:none;padding:8px 4px;flex:1}
+  .bottomnav a.on{color:var(--brand)}
+  .g-main,.g-3{grid-template-columns:1fr}
+  .page{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .rv{grid-template-columns:1fr auto}.rv .hide-s{display:none}
+}
+@media (max-width:520px){.g-4{grid-template-columns:1fr 1fr}.kpi .v{font-size:22px}.phone{height:640px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.flash{animation:fl .6s ease}
+@keyframes fl{from{background:var(--info-soft)}to{background:var(--calc)}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="i-today" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 7h16M4 7v12h16V7M8 4v4M16 4v4M8 12h3"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 13l3-8h10l3 8M4 13v6h16v-6M4 13h5l1 2h4l1-2h5"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 15h9"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 11l3 3 8-8M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></symbol>
+  <symbol id="i-sign" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M6 16l9.5-9.5a2.1 2.1 0 0 1 3 3L9 19H6v-3z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16zM10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+  <symbol id="i-rows" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></symbol>
+  <symbol id="i-col" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-brick" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 6h18v12H3zM3 12h18M9 6v6M15 12v6"/></symbol>
+  <symbol id="i-stone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 15l3-7 6-2 6 4 1 6-5 3H8z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 4l9 16H3L12 4zM12 10v4M12 17v.5"/></symbol>
+  <symbol id="i-thermo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0zM12 9v7"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M7 9V4h10v5M7 17H5v-6h14v6h-2M7 14h10v6H7z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM5 17a3 3 0 0 1 3-3h10"/></symbol>
+ </defs>
+</svg>
+
+<div class="app" id="app">
+ <header class="top">
+  <div class="logo"><div class="logo-mark">AS</div><div><b>ASIA LIMS</b><span>Phòng thí nghiệm VLXD</span></div></div>
+  <button class="search" id="openPal" aria-label="Tìm hoặc gõ lệnh"><svg width="16" height="16"><use href="#i-search"/></svg><em style="font-style:normal">Tìm số phiếu, mẫu, khách hàng hoặc gõ lệnh…</em><span class="kbd" style="margin-left:auto">Ctrl K</span></button>
+  <div class="top-r">
+   <span class="proto hide-s"><i></i>Bản mẫu · dữ liệu minh họa</span>
+   <button class="iconbtn" id="dens" title="Đổi mật độ hiển thị" aria-label="Đổi mật độ hiển thị"><svg width="18" height="18"><use href="#i-rows"/></svg></button>
+   <button class="iconbtn" id="theme" title="Đổi giao diện sáng/tối" aria-label="Đổi giao diện sáng/tối"><svg width="18" height="18"><use href="#i-moon"/></svg></button>
+   <button class="iconbtn" title="Thông báo" aria-label="Thông báo" id="bell"><svg width="18" height="18"><use href="#i-bell"/></svg><span class="dot">5</span></button>
+   <div class="avatar" id="who"><i>VC</i><div><b style="font-weight:600;font-size:13px" id="whoName">Vũ Văn Công</b><small id="whoRole">Thử nghiệm viên</small></div></div>
+  </div>
+ </header>
+ <nav class="side" id="side" aria-label="Điều hướng chính">
+  <a class="nav" href="#hom-nay" data-v="hom-nay"><svg width="18" height="18"><use href="#i-today"/></svg><span>Hôm nay</span><b class="cnt">24</b></a>
+  <a class="nav" href="#tiep-nhan" data-v="tiep-nhan"><svg width="18" height="18"><use href="#i-in"/></svg><span>Tiếp nhận</span></a>
+  <a class="nav" href="#phien-thu" data-v="phien-thu"><svg width="18" height="18"><use href="#i-flask"/></svg><span>Phiên thử</span><b class="cnt">3</b></a>
+  <a class="nav" href="#soat-xet" data-v="soat-xet"><svg width="18" height="18"><use href="#i-check"/></svg><span>Soát xét</span><b class="cnt" id="cntRv">46</b></a>
+  <a class="nav" href="#duyet" data-v="duyet"><svg width="18" height="18"><use href="#i-sign"/></svg><span>Duyệt</span><b class="cnt" id="cntAp">15</b></a>
+  <div class="navgrp eyebrow">Quản lý kỹ thuật</div>
+  <a class="nav" href="#cau-hinh" data-v="cau-hinh"><svg width="18" height="18"><use href="#i-gear"/></svg><span>Cấu hình</span><b class="cnt" style="color:var(--warn)">17</b></a>
+  <div class="side-foot"><a class="nav" href="#" id="collapse"><svg width="18" height="18"><use href="#i-col"/></svg><span>Thu gọn</span></a></div>
+ </nav>
+ <main class="main" id="main"></main>
+ <nav class="bottomnav" id="bnav" aria-label="Điều hướng">
+  <a href="#hom-nay" data-v="hom-nay"><svg width="20" height="20"><use href="#i-today"/></svg>Hôm nay</a>
+  <a href="#tiep-nhan" data-v="tiep-nhan"><svg width="20" height="20"><use href="#i-in"/></svg>Tiếp nhận</a>
+  <a href="#phien-thu" data-v="phien-thu"><svg width="20" height="20"><use href="#i-flask"/></svg>Phiên thử</a>
+  <a href="#soat-xet" data-v="soat-xet"><svg width="20" height="20"><use href="#i-check"/></svg>Soát xét</a>
+  <a href="#duyet" data-v="duyet"><svg width="20" height="20"><use href="#i-sign"/></svg>Duyệt</a>
+  <a href="#cau-hinh" data-v="cau-hinh"><svg width="20" height="20"><use href="#i-gear"/></svg>Cấu hình</a>
+ </nav>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div id="layer"></div>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const fmt=(n,d=1)=>n==null||isNaN(n)?"–":n.toLocaleString("vi-VN",{minimumFractionDigits:d,maximumFractionDigits:d});
+const r1=n=>Math.round(n*10)/10;
+const parseVN=s=>{if(s==null)return NaN;s=String(s).trim();if(!s)return NaN;if(s.includes(",")){s=s.replace(/\./g,"").replace(",",".")}return Number(s)};
+const now=()=>new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ===== Dữ liệu minh họa ===== */
+const CFG={ver:"v1",verNext:null,
+ req:[ // Mức yêu cầu gạch đất sét theo mác (nguồn: Excel ASIA, chờ đối chiếu QCVN 16:2023 – V05 🟡)
+  {mac:5,tb:5,mn:3.5},{mac:7.5,tb:7.5,mn:5},{mac:10,tb:10,mn:7.5},{mac:12.5,tb:12.5,mn:10},{mac:15,tb:15,mn:12.5},{mac:20,tb:20,mn:15}],
+ draft:null};
+const getReq=m=>CFG.req.find(x=>x.mac===m);
+
+const SESSION={id:"PT26-00321",samples:[
+ {id:"M26-004512",name:"Gạch đặc đất sét nung 215×96×56 (mm)",mac:7.5,v:[[105,95,104,95,78.96],[106,94,106,94,83.21],[103,94,103,93,74.02],[103,95,103,95,89.88],[105,93,105,93,74.81]]},
+ {id:"M26-004513",name:"Gạch rỗng 6 lỗ 200×95×135 (mm)",mac:5,v:[[200,95,199,95,120.5],[201,95,200,95,131.2],[200,94,200,95,126.8],[199,95,199,95,72.4],[200,95,200,96,128.9]]},
+ {id:"M26-004514",name:"Gạch rỗng 2 lỗ 220×105×60 (mm)",mac:10,v:[[220,105,220,104,262],[221,105,220,105,255],[220,104,220,104,150],[219,105,220,105,372],[220,105,221,105,265]]},
+ {id:"M26-004515",name:"Gạch đặc đất sét nung 210×100×60 (mm)",mac:7.5,v:[[210,100,210,100,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]]}
+]};
+
+function computeSample(s){
+ const R=s.v.map(r=>{const[a1,b1,a2,b2,P]=r;if([a1,b1,a2,b2,P].some(x=>x==null||isNaN(x)))return null;const S=(a1*b1+a2*b2)/2;return{S,R:P*1000/S}});
+ const vals=R.filter(Boolean);const res={R,complete:vals.length===s.v.length,rej:[],retest:false,tb:null,mn:null,flags:[]};
+ s.v.forEach((r,i)=>{const P=r[4];if(P!=null&&!isNaN(P)&&(P<5||P>600))res.flags.push({lv:"block",code:"K01",t:`Viên ${i+1}: lực ${fmt(P,2)} kN ngoài dải hợp lý 5–600 kN`})});
+ if(!res.complete)return res;
+ const mean=vals.reduce((a,b)=>a+b.R,0)/vals.length;
+ const devs=R.map(x=>Math.abs(x.R-mean)/mean);
+ const out=devs.map((d,i)=>d>0.35?i:-1).filter(i=>i>=0);
+ if(out.length>=2){res.retest=true;res.rej=out;res.flags.push({lv:"block",code:"TCVN",t:`${out.length} viên lệch > 35 % so với TB → phải thử lại bằng mẫu dự phòng (TCVN 6355-2)`});return res}
+ res.rej=out;const keep=R.filter((x,i)=>!out.includes(i)).map(x=>x.R);
+ res.tb=keep.reduce((a,b)=>a+b,0)/keep.length;res.mn=Math.min(...keep);res.dev=devs;
+ if(out.length===1)res.flags.push({lv:"info",code:"TCVN",t:`Viên ${out[0]+1} lệch ${fmt(devs[out[0]]*100,0)} % > 35 % → loại, lấy TB 4 viên còn lại`});
+ const q=getReq(s.mac);if(q){res.req=q;res.okTb=r1(res.tb)>=q.tb;res.okMn=r1(res.mn)>=q.mn;res.pass=res.okTb&&res.okMn}
+ res.flags.push({lv:"warn",code:"K09",t:"Mức yêu cầu đang dùng cấu hình 🟡 (V05) – Trưởng phòng phải tick xác nhận khi soát xét"});
+ return res;
+}
+
+const REVIEW=[
+ {id:"M26-004470",cat:"Gạch đất sét",name:"Gạch đặc M75 – 3 chỉ tiêu",lane:"ok",tb:"8,2 MPa",who:"Vũ Văn Công"},
+ {id:"M26-004471",cat:"Gạch đất sét",name:"Gạch rỗng 6 lỗ M50 – 3 chỉ tiêu",lane:"ok",tb:"6,1 MPa",who:"Vũ Văn Công"},
+ {id:"M26-004476",cat:"Cốt liệu lớn",name:"Đá dăm 5-20 – 6 chỉ tiêu",lane:"ok",tb:"Nén dập 11,4 %",who:"Ngô Đức Thành"},
+ {id:"M26-004477",cat:"Cốt liệu lớn",name:"Đá dăm 5-10 – 6 chỉ tiêu",lane:"ok",tb:"Nén dập 12,6 %",who:"Ngô Đức Thành"},
+ {id:"M26-004481",cat:"Gạch đất sét",name:"Gạch đặc M100 – 3 chỉ tiêu",lane:"ok",tb:"11,3 MPa",who:"Nguyễn Văn Tuyên"},
+ {id:"M26-004483",cat:"Gạch đất sét",name:"Gạch rỗng 2 lỗ M75 – 3 chỉ tiêu",lane:"warn",tb:"Viên 3 bị loại (lệch 38 %)",who:"Vũ Văn Công"},
+ {id:"M26-004485",cat:"Cốt liệu lớn",name:"Đá dăm 10-40 – 6 chỉ tiêu",lane:"warn",tb:"Kết quả lệch lịch sử mỏ (K03)",who:"Ngô Đức Thành"},
+ {id:"M26-004488",cat:"Gạch đất sét",name:"Gạch đặc M75 – hút nước",lane:"warn",tb:"Ngâm 23 giờ 40 phút (K08)",who:"Nguyễn Văn Tuyên"},
+ {id:"M26-004490",cat:"Cốt liệu lớn",name:"Đá dăm 5-20 – bùn bụi sét",lane:"bad",tb:"Bùn bụi sét 1,25 % > 1,0 (cấp > B30)",who:"Ngô Đức Thành"},
+ {id:"M26-004492",cat:"Gạch đất sét",name:"Gạch đặc M100 – nén",lane:"bad",tb:"TB 9,4 MPa < 10",who:"Vũ Văn Công"}
+];
+const APPROVE=[
+ {id:"KQ26-004455",name:"Gạch đặc M75",cust:"CNMT",ok:true},{id:"KQ26-004456",name:"Gạch rỗng 6 lỗ M50",cust:"CNMT",ok:true},
+ {id:"KQ26-004458",name:"Đá dăm 5-20",cust:"VCQT",ok:true},{id:"KQ26-004459",name:"Đá dăm 5-10",cust:"VCQT",ok:true},
+ {id:"KQ26-004460",name:"Gạch đặc M100",cust:"Xây dựng Hòa Phát Đạt",ok:true},{id:"KQ26-004461",name:"Gạch rỗng 2 lỗ M75",cust:"CNMT",ok:true},
+ {id:"KQ26-004462",name:"Đá dăm 10-40",cust:"VCQT",ok:false,why:"Có 1 cờ cảnh báo"},{id:"KQ26-004463",name:"Gạch đặc M100",cust:"CNMT",ok:false,why:"Có chỉ tiêu không đạt"}
+];
+const VERIF=[
+ ["V01","Độ hút nước gạch: X = (m₁ − m₀)/m₀ × 100; TB 5 mẫu; 0,1 %","TCVN 6355-4:2009 mục 2, 6","y","Đối chiếu bản gốc, ký"],
+ ["V02","Nén gạch: S = TB hai mặt ép; loại 1 mẫu lệch > 35 %; 0,1 MPa","TCVN 6355-2:2009","y","Đối chiếu bản gốc"],
+ ["V03","Thời gian chờ lớp làm phẳng trước khi nén","—","r","Tra TCVN 6355-2"],
+ ["V04","Uốn gạch: công thức, khoảng gối, làm tròn","Excel cũ","r","Tra TCVN 6355-3"],
+ ["V05","Mức yêu cầu gạch đất sét theo mác; hút nước ≤ 16 %","Excel + QCVN 16:2023 (thứ cấp)","y","Đối chiếu VBHN 138/2026, TCVN 1450, 1451"],
+ ["V06","Gạch bê tông: 3 viên, mức theo mác","TCVN 6477:2016 (thứ cấp)","y","Đối chiếu bản gốc"],
+ ["V07","Hệ số hình dạng K – cách nội suy","Excel (mâu thuẫn)","r","TCVN 6477 Phụ lục A"],
+ ["V08","Gạch bê tông: độ thấm, độ rỗng, làm tròn","Excel cũ","r","TCVN 6477"],
+ ["V09","Cốt liệu: khối lượng mẫu Bảng 2, Bảng 3","TCVN 7572-1:2006 (toàn văn)","y","Ký xác nhận"],
+ ["V10","Cốt liệu: thành phần hạt, Mk, bùn bụi sét, thoi dẹt, LA, nén dập","Excel + thông lệ","y","TCVN 7572-2, -8, -11, -12, -13"],
+ ["V11","Cl⁻ = 0,0355 × (V₁N₁ − V₂N₂)/m × 100","Excel cũ","r","TCVN 7572-15"],
+ ["V12","Kiềm-silic: Sc, Rc, ranh giới vùng","Excel cũ","r","TCVN 7572-14"],
+ ["V13","Mác đá theo nén dập, bao cấp phối, mức sỏi","Excel cũ","r","TCVN 7570:2006"],
+ ["V14","Cát: bao cấp phối, lọt 140 µm, mức bùn/sét","Excel cũ (QCVN 16:2019)","r","TCVN 9205, 7570"],
+ ["V15","Keo: quy tắc ±20 %, thời gian mở","TCVN 7899-2 (thứ cấp)","y","Đối chiếu bản gốc"],
+ ["V16","Keo: mức C1/C2, dưỡng hộ, môi trường","Excel cũ","r","TCVN 7899-1, -2"],
+ ["V17","Ống HDPE: mức yêu cầu & phương pháp","Excel cũ","r","TCVN 8699:2011"],
+ ["V18","Làm tròn các chỉ tiêu ghi \"đối chiếu\"","Thông lệ","y","Theo từng tiêu chuẩn"],
+ ["V19","Số mẫu dự phòng, mẫu lưu","Thiết kế đề xuất","k","Giám đốc duyệt"],
+ ["V20","Hạn lưu mẫu 30 ngày","Thiết kế đề xuất","k","Giám đốc duyệt"],
+ ["V21","Giới hạn % sửa giá theo vai trò","—","k","Giám đốc quyết"]
+];
+const VT={g:["v-g","Đã xác minh"],y:["v-y","Nguồn thứ cấp"],r:["v-r","Chưa xác minh"],k:["v-k","Nội bộ ASIA"]};
+const vtag=k=>`<span class="vtag ${VT[k][0]}"><i></i>${VT[k][1]}</span>`;
+
+/* ===== Tiện ích giao diện ===== */
+function toast(msg,undo){const t=document.createElement("div");t.className="toast";t.innerHTML=`<span>${msg}</span>`;if(undo){const b=document.createElement("button");b.textContent="Hoàn tác";b.onclick=()=>{undo();t.remove()};t.append(b)}$("#toasts").append(t);setTimeout(()=>t.remove(),5000)}
+function modal(html,onOk){$("#layer").innerHTML=`<div class="scrim" id="scrim"><div class="dlg" role="dialog" aria-modal="true">${html}</div></div>`;const sc=$("#scrim");sc.onclick=e=>{if(e.target===sc)close()};$$("[data-close]",sc).forEach(b=>b.onclick=close);const ok=$("[data-ok]",sc);if(ok)ok.onclick=()=>{if(onOk&&onOk(sc)!==false)close()};const f=$("input,textarea,select",sc);if(f)f.focus();function close(){$("#layer").innerHTML=""}}
+function drawer(title,body){$("#layer").innerHTML=`<div class="scrim" id="scrim" style="padding:0"></div><aside class="drawer" role="dialog" aria-label="${esc(title)}"><div class="card-h"><h2>${title}</h2><button class="btn ghost sm r" data-close>Đóng</button></div><div class="body">${body}</div></aside>`;const c=()=>$("#layer").innerHTML="";$("#scrim").onclick=c;$$("[data-close]").forEach(b=>b.onclick=c)}
+
+/* ===== Màn hình: Hôm nay ===== */
+function vToday(){return `<div class="page">
+ <div class="crumb">Trang chủ</div>
+ <div class="phead"><div class="t"><h1>Chào anh Công, hôm nay là Thứ Tư 15/04/2026</h1><p>Việc được sắp theo mức ưu tiên. Mẫu ra khỏi ngâm, dưỡng hộ sẽ tự xuất hiện ở đây.</p></div>
+  <div class="acts"><button class="btn" data-go="phien-thu"><svg width="16" height="16"><use href="#i-print"/></svg>In phiếu ghi giấy</button><button class="btn pri" data-go="phien-thu"><svg width="16" height="16"><use href="#i-flask"/></svg>Mở phiên thử</button></div></div>
+ <div class="grid g-4" style="margin-bottom:16px">
+  <div class="card kpi"><div class="l">Đến ngày thử</div><div class="v">24</div><div class="d">3 chỉ tiêu · 2 nhóm vật liệu</div></div>
+  <div class="card kpi cure"><div class="l">Đang sấy / ngâm / dưỡng hộ</div><div class="v">18</div><div class="d">Sớm nhất xong lúc 14:30</div></div>
+  <div class="card kpi bad"><div class="l">Quá hạn trả</div><div class="v">2</div><div class="d">Cần xử lý trước 17:00</div></div>
+  <div class="card kpi"><div class="l">Cờ đang mở của tôi</div><div class="v" style="color:var(--warn)">3</div><div class="d">1 chặn · 2 cảnh báo</div></div>
+ </div>
+ <div class="grid g-main">
+  <div class="grid" style="align-content:start">
+   <section class="card"><div class="card-h"><span class="badge bad">Cần thử lại</span><h2>Thử lại</h2><span class="r muted sm">1 mẫu</span></div>
+    <div class="task"><div class="ic r"><svg width="18" height="18"><use href="#i-warn"/></svg></div><div class="tx"><b>M26-004498 · Cường độ nén gạch</b><span>2 viên lệch > 35 % so với trung bình → dùng viên dự phòng 16–17 và mẫu bổ sung</span></div><button class="btn sm" data-go="phien-thu">Mở</button></div></section>
+   <section class="card"><div class="card-h"><h2>Đến ngày thử</h2><span class="r muted sm">nhóm theo chỉ tiêu</span></div>
+    <div class="task"><div class="ic b"><svg width="18" height="18"><use href="#i-brick"/></svg></div><div class="tx"><b>Gạch đất sét – Cường độ nén</b><span>12 mẫu · TCVN 6355-2:2009 · máy nén MN01</span></div><button class="btn sm" data-go="phien-thu">In phiếu giấy</button><button class="btn sm pri" data-go="phien-thu">Mở phiên thử</button></div>
+    <div class="task"><div class="ic b"><svg width="18" height="18"><use href="#i-drop"/></svg></div><div class="tx"><b>Gạch đất sét – Độ hút nước</b><span>8 mẫu · đã ngâm đủ 24 giờ lúc 08:10</span></div><button class="btn sm" data-go="phien-thu">Mở phiên thử</button></div>
+    <div class="task"><div class="ic b"><svg width="18" height="18"><use href="#i-stone"/></svg></div><div class="tx"><b>Đá dăm – Độ nén dập trong xi lanh</b><span>4 mẫu · cỡ 5-10, 5-20</span></div><button class="btn sm" data-go="phien-thu">Mở phiên thử</button></div></section>
+   <section class="card"><div class="card-h"><h2>Đang sấy, ngâm, dưỡng hộ</h2><span class="r muted sm">tự chuyển sang "Đến ngày thử"</span></div>
+    <div class="card-b grid g-3">
+     <div class="cure-card"><span class="badge cure">Đang ngâm nước</span><b>6 mẫu gạch – hút nước</b><div class="bar"><i style="width:74%"></i></div><span class="sm muted">Còn 6 giờ 20 phút · xong 16/04 10:00</span></div>
+     <div class="cure-card"><span class="badge cure">Đang sấy 105–110 °C</span><b>5 mẫu gạch – hút nước</b><div class="bar"><i style="width:40%"></i></div><span class="sm muted">Cân lần 2 lúc 14:30 (cách ≥ 3 giờ)</span></div>
+     <div class="cure-card"><span class="badge cure">Chờ lớp làm phẳng</span><b>7 mẫu gạch – nén</b><div class="bar"><i style="width:88%"></i></div><span class="sm muted">Còn 1 giờ 10 phút</span></div>
+    </div></section>
+  </div>
+  <div class="grid" style="align-content:start">
+   <section class="card"><div class="card-h"><svg width="18" height="18"><use href="#i-thermo"/></svg><h2>Môi trường hôm nay</h2></div>
+    <div class="task"><div class="tx"><b>Phòng thí nghiệm 1</b><span>27,4 °C · 66 % · ghi lúc 08:05</span></div><span class="badge ok">✓ Đã ghi</span></div>
+    <div class="task"><div class="tx"><b>Tủ sấy TS02</b><span>Yêu cầu 105–110 °C</span></div><button class="btn sm pri" id="envBtn">Ghi ngay</button></div>
+    <div class="task"><div class="tx"><b>Bể ngâm BN01</b><span>Yêu cầu 27 ± 2 °C</span></div><span class="badge ok">✓ 26,8 °C</span></div></section>
+   <section class="card"><div class="card-h"><h2>Thiết bị sắp hết hạn hiệu chuẩn</h2></div>
+    <div class="task"><div class="tx"><b>Cân kỹ thuật CK04</b><span>Hết hạn 02/05/2026 · còn 17 ngày</span></div><span class="badge warn">Sắp hạn</span></div></section>
+   <section class="card"><div class="card-h"><h2>Cờ đang mở</h2></div>
+    <div class="task"><div class="tx"><b>M26-004515 · nén gạch</b><span>Viên 1: lực 7.896 kN ngoài dải hợp lý</span></div><span class="flag f-block">⛔ Chặn</span></div>
+    <div class="task"><div class="tx"><b>M26-004488 · hút nước</b><span>Ngâm 23 giờ 40 phút (< 24 giờ)</span></div><span class="flag f-warn">⚠ Cảnh báo</span></div></section>
+  </div>
+ </div></div>`}
+
+/* ===== Màn hình: Tiếp nhận ===== */
+const INTAKE={rows:[
+ {name:"Gạch đất sét nung, 6 lỗ: 200x75x115 (mm), M50",lo:6,kt:"200×75×115",mac:5,nhan:20,tem:"13962GC"},
+ {name:"Gạch đất sét nung, 6 lỗ: 200x90x130 (mm), M50",lo:6,kt:"200×90×130",mac:5,nhan:15,tem:"13964GC"},
+ {name:"Gạch đặc nhỏ 215x96x56 (mm), M75",lo:0,kt:"215×96×56",mac:5,nhan:20,tem:"15037GC"},
+ {name:"Gạch đặc nhỏ 198x90x50 (mm), M75",lo:0,kt:"198×90×50",mac:7.5,nhan:12,tem:"15038GC"}],
+ price:[{t:"Cường độ chịu nén",code:"DA.13001",list:120000,ap:120000},{t:"Cường độ chịu uốn",code:"DA.13002",list:120000,ap:120000},{t:"Độ hút nước",code:"DA.13003",list:100000,ap:100000}]};
+const NEED=20,MIN=15;
+function macFromName(n){const m=n.match(/M\s?(\d{2,3})/i);return m?Number(m[1])/10:null}
+function vIntake(){const rows=INTAKE.rows.map((r,i)=>{const mn=macFromName(r.name);const conflict=mn!=null&&mn!==r.mac;const cls=r.nhan>=NEED?"":r.nhan>=MIN?"short":"none";const pct=Math.min(100,r.nhan/NEED*100);
+  let fl="";if(conflict)fl+=`<span class="flag f-block" data-flag="k04" data-i="${i}">⛔ Tên ghi M${mn*10}, mác chọn M${r.mac*10}</span> `;if(r.nhan<MIN)fl+=`<span class="flag f-block">⛔ Không đủ để thử</span>`;else if(r.nhan<NEED)fl+=`<span class="flag f-warn">⚠ Thiếu dự phòng & lưu</span>`;
+  return `<tr><td class="lbl muted num">${i+1}</td><td style="min-width:300px"><input class="cellin" data-k="name" data-i="${i}" value="${esc(r.name)}" aria-label="Tên mẫu dòng ${i+1}"></td><td class="num">${r.lo}</td><td class="mono">${r.kt}</td>
+  <td><select class="cellin" data-k="mac" data-i="${i}" aria-label="Mác dòng ${i+1}">${[3.5,5,7.5,10,12.5,15,20].map(m=>`<option value="${m}" ${m===r.mac?"selected":""}>M${m*10}</option>`).join("")}</select></td>
+  <td><div class="need ${cls}"><span class="num" style="min-width:52px">${r.nhan} / ${NEED}</span><div class="bar"><i style="width:${pct}%"></i></div></div></td><td class="mono">${r.tem}</td><td>${fl||'<span class="badge ok">✓ Hợp lệ</span>'}</td></tr>`}).join("");
+ const nS=INTAKE.rows.length;const tot=INTAKE.price.reduce((a,p)=>a+p.ap*nS,0);const blocked=INTAKE.rows.some(r=>{const mn=macFromName(r.name);return(mn!=null&&mn!==r.mac)||r.nhan<MIN});
+ const pr=INTAKE.price.map((p,i)=>{const dv=(p.ap-p.list)/p.list*100;const over=Math.abs(dv)>10;return `<tr><td>${p.t}</td><td class="mono muted">${p.code}</td><td class="num">${nS}</td><td class="num">${p.list.toLocaleString("vi-VN")}</td><td class="num"><input class="cellin pricein num" data-p="${i}" value="${p.ap.toLocaleString("vi-VN")}" aria-label="Giá áp dụng ${p.t}"></td><td class="num">${(p.ap*nS).toLocaleString("vi-VN")}</td><td>${dv===0?'<span class="muted sm">Giá danh mục</span>':over?`<span class="flag f-block">⛔ ${dv>0?"+":""}${fmt(dv,0)} % vượt giới hạn ±10 %</span>`:`<span class="badge info">${dv>0?"+":""}${fmt(dv,0)} %</span>`}</td><td><label class="sm"><input type="checkbox"> Thuê ngoài</label></td></tr>`}).join("");
+ return `<div class="page">
+ <div class="crumb">Tiếp nhận › Phiếu yêu cầu mới</div>
+ <div class="phead"><div class="t"><h1>Phiếu yêu cầu <span class="mono" style="font-size:18px">18901.26/VLXD.ASIA-CNMT</span></h1><p>Số phiếu tự sinh. Dán danh sách mẫu từ email hoặc Excel vào bảng mẫu, mỗi dòng một mẫu.</p></div>
+  <div class="acts"><span class="muted sm">Nháp đã lưu ${now()} ✓</span><button class="btn">Lưu nháp</button></div></div>
+ <div class="steps"><span class="step done"><i>✓</i>Khách hàng</span><span class="step on"><i>2</i>Mẫu</span><span class="step"><i>3</i>Chỉ tiêu &amp; giá</span><span class="step"><i>4</i>Nhận mẫu &amp; in tem</span></div>
+ <section class="card" style="margin-bottom:16px"><div class="card-b cust">
+  <div class="field" style="min-width:260px;flex:1"><label for="cust">Khách hàng</label><select id="cust" class="inp"><option>CNMT – Cty CP Chứng nhận Chất lượng Miền Trung</option><option>VCQT – Viện Chứng nhận Quốc tế</option><option>Cty TNHH Xây dựng Hòa Phát Đạt</option></select></div>
+  <dl style="flex:2;min-width:280px"><dt>Mục đích</dt><dd>Chứng nhận hợp quy QCVN 16:2023/BXD</dd><dt>Kết luận trên phiếu</dt><dd>Không in (theo cài đặt khách)</dd><dt>Ghi chú in</dt><dd>"Được đối chiếu ráp mã sau khi có kết quả thử nghiệm"</dd><dt>Email nhận KQ</dt><dd class="mono">ketqua@cnmt.example</dd></dl>
+  <div style="display:grid;gap:10px;min-width:220px"><div class="field"><label for="ref">Số tham chiếu của khách</label><input id="ref" class="inp mono" value="16868.26/VLXD"></div><div class="field"><label for="bb">Biên bản giao mẫu</label><input id="bb" class="inp mono" value="39224.GC/BBGM-GS1"></div></div>
+ </div></section>
+ <section class="card" style="margin-bottom:16px"><div class="card-h"><h2>Mẫu</h2><span class="badge">Gạch đất sét nung</span><span class="badge brand">Gói: Chứng nhận hợp quy</span><div class="r acts"><button class="btn sm" id="pasteDemo">Dán từ Excel</button><button class="btn sm" id="addRow">+ Thêm dòng</button></div></div>
+  <div class="tbl-wrap"><table class="ig"><thead><tr><th>#</th><th>Tên mẫu (nguyên văn khách khai)</th><th class="num">Số lỗ</th><th>D×R×C (mm)</th><th>Mác</th><th>Viên nhận / cần</th><th>Số tem</th><th>Kiểm tra</th></tr></thead><tbody id="intakeRows">${rows}</tbody></table></div>
+  <div class="card-b sm muted">Cần 20 viên/mẫu: 5 nén · 5 uốn · 5 hút nước · 2 dự phòng thử lại · 3 lưu (TCVN 6355; số dự phòng & lưu là quyết định nội bộ – chờ Giám đốc duyệt V19).</div></section>
+ <section class="card"><div class="card-h"><h2>Chỉ tiêu &amp; giá</h2><span class="r muted sm">Sửa được giá áp dụng · giới hạn ±10 % với vai trò Tiếp nhận</span></div>
+  <div class="tbl-wrap"><table><thead><tr><th>Chỉ tiêu</th><th>Mã</th><th class="num">SL</th><th class="num">Giá danh mục</th><th class="num">Giá áp dụng</th><th class="num">Thành tiền</th><th>Điều chỉnh</th><th></th></tr></thead><tbody id="priceRows">${pr}</tbody></table></div></section>
+ <div class="sticky-foot"><div class="st"><span class="muted sm">Số mẫu</span><b>${nS}</b></div><div class="st"><span class="muted sm">Tổng tạm tính</span><b>${tot.toLocaleString("vi-VN")} đ</b></div><div class="st"><span class="muted sm">Hạn trả dự kiến</span><b>22/04/2026</b><span class="sm muted">gồm 24 giờ sấy + 24 giờ ngâm</span></div><div class="sp"></div>
+  <button class="btn pri" id="confirmIntake" ${blocked?"disabled":""} title="${blocked?"Còn cờ Chặn – xử lý trước khi xác nhận":""}">Xác nhận tiếp nhận ${nS} mẫu</button></div>
+ </div>`}
+function bindIntake(){
+ $$("#intakeRows [data-k]").forEach(el=>el.addEventListener("change",()=>{const r=INTAKE.rows[el.dataset.i];if(el.dataset.k==="mac")r.mac=Number(el.value);else r.name=el.value;render()}));
+ $$("#priceRows [data-p]").forEach(el=>el.addEventListener("change",()=>{const v=parseVN(el.value);if(!isNaN(v))INTAKE.price[el.dataset.p].ap=v;render()}));
+ $("#addRow").onclick=()=>{INTAKE.rows.push({name:"Gạch đặc 220x105x60 (mm), M100",lo:0,kt:"220×105×60",mac:10,nhan:20,tem:"15040GC"});render();toast("Đã thêm 1 dòng mẫu",()=>{INTAKE.rows.pop();render()})};
+ $("#pasteDemo").onclick=()=>modal(`<div class="dlg-b"><h2>Dán từ Excel</h2><p class="muted">Sao chép các cột Tên mẫu · Mác · Số viên · Số tem trong Excel rồi dán vào ô dưới. Bản mẫu điền sẵn 2 dòng ví dụ.</p><textarea id="pasteBox" class="inp" style="height:120px;padding:8px;font-family:var(--f-mono);font-size:12px">Gạch rỗng 2 lỗ 220x105x60 (mm), M75\t7.5\t20\t15041GC\nGạch đặc 220x105x60 (mm), M100\t10\t18\t15042GC</textarea><p class="sm muted" id="pastePrev">Sẽ thêm 2 dòng mẫu.</p></div><div class="dlg-f"><button class="btn" data-close>Hủy</button><button class="btn pri" data-ok>Thêm 2 dòng</button></div>`,sc=>{$("#pasteBox",sc).value.trim().split(/\n/).forEach(l=>{const[c0,c1,c2,c3]=l.split(/\t/);INTAKE.rows.push({name:c0,lo:/2 lỗ/.test(c0)?2:0,kt:(c0.match(/\d+x\d+x\d+/)||["—"])[0].replace(/x/g,"×"),mac:parseVN(c1),nhan:parseInt(c2),tem:c3})});render();toast("Đã thêm 2 dòng từ dữ liệu dán")});
+ $("#confirmIntake").onclick=()=>modal(`<div class="dlg-b"><h2>Đã tiếp nhận ${INTAKE.rows.length} mẫu</h2><p>Phiếu <span class="mono">18901.26/VLXD.ASIA-CNMT</span> đã sang trạng thái "Đã tiếp nhận". Hệ thống đã phân viên cho từng chỉ tiêu và lên lịch sấy, ngâm.</p></div><div class="dlg-f"><button class="btn" data-close>Đóng</button><button class="btn" data-close>Gửi xác nhận cho khách</button><button class="btn pri" data-ok>In ${INTAKE.rows.length} tem QR</button></div>`,()=>toast(`Đã gửi ${INTAKE.rows.length} tem tới máy in nhãn ZD421`));
+ $$("[data-flag='k04']").forEach(f=>f.onclick=()=>drawer("Cờ K04 · Tên mẫu mâu thuẫn thuộc tính",`<span class="flag f-block">⛔ Chặn tại tiếp nhận</span><p>Tên mẫu khách khai ghi <b>M75</b> nhưng thuộc tính Mác đang chọn <b>M50</b>. Mác quyết định mức yêu cầu dùng để đánh giá, nên phải thống nhất trước khi nhận.</p><div class="banner info"><div>Tên mẫu luôn in <b>nguyên văn</b> theo khách (điều khoản 3 của phiếu). Phần mềm chỉ dùng thuộc tính để tính toán.</div></div><h3>Cách xử lý</h3><ol style="margin:0;padding-left:18px"><li>Đổi Mác thành M75 nếu khách khai đúng, hoặc</li><li>Liên hệ khách xác nhận lại và ghi lý do bên dưới.</li></ol><div class="field"><label for="why">Lý do (bắt buộc nếu giữ nguyên)</label><textarea id="why" class="inp" style="height:80px;padding:8px"></textarea></div><div class="acts"><button class="btn pri" id="fixMac">Đổi mác thành M75</button><button class="btn" data-close>Để sau</button></div>`,$("#fixMac")&&0)||setTimeout(()=>{const b=$("#fixMac");if(b)b.onclick=()=>{INTAKE.rows[f.dataset.i].mac=7.5;$("#layer").innerHTML="";render();toast("Đã đổi mác dòng "+(+f.dataset.i+1)+" thành M75")}},0));
+}
+
+/* ===== Màn hình: Phiên thử ===== */
+let saved=null;
+function vSession(){const body=SESSION.samples.map((s,si)=>{const c=computeSample(s);const q=getReq(s.mac);
+ const rows=s.v.map((r,vi)=>{const cr=c.R[vi];const rej=c.rej.includes(vi);
+  const inp=(k,val)=>`<td><input data-s="${si}" data-v="${vi}" data-k="${k}" value="${val==null?"":fmt(val,k===4?2:0)}" inputmode="decimal" aria-label="${s.id} viên ${vi+1} ${["a1","b1","a2","b2","lực"][k]}" ${k===4&&r[4]!=null&&(r[4]<5||r[4]>600)?'class="err"':""}></td>`;
+  const sumCell=vi===0?`<td rowspan="5" class="lbl" style="vertical-align:middle;border-left:1px solid var(--line);min-width:160px">${resultCell(c,q)}</td>`:"";
+  return `<tr class="${vi===0?"grp":""}">${vi===0?`<td rowspan="5" class="lbl" style="vertical-align:top;padding-top:10px;min-width:190px;white-space:normal"><b class="mono">${s.id}</b><div class="sm muted">${esc(s.name)}</div><span class="badge brand" style="margin-top:6px">Mác ${fmt(s.mac,s.mac%1?1:0)}</span></td>`:""}
+   <td class="lbl num muted">${vi+1}</td>${inp(0,r[0])}${inp(1,r[1])}${inp(2,r[2])}${inp(3,r[3])}${inp(4,r[4])}
+   <td class="calc" title="${cr?`S = (${r[0]}×${r[1]} + ${r[2]}×${r[3]}) / 2 = ${fmt(cr.S,1)} mm²`:"Chưa đủ số liệu"}">${cr?fmt(cr.S,0):"–"}</td>
+   <td class="calc ${rej?"rej":""}" title="${cr?`R = P × 1000 / S = ${fmt(r[4],2)} × 1000 / ${fmt(cr.S,1)}`:""}">${cr?fmt(cr.R,2):"–"}${rej?' <span class="sm">loại</span>':""}</td>${sumCell}</tr>`}).join("");
+ return rows}).join("");
+ const done=SESSION.samples.filter(s=>computeSample(s).complete).length;const blocks=SESSION.samples.reduce((a,s)=>a+computeSample(s).flags.filter(f=>f.lv==="block").length,0);
+ return `<div class="page">
+ <div class="crumb">Phiên thử › ${SESSION.id}</div>
+ <div class="phead"><div class="t"><h1>Cường độ chịu nén – Gạch đất sét nung</h1><p>TCVN 6355-2:2009 ${vtag("y")} · Biểu mẫu tính v2 · R = P × 1000 / S, S = trung bình hai mặt ép · loại 1 viên lệch > 35 %, 2 viên → thử lại · làm tròn 0,1 MPa</p></div>
+  <div class="acts"><span class="muted sm" id="saveInd">${saved?`Đã lưu ${saved} ✓`:"Tự lưu khi nhập"}</span><button class="btn"><svg width="16" height="16"><use href="#i-print"/></svg>In phiếu ghi giấy</button><button class="btn" id="scan"><svg width="16" height="16"><use href="#i-qr"/></svg>Quét thêm mẫu</button></div></div>
+ <section class="card" style="margin-bottom:16px"><div class="card-b" style="display:flex;gap:18px;flex-wrap:wrap;align-items:center">
+  <div class="field"><label>Cách nhập</label><div class="acts"><button class="chip on" id="m1">Trực tiếp</button><button class="chip" id="m2">Từ phiếu giấy</button></div></div>
+  <div class="field"><label>Thiết bị</label><div class="acts"><span class="badge ok">✓ Máy nén MN01 · HC đến 12/2026</span><span class="badge ok">✓ Thước cặp TK03</span></div></div>
+  <div class="field"><label>Môi trường</label><span class="badge ok">✓ Phòng TN 1 · 27,4 °C · 66 %</span></div>
+  <div class="field"><label>Ngày thử</label><span class="mono">15/04/2026</span></div>
+  <div class="field"><label>Mức yêu cầu</label><span>QCVN 16:2023 (TT 41/2026) · cấu hình ${CFG.ver} ${vtag("y")}</span></div>
+ </div></section>
+ <div class="banner info"><div><b>Thử ngay trong bản mẫu:</b> sửa ô lực (kN) của bất kỳ viên nào – trung bình, viên bị loại, kết luận đạt/không đạt tính lại tức thì. Gõ 7896 vào ô lực viên 1 của mẫu cuối để thấy cờ chặn. Có thể dán một khối số từ Excel.</div></div>
+ <section class="card"><div class="tbl-wrap"><table class="ig" id="grid"><thead><tr><th>Mẫu</th><th class="num">Viên</th><th class="num">a₁ <span class="unit">mm</span></th><th class="num">b₁ <span class="unit">mm</span></th><th class="num">a₂ <span class="unit">mm</span></th><th class="num">b₂ <span class="unit">mm</span></th><th class="num">Lực P <span class="unit">kN</span></th><th class="num">S <span class="unit">mm²</span></th><th class="num">R <span class="unit">MPa</span></th><th>Kết quả &amp; so mức yêu cầu</th></tr></thead><tbody>${body}</tbody></table></div></section>
+ <div class="sticky-foot"><div class="st"><span class="muted sm">Tiến độ mẻ</span><b>${done}/${SESSION.samples.length} mẫu</b></div><div class="st"><span class="muted sm">Cờ chặn</span><b style="color:${blocks?"var(--bad)":"var(--ok)"}">${blocks}</b></div><div class="sp"></div><button class="btn" id="flags">Xem tất cả cờ</button><button class="btn pri" id="finish" ${blocks?"disabled":""} title="${blocks?"Còn cờ Chặn":""}">Xong mẻ · chuyển soát xét</button></div>
+ </div>`}
+function resultCell(c,q){
+ if(!c.complete){const b=c.flags.find(f=>f.lv==="block");return `${b?`<span class="flag f-block" title="${esc(b.t)}">⛔ Ngoài dải</span><div class="sm muted" style="margin-top:4px;white-space:normal">${esc(b.t)}</div>`:'<span class="badge">Đang nhập</span>'}`}
+ if(c.retest)return `<span class="flag f-block">⛔ Phải thử lại</span><div class="sm muted" style="margin-top:4px;white-space:normal">${c.rej.length} viên lệch > 35 %</div>`;
+ const passB=c.pass?'<span class="badge ok">✓ Đạt (nội bộ)</span>':'<span class="badge bad">✕ Không đạt</span>';
+ return `<div style="display:grid;gap:4px"><span class="num" style="text-align:left;font-family:var(--f-head);font-size:18px;font-weight:600">${fmt(r1(c.tb),1)} <span class="unit">MPa</span></span>
+ <span class="sm ${c.okTb?"":"bad"}" style="color:${c.okTb?"var(--ok)":"var(--bad)"}">${c.okTb?"✓":"✕"} TB ≥ ${fmt(q.tb,1)}</span><span class="sm" style="color:${c.okMn?"var(--ok)":"var(--bad)"}">${c.okMn?"✓":"✕"} Min ${fmt(r1(c.mn),1)} ≥ ${fmt(q.mn,1)}</span>${passB}${c.rej.length?`<span class="flag f-info">ⓘ Viên ${c.rej[0]+1} bị loại</span>`:""}</div>`}
+function bindSession(){
+ const inputs=$$("#grid input");
+ inputs.forEach((el,idx)=>{
+  el.addEventListener("change",()=>{const s=SESSION.samples[el.dataset.s];const v=parseVN(el.value);s.v[el.dataset.v][el.dataset.k]=isNaN(v)?null:v;saved=now();const id=`${el.dataset.s}-${el.dataset.v}-${el.dataset.k}`;render();const n=$(`#grid input[data-s="${el.dataset.s}"][data-v="${el.dataset.v}"][data-k="${el.dataset.k}"]`);const row=n&&n.closest("tr");if(row)$$(".calc",row).forEach(c=>c.classList.add("flash"))});
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const nx=$(`#grid input[data-s="${el.dataset.s}"][data-v="${+el.dataset.v+(e.shiftKey?-1:1)}"][data-k="${el.dataset.k}"]`);el.dispatchEvent(new Event("change"));setTimeout(()=>{const t=$(`#grid input[data-s="${el.dataset.s}"][data-v="${+el.dataset.v+(e.shiftKey?-1:1)}"][data-k="${el.dataset.k}"]`);if(t){t.focus();t.select()}},0)}});
+  el.addEventListener("paste",e=>{const txt=(e.clipboardData||{}).getData?e.clipboardData.getData("text"):"";if(!/[\t\n]/.test(txt))return;e.preventDefault();const lines=txt.trim().split(/\r?\n/).map(l=>l.split("\t"));const s=SESSION.samples[el.dataset.s];let n=0;lines.forEach((cols,ri)=>{const vi=+el.dataset.v+ri;if(!s.v[vi])return;cols.forEach((c,ci)=>{const k=+el.dataset.k+ci;if(k>4)return;const v=parseVN(c);if(!isNaN(v)){s.v[vi][k]=v;n++}})});saved=now();render();toast(`Đã dán ${n} ô từ bộ nhớ tạm`)});
+ });
+ $("#flags").onclick=()=>{const all=SESSION.samples.flatMap(s=>computeSample(s).flags.map(f=>({...f,id:s.id})));drawer("Cờ trong phiên thử",all.map(f=>`<div class="card" style="padding:12px;display:grid;gap:6px"><div class="acts"><span class="flag ${f.lv==="block"?"f-block":f.lv==="warn"?"f-warn":"f-info"}">${f.lv==="block"?"⛔ Chặn":f.lv==="warn"?"⚠ Cảnh báo":"ⓘ Thông tin"}</span><b class="mono">${f.id}</b><span class="muted sm">${f.code}</span></div><span>${esc(f.t)}</span></div>`).join("")||"<p>Không có cờ.</p>")};
+ $("#finish").onclick=()=>{toast("Đã chuyển 3 mẫu sang Chờ soát xét · 1 mẫu cần thử lại");location.hash="#soat-xet"};
+ $("#scan").onclick=()=>modal(`<div class="dlg-b"><h2>Quét tem mẫu</h2><div style="aspect-ratio:4/3;max-width:100%;border-radius:10px;background:var(--surface-2);display:grid;place-items:center;border:2px dashed var(--line-2)"><div style="text-align:center" class="muted"><svg width="48" height="48"><use href="#i-qr"/></svg><div>Khung camera của máy tính bảng</div><div class="sm">Quét liên tục để thêm nhiều mẫu vào mẻ</div></div></div></div><div class="dlg-f"><button class="btn" data-close>Đóng</button></div>`);
+ $("#m2").onclick=()=>{$("#m2").classList.add("on");$("#m1").classList.remove("on");toast("Chế độ nhập từ phiếu giấy: nhớ đính ảnh phiếu (cờ K13)")};
+ $("#m1").onclick=()=>{$("#m1").classList.add("on");$("#m2").classList.remove("on")};
+}
+
+/* ===== Màn hình: Soát xét ===== */
+let rvOpen=null;
+function vReview(){
+ if(rvOpen)return vReviewOne(rvOpen);
+ const lane=(k,title,badge,desc,btn)=>{const it=REVIEW.filter(r=>r.lane===k);return `<section class="card lane"><div class="card-h">${badge}<h2>${title}</h2><span class="muted sm">${desc}</span><div class="r acts">${btn||""}</div></div><div class="lane-list">${it.map(r=>`<div class="rv" data-open="${r.id}" tabindex="0"><b class="mono">${r.id}</b><div><div>${esc(r.name)}</div><span class="sm muted hide-s">${r.cat} · ${r.who}</span></div><span class="hide-s sm">${esc(r.tb)}</span><span class="btn sm ghost">Xem</span></div>`).join("")||'<div class="card-b muted">Không còn mẫu trong làn này.</div>'}</div></section>`};
+ const nOk=REVIEW.filter(r=>r.lane==="ok").length;
+ return `<div class="page"><div class="crumb">Soát xét</div>
+ <div class="phead"><div class="t"><h1>Soát xét theo ngoại lệ</h1><p>Mẫu toàn đạt, không cờ được soát nhanh hàng loạt. Mẫu có cảnh báo hoặc không đạt phải mở xem từng mẫu, xử lý từng cờ.</p></div><div class="acts"><span class="muted sm">Phím tắt: J/K mẫu kế · A chấp nhận · R trả lại</span></div></div>
+ ${lane("ok","Toàn đạt, không cờ",'<span class="badge ok">✓</span>',`${nOk} mẫu`,nOk?`<button class="btn sm pri" id="acceptAll">Chấp nhận ${nOk} mẫu</button>`:"")}
+ ${lane("warn","Có cảnh báo",'<span class="badge warn">⚠</span>',"viên bị loại, sai lệch phương pháp, lệch lịch sử")}
+ ${lane("bad","Có chỉ tiêu không đạt",'<span class="badge bad">✕</span>',"kiểm tra kỹ trước khi chấp nhận")}
+ </div>`}
+function vReviewOne(id){const r=REVIEW.find(x=>x.id===id);const s=SESSION.samples[0];const c=computeSample(s);
+ return `<div class="page"><div class="crumb"><a href="#soat-xet" id="back" style="color:var(--brand)">Soát xét</a> › ${id}</div>
+ <div class="phead"><div class="t"><h1>${esc(r.name)}</h1><p><span class="mono">${id}</span> · ${r.cat} · thử nghiệm viên ${r.who}</p></div><div class="acts"><button class="btn" id="reject">Trả lại</button><button class="btn pri" id="accept">Chấp nhận</button></div></div>
+ <div class="split"><div class="grid" style="align-content:start">
+  <section class="card"><div class="card-h"><h2>Kết quả</h2><span class="r badge ${r.lane==="bad"?"bad":r.lane==="warn"?"warn":"ok"}">${r.lane==="bad"?"Có chỉ tiêu không đạt":r.lane==="warn"?"Có cảnh báo":"Toàn đạt"}</span></div>
+   <div class="tbl-wrap"><table><thead><tr><th>Chỉ tiêu</th><th class="num">Kết quả</th><th>Mức yêu cầu</th><th></th></tr></thead><tbody>
+   <tr><td>Cường độ chịu nén</td><td class="num">${fmt(r1(c.tb),1)} MPa</td><td>TB ≥ 7,5 · min ≥ 5,0</td><td><span class="badge ok">✓</span></td></tr>
+   <tr><td>Cường độ chịu uốn</td><td class="num">2,2 MPa</td><td>TB ≥ 1,8 · min ≥ 0,9</td><td><span class="badge ok">✓</span></td></tr>
+   <tr><td>Độ hút nước</td><td class="num">10,4 %</td><td>≤ 16 %</td><td><span class="badge ok">✓</span></td></tr></tbody></table></div></section>
+  <section class="card"><div class="card-h"><h2>Cờ cần xử lý</h2></div><div class="card-b grid" style="gap:10px">
+   ${r.lane==="warn"?`<label class="acts"><input type="checkbox" class="must"> <span class="flag f-warn">⚠ ${esc(r.tb)}</span> Đã xem xét, chấp nhận</label>`:""}
+   <label class="acts"><input type="checkbox" class="must"> <span class="flag f-warn">⚠ K09</span> Mức yêu cầu dùng cấu hình ${vtag("y")} – tôi đã kiểm tra tay kết quả</label>
+   <p class="sm muted" style="margin:0">Phải tick hết mới chấp nhận được. Mọi lựa chọn được ghi nhật ký.</p></div></section>
+  <section class="card"><div class="card-h"><h2>Nguồn gốc kết quả</h2></div><div class="card-b sm" style="display:grid;gap:6px"><div>Phiên thử <span class="mono">PT26-00318</span> · nhập trực tiếp · 15/04/2026 09:42</div><div>Biểu mẫu tính v2 · TCVN 6355-2:2009 ${vtag("y")}</div><div>Máy nén MN01 (HC đến 12/2026) · Phòng TN 1: 27,4 °C · 66 %</div><div>Bộ mức yêu cầu QCVN 16:2023 (TT 41/2026) · ${CFG.ver} ${vtag("y")}</div></div></section>
+ </div>
+ <div>${pdfPreview(r)}</div></div></div>`}
+function pdfPreview(r){return `<div class="pdf" aria-label="Xem trước phiếu kết quả"><div class="wm">BẢN XEM TRƯỚC<br>CHƯA PHÁT HÀNH</div>
+ <div class="hd"><div>CÔNG TY CP XÂY DỰNG VÀ<br>KIỂM ĐỊNH CLCT (ASIA)</div><div>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM<br><u>Độc lập - Tự do - Hạnh phúc</u></div></div>
+ <h4>KẾT QUẢ THỬ NGHIỆM</h4><div style="text-align:center;margin-bottom:8px">Số phiếu yêu cầu: 18901.26/VLXD.ASIA-CNMT</div>
+ <table class="info"><tbody><tr><td style="width:120px">Khách hàng:</td><td>Công ty CP Chứng nhận Chất lượng Miền Trung</td></tr><tr><td>Tên mẫu:</td><td>Gạch đặc nhỏ 215x96x56 (mm), M75</td></tr><tr><td>Số tem:</td><td>Tem niêm phong (Seri: 15037GC)</td></tr><tr><td>Ngày nhận mẫu:</td><td>13/04/2026 · Ngày thử: 14–15/04/2026</td></tr></tbody></table>
+ <table style="margin-top:8px"><thead><tr><th>STT</th><th>Chỉ tiêu thử nghiệm</th><th>Đơn vị</th><th>Kết quả</th><th>Mức yêu cầu<br>QCVN 16:2023/BXD</th></tr></thead><tbody>
+ <tr><td>1</td><td>Cường độ chịu nén (TCVN 6355-2:2009)</td><td>MPa</td><td>8,2</td><td>TB ≥ 7,5; min ≥ 5,0</td></tr>
+ <tr><td>2</td><td>Cường độ chịu uốn (TCVN 6355-3:2009)</td><td>MPa</td><td>2,2</td><td>TB ≥ 1,8; min ≥ 0,9</td></tr>
+ <tr><td>3</td><td>Độ hút nước (TCVN 6355-4:2009)</td><td>%</td><td>10,4</td><td>≤ 16</td></tr></tbody></table>
+ <div style="margin-top:6px;font-style:italic">(Được đối chiếu ráp mã sau khi có kết quả thử nghiệm)</div>
+ <div class="sig"><span>THỬ NGHIỆM VIÊN</span><span>TRƯỞNG PHÒNG</span><span>GIÁM ĐỐC</span><div></div><div></div><div></div><span>Vũ Văn Công</span><span>Nguyễn Trung Văn</span><span>Phan Minh Đông</span></div>
+ <div class="cl">1. Các kết quả thử nghiệm ghi trong phiếu này chỉ có giá trị đối với mẫu thử nghiệm. 2. Không được trích dẫn một phần kết quả này nếu không được sự đồng ý của phòng thử nghiệm. 3. Tên mẫu và tên khách hàng được ghi theo yêu cầu của khách hàng. 4. Không nhận khiếu nại về kết quả thử nghiệm trong trường hợp không có mẫu lưu hoặc hết hạn lưu mẫu theo quy định.</div>
+ <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:10.5px"><span>KQ26-004470 · Trang 1/1</span><span>▣ Mã QR xác thực</span></div></div>`}
+function bindReview(){
+ $$("[data-open]").forEach(el=>{const o=()=>{rvOpen=el.dataset.open;render()};el.onclick=o;el.onkeydown=e=>{if(e.key==="Enter")o()}});
+ const aa=$("#acceptAll");if(aa)aa.onclick=()=>modal(`<div class="dlg-b"><h2>Chấp nhận ${REVIEW.filter(r=>r.lane==="ok").length} mẫu toàn đạt?</h2><p>Các mẫu sẽ chuyển sang Chờ duyệt. Bạn vẫn hoàn tác được trong 5 giây.</p></div><div class="dlg-f"><button class="btn" data-close>Hủy</button><button class="btn pri" data-ok>Chấp nhận ${REVIEW.filter(r=>r.lane==="ok").length} mẫu</button></div>`,()=>{const moved=REVIEW.filter(r=>r.lane==="ok");moved.forEach(r=>r.lane="done");render();toast(`Đã chấp nhận ${moved.length} mẫu`,()=>{moved.forEach(r=>r.lane="ok");render()})});
+ const back=$("#back");if(back)back.onclick=e=>{e.preventDefault();rvOpen=null;render()};
+ const acc=$("#accept");if(acc)acc.onclick=()=>{const left=$$(".must").filter(x=>!x.checked).length;if(left){toast(`Còn ${left} cờ chưa xác nhận`);return}REVIEW.find(r=>r.id===rvOpen).lane="done";toast(`Đã chấp nhận ${rvOpen} · chuyển Chờ duyệt`);rvOpen=null;render()};
+ const rej=$("#reject");if(rej)rej.onclick=()=>modal(`<div class="dlg-b"><h2>Trả lại ${rvOpen}</h2><div class="field"><label for="rs">Lý do (thử nghiệm viên sẽ thấy)</label><textarea id="rs" class="inp" style="height:90px;padding:8px">Kiểm tra lại kích thước mặt ép viên 3.</textarea></div><label class="acts sm" style="margin-top:10px"><input type="checkbox" checked> Đánh dấu ô a₂, b₂ của viên 3</label></div><div class="dlg-f"><button class="btn" data-close>Hủy</button><button class="btn danger" data-ok>Trả lại mẫu</button></div>`,()=>{REVIEW.find(r=>r.id===rvOpen).lane="done";toast("Đã trả lại cho Vũ Văn Công");rvOpen=null;render()});
+}
+
+/* ===== Màn hình: Duyệt ===== */
+function vApprove(){const pend=APPROVE.filter(a=>!a.done);const okN=pend.filter(a=>a.ok).length;
+ return `<div class="page"><div class="crumb">Duyệt</div>
+ <div class="phead"><div class="t"><h1>Duyệt &amp; phát hành</h1><p>Giao diện điện thoại cho Giám đốc. Phiếu toàn đạt, không cờ duyệt được hàng loạt; phiếu có vấn đề phải mở PDF.</p></div></div>
+ <div class="phone-wrap"><div class="phone" aria-label="Màn hình điện thoại"><div class="sb"><span>09:41</span><span>●●● 5G</span></div>
+  <div class="ph"><div class="eyebrow">ASIA LIMS</div><h2>Chờ duyệt · ${pend.length} phiếu</h2><div class="acts" style="margin-top:8px"><button class="chip on">Toàn đạt (${okN})</button><button class="chip">Cần xem (${pend.length-okN})</button></div></div>
+  <div class="pb">${pend.map(a=>`<label class="pcard"><input type="checkbox" class="apv" value="${a.id}" ${a.ok?"checked":"disabled"}><div><div class="acts" style="justify-content:space-between"><b class="mono" style="font-size:13px">${a.id}</b>${a.ok?'<span class="badge ok">✓ Toàn đạt</span>':'<span class="badge warn">Cần xem</span>'}</div><div>${a.name}</div><div class="sm muted">${a.cust}${a.why?` · ${a.why}`:""}</div></div></label>`).join("")||'<div class="muted" style="text-align:center;padding:40px 0">Không còn phiếu chờ duyệt 🎉</div>'}</div>
+  <div class="pf"><button class="btn pri" style="width:100%;justify-content:center;height:46px" id="apvBtn" ${okN?"":"disabled"}>Duyệt &amp; phát hành ${okN} phiếu</button></div>
+  <div class="pnav"><span>Tổng quan</span><b>Duyệt</b><span>Tra cứu</span><span>Tôi</span></div></div>
+  <div class="notes card"><div class="card-b"><h2>Điểm thiết kế</h2><ul style="padding-left:18px;margin:10px 0 0">
+   <li>Mặc định chỉ chọn sẵn phiếu đã soát xét, toàn đạt, không cờ.</li><li>Phiếu có cảnh báo hoặc không đạt không chọn được hàng loạt; phải mở PDF xem trước.</li>
+   <li>Bấm duyệt yêu cầu xác thực lại (mã PIN hoặc vân tay của điện thoại).</li><li>PDF được sinh chạy nền; xong sẽ báo và gửi email cho khách theo cài đặt.</li><li>Ủy quyền duyệt theo khoảng thời gian; phiếu in "KT. Giám đốc".</li></ul></div></div></div></div>`}
+function bindApprove(){const b=$("#apvBtn");if(b)b.onclick=()=>{const ids=$$(".apv:checked").map(x=>x.value);modal(`<div class="dlg-b" style="text-align:center"><h2>Xác thực để phát hành</h2><p class="muted">Duyệt ${ids.length} phiếu bằng mã PIN</p><input id="pin" class="inp mono" style="max-width:180px;text-align:center;letter-spacing:.4em;font-size:20px;height:48px" inputmode="numeric" maxlength="6" value="••••••" aria-label="Mã PIN"></div><div class="dlg-f"><button class="btn" data-close>Hủy</button><button class="btn pri" data-ok>Xác nhận</button></div>`,()=>{APPROVE.forEach(a=>{if(ids.includes(a.id))a.done=true});render();toast(`Đang sinh ${ids.length} PDF… đã phát hành, khách sẽ nhận email`)})}}
+
+/* ===== Màn hình: Cấu hình & Sổ xác minh ===== */
+let cfgTab="req",vf="all";
+function vConfig(){
+ const tree=`<div class="card tree" style="padding:8px;align-self:start"><div class="tg eyebrow">Gạch đất sét nung</div><a>Biểu mẫu · Cường độ nén v2 ${vtag("y")}</a><a>Biểu mẫu · Cường độ uốn v1 ${vtag("r")}</a><a>Biểu mẫu · Độ hút nước v1 ${vtag("y")}</a><a class="on">Mức yêu cầu · QCVN 16:2023 ${vtag("y")}</a><a>Số mẫu &amp; phân viên ${vtag("k")}</a><div class="tg eyebrow">Cốt liệu lớn</div><a>Bảng 3 · khối lượng mẫu ${vtag("y")}</a><a>Bao cấp phối theo cỡ hạt ${vtag("r")}</a><div class="tg eyebrow">Chung</div><a>Văn bản theo dõi</a><a>Mẫu in phiếu kết quả</a></div>`;
+ const d=CFG.draft;
+ const reqT=`<div class="banner ${d?"warn":"info"}"><div>${d?`<b>Bản nháp ${CFG.verNext}</b> – đã đổi ${diffCount()} ô. Chạy ca kiểm tra rồi gửi Giám đốc duyệt; mẫu đang thử vẫn giữ ${CFG.ver}.`:`<b>${CFG.ver} đang hiệu lực</b> từ 01/07/2026. Nguồn: Excel ASIA + QCVN 16:2023 Phụ lục F (thứ cấp) ${vtag("y")}. Hạn hoàn tất xác minh: 26/12/2026.`}</div></div>
+  <div class="acts" style="margin-bottom:12px">${d?`<button class="btn" id="discard">Hủy nháp</button><button class="btn" id="runCases">Chạy ca kiểm tra</button><button class="btn pri" id="submitV">Gửi duyệt ${CFG.verNext}</button>`:`<button class="btn pri" id="clone">Nhân bản thành bản nháp mới</button><button class="btn">Lịch sử phiên bản</button><button class="btn">Văn bản gốc</button>`}</div>
+  <div class="tbl-wrap card"><table><thead><tr><th>Mác</th><th class="num">Nén TB ≥ <span class="unit">MPa</span></th><th class="num">Nén min ≥ <span class="unit">MPa</span></th><th>Câu in phiếu</th></tr></thead><tbody>${(d||CFG.req).map((q,i)=>{const o=CFG.req[i];const ch=k=>d&&q[k]!==o[k]?"chg":"";return `<tr><td><b>M${q.mac*10}</b></td><td class="num ${ch("tb")}">${d?`<input class="cfgin" data-i="${i}" data-k="tb" value="${fmt(q.tb,1)}" aria-label="Nén TB mác ${q.mac}">`:fmt(q.tb,1)}</td><td class="num ${ch("mn")}">${d?`<input class="cfgin" data-i="${i}" data-k="mn" value="${fmt(q.mn,1)}" aria-label="Nén min mác ${q.mac}">`:fmt(q.mn,1)}</td><td class="muted">TB: ≥ ${fmt(q.tb,1)}; min: ≥ ${fmt(q.mn,1)}</td></tr>`}).join("")}</tbody></table></div>
+  <div class="card" style="margin-top:14px"><div class="card-h"><h2>Ca kiểm tra</h2><span class="r muted sm">lấy từ Excel ASIA</span></div><div class="card-b" id="cases">${casesHtml()}</div></div>`;
+ const counts={g:0,y:0,r:0,k:0};VERIF.forEach(v=>counts[v[3]]++);
+ const verT=`<div class="grid g-4" style="margin-bottom:14px"><div class="card kpi"><div class="l">Đã xác minh</div><div class="v" style="color:var(--ok)">${counts.g}</div></div><div class="card kpi"><div class="l">Nguồn thứ cấp</div><div class="v" style="color:var(--warn)">${counts.y}</div><div class="d">Chỉ phát hành có điều kiện</div></div><div class="card kpi"><div class="l">Chưa xác minh</div><div class="v" style="color:var(--bad)">${counts.r}</div><div class="d">Không được phát hành</div></div><div class="card kpi"><div class="l">Nội bộ ASIA</div><div class="v">${counts.k}</div><div class="d">Chờ Giám đốc duyệt</div></div></div>
+  <div class="filters">${[["all","Tất cả"],["y","Nguồn thứ cấp"],["r","Chưa xác minh"],["k","Nội bộ ASIA"]].map(([k,t])=>`<button class="chip ${vf===k?"on":""}" data-vf="${k}">${t}</button>`).join("")}</div>
+  <div class="card tbl-wrap"><table><thead><tr><th>Mã</th><th>Thành phần</th><th>Nguồn hiện có</th><th>Mức</th><th>Việc cần làm</th><th></th></tr></thead><tbody>${VERIF.filter(v=>vf==="all"||v[3]===vf).map(v=>`<tr><td class="mono">${v[0]}</td><td class="wrap">${v[1]}</td><td class="wrap muted">${v[2]}</td><td>${vtag(v[3])}</td><td class="wrap">${v[4]}</td><td><button class="btn sm" data-verify="${v[0]}">Xác minh</button></td></tr>`).join("")}</tbody></table></div>`;
+ const docT=`<div class="card tbl-wrap"><table><thead><tr><th>Văn bản</th><th>Bản mới nhất (VSQI 26/11/2026)</th><th>Theo dõi</th></tr></thead><tbody>
+  <tr><td>TCVN 6355 – Gạch xây, phương pháp thử</td><td>2009</td><td><span class="badge warn">TCVN 91045:2026 đang ban hành dần</span></td></tr>
+  <tr><td>QCVN 16:2023/BXD</td><td>TT 41/2026 · VBHN 138/2026</td><td><span class="badge warn">Dự thảo QCVN 16:2026 – dự kiến 01/01/2027</span></td></tr>
+  <tr><td>TCVN 6477 – Gạch bê tông</td><td>2016</td><td><span class="badge ok">Ổn định</span></td></tr>
+  <tr><td>TCVN 7570 / 7572 – Cốt liệu</td><td>2006 · thêm 7572-21, -22:2018</td><td><span class="badge info">Xem phần 21, 22</span></td></tr>
+  <tr><td>TCVN 7899 – Vữa, keo dán gạch</td><td>2008</td><td><span class="badge ok">Ổn định</span></td></tr></tbody></table></div><p class="sm muted">Nhắc kiểm tra định kỳ hằng tháng · lần tới 26/12/2026.</p>`;
+ return `<div class="page"><div class="crumb">Cấu hình</div>
+ <div class="phead"><div class="t"><h1>Cấu hình kỹ thuật</h1><p>Mọi công thức, ngưỡng, bảng tra đều có phiên bản và nhãn xác minh. Thay đổi phải qua ca kiểm tra và Giám đốc duyệt.</p></div></div>
+ <div class="cfg">${tree}<div style="min-width:0"><div class="tabs" role="tablist">${[["req","Mức yêu cầu – Gạch đất sét"],["ver","Sổ xác minh"],["doc","Văn bản theo dõi"]].map(([k,t])=>`<button class="tab ${cfgTab===k?"on":""}" data-tab="${k}" role="tab" aria-selected="${cfgTab===k}">${t}</button>`).join("")}</div>${cfgTab==="req"?reqT:cfgTab==="ver"?verT:docT}</div></div></div>`}
+function diffCount(){let n=0;CFG.draft.forEach((q,i)=>{if(q.tb!==CFG.req[i].tb)n++;if(q.mn!==CFG.req[i].mn)n++});return n}
+function casesHtml(){const set=CFG.draft||CFG.req;const q=set.find(x=>x.mac===7.5);const c=computeSample(SESSION.samples[0]);
+ const cases=[["Mẫu 67 (Excel) · gạch đặc · mác 7,5 · TB nén 8,2",r1(c.tb)>=q.tb&&r1(c.mn)>=q.mn,"Đạt"],["Ca biên: TB đúng bằng 7,5",7.5>=q.tb,"Đạt"],["Ca biên: TB 7,4",!(7.4>=q.tb),"Không đạt"],["Mẫu 10 (Excel) · mác 5 · TB 6,0",6.0>=(set.find(x=>x.mac===5)).tb,"Đạt"]];
+ return cases.map(([t,ok,exp])=>`<div class="case">${ok?'<span class="badge ok">✓ Khớp</span>':'<span class="badge bad">✕ Lệch</span>'}<span>${t}</span><span class="muted sm" style="margin-left:auto">mong đợi: ${exp}</span></div>`).join("")}
+function bindConfig(){
+ $$("[data-tab]").forEach(b=>b.onclick=()=>{cfgTab=b.dataset.tab;render()});
+ $$("[data-vf]").forEach(b=>b.onclick=()=>{vf=b.dataset.vf;render()});
+ const cl=$("#clone");if(cl)cl.onclick=()=>{CFG.draft=CFG.req.map(x=>({...x}));CFG.verNext="v2";render();toast("Đã tạo bản nháp v2 – sửa trực tiếp trong bảng")};
+ const ds=$("#discard");if(ds)ds.onclick=()=>{const keep=CFG.draft;CFG.draft=null;render();toast("Đã hủy bản nháp",()=>{CFG.draft=keep;render()})};
+ $$(".cfgin").forEach(el=>el.onchange=()=>{const v=parseVN(el.value);if(!isNaN(v))CFG.draft[el.dataset.i][el.dataset.k]=v;render()});
+ const rc=$("#runCases");if(rc)rc.onclick=()=>{$("#cases").innerHTML=casesHtml();toast("Đã chạy 4 ca kiểm tra")};
+ const sv=$("#submitV");if(sv)sv.onclick=()=>modal(`<div class="dlg-b"><h2>Gửi duyệt mức yêu cầu ${CFG.verNext}</h2><p>Đổi ${diffCount()} ô so với ${CFG.ver}. Sau khi Giám đốc duyệt, ${CFG.verNext} áp dụng cho mẫu tiếp nhận từ ngày hiệu lực; 31 mẫu đang thử giữ ${CFG.ver}.</p><div class="field"><label for="eff">Ngày hiệu lực</label><input id="eff" class="inp" value="01/01/2027"></div><div class="field" style="margin-top:10px"><label for="src">Căn cứ thay đổi</label><input id="src" class="inp" value="QCVN 16:2026/BXD (khi được ban hành)"></div></div><div class="dlg-f"><button class="btn" data-close>Hủy</button><button class="btn pri" data-ok>Gửi Giám đốc duyệt</button></div>`,()=>{toast(`Đã gửi ${CFG.verNext} chờ Giám đốc duyệt`)});
+ $$("[data-verify]").forEach(b=>b.onclick=()=>{const v=VERIF.find(x=>x[0]===b.dataset.verify);drawer(`Xác minh ${v[0]}`,`<p><b>${v[1]}</b></p><div class="field"><label>Mức hiện tại</label><div>${vtag(v[3])}</div></div><div class="field"><label for="vs">Văn bản căn cứ</label><input id="vs" class="inp" value="${esc(v[2])}"></div><div class="field"><label for="vm">Điều / mục</label><input id="vm" class="inp" placeholder="Ví dụ: mục 6, công thức (1)"></div><div class="field"><label>Ảnh/tệp trang tiêu chuẩn gốc</label><div class="card" style="padding:18px;text-align:center;border-style:dashed" class="muted">Kéo thả tệp vào đây</div></div><div class="field"><label for="vl">Mức sau xác minh</label><select id="vl" class="inp"><option value="g">Đã xác minh bản gốc</option><option value="y">Nguồn thứ cấp</option><option value="r">Chưa xác minh</option></select></div><div class="acts"><button class="btn pri" id="saveV">Lưu xác minh</button><button class="btn" data-close>Hủy</button></div>`);setTimeout(()=>{$("#saveV").onclick=()=>{v[3]=$("#vl").value;$("#layer").innerHTML="";render();toast(`Đã cập nhật ${v[0]} · ghi nhật ký người xác minh`)}},0)});
+}
+
+/* ===== Bảng lệnh Ctrl+K ===== */
+const CMDS=[["Mở Hôm nay","hom-nay","Trang"],["Tạo phiếu yêu cầu","tiep-nhan","Lệnh"],["Mở phiên thử nén gạch PT26-00321","phien-thu","Lệnh"],["Soát xét theo ngoại lệ","soat-xet","Trang"],["Duyệt phiếu trên điện thoại","duyet","Trang"],["Cấu hình mức yêu cầu gạch đất sét","cau-hinh","Trang"],["M26-004512 · Gạch đặc 215×96×56","phien-thu","Mẫu"],["M26-004470 · chờ soát xét","soat-xet","Mẫu"],["18901.26/VLXD.ASIA-CNMT","tiep-nhan","Phiếu"],["Sổ xác minh cấu hình","cau-hinh","Trang"]];
+function palette(){modal(`<input class="pal-in" id="palIn" placeholder="Gõ số phiếu, mã mẫu, khách hàng hoặc lệnh…" aria-label="Tìm"><div class="pal-list" id="palList"></div><div class="dlg-f" style="justify-content:space-between"><span class="sm muted">↑↓ chọn · Enter mở · Esc đóng</span></div>`);let sel=0;const draw=()=>{const q=$("#palIn").value.toLowerCase();const it=CMDS.filter(c=>c[0].toLowerCase().includes(q));sel=Math.min(sel,Math.max(0,it.length-1));$("#palList").innerHTML=it.map((c,i)=>`<div class="pal-item ${i===sel?"on":""}" data-h="${c[1]}">${c[0]}<small>${c[2]}</small></div>`).join("")||'<div class="pal-g muted">Không tìm thấy</div>';$$("#palList [data-h]").forEach(e=>e.onclick=()=>{$("#layer").innerHTML="";location.hash="#"+e.dataset.h});return it};draw();
+ $("#palIn").oninput=()=>{sel=0;draw()};$("#palIn").onkeydown=e=>{const it=draw();if(e.key==="ArrowDown"){sel++;draw();e.preventDefault()}if(e.key==="ArrowUp"){sel=Math.max(0,sel-1);draw();e.preventDefault()}if(e.key==="Enter"&&it[sel]){$("#layer").innerHTML="";location.hash="#"+it[sel][1]}}}
+
+/* ===== Điều hướng ===== */
+const VIEWS={"hom-nay":[vToday,()=>{$$("[data-go]").forEach(b=>b.onclick=()=>location.hash="#"+b.dataset.go);const e=$("#envBtn");if(e)e.onclick=()=>modal(`<div class="dlg-b"><h2>Ghi nhiệt độ tủ sấy TS02</h2><div class="field"><label for="tt">Nhiệt độ đọc trên tủ (°C)</label><input id="tt" class="inp num" value="107,5" inputmode="decimal"></div><p class="sm muted">Yêu cầu 105–110 °C. Giá trị ngoài khoảng sẽ tạo cờ chặn K07 cho các mẻ đang sấy.</p></div><div class="dlg-f"><button class="btn" data-close>Hủy</button><button class="btn pri" data-ok>Lưu</button></div>`,()=>{e.outerHTML='<span class="badge ok">✓ 107,5 °C</span>';toast("Đã ghi nhiệt độ tủ sấy TS02")})}],
+ "tiep-nhan":[vIntake,bindIntake],"phien-thu":[vSession,bindSession],"soat-xet":[vReview,bindReview],"duyet":[vApprove,bindApprove],"cau-hinh":[vConfig,bindConfig]};
+const ROLE={"hom-nay":["Vũ Văn Công","Thử nghiệm viên","VC"],"tiep-nhan":["Lê Thu Hà","Tiếp nhận mẫu","LH"],"phien-thu":["Vũ Văn Công","Thử nghiệm viên","VC"],"soat-xet":["Nguyễn Trung Văn","Trưởng phòng","NV"],"duyet":["Phan Minh Đông","Giám đốc","PĐ"],"cau-hinh":["Trần Quốc Khánh","QL kỹ thuật","QK"]};
+function current(){const h=location.hash.slice(1);return VIEWS[h]?h:"hom-nay"}
+function render(){const v=current();const m=$("#main");const st=m.scrollTop;m.innerHTML=VIEWS[v][0]();VIEWS[v][1]();m.scrollTop=st;
+ $$(".nav[data-v],.bottomnav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));const r=ROLE[v];$("#whoName").textContent=r[0];$("#whoRole").textContent=r[1];$("#who i").textContent=r[2];
+ $("#cntRv").textContent=REVIEW.filter(r=>r.lane!=="done").length;$("#cntAp").textContent=APPROVE.filter(a=>!a.done).length}
+window.addEventListener("hashchange",()=>{rvOpen=null;$("#main").scrollTop=0;render()});
+$("#openPal").onclick=palette;
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();palette()}if(e.key==="Escape")$("#layer").innerHTML="";
+ if(current()==="soat-xet"&&rvOpen&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){if(e.key==="a")$("#accept").click();if(e.key==="r")$("#reject").click()}});
+$("#theme").onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;r.dataset.theme=dark?"light":"dark";try{localStorage.setItem("asia-theme",r.dataset.theme)}catch(_){}};
+$("#dens").onclick=()=>{const r=document.documentElement;r.dataset.density=r.dataset.density==="compact"?"":"compact";toast(r.dataset.density?"Mật độ: Gọn":"Mật độ: Thoải mái")};
+$("#collapse").onclick=e=>{e.preventDefault();$("#app").classList.toggle("collapsed")};
+$("#bell").onclick=()=>drawer("Thông báo",`<div class="task"><div class="ic r"><svg width="18" height="18"><use href="#i-warn"/></svg></div><div class="tx"><b>Mẫu M26-004498 phải thử lại</b><span>2 viên lệch > 35 % · 10 phút trước</span></div></div><div class="task"><div class="ic b"><svg width="18" height="18"><use href="#i-check"/></svg></div><div class="tx"><b>12 mẫu gạch đến ngày thử nén</b><span>Ra khỏi chờ lớp làm phẳng · 08:00</span></div></div><div class="task"><div class="ic w"><svg width="18" height="18"><use href="#i-book"/></svg></div><div class="tx"><b>Cấu hình V05 còn 30 ngày để xác minh</b><span>Mức yêu cầu gạch đất sét · hạn 26/12/2026</span></div></div>`);
+try{const t=localStorage.getItem("asia-theme");if(t)document.documentElement.dataset.theme=t}catch(_){}
+render();
+})();
+</script>
