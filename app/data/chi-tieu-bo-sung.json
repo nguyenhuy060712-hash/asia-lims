@@ -1,10 +1,275 @@
 {
   "source": "Bổ sung B9 – các phép thử ASIA đang làm (có trong Excel) nhưng chưa có trong bảng đơn giá chốt. Giá để trống: ASIA điền ở Danh mục › Chỉ tiêu & đơn giá.",
-  "groups": [{ "no": 2, "name": "CỐT LIỆU MỊN" }, { "no": 3, "name": "CỐT LIỆU LỚN" }],
+  "groups": [
+    {
+      "no": 2,
+      "name": "CỐT LIỆU MỊN"
+    },
+    {
+      "no": 3,
+      "name": "CỐT LIỆU LỚN"
+    },
+    {
+      "no": 18,
+      "name": "VỮA, KEO DÁN GẠCH"
+    },
+    {
+      "no": 19,
+      "name": "ỐNG NHỰA"
+    }
+  ],
   "items": [
-    { "code": "CT-02-14", "groupNo": 2, "seq": 14, "normCode": null, "name": "Xác định hàm lượng ion clorua (Cl⁻) tan trong axit", "unit": "Mẫu", "price": null, "note": "Bổ sung – chưa có trong bảng giá", "standards": "TCVN 7572-15", "market": {} },
-    { "code": "CT-02-15", "groupNo": 2, "seq": 15, "normCode": null, "name": "Xác định khả năng phản ứng kiềm – silic (phương pháp hóa)", "unit": "Mẫu", "price": null, "note": "Bổ sung – chưa có trong bảng giá", "standards": "TCVN 7572-14", "market": {} },
-    { "code": "CT-03-19", "groupNo": 3, "seq": 19, "normCode": null, "name": "Xác định hàm lượng ion clorua (Cl⁻) tan trong axit", "unit": "Mẫu", "price": null, "note": "Bổ sung – chưa có trong bảng giá", "standards": "TCVN 7572-15", "market": {} },
-    { "code": "CT-03-20", "groupNo": 3, "seq": 20, "normCode": null, "name": "Xác định khả năng phản ứng kiềm – silic (phương pháp hóa)", "unit": "Mẫu", "price": null, "note": "Bổ sung – chưa có trong bảng giá", "standards": "TCVN 7572-14", "market": {} }
+    {
+      "code": "CT-02-14",
+      "groupNo": 2,
+      "seq": 14,
+      "normCode": null,
+      "name": "Xác định hàm lượng ion clorua (Cl⁻) tan trong axit",
+      "unit": "Mẫu",
+      "price": null,
+      "note": "Bổ sung – chưa có trong bảng giá",
+      "standards": "TCVN 7572-15",
+      "market": {}
+    },
+    {
+      "code": "CT-02-15",
+      "groupNo": 2,
+      "seq": 15,
+      "normCode": null,
+      "name": "Xác định khả năng phản ứng kiềm – silic (phương pháp hóa)",
+      "unit": "Mẫu",
+      "price": null,
+      "note": "Bổ sung – chưa có trong bảng giá",
+      "standards": "TCVN 7572-14",
+      "market": {}
+    },
+    {
+      "code": "CT-03-19",
+      "groupNo": 3,
+      "seq": 19,
+      "normCode": null,
+      "name": "Xác định hàm lượng ion clorua (Cl⁻) tan trong axit",
+      "unit": "Mẫu",
+      "price": null,
+      "note": "Bổ sung – chưa có trong bảng giá",
+      "standards": "TCVN 7572-15",
+      "market": {}
+    },
+    {
+      "code": "CT-03-20",
+      "groupNo": 3,
+      "seq": 20,
+      "normCode": null,
+      "name": "Xác định khả năng phản ứng kiềm – silic (phương pháp hóa)",
+      "unit": "Mẫu",
+      "price": null,
+      "note": "Bổ sung – chưa có trong bảng giá",
+      "standards": "TCVN 7572-14",
+      "market": {}
+    },
+    {
+      "code": "CT-18-01",
+      "groupNo": 18,
+      "seq": 1,
+      "normCode": null,
+      "name": "Cường độ bám dính khi kéo – điều kiện tiêu chuẩn",
+      "unit": "Mẫu",
+      "price": null,
+      "note": "Bổ sung – chưa có trong bảng giá",
+      "standards": "TCVN 7899-2",
+      "market": {}
+    },
+    {
+      "code": "CT-18-02",
+      "groupNo": 18,
+      "seq": 2,
+      "normCode": null,
+      "name": "Cường độ bám dính khi kéo – sau ngâm nước",
+      "unit": "Mẫu",
+      "price": null,
+      "note": "Bổ sung – chưa có trong bảng giá",
+      "standards": "TCVN 7899-2",
+      "market": {}
+    },
+    {
+      "code": "CT-18-03",
+      "groupNo": 18,
+      "seq": 3,
+      "normCode": null,
+      "name": "Cường độ bám dính khi kéo – sau lão hóa nhiệt",
+      "unit": "Mẫu",
+      "price": null,
+      "note": "Bổ sung – chưa có trong bảng giá",
+      "standards": "TCVN 7899-2",
+      "market": {}
+    },
+    {
+      "code": "CT-18-04",
+      "groupNo": 18,
+      "seq": 4,
+      "normCode": null,
+      "name": "Cường độ bám dính khi kéo – sau chu kỳ đóng băng – tan băng",
+      "unit": "Mẫu",
+      "price": null,
+      "note": "Bổ sung – chưa có trong bảng giá",
+      "standards": "TCVN 7899-2",
+      "market": {}
+    },
+    {
+      "code": "CT-18-05",
+      "groupNo": 18,
+      "seq": 5,
+      "normCode": null,
+      "name": "Thời gian mở",
+      "unit": "Mẫu",
+      "price": null,
+      "note": "Bổ sung – chưa có trong bảng giá",
+      "standards": "TCVN 7899-2",
+      "market": {}
+    },
+    {
+      "code": "CT-19-01",
+      "groupNo": 19,
+      "seq": 1,
+      "normCode": null,
+      "name": "Màu sắc và ngoại quan",
+      "unit": "Mẫu",
+      "price": null,
+      "note": "Bổ sung – chưa có trong bảng giá",
+      "standards": "TCVN 8699",
+      "market": {}
+    },
+    {
+      "code": "CT-19-02",
+      "groupNo": 19,
+      "seq": 2,
+      "normCode": null,
+      "name": "Kích thước (đường kính ngoài, độ dày thành, bước ren, chiều cao ren)",
+      "unit": "Mẫu",
+      "price": null,
+      "note": "Bổ sung – chưa có trong bảng giá",
+      "standards": "TCVN 8699",
+      "market": {}
+    },
+    {
+      "code": "CT-19-03",
+      "groupNo": 19,
+      "seq": 3,
+      "normCode": null,
+      "name": "Độ bền nén",
+      "unit": "Mẫu",
+      "price": null,
+      "note": "Bổ sung – chưa có trong bảng giá",
+      "standards": "TCVN 8699",
+      "market": {}
+    },
+    {
+      "code": "CT-19-04",
+      "groupNo": 19,
+      "seq": 4,
+      "normCode": null,
+      "name": "Nhiệt độ hóa mềm Vicat",
+      "unit": "Mẫu",
+      "price": null,
+      "note": "Bổ sung – chưa có trong bảng giá",
+      "standards": "TCVN 6147-1",
+      "market": {}
+    },
+    {
+      "code": "CT-19-05",
+      "groupNo": 19,
+      "seq": 5,
+      "normCode": null,
+      "name": "Điện áp đánh thủng",
+      "unit": "Mẫu",
+      "price": null,
+      "note": "Bổ sung – chưa có trong bảng giá",
+      "standards": "TCVN 8699",
+      "market": {}
+    },
+    {
+      "code": "CT-19-06",
+      "groupNo": 19,
+      "seq": 6,
+      "normCode": null,
+      "name": "Độ hấp thụ nước",
+      "unit": "Mẫu",
+      "price": null,
+      "note": "Bổ sung – chưa có trong bảng giá",
+      "standards": "TCVN 8699",
+      "market": {}
+    },
+    {
+      "code": "CT-19-07",
+      "groupNo": 19,
+      "seq": 7,
+      "normCode": null,
+      "name": "Nén biến dạng và độ hồi phục",
+      "unit": "Mẫu",
+      "price": null,
+      "note": "Bổ sung – chưa có trong bảng giá",
+      "standards": "TCVN 8699",
+      "market": {}
+    },
+    {
+      "code": "CT-19-08",
+      "groupNo": 19,
+      "seq": 8,
+      "normCode": null,
+      "name": "Thử cháy",
+      "unit": "Mẫu",
+      "price": null,
+      "note": "Bổ sung – chưa có trong bảng giá",
+      "standards": "TCVN 8699",
+      "market": {}
+    },
+    {
+      "code": "CT-19-09",
+      "groupNo": 19,
+      "seq": 9,
+      "normCode": null,
+      "name": "Độ bền màu trong dung dịch",
+      "unit": "Mẫu",
+      "price": null,
+      "note": "Bổ sung – chưa có trong bảng giá",
+      "standards": "TCVN 8699",
+      "market": {}
+    },
+    {
+      "code": "CT-19-10",
+      "groupNo": 19,
+      "seq": 10,
+      "normCode": null,
+      "name": "Độ bền hóa chất",
+      "unit": "Mẫu",
+      "price": null,
+      "note": "Bổ sung – chưa có trong bảng giá",
+      "standards": "TCVN 8699",
+      "market": {}
+    },
+    {
+      "code": "CT-19-11",
+      "groupNo": 19,
+      "seq": 11,
+      "normCode": null,
+      "name": "Độ bền áp suất thủy tĩnh",
+      "unit": "Mẫu",
+      "price": null,
+      "note": "Bổ sung – chưa có trong bảng giá",
+      "standards": "TCVN 6149",
+      "market": {}
+    },
+    {
+      "code": "CT-19-12",
+      "groupNo": 19,
+      "seq": 12,
+      "normCode": null,
+      "name": "Tính uốn cong",
+      "unit": "Mẫu",
+      "price": null,
+      "note": "Bổ sung – chưa có trong bảng giá",
+      "standards": "TCVN 8699",
+      "market": {}
+    }
   ]
 }

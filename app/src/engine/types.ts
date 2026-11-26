@@ -54,6 +54,8 @@ export type ResultDef = {
   perRow?: boolean;
   /** Kết quả dạng chữ: giá trị số sau làm tròn → câu in (ví dụ 1 → "Trong vùng cốt liệu vô hại") */
   text?: Record<string, string>;
+  /** Thêm tiền tố khi điều kiện đúng, ví dụ thời gian mở: mốc lớn nhất vẫn đạt → "≥ 30" */
+  prefix?: { when: string; text: string };
 };
 
 /** Cảnh báo tự động (sai lệch phương pháp…): biểu thức `when` đúng → gắn cờ */

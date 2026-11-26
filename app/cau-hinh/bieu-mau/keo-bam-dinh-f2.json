@@ -1,0 +1,116 @@
+{
+  "code": "BM-KEO-F2",
+  "version": 1,
+  "name": "Keo dán gạch – cường độ bám dính khi kéo, sau ngâm nước",
+  "standard": "TCVN 7899-2:2008",
+  "parameterCodes": [
+    "CT-18-02"
+  ],
+  "rows": {
+    "count": 10,
+    "label": "Mẫu"
+  },
+  "sampleParams": [
+    {
+      "key": "loai_keo",
+      "label": "Loại keo",
+      "options": [
+        {
+          "value": "C1",
+          "label": "C1 – thông thường"
+        },
+        {
+          "value": "C2",
+          "label": "C2 – cải tiến"
+        }
+      ]
+    }
+  ],
+  "constants": {
+    "D": 50
+  },
+  "inputs": [
+    {
+      "key": "Fk",
+      "label": "Lực kéo đứt",
+      "unit": "N",
+      "perRow": true,
+      "range": [
+        50,
+        20000
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "key": "sig",
+      "label": "Cường độ bám dính từng mẫu",
+      "unit": "N/mm²",
+      "perRow": true,
+      "expr": "Fk / (PI * D ^ 2 / 4)"
+    }
+  ],
+  "outlier": {
+    "var": "sig",
+    "thresholdPct": 20,
+    "maxReject": 5,
+    "minKeep": 5,
+    "basis": "TCVN 7899-2:2008 – loại giá trị ngoài ±20 % trung bình; còn < 5 giá trị thì thử lại"
+  },
+  "results": [
+    {
+      "key": "sigma_tb",
+      "label": "Cường độ bám dính khi kéo – sau ngâm nước",
+      "unit": "N/mm²",
+      "expr": "TRUNG_BINH(sig_hop_le)",
+      "step": 0.1
+    }
+  ],
+  "requirementSet": "YC-KEO",
+  "verification": [
+    "V15",
+    "V16"
+  ],
+  "stages": [
+    {
+      "name": "Dưỡng hộ tiêu chuẩn",
+      "days": 7
+    },
+    {
+      "name": "Ngâm nước 23 °C",
+      "days": 20
+    },
+    {
+      "name": "Kéo đứt ngay sau khi vớt"
+    }
+  ],
+  "cases": [
+    {
+      "name": "10515.26 – keo C2 (F2)",
+      "source": "Excel VỮA KEO sheet input – Excel nhập thẳng ứng suất (TB 1.465 N/mm²); ca này dựng lại lực kéo đứt = ứng suất × 1963,5 mm²",
+      "sample": {
+        "loai_keo": "C2"
+      },
+      "inputs": {
+        "Fk": [
+          2713.6,
+          2982.5,
+          2872.6,
+          3090.5,
+          2603.6,
+          2921.7,
+          3051.3,
+          2762.6,
+          3133.7,
+          2640.9
+        ]
+      },
+      "expect": {
+        "sigma_tb": 1.5,
+        "rejected": "",
+        "pass": true
+      }
+    }
+  ],
+  "notes": "Diện tích đầu kéo D = 50 mm (L4). Kiểu phá hoại (AF-S, AF-T, CF-A, CF-S, CF-T, BT) ghi ở ghi chú phiên thử – bổ sung ô chọn theo mẫu khi ASIA cần in."
+}

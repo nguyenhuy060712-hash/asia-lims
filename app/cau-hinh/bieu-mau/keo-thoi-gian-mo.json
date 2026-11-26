@@ -1,0 +1,164 @@
+{
+  "code": "BM-KEO-TGM",
+  "version": 1,
+  "name": "Keo dán gạch – thời gian mở",
+  "standard": "TCVN 7899-2:2008",
+  "parameterCodes": [
+    "CT-18-05"
+  ],
+  "rows": {
+    "count": 5,
+    "label": "Mốc"
+  },
+  "sampleParams": [
+    {
+      "key": "loai_keo",
+      "label": "Loại keo",
+      "options": [
+        {
+          "value": "C1",
+          "label": "C1 – thông thường"
+        },
+        {
+          "value": "C2",
+          "label": "C2 – cải tiến"
+        }
+      ]
+    },
+    {
+      "key": "dac_tinh",
+      "label": "Đặc tính bổ sung",
+      "options": [
+        {
+          "value": "thuong",
+          "label": "Thường"
+        },
+        {
+          "value": "F",
+          "label": "F – đóng rắn nhanh"
+        },
+        {
+          "value": "E",
+          "label": "E – thời gian mở kéo dài"
+        }
+      ]
+    }
+  ],
+  "constants": {
+    "D": 50,
+    "nguong": 0.5
+  },
+  "inputs": [
+    {
+      "key": "t",
+      "label": "Thời điểm đặt gạch",
+      "unit": "phút",
+      "perRow": true,
+      "range": [
+        1,
+        120
+      ]
+    },
+    {
+      "key": "Fk",
+      "label": "Lực kéo đứt",
+      "unit": "N",
+      "perRow": true,
+      "range": [
+        0,
+        20000
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "key": "sig",
+      "label": "Cường độ bám dính",
+      "unit": "N/mm²",
+      "perRow": true,
+      "expr": "Fk / (PI * D ^ 2 / 4)"
+    },
+    {
+      "key": "dat",
+      "label": "Mốc đạt (phút)",
+      "perRow": true,
+      "expr": "NEU(sig >= nguong, t, 0)"
+    }
+  ],
+  "results": [
+    {
+      "key": "t_mo",
+      "label": "Thời gian mở",
+      "unit": "phút",
+      "expr": "LON_NHAT(dat)",
+      "step": 1,
+      "prefix": {
+        "when": "LON_NHAT(dat) == LON_NHAT(t)",
+        "text": "≥ "
+      }
+    }
+  ],
+  "requirementSet": "YC-KEO",
+  "verification": [
+    "V15"
+  ],
+  "cases": [
+    {
+      "name": "10515.26 – mốc 30 phút vẫn đạt 0,912 N/mm² → ghi ≥ 30 phút",
+      "source": "Excel VỮA KEO: Excel cũ ghi 25 phút (L16 – đã chốt theo TCVN 7899)",
+      "sample": {
+        "loai_keo": "C2",
+        "dac_tinh": "thuong"
+      },
+      "inputs": {
+        "t": [
+          10,
+          15,
+          20,
+          25,
+          30
+        ],
+        "Fk": [
+          3440.0,
+          3033.6,
+          2448.5,
+          2157.9,
+          1790.7
+        ]
+      },
+      "expect": {
+        "t_mo": "≥ 30",
+        "pass": true
+      }
+    },
+    {
+      "name": "Mốc 25 phút tụt dưới 0,5 → thời gian mở 20 phút",
+      "source": "Ca tự tạo",
+      "sample": {
+        "loai_keo": "C1",
+        "dac_tinh": "thuong"
+      },
+      "inputs": {
+        "t": [
+          10,
+          15,
+          20,
+          25,
+          30
+        ],
+        "Fk": [
+          2356.2,
+          1767.1,
+          1178.1,
+          883.6,
+          589.0
+        ]
+      },
+      "expect": {
+        "t_mo": 20,
+        "pass": true
+      }
+    }
+  ],
+  "notes": "Thời gian mở = khoảng thời gian lớn nhất mà cường độ bám dính ≥ 0,5 N/mm² (TCVN 7899-1/-2). Mốc lớn nhất đã thử vẫn đạt → in “≥ mốc đó”."
+}

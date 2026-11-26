@@ -1,0 +1,39 @@
+{
+  "code": "YC-KEO",
+  "version": 1,
+  "name": "Keo dán gạch – mức yêu cầu",
+  "document": "TCVN 7899-1:2008 – như Excel ASIA, cần QLKT đối chiếu bản gốc",
+  "rules": [
+    {
+      "key": "bam_dinh",
+      "label": "Cường độ bám dính khi kéo",
+      "result": "sigma_tb",
+      "op": ">=",
+      "by": "loai_keo",
+      "printAll": true,
+      "table": {
+        "C1": 0.5,
+        "C2": 1.0
+      },
+      "print": "≥ {v} N/mm²"
+    },
+    {
+      "key": "t_mo",
+      "label": "Thời gian mở",
+      "result": "t_mo",
+      "op": ">=",
+      "by": "dac_tinh",
+      "printAll": true,
+      "table": {
+        "thuong": 20,
+        "F": 10,
+        "E": 30
+      },
+      "print": "≥ {v} phút"
+    }
+  ],
+  "verification": [
+    "V15",
+    "V16"
+  ]
+}

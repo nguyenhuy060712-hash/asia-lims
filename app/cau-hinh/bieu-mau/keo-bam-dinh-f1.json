@@ -1,0 +1,162 @@
+{
+  "code": "BM-KEO-F1",
+  "version": 1,
+  "name": "Keo dán gạch – cường độ bám dính khi kéo, điều kiện tiêu chuẩn",
+  "standard": "TCVN 7899-2:2008",
+  "parameterCodes": [
+    "CT-18-01"
+  ],
+  "rows": {
+    "count": 10,
+    "label": "Mẫu"
+  },
+  "sampleParams": [
+    {
+      "key": "loai_keo",
+      "label": "Loại keo",
+      "options": [
+        {
+          "value": "C1",
+          "label": "C1 – thông thường"
+        },
+        {
+          "value": "C2",
+          "label": "C2 – cải tiến"
+        }
+      ]
+    }
+  ],
+  "constants": {
+    "D": 50
+  },
+  "inputs": [
+    {
+      "key": "Fk",
+      "label": "Lực kéo đứt",
+      "unit": "N",
+      "perRow": true,
+      "range": [
+        50,
+        20000
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "key": "sig",
+      "label": "Cường độ bám dính từng mẫu",
+      "unit": "N/mm²",
+      "perRow": true,
+      "expr": "Fk / (PI * D ^ 2 / 4)"
+    }
+  ],
+  "outlier": {
+    "var": "sig",
+    "thresholdPct": 20,
+    "maxReject": 5,
+    "minKeep": 5,
+    "basis": "TCVN 7899-2:2008 – loại giá trị ngoài ±20 % trung bình; còn < 5 giá trị thì thử lại"
+  },
+  "results": [
+    {
+      "key": "sigma_tb",
+      "label": "Cường độ bám dính khi kéo – điều kiện tiêu chuẩn",
+      "unit": "N/mm²",
+      "expr": "TRUNG_BINH(sig_hop_le)",
+      "step": 0.1
+    }
+  ],
+  "requirementSet": "YC-KEO",
+  "verification": [
+    "V15",
+    "V16"
+  ],
+  "stages": [
+    {
+      "name": "Dưỡng hộ điều kiện tiêu chuẩn (23 ± 2 °C; 50 ± 5 %)",
+      "days": 28
+    },
+    {
+      "name": "Kéo đứt"
+    }
+  ],
+  "cases": [
+    {
+      "name": "10515.26 – keo C2 (F1)",
+      "source": "Excel VỮA KEO sheet input – Excel nhập thẳng ứng suất (TB 1.774 N/mm²); ca này dựng lại lực kéo đứt = ứng suất × 1963,5 mm²",
+      "sample": {
+        "loai_keo": "C2"
+      },
+      "inputs": {
+        "Fk": [
+          3039.5,
+          3304.6,
+          3779.7,
+          3037.5,
+          3557.9,
+          3879.9,
+          3404.7,
+          3654.1,
+          3824.9,
+          3347.8
+        ]
+      },
+      "expect": {
+        "sigma_tb": 1.8,
+        "rejected": "",
+        "pass": true
+      }
+    },
+    {
+      "name": "1 mẫu lệch > 20 % → loại, TB các mẫu còn lại",
+      "source": "Ca tự tạo",
+      "sample": {
+        "loai_keo": "C2"
+      },
+      "inputs": {
+        "Fk": [
+          3534.3,
+          3534.3,
+          3534.3,
+          3534.3,
+          3534.3,
+          3534.3,
+          3534.3,
+          3534.3,
+          3534.3,
+          1767.1
+        ]
+      },
+      "expect": {
+        "rejected": "10",
+        "sigma_tb": 1.8,
+        "pass": true
+      }
+    },
+    {
+      "name": "6 mẫu lệch → còn < 5 giá trị → thử lại",
+      "source": "Ca tự tạo",
+      "sample": {
+        "loai_keo": "C2"
+      },
+      "inputs": {
+        "Fk": [
+          1963.5,
+          1963.5,
+          1963.5,
+          1963.5,
+          3927.0,
+          3927.0,
+          785.4,
+          785.4,
+          4319.7,
+          4319.7
+        ]
+      },
+      "expect": {
+        "retest": true
+      }
+    }
+  ],
+  "notes": "Diện tích đầu kéo D = 50 mm (L4). Kiểu phá hoại (AF-S, AF-T, CF-A, CF-S, CF-T, BT) ghi ở ghi chú phiên thử – bổ sung ô chọn theo mẫu khi ASIA cần in."
+}

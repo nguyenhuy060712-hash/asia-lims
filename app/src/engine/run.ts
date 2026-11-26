@@ -186,7 +186,11 @@ export function runForm(spec: FormSpec, input: RunInput, opts: RunOpts = {}): Ru
           const p = roundStep(v, r.step);
           full[r.key] = v;
           pub[r.key] = p;
-          results.push({ key: r.key, label: r.label, unit: r.unit, full: sig(v), published: r.text?.[p.toString()] ?? vn(p, dp), step: r.step });
+          let published = r.text?.[p.toString()] ?? vn(p, dp);
+          if (r.prefix) {
+            try { const c = evalExpr(r.prefix.when, { scope, tables }); if (c === true || (c instanceof Dec && !c.isZero())) published = `${r.prefix.text}${published}`; } catch { /* bỏ qua tiền tố nếu không tính được */ }
+          }
+          results.push({ key: r.key, label: r.label, unit: r.unit, full: sig(v), published, step: r.step });
         }
       } catch (e) {
         errors.push(`${r.label}: ${(e as Error).message}`);
@@ -316,7 +320,7 @@ export function lintForm(spec: FormSpec, tables: Record<string, LookupTable> = {
     seen.add(f.key);
     known.add(f.key);
   }
-  for (const r of spec.results) checkExpr(r.key, r.expr);
+  for (const r of spec.results) { checkExpr(r.key, r.expr); if (r.prefix) checkExpr(`${r.key} (tiền tố)`, r.prefix.when); }
   for (const w of spec.warnings ?? []) checkExpr(`cảnh báo ${w.code}`, w.when);
   if (spec.rows.by) {
     if (!spec.sampleParams?.some((p) => p.key === spec.rows.by)) problems.push(`Hàng theo "${spec.rows.by}" nhưng chưa khai thuộc tính mẫu này`);
