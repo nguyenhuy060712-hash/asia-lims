@@ -14,7 +14,8 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "backup": "tsx scripts/backup.ts",
     "auth:generate": "npx auth@1.7.28 generate --config scripts/auth-cli.ts --output src/db/schema/auth.ts --yes",
-    "seed:demo": "tsx scripts/seed-demo.ts"
+    "seed:demo": "tsx scripts/seed-demo.ts",
+    "restore": "tsx scripts/restore.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.0",

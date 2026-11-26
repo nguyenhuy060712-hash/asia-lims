@@ -1,6 +1,6 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/db/create";
-import { assignment, configVersion, counter, materialGroup, request, sample, testParameter } from "@/db/schema";
+import { appMeta, assignment, configVersion, counter, materialGroup, request, sample, testParameter } from "@/db/schema";
 import { runForm, type RunOut } from "@/engine/run";
 import { computeSampling, type SamplingSpec } from "@/engine/sampling";
 import type { FormSpec, RequirementSet } from "@/engine/types";
@@ -135,13 +135,13 @@ type StageState = { name: string; hours?: number; days?: number; note?: string; 
 const stageHours = (s: { hours?: number; days?: number }) => (s.hours ?? 0) + (s.days ?? 0) * 24;
 
 /** Hạn trả = ngày nhận + max(thời gian chuẩn danh mục, tổng công đoạn) + 1 ngày soát xét/duyệt, tính theo ngày làm việc */
-export function dueDate(receivedOn: string, items: { turnaroundDays: number | null; stages: { hours?: number; days?: number }[] }[]) {
+export function dueDate(receivedOn: string, items: { turnaroundDays: number | null; stages: { hours?: number; days?: number }[] }[], holidays: string[] = []) {
   let days = 0;
   for (const it of items) {
     const fromStages = Math.ceil(it.stages.reduce((s, x) => s + stageHours(x), 0) / 24);
     days = Math.max(days, it.turnaroundDays ?? fromStages + 1);
   }
-  return addWorkingDays(receivedOn, Math.max(days, 1) + 1);
+  return addWorkingDays(receivedOn, Math.max(days, 1) + 1, holidays);
 }
 
 /**
@@ -171,7 +171,8 @@ export async function confirmRequest(db: Db, requestId: string, userId: string, 
 
   const year = Number(req.receivedOn.slice(0, 4));
   const reqNo = formatNumber("phieu_yc", await nextNumber(db, "phieu_yc", year), year, req.customer.code);
-  const due = dueDate(req.receivedOn, req.lines.map((l) => ({ turnaroundDays: l.parameter.turnaroundDays, stages: setup.forms.get(l.parameter.code)?.spec.stages ?? [] })));
+  const holidays = ((await db.query.appMeta.findFirst({ where: eq(appMeta.key, "ngay_nghi") }))?.value ?? "").split(/\s+/).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x));
+  const due = dueDate(req.receivedOn, req.lines.map((l) => ({ turnaroundDays: l.parameter.turnaroundDays, stages: setup.forms.get(l.parameter.code)?.spec.stages ?? [] })), holidays);
 
   for (const s of [...req.samples].sort((a, b) => a.seq - b.seq)) {
     const code = formatNumber("mau", await nextNumber(db, "mau", year), year);

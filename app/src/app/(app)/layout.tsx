@@ -8,6 +8,7 @@ import { noticesFor } from "@/lib/notify-core";
 import type { Permission } from "@/lib/permissions";
 import { SideNav, type NavGroup } from "@/components/nav";
 import { SignOutButton } from "@/components/sign-out";
+import { QuickSearch } from "@/components/quick-search";
 
 /**
  * Khung ứng dụng – phần tĩnh (logo, khung) hiện ngay; menu theo quyền và tên người dùng
@@ -16,11 +17,14 @@ import { SignOutButton } from "@/components/sign-out";
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="app">
+      <input type="checkbox" id="navtoggle" className="navtoggle" aria-hidden="true" tabIndex={-1} />
       <header className="top">
+        <label htmlFor="navtoggle" className="navbtn" aria-label="Mở menu">☰</label>
         <Link href="/tong-quan" className="logo">
           <span className="logo-mark">AS</span>
           <span><b>ASIA LIMS</b><span>Phòng thí nghiệm VLXD</span></span>
         </Link>
+        <QuickSearch />
         <div className="top-r">
           {process.env.NODE_ENV !== "production" && <span className="env-tag">Môi trường phát triển</span>}
           <Suspense fallback={null}>
@@ -119,7 +123,7 @@ async function UserNav() {
           ],
         }]
       : []),
-    ...(has("he_thong.nguoi_dung") || has("he_thong.vai_tro") || has("he_thong.uy_quyen") || has("he_thong.nhat_ky")
+    ...(has("he_thong.nguoi_dung") || has("he_thong.vai_tro") || has("he_thong.uy_quyen") || has("he_thong.nhat_ky") || has("ket_qua.duyet")
       ? [{
           title: "Quản trị",
           items: [
@@ -127,10 +131,11 @@ async function UserNav() {
             ...(has("he_thong.vai_tro") ? [{ href: "/quan-tri/vai-tro", label: "Vai trò & phân quyền" }] : []),
             ...(has("he_thong.uy_quyen") ? [{ href: "/quan-tri/uy-quyen", label: "Ủy quyền" }] : []),
             ...(has("he_thong.nhat_ky") ? [{ href: "/quan-tri/nhat-ky", label: "Nhật ký hệ thống" }] : []),
+            ...(has("he_thong.nguoi_dung") || has("ket_qua.duyet") ? [{ href: "/quan-tri/cau-hinh-chung", label: "Cấu hình chung" }] : []),
           ],
         }]
       : []),
-    { title: "Tài khoản", items: [{ href: "/bao-mat", label: "Bảo mật & mật khẩu" }] },
+    { title: "Tài khoản", items: [{ href: "/bao-mat", label: "Bảo mật & mật khẩu" }, { href: "/huong-dan", label: "Hướng dẫn sử dụng" }] },
   ];
   return <SideNav groups={groups} />;
 }

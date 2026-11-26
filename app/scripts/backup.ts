@@ -6,7 +6,7 @@
  * Việc chép bản sao ra nơi lưu trữ ngoài VPS: xem docker/README.md.
  */
 import "./env";
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { PGlite } from "@electric-sql/pglite";
@@ -33,6 +33,13 @@ if (!url || url.startsWith("pglite:")) {
     process.exit(1);
   }
   console.log(`✓ Đã sao lưu: ${out}`);
+}
+
+// Tệp đính kèm & PDF phiếu kết quả: tên tệp không bao giờ đổi → sao chép phần mới vào backups/files
+const filesDir = process.env.FILES_DIR ?? "../.lims-files";
+if (existsSync(filesDir)) {
+  cpSync(filesDir, join(dir, "files"), { recursive: true, force: false, errorOnExist: false });
+  console.log(`✓ Đã đồng bộ tệp đính kèm/PDF vào ${join(dir, "files")}`);
 }
 
 const files = readdirSync(dir).filter((f) => f.startsWith("asia-lims-")).sort();

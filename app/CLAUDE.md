@@ -21,6 +21,9 @@ Phần mềm quản lý phòng thí nghiệm vật liệu xây dựng cho Công 
 - Phân quyền: danh mục quyền cố định ở `src/lib/permissions.ts`; vai trò/gán/ủy quyền trong CSDL (`src/db/schema/rbac.ts`).
 - Bộ máy công thức (`src/engine/`): `expr.ts` chỉ dùng **parse** của mathjs + danh sách nút/hàm cho phép (không evaluate của mathjs), số thập phân decimal.js, làm tròn nửa lên ở kết quả công bố; `run.ts` chạy biểu mẫu (từng viên → loại mẫu lệch → kết quả → so mức yêu cầu → cờ).
 - Cấu hình kỹ thuật: tệp JSON trong `cau-hinh/{bieu-mau,muc-yeu-cau,bang-tra}/` → `npm run db:migrate` nạp thành **bản nháp** (`src/lib/config-import.ts`); trình → Giám đốc duyệt (người duyệt ≠ người soạn) → đang dùng. Sửa bản đang dùng = tạo phiên bản mới. Mỗi biểu mẫu phải có ca kiểm tra (`cases`) lấy từ số liệu thật; mức dùng suy từ sổ xác minh V01–V21.
+- Luồng nghiệp vụ: `src/lib/lab-core.ts` (tiếp nhận, công đoạn, lưu số liệu, thử lại), `report-core.ts` (soát xét, duyệt, PDF `src/lib/pdf/`), `money-core.ts`, `kpi-core.ts`, `trace-core.ts`, `notify-core.ts`. Máy chủ luôn tính lại kết quả – không tin số trình duyệt gửi.
+- Bốn mắt: người nhập ≠ người soát xét ≠ người duyệt (kiểm tra ở máy chủ). Phiếu phát hành lưu ảnh chụp số liệu (`report.snapshot`) + PDF + mã băm; sửa sau phát hành = bản thay thế -R1.
+- Tệp (PDF, ảnh phiếu giấy): chỉ qua `src/lib/files.ts` (thư mục `FILES_DIR` ngoài app).
 - Thay đổi bảng: sửa schema → `npm run db:generate` → kiểm tra tệp trong `drizzle/` → `npm run db:migrate`.
 
 ## Lệnh
@@ -31,4 +34,5 @@ Phần mềm quản lý phòng thí nghiệm vật liệu xây dựng cho Công 
 | `npm run dev` | Chạy thử (dừng server trước khi chạy script đụng CSDL PGlite) |
 | `npm test` | Kiểm thử tự động – phải đạt 100 % trước khi lưu mốc |
 | `npm run typecheck` / `npm run lint` / `npm run build` | Kiểm tra kiểu, quy ước, bản dựng |
-| `npm run backup` | Sao lưu CSDL |
+| `npm run backup` | Sao lưu CSDL + tệp đính kèm/PDF |
+| `npm run restore -- <tệp>` | Diễn tập khôi phục (thêm `--vao <URL>` để khôi phục thật vào CSDL trống) |

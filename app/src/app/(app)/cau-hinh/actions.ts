@@ -102,6 +102,8 @@ export async function trialRunAction(id: string, sample: Record<string, number |
 
 /** Sổ xác minh: QLKT ghi mức xác minh + bằng chứng; mục "quyết định nội bộ" do Giám đốc xác nhận */
 export async function saveVerificationAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const base = await checkPermission("cau_hinh.xem");
+  if ("error" in base) return base;
   const code = s(fd, "code");
   const row = await db.query.verificationItem.findFirst({ where: eq(verificationItem.code, code) });
   if (!row) return { error: "Không tìm thấy mục xác minh." };

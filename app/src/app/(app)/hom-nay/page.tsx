@@ -90,7 +90,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
           <section className="card">
             <div className="card-h"><h2>Đến ngày thử</h2><span className="r sm muted">nhóm theo phép thử</span></div>
             {byForm.size === 0 ? <Empty>Không có mẫu đến hạn thử.</Empty> : (
-              <div className="tbl-wrap"><table>
+              <div className="tbl-wrap"><table className="stack-sm">
                 <tbody>
                   {[...byForm.entries()].map(([k, list]) => (
                     <tr key={k}>

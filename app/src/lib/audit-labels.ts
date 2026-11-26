@@ -72,6 +72,7 @@ const LABELS: Record<string, string> = {
   vi_tri_mau_luu: "Cập nhật vị trí mẫu lưu",
   tai_phieu: "Tải phiếu kết quả PDF",
   thu_tien: "Ghi thu tiền",
+  cau_hinh_chung: "Sửa cấu hình chung",
   xuat_excel: "Xuất Excel",
   bao_khong_phu_hop: "Báo sự không phù hợp",
   xu_ly_khong_phu_hop: "Quyết định xử lý sự không phù hợp",

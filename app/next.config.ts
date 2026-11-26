@@ -9,6 +9,18 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/", destination: "/tong-quan", permanent: false }];
   },
+  // Tiêu đề bảo mật cho mọi trang (rà soát B8). HSTS chỉ khi chạy chính thức sau HTTPS.
+  async headers() {
+    const h = [
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=()" },
+      { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+      ...(process.env.NODE_ENV === "production" ? [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }] : []),
+    ];
+    return [{ source: "/:path*", headers: h }];
+  },
 };
 
 export default nextConfig;

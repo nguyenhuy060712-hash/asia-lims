@@ -1,0 +1,56 @@
+# Tài liệu 07 – HƯỚNG DẪN VẬN HÀNH & BÀN GIAO ASIA LIMS
+*Cập nhật 26/11/2026 – sau bước B8. Dành cho người quản trị hệ thống và người tiếp quản phần mềm.*
+
+## 1. Phần mềm gồm những gì
+| Phần | Ở đâu | Ghi chú |
+|---|---|---|
+| Mã nguồn | `app/` (Next.js 16, TypeScript) | Quy ước cho người/AI sửa code: `app/CLAUDE.md` |
+| Cấu hình kỹ thuật (công thức, mức yêu cầu, bảng tra, số mẫu) | `app/cau-hinh/` (JSON) | Nạp vào CSDL thành **bản nháp**, phải trình – Giám đốc duyệt |
+| CSDL | PostgreSQL 19 (VPS) / PGlite (máy thử) | Cấu trúc ở `app/drizzle/` |
+| Tệp đính kèm, PDF phiếu kết quả | thư mục `FILES_DIR` | Sao lưu cùng CSDL |
+| Phông in phiếu | `app/assets/fonts/` (Tinos, giấy phép Apache) | |
+
+## 2. Cài đặt trên VPS (Docker)
+1. Cài Docker + Docker Compose trên VPS; trỏ tên miền về VPS; đặt reverse proxy HTTPS (Caddy/Nginx) chuyển tới `127.0.0.1:3000`.
+2. Chép thư mục `app/` lên VPS. Tạo tệp `app/.env` theo mẫu `docker/.env.vps.example` (mật khẩu CSDL, `BETTER_AUTH_SECRET` ngẫu nhiên ≥ 32 ký tự, `PUBLIC_URL=https://ten-mien`). **Không đưa tệp này lên Git, không gửi qua chat.**
+3. `docker compose up -d --build` – ứng dụng tự tạo bảng, vai trò, danh mục, nạp cấu hình (bản nháp).
+4. Tạo quản trị viên đầu tiên: `docker compose exec app npx tsx scripts/setup.ts` (làm theo hướng dẫn trên màn hình).
+5. Vào phần mềm: Quản trị › Cấu hình chung (tên, địa chỉ công ty in trên phiếu, ngày nghỉ lễ); tạo người dùng; QLKT trình duyệt cấu hình; Giám đốc duyệt.
+
+> ⚠️ Docker chưa chạy thử được trên máy phát triển (không có Docker). Cần chạy thử trên VPS thử nghiệm trước khi dùng chính thức.
+
+## 3. Sao lưu & khôi phục
+| Việc | Lệnh | Tần suất |
+|---|---|---|
+| Sao lưu CSDL + tệp | tự động 01:00 (dịch vụ `backup` trong Docker) – hoặc `npm run backup` | Hằng ngày, giữ 30 bản |
+| Chép bản sao ra ngoài VPS | đồng bộ thư mục `backups` (gồm `files/`) sang Google Drive/NAS (xem `docker/README.md`) | Hằng ngày |
+| **Diễn tập khôi phục** | `npm run restore -- <tệp .sql>` → khôi phục vào bộ nhớ, đếm bản ghi, kiểm mã băm từng PDF | **Mỗi quý** – ghi biên bản |
+| Khôi phục thật | `npm run restore -- <tệp> --vao <CSDL trống>` rồi trỏ ứng dụng sang CSDL mới | Khi sự cố |
+Mục tiêu dựng lại < 4 giờ. Diễn tập ngày 26/11/2026 trên dữ liệu thử: đạt, 1,6 giây.
+
+## 4. Thay đổi cấu hình kỹ thuật (quan trọng nhất)
+- **Bảng** (mức yêu cầu): QLKT sửa trên màn hình Cấu hình › ghi căn cứ › phần mềm chạy lại mọi ca kiểm tra › trình › Giám đốc duyệt (người duyệt ≠ người soạn).
+- **Công thức, nhóm vật liệu mới**: sửa/thêm tệp trong `app/cau-hinh/` **kèm ca kiểm tra lấy từ số liệu thật**; chạy `npm test` (mọi ca phải khớp) → `npm run db:migrate` nạp thành bản nháp → trình duyệt như trên. Công cụ mẫu: `app/data/tools/gen-config-b4.py`.
+- Phiên bản cũ không bao giờ bị sửa; mẫu đang thử giữ phiên bản đã chốt lúc tiếp nhận.
+- Phát hiện cấu hình sai sau khi đã phát hành phiếu: Chất lượng › Truy vết ảnh hưởng → ghi sự không phù hợp → Giám đốc quyết định (bản thay thế/báo khách).
+
+## 5. An toàn & dữ liệu cá nhân
+- Mật khẩu, khóa bí mật chỉ nằm trong `.env`/`.env.local` trên máy chủ. Vai trò quản lý bắt buộc xác thực 2 lớp.
+- Mọi thay đổi ghi nhật ký (không sửa/xóa được). Phiếu phát hành có mã băm SHA-256; trang xác thực QR công khai **chỉ** hiện số phiếu, ngày, trạng thái, mã băm (không lộ khách, kết quả).
+- Rà soát B8: mọi thao tác máy chủ kiểm tra quyền; tải PDF/xuất Excel ghi nhật ký; tiêu đề bảo mật HTTP (chống nhúng khung, chống đoán kiểu tệp, HSTS khi chạy HTTPS).
+- **Khuyến nghị**: trước khi chạy chính thức, nhờ chuyên gia bảo mật kiểm thử xâm nhập và rà chính sách bảo vệ dữ liệu cá nhân (Luật 91/2025, NĐ 356/2025).
+
+## 6. Kiểm tra định kỳ cho người quản trị
+| Việc | Ở đâu |
+|---|---|
+| Văn bản/tiêu chuẩn mới (hằng tháng) | Danh mục › Văn bản theo dõi |
+| Sổ xác minh còn mục 🔴 | Cấu hình › Sổ xác minh |
+| Thiết bị sắp hết hạn hiệu chuẩn | Hôm nay / chuông 🔔 |
+| Nhật ký đăng nhập thất bại bất thường | Quản trị › Nhật ký hệ thống |
+
+## 7. Việc còn chờ ASIA
+1. QLKT đối chiếu bản gốc tiêu chuẩn: V01–V05, V09–V13, **V22** (thoi dẹt: Excel cộng thẳng, phần mềm tính trung bình có trọng số), **V23** (bảng mác đá, bao cấp phối) – chưa xác minh thì phiếu chưa phát hành được.
+2. Giám đốc quyết: số mẫu dự phòng/lưu (V19), hạn lưu mẫu 30 ngày (V20), giới hạn % sửa giá (V21).
+3. Thông tin công ty in trên phiếu, logo; mẫu phiếu thật để so bố cục.
+4. Bổ sung mã/giá cho Cl⁻ và phản ứng kiềm-silic (chưa có trong bảng đơn giá).
+5. Số liệu thật cho ca kiểm tra hút nước gạch, các nhóm GĐ 1b.
