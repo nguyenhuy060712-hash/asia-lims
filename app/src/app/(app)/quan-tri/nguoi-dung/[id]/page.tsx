@@ -12,6 +12,9 @@ import { ActionForm } from "@/components/action-form";
 import { resetPasswordAction, setActiveAction, updateUserAction } from "../../actions";
 import { RoleCheckboxes } from "../role-checkboxes";
 import { actionLabel } from "@/lib/audit-labels";
+import { staffCertificate } from "@/db/schema";
+import { fmtDate, todayVN } from "@/lib/catalog-core";
+import { addCertificateAction, deleteCertificateAction } from "../../../danh-muc/actions";
 
 export const metadata: Metadata = { title: "Người dùng" };
 
@@ -24,6 +27,8 @@ async function UserDetailContent({ params, searchParams }: { params: Promise<{ i
   const roles = await db.query.role.findMany({ orderBy: asc(role.name) });
   const mine = await db.select({ id: userRole.roleId }).from(userRole).where(eq(userRole.userId, id));
   const access = await getAccess(db, id);
+  const certs = await db.select().from(staffCertificate).where(eq(staffCertificate.userId, id)).orderBy(asc(staffCertificate.field));
+  const today = todayVN();
   const logs = await db.select().from(auditLog).where(and(eq(auditLog.entityId, id))).orderBy(desc(auditLog.at)).limit(10);
   const self = me.id === id;
 
@@ -93,6 +98,38 @@ async function UserDetailContent({ params, searchParams }: { params: Promise<{ i
           </section>
         </div>
       </div>
+
+      <section className="card" style={{ marginTop: 16 }}>
+        <div className="card-h"><h2>Chứng chỉ / năng lực thử nghiệm</h2><span className="r sm muted">Dùng để kiểm tra năng lực khi phân công (Tài liệu 03, mục 7.3)</span></div>
+        <div className="tbl-wrap"><table>
+          <thead><tr><th>Lĩnh vực</th><th>Số chứng chỉ</th><th>Nơi cấp</th><th>Ngày cấp</th><th>Hết hạn</th><th></th></tr></thead>
+          <tbody>
+            {certs.length === 0 && <tr><td colSpan={6} className="muted">Chưa có chứng chỉ.</td></tr>}
+            {certs.map((c) => {
+              const expired = c.expiresOn && c.expiresOn < today;
+              return (
+                <tr key={c.id}>
+                  <td className="wrap">{c.field}</td><td className="mono sm">{c.certificateNo ?? "—"}</td><td>{c.issuer ?? "—"}</td>
+                  <td className="mono sm">{fmtDate(c.issuedOn)}</td>
+                  <td>{c.expiresOn ? <span className={`badge ${expired ? "bad" : "ok"}`}>{fmtDate(c.expiresOn)}{expired ? " · hết hạn" : ""}</span> : <span className="muted">Không thời hạn</span>}</td>
+                  <td><ActionForm action={deleteCertificateAction} className="acts"><input type="hidden" name="id" value={c.id} /><button className="btn ghost sm" type="submit">Xóa</button></ActionForm></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table></div>
+        <div className="card-b" style={{ borderTop: "1px solid var(--line)" }}>
+          <ActionForm action={addCertificateAction} className="acts" resetOnOk>
+            <input type="hidden" name="userId" value={u.id} />
+            <div className="field" style={{ flex: 2, minWidth: 220 }}><label htmlFor="cf">Lĩnh vực</label><input id="cf" name="field" className="inp" placeholder="Thí nghiệm vật liệu xây dựng – gạch, cốt liệu" required /></div>
+            <div className="field"><label htmlFor="cn">Số chứng chỉ</label><input id="cn" name="certificateNo" className="inp mono" /></div>
+            <div className="field"><label htmlFor="ci">Nơi cấp</label><input id="ci" name="issuer" className="inp" /></div>
+            <div className="field"><label htmlFor="cd1">Ngày cấp</label><input id="cd1" name="issuedOn" type="date" className="inp" /></div>
+            <div className="field"><label htmlFor="cd2">Hết hạn</label><input id="cd2" name="expiresOn" type="date" className="inp" /></div>
+            <button type="submit" className="btn" style={{ alignSelf: "flex-end" }}>Thêm chứng chỉ</button>
+          </ActionForm>
+        </div>
+      </section>
 
       <section className="card" style={{ marginTop: 16 }}>
         <div className="card-h"><h2>Lịch sử gần đây</h2><Link className="r btn ghost sm" href={`/quan-tri/nhat-ky?q=${u.id}`}>Xem tất cả</Link></div>

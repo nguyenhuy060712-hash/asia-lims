@@ -1,0 +1,3350 @@
+{
+ "source": "Don gia thi nghiem LAS-XD.xls – sheet \"Don gia chot\"",
+ "groups": [
+  {
+   "no": 1,
+   "name": "XI MĂNG"
+  },
+  {
+   "no": 2,
+   "name": "CỐT LIỆU MỊN"
+  },
+  {
+   "no": 3,
+   "name": "CỐT LIỆU LỚN"
+  },
+  {
+   "no": 4,
+   "name": "HỖN HỢP BÊ TÔNG VÀ BÊ TÔNG NẶNG"
+  },
+  {
+   "no": 5,
+   "name": "VỮA XÂY DỰNG"
+  },
+  {
+   "no": 6,
+   "name": "ĐẤT XÂY DỰNG, CPĐD"
+  },
+  {
+   "no": 7,
+   "name": "GẠCH XÂY"
+  },
+  {
+   "no": 8,
+   "name": "GẠCH BÊ TÔNG TỰ CHÈN"
+  },
+  {
+   "no": 9,
+   "name": "GẠCH BÊ TÔNG"
+  },
+  {
+   "no": 10,
+   "name": "BENTONITE"
+  },
+  {
+   "no": 11,
+   "name": "THÉP XÂY DỰNG"
+  },
+  {
+   "no": 12,
+   "name": "NHỰA BITUM"
+  },
+  {
+   "no": 13,
+   "name": "BỘT KHOÁNG CHO BÊ TÔNG NHỰA"
+  },
+  {
+   "no": 14,
+   "name": "BÊ TÔNG NHỰA"
+  },
+  {
+   "no": 15,
+   "name": "THỬ NGHIỆM TẠI HIỆN TRƯỜNG"
+  },
+  {
+   "no": 16,
+   "name": "Sơn"
+  },
+  {
+   "no": 17,
+   "name": "Bột bả"
+  }
+ ],
+ "items": [
+  {
+   "code": "CT-01-02",
+   "groupNo": 1,
+   "seq": 2,
+   "normCode": "DA.01006",
+   "name": "Xác định khối lượng riêng của xi măng",
+   "unit": "Mẫu",
+   "price": 150000,
+   "note": null,
+   "standards": "TCVN 13605; T133 (C188)",
+   "market": {
+    "Viện IBST (LAS 03)": 146000,
+    "Cty Minh Sơn (Bắc Ninh)": 250000,
+    "Cty BTD (Bắc Ninh)": 40000
+   }
+  },
+  {
+   "code": "CT-01-03",
+   "groupNo": 1,
+   "seq": 3,
+   "normCode": "DA.01003",
+   "name": "Xác định độ dẻo tiêu chuẩn",
+   "unit": "Mẫu",
+   "price": 250000,
+   "note": null,
+   "standards": "TCVN 6017; T131 (C191)",
+   "market": {
+    "Viện IBST (LAS 03)": 254800,
+    "Đơn giá Vingroup": 370000,
+    "Cty Minh Sơn (Bắc Ninh)": 300000,
+    "Cty BTD (Bắc Ninh)": 40000
+   }
+  },
+  {
+   "code": "CT-01-04",
+   "groupNo": 1,
+   "seq": 4,
+   "normCode": "DA.01003",
+   "name": "Xác định thời gian đông kết của xi măng",
+   "unit": "Mẫu",
+   "price": 250000,
+   "note": null,
+   "standards": "TCVN 6017; T131 (C191)",
+   "market": {
+    "Viện VLXD": 300000,
+    "Cty Minh Sơn (Bắc Ninh)": 200000,
+    "Cty BTD (Bắc Ninh)": 70000
+   }
+  },
+  {
+   "code": "CT-01-05",
+   "groupNo": 1,
+   "seq": 5,
+   "normCode": "DA.01002",
+   "name": "Xác định độ ổn định thể tích của xi măng",
+   "unit": "Mẫu",
+   "price": 190000,
+   "note": null,
+   "standards": "TCVN 6017",
+   "market": {
+    "Viện VLXD": 300000,
+    "Viện IBST (LAS 03)": 190700,
+    "Cty Minh Sơn (Bắc Ninh)": 200000
+   }
+  },
+  {
+   "code": "CT-01-06",
+   "groupNo": 1,
+   "seq": 6,
+   "normCode": "DA.01005a",
+   "name": "Xác định cường độ uốn và nén của xi măng",
+   "unit": "Mẫu",
+   "price": 500000,
+   "note": null,
+   "standards": "TCVN 6016, T105 (C114)",
+   "market": {
+    "Viện IBST (LAS 03)": 528000,
+    "Đơn giá Vingroup": 200000,
+    "Cty Minh Sơn (Bắc Ninh)": 350000,
+    "Cty BTD (Bắc Ninh)": 100000
+   }
+  },
+  {
+   "code": "CT-01-07",
+   "groupNo": 1,
+   "seq": 7,
+   "normCode": "DA.01007",
+   "name": "Xác định độ mịn của xi măng (PP sàng)",
+   "unit": "Mẫu",
+   "price": 150000,
+   "note": null,
+   "standards": "TCVN 13605; T128 (C184)",
+   "market": {
+    "Viện VLXD": 200000,
+    "Viện IBST (LAS 03)": 168000,
+    "Cty Minh Sơn (Bắc Ninh)": 200000,
+    "Cty BTD (Bắc Ninh)": 40000
+   }
+  },
+  {
+   "code": "CT-01-08",
+   "groupNo": 1,
+   "seq": 8,
+   "normCode": "DA.01001",
+   "name": "Xác định tỷ diện của xi măng (độ mịn Blaine)",
+   "unit": "Mẫu",
+   "price": 200000,
+   "note": null,
+   "standards": "TCVN 13605; C204; T153",
+   "market": {
+    "Viện VLXD": 300000,
+    "Viện IBST (LAS 03)": 206000
+   }
+  },
+  {
+   "code": "CT-02-01",
+   "groupNo": 2,
+   "seq": 1,
+   "normCode": "DA.03003",
+   "name": "Xác định thành phần cỡ hạt và mô đun độ lớn",
+   "unit": "Mẫu",
+   "price": 250000,
+   "note": null,
+   "standards": "TCVN 7572-2; T27 (C136)",
+   "market": {
+    "Viện VLXD": 400000,
+    "Viện IBST (LAS 03)": 221500,
+    "Trọng điểm 1 (ITST)": 400000,
+    "Đơn giá Vingroup": 160000,
+    "Cty Minh Sơn (Bắc Ninh)": 300000,
+    "Cty BTD (Bắc Ninh)": 70000
+   }
+  },
+  {
+   "code": "CT-02-02",
+   "groupNo": 2,
+   "seq": 2,
+   "normCode": "DA.03001",
+   "name": "Xác định khối lượng riêng, khối lượng thể tích và độ hút nước",
+   "unit": "Mẫu",
+   "price": 400000,
+   "note": null,
+   "standards": "TCVN 7572-4; T84 (C128)",
+   "market": {
+    "Viện VLXD": 600000,
+    "Viện IBST (LAS 03)": 402900,
+    "Trọng điểm 1 (ITST)": 350000,
+    "Đơn giá Vingroup": 300000,
+    "Cty Minh Sơn (Bắc Ninh)": 250000,
+    "Cty BTD (Bắc Ninh)": 60000
+   }
+  },
+  {
+   "code": "CT-02-03",
+   "groupNo": 2,
+   "seq": 3,
+   "normCode": "DA.03002",
+   "name": "Xác định khối lượng thể tích xốp, độ hổng",
+   "unit": "Mẫu",
+   "price": 100000,
+   "note": null,
+   "standards": "TCVN 7572-6; T19 (C29)",
+   "market": {
+    "Viện VLXD": 200000,
+    "Viện IBST (LAS 03)": 104600,
+    "Trọng điểm 1 (ITST)": 300000,
+    "Đơn giá Vingroup": 220000,
+    "Cty Minh Sơn (Bắc Ninh)": 100000,
+    "Cty BTD (Bắc Ninh)": 40000
+   }
+  },
+  {
+   "code": "CT-02-04",
+   "groupNo": 2,
+   "seq": 4,
+   "normCode": "DA.03004",
+   "name": "Xác định hàm lượng bùn, bụi, sét và hàm lượng sét cục",
+   "unit": "Mẫu",
+   "price": 200000,
+   "note": null,
+   "standards": "TCVN 7572-8; T11 (C117)",
+   "market": {
+    "Viện VLXD": 300000,
+    "Viện IBST (LAS 03)": 174600,
+    "Trọng điểm 1 (ITST)": 350000,
+    "Đơn giá Vingroup": 150000,
+    "Cty Minh Sơn (Bắc Ninh)": 500000,
+    "Cty BTD (Bắc Ninh)": 100000
+   }
+  },
+  {
+   "code": "CT-02-05",
+   "groupNo": 2,
+   "seq": 5,
+   "normCode": "DA.03006",
+   "name": "Xác định hàm lượng tạp chất hữu cơ",
+   "unit": "Mẫu",
+   "price": 200000,
+   "note": null,
+   "standards": "TCVN 7572-9; T21 (C40)",
+   "market": {
+    "Viện VLXD": 300000,
+    "Viện IBST (LAS 03)": 123500,
+    "Trọng điểm 1 (ITST)": 500000,
+    "Đơn giá Vingroup": 100000,
+    "Cty Minh Sơn (Bắc Ninh)": 200000,
+    "Cty BTD (Bắc Ninh)": 40000
+   }
+  },
+  {
+   "code": "CT-02-06",
+   "groupNo": 2,
+   "seq": 6,
+   "normCode": "DA.03007",
+   "name": "Xác định hàm lượng mica",
+   "unit": "Mẫu",
+   "price": 1000000,
+   "note": null,
+   "standards": "TCVN 7572-20",
+   "market": {
+    "Viện VLXD": 1000000,
+    "Viện IBST (LAS 03)": 1000000,
+    "Trọng điểm 1 (ITST)": 450000,
+    "Đơn giá Vingroup": 120000
+   }
+  },
+  {
+   "code": "CT-02-07",
+   "groupNo": 2,
+   "seq": 7,
+   "normCode": "DA.03009",
+   "name": "Xác định độ ẩm",
+   "unit": "Mẫu",
+   "price": 150000,
+   "note": null,
+   "standards": "TCVN 7572-7; T255 (C566)",
+   "market": {
+    "Viện VLXD": 100000,
+    "Viện IBST (LAS 03)": 120000,
+    "Trọng điểm 1 (ITST)": 250000,
+    "Đơn giá Vingroup": 70000,
+    "Cty Minh Sơn (Bắc Ninh)": 100000,
+    "Cty BTD (Bắc Ninh)": 50000
+   }
+  },
+  {
+   "code": "CT-02-08",
+   "groupNo": 2,
+   "seq": 8,
+   "normCode": "TT.03017",
+   "name": "Xác định độ ổn định của cốt liệu bằng cách sử dụng Natri Sulfat và Magie Sulfat",
+   "unit": "Mẫu",
+   "price": 2000000,
+   "note": null,
+   "standards": "T104 (C88)",
+   "market": {
+    "Đơn giá Vingroup": 2000000
+   }
+  },
+  {
+   "code": "CT-02-09",
+   "groupNo": 2,
+   "seq": 9,
+   "normCode": "TT.03018",
+   "name": "Xác định chỉ số đương lượng cát ES",
+   "unit": "Mẫu",
+   "price": 1000000,
+   "note": null,
+   "standards": "T176 (D2419)",
+   "market": {
+    "Trọng điểm 1 (ITST)": 1000000,
+    "Đơn giá Vingroup": 120000
+   }
+  },
+  {
+   "code": "CT-02-10",
+   "groupNo": 2,
+   "seq": 10,
+   "normCode": null,
+   "name": "Xác định độ góc cạnh của cát",
+   "unit": "Mẫu",
+   "price": 300000,
+   "note": null,
+   "standards": "TCVN 8860-7",
+   "market": {
+    "Trọng điểm 1 (ITST)": 600000
+   }
+  },
+  {
+   "code": "CT-02-11",
+   "groupNo": 2,
+   "seq": 11,
+   "normCode": "TT.03019",
+   "name": "Xác định hàm lượng hạt nhẹ trong cốt liệu",
+   "unit": "Mẫu",
+   "price": 1200000,
+   "note": null,
+   "standards": "T113 (C123)",
+   "market": {
+    "Đơn giá Vingroup": 1200000
+   }
+  },
+  {
+   "code": "CT-02-12",
+   "groupNo": 2,
+   "seq": 12,
+   "normCode": "TT.03019",
+   "name": "Xác định hàm lượng hạt sét",
+   "unit": "Mẫu",
+   "price": 350000,
+   "note": null,
+   "standards": null,
+   "market": {}
+  },
+  {
+   "code": "CT-02-13",
+   "groupNo": 2,
+   "seq": 13,
+   "normCode": "TT.03019",
+   "name": "Xác định hàm lượng hạt nhỏ hơn 75μm",
+   "unit": "Mẫu",
+   "price": 300000,
+   "note": null,
+   "standards": null,
+   "market": {
+    "Viện IBST (LAS 03)": 227000
+   }
+  },
+  {
+   "code": "CT-03-01",
+   "groupNo": 3,
+   "seq": 1,
+   "normCode": "DA.04105",
+   "name": "Xác định thành phần hạt",
+   "unit": "Mẫu",
+   "price": 250000,
+   "note": null,
+   "standards": "TCVN 7572-2; T27 (C136)",
+   "market": {
+    "Viện VLXD": 300000,
+    "Viện IBST (LAS 03)": 259900,
+    "Đơn giá Vingroup": 160000,
+    "Cty Minh Sơn (Bắc Ninh)": 150000,
+    "Cty BTD (Bắc Ninh)": 70000
+   }
+  },
+  {
+   "code": "CT-03-02",
+   "groupNo": 3,
+   "seq": 2,
+   "normCode": "DA.04107",
+   "name": "Xác định hàm lượng hạt thoi dẹt trong cốt liệu lớn",
+   "unit": "Mẫu",
+   "price": 200000,
+   "note": null,
+   "standards": "TCVN 7572-13; D4791",
+   "market": {
+    "Viện VLXD": 150000,
+    "Viện IBST (LAS 03)": 226700,
+    "Trọng điểm 1 (ITST)": 200000,
+    "Đơn giá Vingroup": 150000,
+    "Cty Minh Sơn (Bắc Ninh)": 250000,
+    "Cty BTD (Bắc Ninh)": 30000
+   }
+  },
+  {
+   "code": "CT-03-03",
+   "groupNo": 3,
+   "seq": 3,
+   "normCode": "DA.04101",
+   "name": "Xác định khối lượng riêng, khối lượng thể tích và độ hút nước",
+   "unit": "Mẫu",
+   "price": 450000,
+   "note": null,
+   "standards": "TCVN 7572-4; T85 (C127)",
+   "market": {
+    "Viện VLXD": 800000,
+    "Viện IBST (LAS 03)": 464600,
+    "Trọng điểm 1 (ITST)": 900000,
+    "Đơn giá Vingroup": 300000,
+    "Cty Minh Sơn (Bắc Ninh)": 210000,
+    "Cty BTD (Bắc Ninh)": 60000
+   }
+  },
+  {
+   "code": "CT-03-04",
+   "groupNo": 3,
+   "seq": 4,
+   "normCode": "DA.04103",
+   "name": "Xác định khối lượng thể tích xốp, độ hổng",
+   "unit": "Mẫu",
+   "price": 150000,
+   "note": null,
+   "standards": "TCVN 7572-6; T19 (C29)",
+   "market": {
+    "Viện VLXD": 200000,
+    "Viện IBST (LAS 03)": 116800,
+    "Trọng điểm 1 (ITST)": 300000,
+    "Đơn giá Vingroup": 220000,
+    "Cty Minh Sơn (Bắc Ninh)": 100000,
+    "Cty BTD (Bắc Ninh)": 40000
+   }
+  },
+  {
+   "code": "CT-03-05",
+   "groupNo": 3,
+   "seq": 5,
+   "normCode": "DA.04109",
+   "name": "Xác định độ ẩm",
+   "unit": "Mẫu",
+   "price": 150000,
+   "note": null,
+   "standards": "TCVN 7572-7; T255 (C566)",
+   "market": {
+    "Viện VLXD": 100000,
+    "Viện IBST (LAS 03)": 140000,
+    "Trọng điểm 1 (ITST)": 300000,
+    "Đơn giá Vingroup": 70000,
+    "Cty Minh Sơn (Bắc Ninh)": 80000
+   }
+  },
+  {
+   "code": "CT-03-06",
+   "groupNo": 3,
+   "seq": 6,
+   "normCode": "DA.04106",
+   "name": "Xác định hàm lượng bùn, bụi, sét bẩn trong cốt liệu lớn",
+   "unit": "Mẫu",
+   "price": 150000,
+   "note": null,
+   "standards": "TCVN 7572-8; T11 (C117)",
+   "market": {
+    "Viện VLXD": 200000,
+    "Viện IBST (LAS 03)": 164300,
+    "Trọng điểm 1 (ITST)": 350000,
+    "Đơn giá Vingroup": 150000,
+    "Cty Minh Sơn (Bắc Ninh)": 110000,
+    "Cty BTD (Bắc Ninh)": 70000
+   }
+  },
+  {
+   "code": "CT-03-07",
+   "groupNo": 3,
+   "seq": 7,
+   "normCode": "DA.04108",
+   "name": "Xác định hàm lượng hạt mềm yếu, phong hoá",
+   "unit": "Mẫu",
+   "price": 150000,
+   "note": null,
+   "standards": "TCVN 7572-17; T112 (C142)",
+   "market": {
+    "Viện VLXD": 200000,
+    "Trọng điểm 1 (ITST)": 250000,
+    "Đơn giá Vingroup": 100000
+   }
+  },
+  {
+   "code": "CT-03-08",
+   "groupNo": 3,
+   "seq": 8,
+   "normCode": "DA.04112",
+   "name": "Xác định cường độ của đá gốc ở trạng thái khô",
+   "unit": "Mẫu",
+   "price": 1200000,
+   "note": null,
+   "standards": "TCVN 7572-10; D2938",
+   "market": {
+    "Viện IBST (LAS 03)": 2400000,
+    "Trọng điểm 1 (ITST)": 300000,
+    "Đơn giá Vingroup": 200000,
+    "Cty Minh Sơn (Bắc Ninh)": 200000,
+    "Cty BTD (Bắc Ninh)": 500000
+   }
+  },
+  {
+   "code": "CT-03-09",
+   "groupNo": 3,
+   "seq": 9,
+   "normCode": null,
+   "name": "Xác định cường độ của đá gốc ở trạng thái bão hòa nước",
+   "unit": "Mẫu",
+   "price": 1200000,
+   "note": null,
+   "standards": null,
+   "market": {}
+  },
+  {
+   "code": "CT-03-10",
+   "groupNo": 3,
+   "seq": 10,
+   "normCode": "DA.04113",
+   "name": "Xác định độ nén dập ở trạng thái khô",
+   "unit": "Mẫu",
+   "price": 400000,
+   "note": null,
+   "standards": "TCVN 7572-11",
+   "market": {
+    "Viện VLXD": 700000,
+    "Trọng điểm 1 (ITST)": 800000,
+    "Đơn giá Vingroup": 300000,
+    "Cty Minh Sơn (Bắc Ninh)": 250000,
+    "Cty BTD (Bắc Ninh)": 50000
+   }
+  },
+  {
+   "code": "CT-03-11",
+   "groupNo": 3,
+   "seq": 11,
+   "normCode": null,
+   "name": "Xác định độ nén dập ở trạng thái bão hòa nước",
+   "unit": "Mẫu",
+   "price": 400000,
+   "note": null,
+   "standards": null,
+   "market": {}
+  },
+  {
+   "code": "CT-03-12",
+   "groupNo": 3,
+   "seq": 12,
+   "normCode": "DA.04115",
+   "name": "Xác định độ hao mòn khi va đập trong máy Los-Angeles",
+   "unit": "Mẫu",
+   "price": 750000,
+   "note": null,
+   "standards": "TCVN 7572-12; T96 (C131)",
+   "market": {
+    "Viện VLXD": 450000,
+    "Viện IBST (LAS 03)": 766000,
+    "Trọng điểm 1 (ITST)": 700000,
+    "Đơn giá Vingroup": 350000,
+    "Cty Minh Sơn (Bắc Ninh)": 350000,
+    "Cty BTD (Bắc Ninh)": 150000
+   }
+  },
+  {
+   "code": "CT-03-13",
+   "groupNo": 3,
+   "seq": 13,
+   "normCode": "DA.04116",
+   "name": "Xác định hàm lượng tạp chất hữu cơ trong cốt liệu lớn (sỏi)",
+   "unit": "Mẫu",
+   "price": 400000,
+   "note": null,
+   "standards": "TCVN 7572-9; T21 (C40)",
+   "market": {
+    "Trọng điểm 1 (ITST)": 400000,
+    "Đơn giá Vingroup": 100000,
+    "Cty Minh Sơn (Bắc Ninh)": 110000
+   }
+  },
+  {
+   "code": "CT-03-14",
+   "groupNo": 3,
+   "seq": 14,
+   "normCode": "TT.04122",
+   "name": "Xác định độ ổn định của cốt liệu bằng cách sử dụng Natri Sulfat và Magie Sulfat",
+   "unit": "Mẫu",
+   "price": 5000000,
+   "note": null,
+   "standards": "T104 (C88)",
+   "market": {
+    "Trọng điểm 1 (ITST)": 5000000,
+    "Đơn giá Vingroup": 2000000
+   }
+  },
+  {
+   "code": "CT-03-15",
+   "groupNo": 3,
+   "seq": 15,
+   "normCode": "TT.04123",
+   "name": "Xác định chỉ số đương lượng cát ES",
+   "unit": "Mẫu",
+   "price": 1000000,
+   "note": null,
+   "standards": "T176 (D2419)",
+   "market": {
+    "Trọng điểm 1 (ITST)": 350000,
+    "Đơn giá Vingroup": 120000
+   }
+  },
+  {
+   "code": "CT-03-16",
+   "groupNo": 3,
+   "seq": 16,
+   "normCode": null,
+   "name": "Xác định độ góc cạnh của cốt liệu thô",
+   "unit": "Mẫu",
+   "price": 400000,
+   "note": null,
+   "standards": "TCVN 11807",
+   "market": {}
+  },
+  {
+   "code": "CT-03-17",
+   "groupNo": 3,
+   "seq": 17,
+   "normCode": "TT.04125",
+   "name": "Xác định hàm lượng hạt nhẹ trong cốt liệu",
+   "unit": "Mẫu",
+   "price": 1200000,
+   "note": null,
+   "standards": "T113 (C123)",
+   "market": {
+    "Đơn giá Vingroup": 1200000
+   }
+  },
+  {
+   "code": "CT-03-18",
+   "groupNo": 3,
+   "seq": 18,
+   "normCode": "TT.03019",
+   "name": "Xác định hàm lượng hạt nhỏ hơn 75μm",
+   "unit": "Mẫu",
+   "price": 300000,
+   "note": null,
+   "standards": null,
+   "market": {}
+  },
+  {
+   "code": "CT-04-01",
+   "groupNo": 4,
+   "seq": 1,
+   "normCode": "DA.07000",
+   "name": "Thiết kế cấp phối bê tông (Bao gồm: Tính toán thành phần cấp phối, trộn thử, xác định độ sụt, xác định cường độ bền khi nén; Không bao gồm thí nghiệm vật liệu; Các chỉ tiêu khác tính riêng)",
+   "unit": "Cấp phối",
+   "price": 3000000,
+   "note": null,
+   "standards": "QĐ 778/1998; ACI 211.1",
+   "market": {
+    "Viện VLXD": 1800000,
+    "Viện IBST (LAS 03)": 1915700,
+    "Cty Minh Sơn (Bắc Ninh)": 3000000,
+    "Cty BTD (Bắc Ninh)": 600000
+   }
+  },
+  {
+   "code": "CT-04-02",
+   "groupNo": 4,
+   "seq": 2,
+   "normCode": null,
+   "name": "Xác định thành phần hỗn hợp bê tông",
+   "unit": "Mẫu",
+   "price": 500000,
+   "note": null,
+   "standards": null,
+   "market": {}
+  },
+  {
+   "code": "CT-04-03",
+   "groupNo": 4,
+   "seq": 3,
+   "normCode": "TT.12020",
+   "name": "Xác định nhiệt độ của hỗn hợp bê tông",
+   "unit": "Mẫu",
+   "price": 100000,
+   "note": null,
+   "standards": null,
+   "market": {}
+  },
+  {
+   "code": "CT-04-04",
+   "groupNo": 4,
+   "seq": 4,
+   "normCode": "DA.09001",
+   "name": "Xác định độ sụt của hỗn hợp bê tông",
+   "unit": "Lần",
+   "price": 150000,
+   "note": null,
+   "standards": "TCVN 3106; T119 (C143)",
+   "market": {
+    "Viện VLXD": 100000,
+    "Viện IBST (LAS 03)": 180000,
+    "Đơn giá Vingroup": 100000,
+    "Cty Minh Sơn (Bắc Ninh)": 150000
+   }
+  },
+  {
+   "code": "CT-04-05",
+   "groupNo": 4,
+   "seq": 5,
+   "normCode": "DA.12002",
+   "name": "Xác định độ cứng của hỗn hợp bê tông bằng nhớt kế VEBE",
+   "unit": "Lần",
+   "price": 400000,
+   "note": null,
+   "standards": "TCVN 3107; C1170",
+   "market": {
+    "Viện VLXD": 500000,
+    "Cty Minh Sơn (Bắc Ninh)": 300000
+   }
+  },
+  {
+   "code": "CT-04-06",
+   "groupNo": 4,
+   "seq": 6,
+   "normCode": null,
+   "name": "Xác định thời gian đông kết của hỗn hợp bê tông",
+   "unit": "Mẫu",
+   "price": 900000,
+   "note": null,
+   "standards": "TCVN 9338; T197 (C403)",
+   "market": {
+    "Viện VLXD": 1500000,
+    "Viện IBST (LAS 03)": 900000,
+    "Đơn giá Vingroup": 600000
+   }
+  },
+  {
+   "code": "CT-04-07",
+   "groupNo": 4,
+   "seq": 7,
+   "normCode": "DA.12003",
+   "name": "Xác định khối lượng thể tích của hỗn hợp bê tông",
+   "unit": "Mẫu",
+   "price": 150000,
+   "note": null,
+   "standards": "TCVN 3108; T121 (C138)",
+   "market": {
+    "Viện VLXD": 200000,
+    "Viện IBST (LAS 03)": 150000,
+    "Đơn giá Vingroup": 100000,
+    "Cty Minh Sơn (Bắc Ninh)": 150000
+   }
+  },
+  {
+   "code": "CT-04-08",
+   "groupNo": 4,
+   "seq": 8,
+   "normCode": "DA.12004",
+   "name": "Xác định độ tách vữa của hỗn hợp bê tông",
+   "unit": "Mẫu",
+   "price": 850000,
+   "note": null,
+   "standards": "TCVN 3109; T158 (C232)",
+   "market": {
+    "Viện VLXD": 500000,
+    "Viện IBST (LAS 03)": 850000,
+    "Đơn giá Vingroup": 550000
+   }
+  },
+  {
+   "code": "CT-04-09",
+   "groupNo": 4,
+   "seq": 9,
+   "normCode": null,
+   "name": "Xác định độ tách nước của hỗn hợp bê tông",
+   "unit": "Mẫu",
+   "price": 750000,
+   "note": null,
+   "standards": "TCVN 3109; T158 (C232)",
+   "market": {
+    "Viện IBST (LAS 03)": 750000
+   }
+  },
+  {
+   "code": "CT-04-10",
+   "groupNo": 4,
+   "seq": 10,
+   "normCode": "DA.12005",
+   "name": "Xác định hàm lượng bọt khí của hỗn hợp bê tông nặng",
+   "unit": "Mẫu",
+   "price": 250000,
+   "note": null,
+   "standards": "TCVN 3111; T152 (C231)",
+   "market": {
+    "Viện VLXD": 200000,
+    "Viện IBST (LAS 03)": 250000,
+    "Đơn giá Vingroup": 250000,
+    "Cty Minh Sơn (Bắc Ninh)": 500000
+   }
+  },
+  {
+   "code": "CT-04-11",
+   "groupNo": 4,
+   "seq": 11,
+   "normCode": "DA.12006",
+   "name": "Xác định khối lượng riêng",
+   "unit": "Mẫu",
+   "price": 150000,
+   "note": null,
+   "standards": "TCVN 3112; C642",
+   "market": {
+    "Viện VLXD": 300000,
+    "Đơn giá Vingroup": 150000,
+    "Cty Minh Sơn (Bắc Ninh)": 200000
+   }
+  },
+  {
+   "code": "CT-04-12",
+   "groupNo": 4,
+   "seq": 12,
+   "normCode": "DA.12007",
+   "name": "Xác định độ hút nước",
+   "unit": "Tổ mẫu",
+   "price": 450000,
+   "note": null,
+   "standards": "TCVN 3113; C642",
+   "market": {
+    "Viện VLXD": 200000,
+    "Viện IBST (LAS 03)": 450000,
+    "Đơn giá Vingroup": 300000
+   }
+  },
+  {
+   "code": "CT-04-13",
+   "groupNo": 4,
+   "seq": 13,
+   "normCode": "DA.12009",
+   "name": "Xác định khối lượng thể tích",
+   "unit": "Tổ mẫu",
+   "price": 200000,
+   "note": null,
+   "standards": "TCVN 3115; C642",
+   "market": {
+    "Viện VLXD": 200000,
+    "Đơn giá Vingroup": 300000
+   }
+  },
+  {
+   "code": "CT-04-14",
+   "groupNo": 4,
+   "seq": 14,
+   "normCode": "TT.12022",
+   "name": "Đúc mẫu lập phương 150x150x150mm",
+   "unit": "Tổ mẫu",
+   "price": 200000,
+   "note": null,
+   "standards": "T24 (C42)",
+   "market": {
+    "Viện IBST (LAS 03)": 210000,
+    "Cty Minh Sơn (Bắc Ninh)": 250000,
+    "Cty BTD (Bắc Ninh)": 200000
+   }
+  },
+  {
+   "code": "CT-04-15",
+   "groupNo": 4,
+   "seq": 15,
+   "normCode": "TT.12022",
+   "name": "Đúc mẫu lập phương 200x200x200mm",
+   "unit": "Tổ mẫu",
+   "price": 220000,
+   "note": null,
+   "standards": "T24 (C42)",
+   "market": {
+    "Viện IBST (LAS 03)": 210000,
+    "Cty Minh Sơn (Bắc Ninh)": 250000,
+    "Cty BTD (Bắc Ninh)": 200000
+   }
+  },
+  {
+   "code": "CT-04-16",
+   "groupNo": 4,
+   "seq": 16,
+   "normCode": "TT.12022",
+   "name": "Đúc mẫu trụ D150xH300mm",
+   "unit": "Tổ mẫu",
+   "price": 220000,
+   "note": null,
+   "standards": null,
+   "market": {
+    "Viện IBST (LAS 03)": 210000,
+    "Cty Minh Sơn (Bắc Ninh)": 250000,
+    "Cty BTD (Bắc Ninh)": 200000
+   }
+  },
+  {
+   "code": "CT-04-17",
+   "groupNo": 4,
+   "seq": 17,
+   "normCode": "TT.12022",
+   "name": "Đúc mẫu uốn 100x100x400mm",
+   "unit": "Tổ mẫu",
+   "price": 300000,
+   "note": null,
+   "standards": "T24 (C42)",
+   "market": {
+    "Viện IBST (LAS 03)": 300000
+   }
+  },
+  {
+   "code": "CT-04-18",
+   "groupNo": 4,
+   "seq": 18,
+   "normCode": "TT.12022",
+   "name": "Đúc mẫu uốn 150x150x600mm",
+   "unit": "Tổ mẫu",
+   "price": 450000,
+   "note": null,
+   "standards": "T24 (C42)",
+   "market": {
+    "Viện IBST (LAS 03)": 450000,
+    "Cty Minh Sơn (Bắc Ninh)": 350000
+   }
+  },
+  {
+   "code": "CT-04-19",
+   "groupNo": 4,
+   "seq": 19,
+   "normCode": "DA.12015a",
+   "name": "Xác định độ chống thấm nước Cấp B6",
+   "unit": "Tổ mẫu",
+   "price": 800000,
+   "note": null,
+   "standards": "TCVN 3116",
+   "market": {
+    "Viện VLXD": 900000,
+    "Viện IBST (LAS 03)": 538100,
+    "Đơn giá Vingroup": 800000,
+    "Cty Minh Sơn (Bắc Ninh)": 600000,
+    "Cty BTD (Bắc Ninh)": 1000000
+   }
+  },
+  {
+   "code": "CT-04-20",
+   "groupNo": 4,
+   "seq": 20,
+   "normCode": "DA.12015b",
+   "name": "Xác định độ chống thấm nước Cấp B8",
+   "unit": "Tổ mẫu",
+   "price": 1000000,
+   "note": null,
+   "standards": "TCVN 3116",
+   "market": {
+    "Viện VLXD": 1200000,
+    "Viện IBST (LAS 03)": 664600,
+    "Đơn giá Vingroup": 1000000,
+    "Cty Minh Sơn (Bắc Ninh)": 800000,
+    "Cty BTD (Bắc Ninh)": 1000000
+   }
+  },
+  {
+   "code": "CT-04-21",
+   "groupNo": 4,
+   "seq": 21,
+   "normCode": "DA.12015c",
+   "name": "Xác định độ chống thấm nước Cấp B10",
+   "unit": "Tổ mẫu",
+   "price": 1200000,
+   "note": null,
+   "standards": "TCVN 3116",
+   "market": {
+    "Viện VLXD": 1500000,
+    "Viện IBST (LAS 03)": 790900,
+    "Đơn giá Vingroup": 1200000,
+    "Cty Minh Sơn (Bắc Ninh)": 1000000,
+    "Cty BTD (Bắc Ninh)": 1000000
+   }
+  },
+  {
+   "code": "CT-04-22",
+   "groupNo": 4,
+   "seq": 22,
+   "normCode": "DA.12015d",
+   "name": "Xác định độ chống thấm nước Cấp B12",
+   "unit": "Tổ mẫu",
+   "price": 1400000,
+   "note": null,
+   "standards": "TCVN 3116",
+   "market": {
+    "Viện VLXD": 1800000,
+    "Viện IBST (LAS 03)": 938000,
+    "Đơn giá Vingroup": 1400000,
+    "Cty Minh Sơn (Bắc Ninh)": 1200000,
+    "Cty BTD (Bắc Ninh)": 1000000
+   }
+  },
+  {
+   "code": "CT-04-23",
+   "groupNo": 4,
+   "seq": 23,
+   "normCode": "DA.12015e",
+   "name": "Xác định độ chống thấm nước Cấp B14",
+   "unit": "Tổ mẫu",
+   "price": 1600000,
+   "note": null,
+   "standards": "TCVN 3116",
+   "market": {
+    "Viện VLXD": 2100000,
+    "Viện IBST (LAS 03)": 1338000,
+    "Đơn giá Vingroup": 1600000,
+    "Cty Minh Sơn (Bắc Ninh)": 1400000,
+    "Cty BTD (Bắc Ninh)": 1000000
+   }
+  },
+  {
+   "code": "CT-04-24",
+   "groupNo": 4,
+   "seq": 24,
+   "normCode": "DA.12015f",
+   "name": "Xác định độ chống thấm nước Cấp B16",
+   "unit": "Tổ mẫu",
+   "price": 1800000,
+   "note": null,
+   "standards": "TCVN 3116",
+   "market": {
+    "Viện VLXD": 2400000,
+    "Viện IBST (LAS 03)": 1838000,
+    "Đơn giá Vingroup": 1800000,
+    "Cty Minh Sơn (Bắc Ninh)": 1600000,
+    "Cty BTD (Bắc Ninh)": 1000000
+   }
+  },
+  {
+   "code": "CT-04-25",
+   "groupNo": 4,
+   "seq": 25,
+   "normCode": "DA.10001a",
+   "name": "Xác định giới hạn bền khi nén (mẫu 150x150x150mm)",
+   "unit": "Tổ mẫu",
+   "price": 120000,
+   "note": null,
+   "standards": "TCVN 3118",
+   "market": {
+    "Viện VLXD": 200000,
+    "Viện IBST (LAS 03)": 99000,
+    "Đơn giá Vingroup": 95000,
+    "Cty Minh Sơn (Bắc Ninh)": 150000,
+    "Cty BTD (Bắc Ninh)": 90000
+   }
+  },
+  {
+   "code": "CT-04-26",
+   "groupNo": 4,
+   "seq": 26,
+   "normCode": "DA.10001b",
+   "name": "Xác định giới hạn bền khi nén (mẫu 200x200x200mm)",
+   "unit": "Tổ mẫu",
+   "price": 150000,
+   "note": null,
+   "standards": "TCVN 3118",
+   "market": {
+    "Viện IBST (LAS 03)": 180000,
+    "Đơn giá Vingroup": 95000,
+    "Cty Minh Sơn (Bắc Ninh)": 180000
+   }
+  },
+  {
+   "code": "CT-04-27",
+   "groupNo": 4,
+   "seq": 27,
+   "normCode": null,
+   "name": "Capping mẫu trụ bằng thạch cao trước khi thí nghiệm",
+   "unit": "Mặt",
+   "price": 40000,
+   "note": null,
+   "standards": null,
+   "market": {
+    "Viện IBST (LAS 03)": 40000
+   }
+  },
+  {
+   "code": "CT-04-28",
+   "groupNo": 4,
+   "seq": 28,
+   "normCode": "DA.10002",
+   "name": "Xác định giới hạn bền khi nén (mẫu trụ D150xH300mm)",
+   "unit": "Tổ mẫu",
+   "price": 150000,
+   "note": null,
+   "standards": "T22 (C39)",
+   "market": {
+    "Viện VLXD": 300000,
+    "Viện IBST (LAS 03)": 210000,
+    "Đơn giá Vingroup": 95000,
+    "Cty Minh Sơn (Bắc Ninh)": 200000,
+    "Cty BTD (Bắc Ninh)": 120000
+   }
+  },
+  {
+   "code": "CT-04-29",
+   "groupNo": 4,
+   "seq": 29,
+   "normCode": "DA.10003",
+   "name": "Xác định giới hạn bền kéo khi uốn (mẫu 100x100x400mm)",
+   "unit": "Tổ mẫu",
+   "price": 150000,
+   "note": null,
+   "standards": "TCVN 3119; T97 (C78)",
+   "market": {
+    "Viện VLXD": 600000,
+    "Viện IBST (LAS 03)": 165000,
+    "Đơn giá Vingroup": 210000
+   }
+  },
+  {
+   "code": "CT-04-30",
+   "groupNo": 4,
+   "seq": 30,
+   "normCode": "DA.10003",
+   "name": "Xác định giới hạn bền kéo khi uốn (mẫu 150x100x600mm)",
+   "unit": "Tổ mẫu",
+   "price": 250000,
+   "note": null,
+   "standards": "TCVN 3119; T97 (C78)",
+   "market": {
+    "Viện IBST (LAS 03)": 256200,
+    "Đơn giá Vingroup": 210000,
+    "Cty Minh Sơn (Bắc Ninh)": 200000
+   }
+  },
+  {
+   "code": "CT-04-31",
+   "groupNo": 4,
+   "seq": 31,
+   "normCode": "DA.12016",
+   "name": "Xác định cường độ kéo khi bửa (ép chẻ)",
+   "unit": "Tổ mẫu",
+   "price": 350000,
+   "note": null,
+   "standards": "TCVN 3120",
+   "market": {
+    "Viện VLXD": 700000,
+    "Viện IBST (LAS 03)": 360000,
+    "Đơn giá Vingroup": 300000
+   }
+  },
+  {
+   "code": "CT-04-32",
+   "groupNo": 4,
+   "seq": 32,
+   "normCode": "TT.12018",
+   "name": "Khoan lấy mẫu lõi bê tông",
+   "unit": "Viên",
+   "price": 500000,
+   "note": null,
+   "standards": null,
+   "market": {
+    "Viện VLXD": 1800000,
+    "Cty Minh Sơn (Bắc Ninh)": 1500000,
+    "Cty BTD (Bắc Ninh)": 300000
+   }
+  },
+  {
+   "code": "CT-04-33",
+   "groupNo": 4,
+   "seq": 33,
+   "normCode": "TT.12019",
+   "name": "Xác định cường độ nén mẫu khoan (Gia công mẫu + nén)",
+   "unit": "Viên",
+   "price": 250000,
+   "note": null,
+   "standards": "T24 (C42)",
+   "market": {
+    "Viện IBST (LAS 03)": 230000,
+    "Đơn giá Vingroup": 300000,
+    "Cty BTD (Bắc Ninh)": 100000
+   }
+  },
+  {
+   "code": "CT-04-34",
+   "groupNo": 4,
+   "seq": 34,
+   "normCode": null,
+   "name": "Xác định độ mài mòn của bê tông",
+   "unit": "Tổ mẫu",
+   "price": 1300000,
+   "note": null,
+   "standards": "TCVN 3114",
+   "market": {
+    "Viện VLXD": 500000,
+    "Viện IBST (LAS 03)": 1300000,
+    "Đơn giá Vingroup": 300000,
+    "Cty Minh Sơn (Bắc Ninh)": 1500000
+   }
+  },
+  {
+   "code": "CT-05-01",
+   "groupNo": 5,
+   "seq": 1,
+   "normCode": "DA.11001",
+   "name": "Xác định kích thước hạt cốt liệu lớn nhất của vữa",
+   "unit": "Mẫu",
+   "price": 250000,
+   "note": null,
+   "standards": "TCVN 3121-3; C230; C1437",
+   "market": {
+    "Viện VLXD": 400000,
+    "Viện IBST (LAS 03)": 250000,
+    "Đơn giá Vingroup": 100000
+   }
+  },
+  {
+   "code": "CT-05-02",
+   "groupNo": 5,
+   "seq": 2,
+   "normCode": "DA.11001",
+   "name": "Xác định độ lưu động của vữa tươi",
+   "unit": "Mẫu",
+   "price": 250000,
+   "note": null,
+   "standards": null,
+   "market": {
+    "Viện IBST (LAS 03)": 250000
+   }
+  },
+  {
+   "code": "CT-05-03",
+   "groupNo": 5,
+   "seq": 3,
+   "normCode": "DA.11002",
+   "name": "Xác định khối lượng thể tích của vữa đã đóng rắn",
+   "unit": "Mẫu",
+   "price": 200000,
+   "note": null,
+   "standards": null,
+   "market": {}
+  },
+  {
+   "code": "CT-05-04",
+   "groupNo": 5,
+   "seq": 4,
+   "normCode": "DA.11005",
+   "name": "Xác định độ hút nước của vữa đã đóng rắn",
+   "unit": "Tổ mẫu",
+   "price": 150000,
+   "note": null,
+   "standards": "TCVN 3121-18; C1403",
+   "market": {
+    "Đơn giá Vingroup": 150000
+   }
+  },
+  {
+   "code": "CT-05-05",
+   "groupNo": 5,
+   "seq": 5,
+   "normCode": "DA.11006",
+   "name": "Xác định cường độ uốn của vữa đã đóng rắn",
+   "unit": "Tổ mẫu",
+   "price": 60000,
+   "note": null,
+   "standards": "TCVN 3121-11; C109",
+   "market": {
+    "Viện VLXD": 500000,
+    "Cty BTD (Bắc Ninh)": 70000
+   }
+  },
+  {
+   "code": "CT-05-06",
+   "groupNo": 5,
+   "seq": 6,
+   "normCode": "DA.11007",
+   "name": "Xác định cường độ nén của vữa đã đóng rắn",
+   "unit": "Tổ mẫu",
+   "price": 120000,
+   "note": null,
+   "standards": "TCVN 3121-11; C349",
+   "market": {
+    "Viện VLXD": 500000,
+    "Viện IBST (LAS 03)": 120000,
+    "Đơn giá Vingroup": 150000,
+    "Cty Minh Sơn (Bắc Ninh)": 150000,
+    "Cty BTD (Bắc Ninh)": 70000
+   }
+  },
+  {
+   "code": "CT-05-07",
+   "groupNo": 5,
+   "seq": 7,
+   "normCode": null,
+   "name": "Xác định độ chảy của vữa trộn sẵn không co",
+   "unit": "Mẫu",
+   "price": 250000,
+   "note": null,
+   "standards": "TCVN 9204",
+   "market": {
+    "Viện IBST (LAS 03)": 250000,
+    "Đơn giá Vingroup": 150000
+   }
+  },
+  {
+   "code": "CT-05-08",
+   "groupNo": 5,
+   "seq": 8,
+   "normCode": null,
+   "name": "Xác định độ chảy của vữa",
+   "unit": "Mẫu",
+   "price": 250000,
+   "note": null,
+   "standards": null,
+   "market": {
+    "Viện IBST (LAS 03)": 250000
+   }
+  },
+  {
+   "code": "CT-05-09",
+   "groupNo": 5,
+   "seq": 9,
+   "normCode": null,
+   "name": "Xác định độ tách nước và thay đổi thể tích",
+   "unit": "Mẫu",
+   "price": 250000,
+   "note": null,
+   "standards": "TCVN 9204",
+   "market": {
+    "Viện IBST (LAS 03)": 450000,
+    "Đơn giá Vingroup": 200000
+   }
+  },
+  {
+   "code": "CT-05-10",
+   "groupNo": 5,
+   "seq": 10,
+   "normCode": "DA.11007",
+   "name": "Đúc mẫu vữa 40x40x160mm",
+   "unit": "Tổ mẫu",
+   "price": 180000,
+   "note": null,
+   "standards": null,
+   "market": {
+    "Viện IBST (LAS 03)": 180000,
+    "Cty Minh Sơn (Bắc Ninh)": 100000
+   }
+  },
+  {
+   "code": "CT-05-11",
+   "groupNo": 5,
+   "seq": 11,
+   "normCode": null,
+   "name": "Xác định lượng vón cục trên sàng",
+   "unit": "Mẫu",
+   "price": 200000,
+   "note": null,
+   "standards": null,
+   "market": {}
+  },
+  {
+   "code": "CT-05-12",
+   "groupNo": 5,
+   "seq": 12,
+   "normCode": null,
+   "name": "Xác định độ chảy lan toả",
+   "unit": "Mẫu",
+   "price": 250000,
+   "note": null,
+   "standards": null,
+   "market": {}
+  },
+  {
+   "code": "CT-05-13",
+   "groupNo": 5,
+   "seq": 13,
+   "normCode": "DA.11007",
+   "name": "Thiết kế thành phần cấp phối vữa (Không bao gồm thí nghiệm vật liệu: cát, đá, xi, phụ gia, nước,…)",
+   "unit": "Cấp phối",
+   "price": 1000000,
+   "note": null,
+   "standards": null,
+   "market": {
+    "Viện VLXD": 1000000,
+    "Viện IBST (LAS 03)": 1078800,
+    "Cty BTD (Bắc Ninh)": 300000
+   }
+  },
+  {
+   "code": "CT-06-01",
+   "groupNo": 6,
+   "seq": 1,
+   "normCode": "DA.21102",
+   "name": "Xác định khối lượng riêng của đất",
+   "unit": "Mẫu",
+   "price": 250000,
+   "note": null,
+   "standards": "TCVN 4195; T100 (D854)",
+   "market": {
+    "Viện VLXD": 200000,
+    "Trọng điểm 1 (ITST)": 400000,
+    "Đơn giá Vingroup": 120000,
+    "Cty Minh Sơn (Bắc Ninh)": 180000,
+    "Cty BTD (Bắc Ninh)": 100000
+   }
+  },
+  {
+   "code": "CT-06-02",
+   "groupNo": 6,
+   "seq": 2,
+   "normCode": "DA.21103",
+   "name": "Xác định độ ẩm và độ hút ẩm của đất",
+   "unit": "Mẫu",
+   "price": 150000,
+   "note": null,
+   "standards": "TCVN 4196; T265 (D2216)",
+   "market": {
+    "Trọng điểm 1 (ITST)": 250000,
+    "Đơn giá Vingroup": 120000,
+    "Cty Minh Sơn (Bắc Ninh)": 100000,
+    "Cty BTD (Bắc Ninh)": 60000
+   }
+  },
+  {
+   "code": "CT-06-03",
+   "groupNo": 6,
+   "seq": 3,
+   "normCode": "DA.21104",
+   "name": "Xác đinh giới hạn chảy, giới hạn dẻo và chỉ số dẻo của đất",
+   "unit": "Mẫu",
+   "price": 900000,
+   "note": null,
+   "standards": "TCVN 4197; T89; T90 (D4318)",
+   "market": {
+    "Viện VLXD": 600000,
+    "Viện IBST (LAS 03)": 900000,
+    "Trọng điểm 1 (ITST)": 500000,
+    "Đơn giá Vingroup": 120000,
+    "Cty Minh Sơn (Bắc Ninh)": 300000,
+    "Cty BTD (Bắc Ninh)": 100000
+   }
+  },
+  {
+   "code": "CT-06-04",
+   "groupNo": 6,
+   "seq": 4,
+   "normCode": "DA.21105",
+   "name": "Xác định thành phần cỡ hạt (phương pháp sàng)",
+   "unit": "Mẫu",
+   "price": 400000,
+   "note": null,
+   "standards": "TCVN 4198; T88 (D422)",
+   "market": {
+    "Viện VLXD": 300000,
+    "Viện IBST (LAS 03)": 400000,
+    "Trọng điểm 1 (ITST)": 500000,
+    "Đơn giá Vingroup": 120000,
+    "Cty Minh Sơn (Bắc Ninh)": 120000,
+    "Cty BTD (Bắc Ninh)": 150000
+   }
+  },
+  {
+   "code": "CT-06-05",
+   "groupNo": 6,
+   "seq": 5,
+   "normCode": "DA.21106",
+   "name": "Xác định sức chống cắt trên máy cắt phẳng",
+   "unit": "Mẫu",
+   "price": 650000,
+   "note": null,
+   "standards": "TCVN 4199; T236 (D3080)",
+   "market": {
+    "Trọng điểm 1 (ITST)": 675000,
+    "Đơn giá Vingroup": 150000,
+    "Cty Minh Sơn (Bắc Ninh)": 150000
+   }
+  },
+  {
+   "code": "CT-06-06",
+   "groupNo": 6,
+   "seq": 6,
+   "normCode": "DA.21107",
+   "name": "Xác định tính nén lún",
+   "unit": "Mẫu",
+   "price": 850000,
+   "note": null,
+   "standards": "TCVN 4200; T216 (D2435)",
+   "market": {
+    "Trọng điểm 1 (ITST)": 875000,
+    "Đơn giá Vingroup": 250000,
+    "Cty Minh Sơn (Bắc Ninh)": 300000
+   }
+  },
+  {
+   "code": "CT-06-07",
+   "groupNo": 6,
+   "seq": 7,
+   "normCode": "DA.21108",
+   "name": "Xác định độ chặt tiêu chuẩn",
+   "unit": "Mẫu",
+   "price": 1100000,
+   "note": null,
+   "standards": "TCVN 4201; T99; T180 (D698; D1557)",
+   "market": {
+    "Viện VLXD": 2000000,
+    "Viện IBST (LAS 03)": 1100000,
+    "Đơn giá Vingroup": 500000,
+    "Cty Minh Sơn (Bắc Ninh)": 500000,
+    "Cty BTD (Bắc Ninh)": 400000
+   }
+  },
+  {
+   "code": "CT-06-08",
+   "groupNo": 6,
+   "seq": 8,
+   "normCode": "DA.21109",
+   "name": "Xác định khối lượng thể tích (dung trọng)",
+   "unit": "Mẫu",
+   "price": 250000,
+   "note": null,
+   "standards": "TCVN 4202; T204",
+   "market": {
+    "Đơn giá Vingroup": 120000,
+    "Cty Minh Sơn (Bắc Ninh)": 100000
+   }
+  },
+  {
+   "code": "CT-06-09",
+   "groupNo": 6,
+   "seq": 9,
+   "normCode": "CP.09101",
+   "name": "Xác định tỷ số CBR trong PTN",
+   "unit": "Mẫu",
+   "price": 2000000,
+   "note": null,
+   "standards": "22TCN 332; T193 (D1883)",
+   "market": {
+    "Viện IBST (LAS 03)": 2000000,
+    "Trọng điểm 1 (ITST)": 2500000,
+    "Đơn giá Vingroup": 900000,
+    "Cty Minh Sơn (Bắc Ninh)": 1000000,
+    "Cty BTD (Bắc Ninh)": 500000
+   }
+  },
+  {
+   "code": "CT-06-10",
+   "groupNo": 6,
+   "seq": 10,
+   "normCode": "DA.21301",
+   "name": "Xác định khả năng thấm của đất dạng hạt (cột nước không đổi)",
+   "unit": "Mẫu",
+   "price": 1000000,
+   "note": null,
+   "standards": "T215 (D2434)",
+   "market": {}
+  },
+  {
+   "code": "CT-06-11",
+   "groupNo": 6,
+   "seq": 11,
+   "normCode": "DA.21301",
+   "name": "Xác định hàm lượng hữu cơ mất khi nung",
+   "unit": "Mẫu",
+   "price": 300000,
+   "note": null,
+   "standards": "T267",
+   "market": {
+    "Đơn giá Vingroup": 150000
+   }
+  },
+  {
+   "code": "CT-06-12",
+   "groupNo": 6,
+   "seq": 12,
+   "normCode": "DA.21301",
+   "name": "Xác định hàm lượng muối hoà tan trong đất",
+   "unit": "Mẫu",
+   "price": 250000,
+   "note": null,
+   "standards": "TCVN 9436",
+   "market": {
+    "Cty Minh Sơn (Bắc Ninh)": 250000
+   }
+  },
+  {
+   "code": "CT-06-13",
+   "groupNo": 6,
+   "seq": 13,
+   "normCode": null,
+   "name": "Xác định cường độ nén mẫu đất, CPĐD và cấp phối thiên nhiên gia cố xi măng",
+   "unit": "Viên",
+   "price": 100000,
+   "note": null,
+   "standards": null,
+   "market": {}
+  },
+  {
+   "code": "CT-06-14",
+   "groupNo": 6,
+   "seq": 14,
+   "normCode": "DA.21301",
+   "name": "Xác định góc nghỉ tự nhiên của đất rời",
+   "unit": "Mẫu",
+   "price": 300000,
+   "note": null,
+   "standards": null,
+   "market": {}
+  },
+  {
+   "code": "CT-06-15",
+   "groupNo": 6,
+   "seq": 15,
+   "normCode": "DA.21301",
+   "name": "Xác định mô đun đàn hồi của vật liệu đá gia cố chất kết dính vô cơ",
+   "unit": "Mẫu",
+   "price": 1500000,
+   "note": null,
+   "standards": null,
+   "market": {}
+  },
+  {
+   "code": "CT-06-16",
+   "groupNo": 6,
+   "seq": 16,
+   "normCode": "DA.21301",
+   "name": "Xác định cường độ ép chẻ của vật liệu hạt liên kết bằng các chất kết dính",
+   "unit": "Mẫu",
+   "price": 300000,
+   "note": null,
+   "standards": null,
+   "market": {}
+  },
+  {
+   "code": "CT-07-01",
+   "groupNo": 7,
+   "seq": 1,
+   "normCode": "TT.14006",
+   "name": "Xác định kích thước và khuyết tật ngoại quan",
+   "unit": "Tổ mẫu",
+   "price": 1500000,
+   "note": null,
+   "standards": "TCVN 6355-1; T32 (C67)",
+   "market": {
+    "Viện VLXD": 500000,
+    "Viện IBST (LAS 03)": 1500000,
+    "Đơn giá Vingroup": 150000,
+    "Cty Minh Sơn (Bắc Ninh)": 100000,
+    "Cty BTD (Bắc Ninh)": 50000
+   }
+  },
+  {
+   "code": "CT-07-02",
+   "groupNo": 7,
+   "seq": 2,
+   "normCode": "DA.14001",
+   "name": "Xác định cường độ bền nén",
+   "unit": "Tổ mẫu",
+   "price": 450000,
+   "note": null,
+   "standards": "TCVN 6355-2; T32 (C67)",
+   "market": {
+    "Viện VLXD": 500000,
+    "Viện IBST (LAS 03)": 440000,
+    "Đơn giá Vingroup": 250000,
+    "Cty Minh Sơn (Bắc Ninh)": 200000,
+    "Cty BTD (Bắc Ninh)": 180000
+   }
+  },
+  {
+   "code": "CT-07-03",
+   "groupNo": 7,
+   "seq": 3,
+   "normCode": "DA.14002",
+   "name": "Xác định cường độ bền uốn",
+   "unit": "Tổ mẫu",
+   "price": 350000,
+   "note": null,
+   "standards": "TCVN 6355-3; T32 (C67)",
+   "market": {
+    "Viện VLXD": 500000,
+    "Viện IBST (LAS 03)": 370000,
+    "Đơn giá Vingroup": 250000,
+    "Cty Minh Sơn (Bắc Ninh)": 200000,
+    "Cty BTD (Bắc Ninh)": 90000
+   }
+  },
+  {
+   "code": "CT-07-04",
+   "groupNo": 7,
+   "seq": 4,
+   "normCode": "DA.14003",
+   "name": "Xác định độ hút nước",
+   "unit": "Tổ mẫu",
+   "price": 250000,
+   "note": null,
+   "standards": "TCVN 6355-4; T32 (C67)",
+   "market": {
+    "Viện VLXD": 300000,
+    "Viện IBST (LAS 03)": 255000,
+    "Đơn giá Vingroup": 100000,
+    "Cty Minh Sơn (Bắc Ninh)": 100000,
+    "Cty BTD (Bắc Ninh)": 90000
+   }
+  },
+  {
+   "code": "CT-07-05",
+   "groupNo": 7,
+   "seq": 5,
+   "normCode": "DA.14004",
+   "name": "Xác định khối lượng thể tích",
+   "unit": "Tổ mẫu",
+   "price": 200000,
+   "note": null,
+   "standards": "TCVN 6355-5; T32 (C67)",
+   "market": {
+    "Viện VLXD": 300000,
+    "Viện IBST (LAS 03)": 209000,
+    "Đơn giá Vingroup": 150000,
+    "Cty Minh Sơn (Bắc Ninh)": 100000
+   }
+  },
+  {
+   "code": "CT-07-06",
+   "groupNo": 7,
+   "seq": 6,
+   "normCode": "TT.14007",
+   "name": "Xác định độ rỗng",
+   "unit": "Tổ mẫu",
+   "price": 350000,
+   "note": null,
+   "standards": "TCVN 6355-6; T32 (C67)",
+   "market": {
+    "Viện VLXD": 250000,
+    "Viện IBST (LAS 03)": 355000,
+    "Đơn giá Vingroup": 150000
+   }
+  },
+  {
+   "code": "CT-07-07",
+   "groupNo": 7,
+   "seq": 7,
+   "normCode": "TT.14007",
+   "name": "Xác định vết tróc vôi",
+   "unit": "Tổ mẫu",
+   "price": 250000,
+   "note": null,
+   "standards": "TCVN 6355-7; T32 (C67)",
+   "market": {
+    "Viện VLXD": 200000
+   }
+  },
+  {
+   "code": "CT-08-01",
+   "groupNo": 8,
+   "seq": 1,
+   "normCode": "TT.14106",
+   "name": "Kiểm tra kích thước và khuyết tật ngoại quan",
+   "unit": "Tổ mẫu",
+   "price": 300000,
+   "note": null,
+   "standards": "TCVN 6476; C55",
+   "market": {
+    "Viện VLXD": 500000,
+    "Viện IBST (LAS 03)": 300000,
+    "Đơn giá Vingroup": 150000,
+    "Cty BTD (Bắc Ninh)": 30000
+   }
+  },
+  {
+   "code": "CT-08-02",
+   "groupNo": 8,
+   "seq": 2,
+   "normCode": "TT.14101",
+   "name": "Xác định cường độ nén",
+   "unit": "Tổ mẫu",
+   "price": 400000,
+   "note": null,
+   "standards": "TCVN 6476; C140",
+   "market": {
+    "Viện VLXD": 600000,
+    "Viện IBST (LAS 03)": 440000,
+    "Đơn giá Vingroup": 275000,
+    "Cty BTD (Bắc Ninh)": 100000
+   }
+  },
+  {
+   "code": "CT-08-03",
+   "groupNo": 8,
+   "seq": 3,
+   "normCode": "TT.14103",
+   "name": "Xác định độ hút nước",
+   "unit": "Tổ mẫu",
+   "price": 250000,
+   "note": null,
+   "standards": "TCVN 6476; C140",
+   "market": {
+    "Viện VLXD": 1500000,
+    "Viện IBST (LAS 03)": 225000,
+    "Đơn giá Vingroup": 100000,
+    "Cty BTD (Bắc Ninh)": 90000
+   }
+  },
+  {
+   "code": "CT-08-04",
+   "groupNo": 8,
+   "seq": 4,
+   "normCode": "TT.14108",
+   "name": "Xác định độ mài mòn",
+   "unit": "Tổ mẫu",
+   "price": 1300000,
+   "note": null,
+   "standards": "TCVN 6476",
+   "market": {
+    "Viện VLXD": 1500000,
+    "Viện IBST (LAS 03)": 1300000,
+    "Đơn giá Vingroup": 350000
+   }
+  },
+  {
+   "code": "CT-09-01",
+   "groupNo": 9,
+   "seq": 1,
+   "normCode": "TT.14206",
+   "name": "Kiểm tra kích thước và khuyết tật ngoại quan",
+   "unit": "Tổ mẫu",
+   "price": 350000,
+   "note": null,
+   "standards": "TCVN 6477;C55",
+   "market": {
+    "Viện VLXD": 500000,
+    "Viện IBST (LAS 03)": 360000,
+    "Đơn giá Vingroup": 150000,
+    "Cty BTD (Bắc Ninh)": 50000
+   }
+  },
+  {
+   "code": "CT-09-02",
+   "groupNo": 9,
+   "seq": 2,
+   "normCode": "TT.14201",
+   "name": "Xác định cường độ nén",
+   "unit": "Tổ mẫu",
+   "price": 450000,
+   "note": null,
+   "standards": "TCVN 6477;C140",
+   "market": {
+    "Viện VLXD": 500000,
+    "Viện IBST (LAS 03)": 450000,
+    "Đơn giá Vingroup": 275000,
+    "Cty BTD (Bắc Ninh)": 180000
+   }
+  },
+  {
+   "code": "CT-09-03",
+   "groupNo": 9,
+   "seq": 3,
+   "normCode": "TT.14203",
+   "name": "Xác định độ hút nước",
+   "unit": "Tổ mẫu",
+   "price": 250000,
+   "note": null,
+   "standards": "TCVN 6477;C140",
+   "market": {
+    "Viện VLXD": 300000,
+    "Viện IBST (LAS 03)": 225000,
+    "Đơn giá Vingroup": 100000,
+    "Cty BTD (Bắc Ninh)": 90000
+   }
+  },
+  {
+   "code": "CT-09-04",
+   "groupNo": 9,
+   "seq": 4,
+   "normCode": "TT.14203",
+   "name": "Xác định độ thấm nước",
+   "unit": "Tổ mẫu",
+   "price": 700000,
+   "note": null,
+   "standards": "TCVN 6477;C140",
+   "market": {
+    "Viện VLXD": 1000000,
+    "Viện IBST (LAS 03)": 700000,
+    "Đơn giá Vingroup": 100000,
+    "Cty BTD (Bắc Ninh)": 100000
+   }
+  },
+  {
+   "code": "CT-09-05",
+   "groupNo": 9,
+   "seq": 5,
+   "normCode": "TT.14207",
+   "name": "Xác định độ rỗng",
+   "unit": "Tổ mẫu",
+   "price": 460000,
+   "note": null,
+   "standards": "TCVN 6477",
+   "market": {
+    "Viện VLXD": 200000,
+    "Viện IBST (LAS 03)": 460000,
+    "Đơn giá Vingroup": 200000,
+    "Cty BTD (Bắc Ninh)": 95000
+   }
+  },
+  {
+   "code": "CT-10-01",
+   "groupNo": 10,
+   "seq": 1,
+   "normCode": "TT.26202",
+   "name": "Xác định khối lượng riêng",
+   "unit": "Mẫu",
+   "price": 140000,
+   "note": null,
+   "standards": "TCVN 9395; 22TCN 257; D4308",
+   "market": {
+    "Viện VLXD": 250000,
+    "Viện IBST (LAS 03)": 140000,
+    "Đơn giá Vingroup": 100000
+   }
+  },
+  {
+   "code": "CT-10-02",
+   "groupNo": 10,
+   "seq": 2,
+   "normCode": "TT.26208",
+   "name": "Xác định độ ổn định",
+   "unit": "Mẫu",
+   "price": 155000,
+   "note": null,
+   "standards": "TCVN 9395; 22TCN 257; D5891; API-13AB",
+   "market": {
+    "Viện VLXD": 200000,
+    "Viện IBST (LAS 03)": 155000
+   }
+  },
+  {
+   "code": "CT-10-03",
+   "groupNo": 10,
+   "seq": 3,
+   "normCode": "TT.26203",
+   "name": "Xác định độ nhớt phễu Marsh",
+   "unit": "Mẫu",
+   "price": 145000,
+   "note": null,
+   "standards": "TCVN 9395; 22TCN 257; D6910; API-13AB",
+   "market": {
+    "Viện VLXD": 300000,
+    "Viện IBST (LAS 03)": 145000,
+    "Đơn giá Vingroup": 100000
+   }
+  },
+  {
+   "code": "CT-10-04",
+   "groupNo": 10,
+   "seq": 4,
+   "normCode": "TT.26201",
+   "name": "Xác định độ pH",
+   "unit": "Mẫu",
+   "price": 100000,
+   "note": null,
+   "standards": "TCVN 9395; 22TCN 257; D4972; D1293; API-13B",
+   "market": {
+    "Viện VLXD": 200000,
+    "Viện IBST (LAS 03)": 92000,
+    "Đơn giá Vingroup": 60000
+   }
+  },
+  {
+   "code": "CT-10-05",
+   "groupNo": 10,
+   "seq": 5,
+   "normCode": "TT.26204",
+   "name": "Xác định lực cắt tĩnh",
+   "unit": "Mẫu",
+   "price": 200000,
+   "note": null,
+   "standards": "TCVN 9395; 22TCN 257; D6910; API-13AB",
+   "market": {
+    "Viện VLXD": 350000,
+    "Viện IBST (LAS 03)": 190000
+   }
+  },
+  {
+   "code": "CT-10-06",
+   "groupNo": 10,
+   "seq": 6,
+   "normCode": "TT.26209",
+   "name": "Xác định hàm lượng hạt cát",
+   "unit": "Mẫu",
+   "price": 150000,
+   "note": null,
+   "standards": "TCVN 9395; 22TCN 257; D4381",
+   "market": {
+    "Viện VLXD": 300000,
+    "Viện IBST (LAS 03)": 155000,
+    "Đơn giá Vingroup": 100000
+   }
+  },
+  {
+   "code": "CT-10-07",
+   "groupNo": 10,
+   "seq": 7,
+   "normCode": "TT.26207",
+   "name": "Xác định độ dày áo sét",
+   "unit": "Mẫu",
+   "price": 235000,
+   "note": null,
+   "standards": "TCVN 9395; 22TCN 257; D5891; API-13AB",
+   "market": {
+    "Viện VLXD": 400000,
+    "Viện IBST (LAS 03)": 235000
+   }
+  },
+  {
+   "code": "CT-10-08",
+   "groupNo": 10,
+   "seq": 8,
+   "normCode": "TT.26206",
+   "name": "Xác định lượng mất nước",
+   "unit": "Mẫu",
+   "price": 225000,
+   "note": null,
+   "standards": "TCVN 9395; 22TCN 257; D5891; API-13AB",
+   "market": {
+    "Viện VLXD": 300000,
+    "Viện IBST (LAS 03)": 225000
+   }
+  },
+  {
+   "code": "CT-10-09",
+   "groupNo": 10,
+   "seq": 9,
+   "normCode": "TT.26205",
+   "name": "Xác định tỷ lệ chất keo",
+   "unit": "Mẫu",
+   "price": 150000,
+   "note": null,
+   "standards": "TCVN 9395; 22TCN 257; D5891; API-13AB",
+   "market": {
+    "Viện VLXD": 300000,
+    "Viện IBST (LAS 03)": 177000
+   }
+  },
+  {
+   "code": "CT-11-01",
+   "groupNo": 11,
+   "seq": 1,
+   "normCode": "DA.34001",
+   "name": "Thử kéo thép cốt bê tông (Đo đơn trọng, độ bền kéo, độ giãn dài) – Thép D < 8",
+   "unit": "Tổ mẫu",
+   "price": 200000,
+   "note": null,
+   "standards": "TCVN 197; T244 (A370)",
+   "market": {
+    "Viện VLXD": 200000,
+    "Viện IBST (LAS 03)": 136500,
+    "Đơn giá Vingroup": 90000,
+    "Cty Minh Sơn (Bắc Ninh)": 120000,
+    "Cty BTD (Bắc Ninh)": 90000
+   }
+  },
+  {
+   "code": "CT-11-02",
+   "groupNo": 11,
+   "seq": 2,
+   "normCode": "DA.34002",
+   "name": "Thử kéo thép cốt bê tông (Đo đơn trọng, độ bền kéo, độ giãn dài) – Thép D10-19",
+   "unit": "Tổ mẫu",
+   "price": 220000,
+   "note": null,
+   "standards": "TCVN 197; T244 (A370)",
+   "market": {
+    "Viện VLXD": 210000,
+    "Viện IBST (LAS 03)": 160500,
+    "Đơn giá Vingroup": 120000,
+    "Cty Minh Sơn (Bắc Ninh)": 150000,
+    "Cty BTD (Bắc Ninh)": 105000
+   }
+  },
+  {
+   "code": "CT-11-03",
+   "groupNo": 11,
+   "seq": 3,
+   "normCode": "DA.34003",
+   "name": "Thử kéo thép cốt bê tông (Đo đơn trọng, độ bền kéo, độ giãn dài) – Thép D20-27",
+   "unit": "Tổ mẫu",
+   "price": 250000,
+   "note": null,
+   "standards": "TCVN 197; T244 (A370)",
+   "market": {
+    "Viện VLXD": 240000,
+    "Viện IBST (LAS 03)": 184500,
+    "Đơn giá Vingroup": 120000,
+    "Cty Minh Sơn (Bắc Ninh)": 210000,
+    "Cty BTD (Bắc Ninh)": 120000
+   }
+  },
+  {
+   "code": "CT-11-04",
+   "groupNo": 11,
+   "seq": 4,
+   "normCode": "DA.34004",
+   "name": "Thử kéo thép cốt bê tông (Đo đơn trọng, độ bền kéo, độ giãn dài) – Thép D28-36",
+   "unit": "Tổ mẫu",
+   "price": 300000,
+   "note": null,
+   "standards": "TCVN 197; T244 (A370)",
+   "market": {
+    "Viện VLXD": 260000,
+    "Viện IBST (LAS 03)": 195000,
+    "Đơn giá Vingroup": 150000,
+    "Cty Minh Sơn (Bắc Ninh)": 250000,
+    "Cty BTD (Bắc Ninh)": 150000
+   }
+  },
+  {
+   "code": "CT-11-05",
+   "groupNo": 11,
+   "seq": 5,
+   "normCode": "DA.34005",
+   "name": "Thử kéo thép cốt bê tông (Đo đơn trọng, độ bền kéo, độ giãn dài) – Thép D>36",
+   "unit": "Tổ mẫu",
+   "price": 500000,
+   "note": null,
+   "standards": "TCVN 197; T244 (A370)",
+   "market": {
+    "Viện VLXD": 310000,
+    "Viện IBST (LAS 03)": 423000,
+    "Đơn giá Vingroup": 180000,
+    "Cty Minh Sơn (Bắc Ninh)": 320000,
+    "Cty BTD (Bắc Ninh)": 150000
+   }
+  },
+  {
+   "code": "CT-11-06",
+   "groupNo": 11,
+   "seq": 6,
+   "normCode": "DA.36001",
+   "name": "Thử uốn thép cốt bê tông – Thép D < 8",
+   "unit": "Tổ mẫu",
+   "price": 100000,
+   "note": null,
+   "standards": "TCVN 198 ; T244 (A370)",
+   "market": {
+    "Viện VLXD": 150000,
+    "Viện IBST (LAS 03)": 136500,
+    "Đơn giá Vingroup": 75000,
+    "Cty Minh Sơn (Bắc Ninh)": 120000,
+    "Cty BTD (Bắc Ninh)": 90000
+   }
+  },
+  {
+   "code": "CT-11-07",
+   "groupNo": 11,
+   "seq": 7,
+   "normCode": "DA.36002",
+   "name": "Thử uốn thép cốt bê tông – Thép D10-19",
+   "unit": "Tổ mẫu",
+   "price": 100000,
+   "note": null,
+   "standards": "TCVN 198 ; T244 (A370)",
+   "market": {
+    "Viện VLXD": 200000,
+    "Viện IBST (LAS 03)": 160500,
+    "Đơn giá Vingroup": 105000,
+    "Cty Minh Sơn (Bắc Ninh)": 150000,
+    "Cty BTD (Bắc Ninh)": 105000
+   }
+  },
+  {
+   "code": "CT-11-08",
+   "groupNo": 11,
+   "seq": 8,
+   "normCode": "DA.36003",
+   "name": "Thử uốn thép cốt bê tông – Thép D20-27",
+   "unit": "Tổ mẫu",
+   "price": 120000,
+   "note": null,
+   "standards": "TCVN 198 ; T244 (A370)",
+   "market": {
+    "Viện VLXD": 210000,
+    "Viện IBST (LAS 03)": 184500,
+    "Đơn giá Vingroup": 105000,
+    "Cty Minh Sơn (Bắc Ninh)": 210000,
+    "Cty BTD (Bắc Ninh)": 120000
+   }
+  },
+  {
+   "code": "CT-11-09",
+   "groupNo": 11,
+   "seq": 9,
+   "normCode": "DA.36004",
+   "name": "Thử uốn thép cốt bê tông – Thép D28-36",
+   "unit": "Tổ mẫu",
+   "price": 180000,
+   "note": null,
+   "standards": "TCVN 198 ; T244 (A370)",
+   "market": {
+    "Viện VLXD": 220000,
+    "Viện IBST (LAS 03)": 195000,
+    "Đơn giá Vingroup": 120000,
+    "Cty Minh Sơn (Bắc Ninh)": 250000,
+    "Cty BTD (Bắc Ninh)": 150000
+   }
+  },
+  {
+   "code": "CT-11-10",
+   "groupNo": 11,
+   "seq": 10,
+   "normCode": "DA.36005",
+   "name": "Thử uốn thép cốt bê tông – Thép D>36",
+   "unit": "Tổ mẫu",
+   "price": 350000,
+   "note": null,
+   "standards": "TCVN 198 ; T244 (A370)",
+   "market": {
+    "Viện VLXD": 280000,
+    "Viện IBST (LAS 03)": 423000,
+    "Đơn giá Vingroup": 135000,
+    "Cty Minh Sơn (Bắc Ninh)": 320000,
+    "Cty BTD (Bắc Ninh)": 150000
+   }
+  },
+  {
+   "code": "CT-11-11",
+   "groupNo": 11,
+   "seq": 11,
+   "normCode": null,
+   "name": "Thử kéo thép hình (Chưa bao gồm chi phí gia công) – Thép có độ dày T<10mm",
+   "unit": "Tổ mẫu",
+   "price": 220000,
+   "note": null,
+   "standards": null,
+   "market": {
+    "Viện VLXD": 1400000,
+    "Viện IBST (LAS 03)": 450000,
+    "Đơn giá Vingroup": 420000,
+    "Cty Minh Sơn (Bắc Ninh)": 180000,
+    "Cty BTD (Bắc Ninh)": 100000
+   }
+  },
+  {
+   "code": "CT-11-12",
+   "groupNo": 11,
+   "seq": 12,
+   "normCode": null,
+   "name": "Thử kéo thép hình (Chưa bao gồm chi phí gia công) – Thép có độ dày 10<T<33mm",
+   "unit": "Tổ mẫu",
+   "price": 250000,
+   "note": null,
+   "standards": null,
+   "market": {
+    "Viện VLXD": 1400000,
+    "Viện IBST (LAS 03)": 576000,
+    "Đơn giá Vingroup": 420000,
+    "Cty Minh Sơn (Bắc Ninh)": 180000,
+    "Cty BTD (Bắc Ninh)": 100000
+   }
+  },
+  {
+   "code": "CT-11-13",
+   "groupNo": 11,
+   "seq": 13,
+   "normCode": null,
+   "name": "Thử kéo thép hình (Chưa bao gồm chi phí gia công) – Thép có độ dày T>33mm",
+   "unit": "Tổ mẫu",
+   "price": 270000,
+   "note": null,
+   "standards": null,
+   "market": {
+    "Viện VLXD": 1400000,
+    "Viện IBST (LAS 03)": 834000,
+    "Đơn giá Vingroup": 540000,
+    "Cty Minh Sơn (Bắc Ninh)": 180000,
+    "Cty BTD (Bắc Ninh)": 100000
+   }
+  },
+  {
+   "code": "CT-11-14",
+   "groupNo": 11,
+   "seq": 14,
+   "normCode": null,
+   "name": "Thử uốn thép hình (Chưa bao gồm chi phí gia công) – Thép có độ dày T<10mm",
+   "unit": "Tổ mẫu",
+   "price": 180000,
+   "note": null,
+   "standards": null,
+   "market": {
+    "Viện VLXD": 800000,
+    "Viện IBST (LAS 03)": 225000,
+    "Đơn giá Vingroup": 210000,
+    "Cty Minh Sơn (Bắc Ninh)": 180000,
+    "Cty BTD (Bắc Ninh)": 100000
+   }
+  },
+  {
+   "code": "CT-11-15",
+   "groupNo": 11,
+   "seq": 15,
+   "normCode": null,
+   "name": "Thử uốn thép hình (Chưa bao gồm chi phí gia công) – Thép có độ dày 10<T<33mm",
+   "unit": "Tổ mẫu",
+   "price": 210000,
+   "note": null,
+   "standards": null,
+   "market": {
+    "Viện VLXD": 800000,
+    "Viện IBST (LAS 03)": 258000,
+    "Đơn giá Vingroup": 210000,
+    "Cty Minh Sơn (Bắc Ninh)": 180000,
+    "Cty BTD (Bắc Ninh)": 100000
+   }
+  },
+  {
+   "code": "CT-11-16",
+   "groupNo": 11,
+   "seq": 16,
+   "normCode": null,
+   "name": "Thử uốn thép hình (Chưa bao gồm chi phí gia công) – Thép có độ dày T>33mm",
+   "unit": "Tổ mẫu",
+   "price": 225000,
+   "note": null,
+   "standards": null,
+   "market": {
+    "Viện VLXD": 800000,
+    "Viện IBST (LAS 03)": 297000,
+    "Đơn giá Vingroup": 240000,
+    "Cty Minh Sơn (Bắc Ninh)": 180000,
+    "Cty BTD (Bắc Ninh)": 100000
+   }
+  },
+  {
+   "code": "CT-11-17",
+   "groupNo": 11,
+   "seq": 17,
+   "normCode": "DB.01001",
+   "name": "Thử uốn thép hình (Chưa bao gồm chi phí gia công) – Thử kéo bu lông, đai ốc",
+   "unit": "Mẫu",
+   "price": null,
+   "note": null,
+   "standards": null,
+   "market": {}
+  },
+  {
+   "code": "CT-11-18",
+   "groupNo": 11,
+   "seq": 18,
+   "normCode": "TT.B4001",
+   "name": "Thử uốn thép hình (Chưa bao gồm chi phí gia công) – Bu lông M<20mm",
+   "unit": "Tổ mẫu",
+   "price": 320000,
+   "note": null,
+   "standards": "F606M",
+   "market": {
+    "Viện IBST (LAS 03)": 320000,
+    "Đơn giá Vingroup": 300000,
+    "Cty Minh Sơn (Bắc Ninh)": 300000,
+    "Cty BTD (Bắc Ninh)": 400000
+   }
+  },
+  {
+   "code": "CT-11-19",
+   "groupNo": 11,
+   "seq": 19,
+   "normCode": "TT.B2001",
+   "name": "Thử uốn thép hình (Chưa bao gồm chi phí gia công) – Bu lông 20<M<33",
+   "unit": "Tổ mẫu",
+   "price": 375000,
+   "note": null,
+   "standards": "F606M",
+   "market": {
+    "Viện IBST (LAS 03)": 375000,
+    "Đơn giá Vingroup": 350000,
+    "Cty Minh Sơn (Bắc Ninh)": 300000,
+    "Cty BTD (Bắc Ninh)": 400000
+   }
+  },
+  {
+   "code": "CT-11-20",
+   "groupNo": 11,
+   "seq": 20,
+   "normCode": "TT.B2101",
+   "name": "Thử uốn thép hình (Chưa bao gồm chi phí gia công) – Bu lông 33<M<36",
+   "unit": "Tổ mẫu",
+   "price": 830000,
+   "note": null,
+   "standards": "F606M",
+   "market": {
+    "Viện IBST (LAS 03)": 834000,
+    "Đơn giá Vingroup": 350000,
+    "Cty Minh Sơn (Bắc Ninh)": 300000,
+    "Cty BTD (Bắc Ninh)": 400000
+   }
+  },
+  {
+   "code": "CT-11-21",
+   "groupNo": 11,
+   "seq": 21,
+   "normCode": "TT.B2103",
+   "name": "Thử uốn thép hình (Chưa bao gồm chi phí gia công) – Thử nghiệm nén bẹp ống thép",
+   "unit": "Tổ mẫu",
+   "price": 300000,
+   "note": null,
+   "standards": "TCVN 258; E92",
+   "market": {
+    "Viện VLXD": 300000,
+    "Cty BTD (Bắc Ninh)": 400000
+   }
+  },
+  {
+   "code": "CT-11-22",
+   "groupNo": 11,
+   "seq": 22,
+   "normCode": "TT.04002",
+   "name": "Thử uốn thép hình (Chưa bao gồm chi phí gia công) – Kiểm tra kích thước hình học của thép",
+   "unit": "Mẫu",
+   "price": 100000,
+   "note": null,
+   "standards": "TCVN 1916",
+   "market": {}
+  },
+  {
+   "code": "CT-12-01",
+   "groupNo": 12,
+   "seq": 1,
+   "normCode": "DA.27004",
+   "name": "Xác định độ kim lún ở 25ºC",
+   "unit": "Mẫu",
+   "price": 350000,
+   "note": null,
+   "standards": "22TCN 279; TCVN 7495; T49 (D5)",
+   "market": {
+    "Trọng điểm 1 (ITST)": 500000,
+    "Đơn giá Vingroup": 250000,
+    "Cty BTD (Bắc Ninh)": 200000
+   }
+  },
+  {
+   "code": "CT-12-02",
+   "groupNo": 12,
+   "seq": 2,
+   "normCode": "DA.27004",
+   "name": "Xác định chỉ số độ kim lún PI",
+   "unit": "Mẫu",
+   "price": 700000,
+   "note": null,
+   "standards": null,
+   "market": {}
+  },
+  {
+   "code": "CT-12-03",
+   "groupNo": 12,
+   "seq": 3,
+   "normCode": "DA.27001",
+   "name": "Xác định độ kéo dài ở 25ºC",
+   "unit": "Mẫu",
+   "price": 500000,
+   "note": null,
+   "standards": "22TCN 279; TCVN 7496; T51 (D113)",
+   "market": {
+    "Trọng điểm 1 (ITST)": 500000,
+    "Đơn giá Vingroup": 250000,
+    "Cty BTD (Bắc Ninh)": 300000
+   }
+  },
+  {
+   "code": "CT-12-04",
+   "groupNo": 12,
+   "seq": 4,
+   "normCode": "DA.27002",
+   "name": "Xác định nhiệt độ hóa mềm (Phương pháp vòng và bi)",
+   "unit": "Mẫu",
+   "price": 500000,
+   "note": null,
+   "standards": "22TCN 279; TCVN 7497; T53 (D36)",
+   "market": {
+    "Trọng điểm 1 (ITST)": 500000,
+    "Đơn giá Vingroup": 250000,
+    "Cty BTD (Bắc Ninh)": 150000
+   }
+  },
+  {
+   "code": "CT-12-05",
+   "groupNo": 12,
+   "seq": 5,
+   "normCode": "DA.27003",
+   "name": "Xác định điểm chớp cháy và điểm cháy bằng thiết bị cốc hở Cleveland",
+   "unit": "Mẫu",
+   "price": 500000,
+   "note": null,
+   "standards": "22TCN 279; TCVN 7498; T48 (D92)",
+   "market": {
+    "Trọng điểm 1 (ITST)": 500000,
+    "Đơn giá Vingroup": 250000,
+    "Cty BTD (Bắc Ninh)": 150000
+   }
+  },
+  {
+   "code": "CT-12-06",
+   "groupNo": 12,
+   "seq": 6,
+   "normCode": "DA.27008",
+   "name": "Xác định tỷ lệ độ kim lún sau khi đun ở 163ºC trong 5h",
+   "unit": "Mẫu",
+   "price": 500000,
+   "note": null,
+   "standards": "22TCN 279; TCVN 7495; T49 (D5)",
+   "market": {
+    "Trọng điểm 1 (ITST)": 500000,
+    "Cty BTD (Bắc Ninh)": 250000
+   }
+  },
+  {
+   "code": "CT-12-07",
+   "groupNo": 12,
+   "seq": 7,
+   "normCode": "DA.27007",
+   "name": "Xác định lượng tổn thất khi đun ở 163ºC trong 5h",
+   "unit": "Mẫu",
+   "price": 500000,
+   "note": null,
+   "standards": "22TCN 279; TCVN 7499; T47 (D1754)",
+   "market": {
+    "Trọng điểm 1 (ITST)": 800000,
+    "Đơn giá Vingroup": 500000,
+    "Cty BTD (Bắc Ninh)": 250000
+   }
+  },
+  {
+   "code": "CT-12-08",
+   "groupNo": 12,
+   "seq": 8,
+   "normCode": "DA.27005",
+   "name": "Thử nghiệm độ dính bám đối với đá",
+   "unit": "Mẫu",
+   "price": 500000,
+   "note": null,
+   "standards": "22TCN 279; TCVN 7504; T182 (D1664)",
+   "market": {
+    "Trọng điểm 1 (ITST)": 500000,
+    "Đơn giá Vingroup": 300000,
+    "Cty BTD (Bắc Ninh)": 100000
+   }
+  },
+  {
+   "code": "CT-13-01",
+   "groupNo": 13,
+   "seq": 1,
+   "normCode": "DA.29001",
+   "name": "Xác định thành phần hạt",
+   "unit": "Mẫu",
+   "price": 200000,
+   "note": null,
+   "standards": "TCVN 12884-2",
+   "market": {
+    "Trọng điểm 1 (ITST)": 400000,
+    "Đơn giá Vingroup": 200000
+   }
+  },
+  {
+   "code": "CT-13-02",
+   "groupNo": 13,
+   "seq": 2,
+   "normCode": "DA.29003",
+   "name": "Xác định độ ẩm",
+   "unit": "Mẫu",
+   "price": 150000,
+   "note": null,
+   "standards": "TCVN 12884-2",
+   "market": {
+    "Trọng điểm 1 (ITST)": 250000,
+    "Đơn giá Vingroup": 300000
+   }
+  },
+  {
+   "code": "CT-13-03",
+   "groupNo": 13,
+   "seq": 3,
+   "normCode": "DA.29004",
+   "name": "Xác định khối lượng riêng",
+   "unit": "Mẫu",
+   "price": 250000,
+   "note": null,
+   "standards": "TCVN 8735",
+   "market": {
+    "Trọng điểm 1 (ITST)": 400000,
+    "Đơn giá Vingroup": 200000
+   }
+  },
+  {
+   "code": "CT-13-04",
+   "groupNo": 13,
+   "seq": 4,
+   "normCode": null,
+   "name": "Xác định hệ số thích nước",
+   "unit": "Mẫu",
+   "price": 300000,
+   "note": null,
+   "standards": "TCVN 12884-2",
+   "market": {
+    "Đơn giá Vingroup": 200000
+   }
+  },
+  {
+   "code": "CT-13-05",
+   "groupNo": 13,
+   "seq": 5,
+   "normCode": "DA.29008",
+   "name": "Xác định chỉ số dẻo",
+   "unit": "Mẫu",
+   "price": 500000,
+   "note": null,
+   "standards": "TCVN 4197",
+   "market": {
+    "Trọng điểm 1 (ITST)": 800000
+   }
+  },
+  {
+   "code": "CT-14-01",
+   "groupNo": 14,
+   "seq": 1,
+   "normCode": "DA.28008",
+   "name": "Xác định độ ổn định, độ dẻo Marshall",
+   "unit": "Tổ mẫu",
+   "price": 500000,
+   "note": null,
+   "standards": "TCVN 8860-1; T245 (D1559)",
+   "market": {
+    "Trọng điểm 1 (ITST)": 500000,
+    "Đơn giá Vingroup": 200000,
+    "Cty BTD (Bắc Ninh)": 150000
+   }
+  },
+  {
+   "code": "CT-14-02",
+   "groupNo": 14,
+   "seq": 2,
+   "normCode": "DA.28008",
+   "name": "Xác định độ ổn định còn lại, độ dẻo Marshall",
+   "unit": "Tổ mẫu",
+   "price": 500000,
+   "note": null,
+   "standards": "TCVN 8860-1; T245 (D1559)",
+   "market": {
+    "Đơn giá Vingroup": 150000
+   }
+  },
+  {
+   "code": "CT-14-03",
+   "groupNo": 14,
+   "seq": 3,
+   "normCode": "DA.28009",
+   "name": "Xác định hàm lượng nhựa bằng PP chiết sử dụng máy quay li tâm",
+   "unit": "Mẫu",
+   "price": 1500000,
+   "note": null,
+   "standards": "TCVN 8860-2; T164 (D2172)",
+   "market": {
+    "Trọng điểm 1 (ITST)": 1500000,
+    "Đơn giá Vingroup": 400000,
+    "Cty BTD (Bắc Ninh)": 800000
+   }
+  },
+  {
+   "code": "CT-14-04",
+   "groupNo": 14,
+   "seq": 4,
+   "normCode": "DA.28010",
+   "name": "Xác định thành phần hạt sau chiết",
+   "unit": "Mẫu",
+   "price": 450000,
+   "note": null,
+   "standards": "TCVN 8860-3; T30",
+   "market": {
+    "Trọng điểm 1 (ITST)": 450000,
+    "Đơn giá Vingroup": 200000,
+    "Cty BTD (Bắc Ninh)": 100000
+   }
+  },
+  {
+   "code": "CT-14-05",
+   "groupNo": 14,
+   "seq": 5,
+   "normCode": "DA.28001",
+   "name": "Xác định tỷ trọng lớn nhất, khối lượng riêng của BTN ở trạng thái rời",
+   "unit": "Mẫu",
+   "price": 400000,
+   "note": null,
+   "standards": "TCVN 8860-4; T209",
+   "market": {
+    "Đơn giá Vingroup": 200000,
+    "Cty BTD (Bắc Ninh)": 100000
+   }
+  },
+  {
+   "code": "CT-14-06",
+   "groupNo": 14,
+   "seq": 6,
+   "normCode": null,
+   "name": "Xác định tỷ trọng khối, khối lượng thể tích của BTN đã đầm nén",
+   "unit": "Tổ mẫu",
+   "price": 300000,
+   "note": null,
+   "standards": "TCVN 8860-5; T166",
+   "market": {
+    "Trọng điểm 1 (ITST)": 400000,
+    "Đơn giá Vingroup": 200000,
+    "Cty BTD (Bắc Ninh)": 120000
+   }
+  },
+  {
+   "code": "CT-14-07",
+   "groupNo": 14,
+   "seq": 7,
+   "normCode": null,
+   "name": "Xác định độ chảy nhựa",
+   "unit": "Mẫu",
+   "price": 300000,
+   "note": null,
+   "standards": "TCVN 8860-6",
+   "market": {}
+  },
+  {
+   "code": "CT-14-08",
+   "groupNo": 14,
+   "seq": 8,
+   "normCode": "DA.28003",
+   "name": "Xác định độ rỗng cốt liệu",
+   "unit": "Tổ mẫu",
+   "price": 50000,
+   "note": null,
+   "standards": "TCVN 8860-9; T269; D3203",
+   "market": {
+    "Đơn giá Vingroup": 150000,
+    "Cty BTD (Bắc Ninh)": 50000
+   }
+  },
+  {
+   "code": "CT-14-09",
+   "groupNo": 14,
+   "seq": 9,
+   "normCode": "DA.28003",
+   "name": "Xác định độ rỗng dư",
+   "unit": "Tổ mẫu",
+   "price": 50000,
+   "note": null,
+   "standards": "TCVN 8860-10",
+   "market": {
+    "Trọng điểm 1 (ITST)": 50000,
+    "Đơn giá Vingroup": 150000,
+    "Cty BTD (Bắc Ninh)": 50000
+   }
+  },
+  {
+   "code": "CT-14-10",
+   "groupNo": 14,
+   "seq": 10,
+   "normCode": "DA.28003",
+   "name": "Xác định độ rỗng lấp đầy nhựa",
+   "unit": "Tổ mẫu",
+   "price": 50000,
+   "note": null,
+   "standards": "TCVN 8860-10",
+   "market": {
+    "Đơn giá Vingroup": 150000
+   }
+  },
+  {
+   "code": "CT-14-11",
+   "groupNo": 14,
+   "seq": 11,
+   "normCode": null,
+   "name": "Khoan lấy mẫu lõi bê tông nhựa",
+   "unit": "Viên",
+   "price": 400000,
+   "note": null,
+   "standards": null,
+   "market": {}
+  },
+  {
+   "code": "CT-14-12",
+   "groupNo": 14,
+   "seq": 12,
+   "normCode": null,
+   "name": "Xác định hệ số độ chặt lu lèn của bê tông nhựa",
+   "unit": "Tổ mẫu",
+   "price": 300000,
+   "note": null,
+   "standards": "TCVN 8860-8; T230",
+   "market": {
+    "Đơn giá Vingroup": 200000
+   }
+  },
+  {
+   "code": "CT-14-13",
+   "groupNo": 14,
+   "seq": 13,
+   "normCode": null,
+   "name": "Xác định tỷ lệ P0,075/Pae",
+   "unit": "Mẫu",
+   "price": 50000,
+   "note": null,
+   "standards": null,
+   "market": {}
+  },
+  {
+   "code": "CT-14-14",
+   "groupNo": 14,
+   "seq": 14,
+   "normCode": null,
+   "name": "Xác định chiều dày màng nhựa",
+   "unit": "Mẫu",
+   "price": 50000,
+   "note": null,
+   "standards": null,
+   "market": {}
+  },
+  {
+   "code": "CT-15-01",
+   "groupNo": 15,
+   "seq": 1,
+   "normCode": "CQ.13101",
+   "name": "Xác định độ chặt hiện trường bằng PP dao vòng (Thí nghiệm <5 điểm/ lần)",
+   "unit": "Điểm",
+   "price": 300000,
+   "note": null,
+   "standards": "22TCN 02; T204",
+   "market": {
+    "Viện VLXD": 350000,
+    "Viện IBST (LAS 03)": 200000,
+    "Trọng điểm 1 (ITST)": 500000,
+    "Đơn giá Vingroup": 90000,
+    "Cty Minh Sơn (Bắc Ninh)": 150000,
+    "Cty BTD (Bắc Ninh)": 120000
+   }
+  },
+  {
+   "code": "CT-15-02",
+   "groupNo": 15,
+   "seq": 2,
+   "normCode": "CQ.13101",
+   "name": "Xác định độ chặt hiện trường bằng PP dao vòng (Thí nghiệm >5 điểm/ lần)",
+   "unit": "Điểm",
+   "price": 200000,
+   "note": null,
+   "standards": "22TCN 02; T204",
+   "market": {
+    "Viện VLXD": 350000,
+    "Viện IBST (LAS 03)": 200000,
+    "Trọng điểm 1 (ITST)": 500000,
+    "Đơn giá Vingroup": 90000,
+    "Cty Minh Sơn (Bắc Ninh)": 150000,
+    "Cty BTD (Bắc Ninh)": 120000
+   }
+  },
+  {
+   "code": "CT-15-03",
+   "groupNo": 15,
+   "seq": 3,
+   "normCode": "CQ.13201",
+   "name": "Xác định độ chặt hiện trường bằng PP rót cát (Thí nghiệm <5 điểm/ lần)",
+   "unit": "Điểm",
+   "price": 350000,
+   "note": null,
+   "standards": "222TCN 346; T191 (D1556)",
+   "market": {
+    "Viện VLXD": 400000,
+    "Viện IBST (LAS 03)": 250000,
+    "Trọng điểm 1 (ITST)": 500000,
+    "Đơn giá Vingroup": 120000,
+    "Cty Minh Sơn (Bắc Ninh)": 180000,
+    "Cty BTD (Bắc Ninh)": 150000
+   }
+  },
+  {
+   "code": "CT-15-04",
+   "groupNo": 15,
+   "seq": 4,
+   "normCode": "CQ.13201",
+   "name": "Xác định độ chặt hiện trường bằng PP rót cát (Thí nghiệm >5 điểm/ lần)",
+   "unit": "Điểm",
+   "price": 250000,
+   "note": null,
+   "standards": "222TCN 346; T191 (D1556)",
+   "market": {
+    "Viện VLXD": 400000,
+    "Viện IBST (LAS 03)": 250000,
+    "Trọng điểm 1 (ITST)": 500000,
+    "Đơn giá Vingroup": 120000,
+    "Cty Minh Sơn (Bắc Ninh)": 180000,
+    "Cty BTD (Bắc Ninh)": 150000
+   }
+  },
+  {
+   "code": "CT-15-05",
+   "groupNo": 15,
+   "seq": 5,
+   "normCode": "CQ.13201",
+   "name": "Xác định độ ẩm của đất tại hiện trường",
+   "unit": "Mẫu",
+   "price": 150000,
+   "note": null,
+   "standards": null,
+   "market": {}
+  },
+  {
+   "code": "CT-15-06",
+   "groupNo": 15,
+   "seq": 6,
+   "normCode": null,
+   "name": "Xác định độ bằng phẳng của mặt đường bằng thước dài 3m",
+   "unit": "Vị trí",
+   "price": 150000,
+   "note": null,
+   "standards": "TCVN 8864; E1703",
+   "market": {
+    "Đơn giá Vingroup": 120000,
+    "Cty BTD (Bắc Ninh)": 50000
+   }
+  },
+  {
+   "code": "CT-15-07",
+   "groupNo": 15,
+   "seq": 7,
+   "normCode": "CQ.14101",
+   "name": "Xác định mô đun đàn hồi bằng PP sử dụng tấm ép cứng",
+   "unit": "Vị trí",
+   "price": 1300000,
+   "note": "Chưa bao gồm xe tải và vật liệu chất tải",
+   "standards": "22TCN 211; TCVN 8861; D1196",
+   "market": {
+    "Đơn giá Vingroup": 400000,
+    "Cty BTD (Bắc Ninh)": 1300000
+   }
+  },
+  {
+   "code": "CT-15-08",
+   "groupNo": 15,
+   "seq": 8,
+   "normCode": null,
+   "name": "Xác định mô đun biến dạng tại hiện trường bằng tấm nén phẳng",
+   "unit": "Vị trí",
+   "price": 1300000,
+   "note": null,
+   "standards": "TCVN 9354",
+   "market": {
+    "Đơn giá Vingroup": 400000
+   }
+  },
+  {
+   "code": "CT-15-09",
+   "groupNo": 15,
+   "seq": 9,
+   "normCode": "CQ.19001",
+   "name": "Xác định mô đun đàn hồi chung bằng cần đo võng Benkelman",
+   "unit": "Vị trí",
+   "price": 200000,
+   "note": null,
+   "standards": "TCVN 8867; T256 (D4695)",
+   "market": {
+    "Trọng điểm 1 (ITST)": 500000,
+    "Đơn giá Vingroup": 100000,
+    "Cty BTD (Bắc Ninh)": 200000
+   }
+  },
+  {
+   "code": "CT-15-10",
+   "groupNo": 15,
+   "seq": 10,
+   "normCode": null,
+   "name": "Xác định độ nhám mặt đường bằng phương pháp rắc cát",
+   "unit": "Vị trí",
+   "price": 200000,
+   "note": null,
+   "standards": "TCVN 8866; E965",
+   "market": {
+    "Trọng điểm 1 (ITST)": 300000,
+    "Đơn giá Vingroup": 200000,
+    "Cty BTD (Bắc Ninh)": 60000
+   }
+  },
+  {
+   "code": "CT-15-11",
+   "groupNo": 15,
+   "seq": 11,
+   "normCode": "DB.06003",
+   "name": "Xác định cường độ nén của bê tông bằng súng bật nẩy",
+   "unit": "Cấu kiện",
+   "price": 1000000,
+   "note": null,
+   "standards": "TCVN 9335; C805; C597",
+   "market": {
+    "Viện VLXD": 1200000,
+    "Đơn giá Vingroup": 1000000
+   }
+  },
+  {
+   "code": "CT-15-12",
+   "groupNo": 15,
+   "seq": 12,
+   "normCode": "CQ.16000",
+   "name": "Cọc - Thí nghiệm tải trọng tĩnh ép dọc trục",
+   "unit": "Tấn",
+   "price": null,
+   "note": "Thỏa thuận",
+   "standards": "TCVN 9393; D1143",
+   "market": {
+    "Đơn giá Vingroup": 2000000
+   }
+  },
+  {
+   "code": "CT-15-13",
+   "groupNo": 15,
+   "seq": 13,
+   "normCode": "CQ.18001",
+   "name": "Cọc - Xác định độ đồng nhất của cọc bằng xung siêu âm",
+   "unit": "Mặt cắt",
+   "price": null,
+   "note": "Thỏa thuận",
+   "standards": "TCVN 9396; D6760",
+   "market": {}
+  },
+  {
+   "code": "CT-15-14",
+   "groupNo": 15,
+   "seq": 14,
+   "normCode": "CQ.12001",
+   "name": "Xác định CBR hiện trường",
+   "unit": "Vị trí",
+   "price": 3000000,
+   "note": null,
+   "standards": "TCVN 8821; D4429",
+   "market": {
+    "Trọng điểm 1 (ITST)": 3000000,
+    "Đơn giá Vingroup": 500000
+   }
+  },
+  {
+   "code": "CT-15-15",
+   "groupNo": 15,
+   "seq": 15,
+   "normCode": null,
+   "name": "Thử nghiệm đo điện trở nối đất",
+   "unit": "Vị trí",
+   "price": 500000,
+   "note": null,
+   "standards": "TCVN 9385",
+   "market": {
+    "Đơn giá Vingroup": 150000,
+    "Cty Minh Sơn (Bắc Ninh)": 500000,
+    "Cty BTD (Bắc Ninh)": 1500000
+   }
+  },
+  {
+   "code": "CT-15-16",
+   "groupNo": 15,
+   "seq": 16,
+   "normCode": null,
+   "name": "Chi phí đi lấy mẫu (trong phạm vi dự án)",
+   "unit": "Lần",
+   "price": 1000000,
+   "note": null,
+   "standards": "TCVN 9385",
+   "market": {
+    "Đơn giá Vingroup": 150000,
+    "Cty Minh Sơn (Bắc Ninh)": 500000,
+    "Cty BTD (Bắc Ninh)": 1500000
+   }
+  },
+  {
+   "code": "CT-15-17",
+   "groupNo": 15,
+   "seq": 17,
+   "normCode": null,
+   "name": "Chi phí đi lấy mẫu (ngoài phạm vi dự án)",
+   "unit": "Lần/ngày",
+   "price": 2500000,
+   "note": "Phương tiện đi lại do khách hàng bố trí",
+   "standards": "TCVN 9385",
+   "market": {
+    "Đơn giá Vingroup": 150000,
+    "Cty Minh Sơn (Bắc Ninh)": 500000,
+    "Cty BTD (Bắc Ninh)": 1500000
+   }
+  },
+  {
+   "code": "CT-16-01",
+   "groupNo": 16,
+   "seq": 1,
+   "normCode": "TT.26202",
+   "name": "Xác định độ bền của lớp sơn theo phép thử cắt ô",
+   "unit": "Mẫu",
+   "price": 500000,
+   "note": null,
+   "standards": "TCVN 9395; 22TCN 257; D4308",
+   "market": {
+    "Viện VLXD": 250000,
+    "Viện IBST (LAS 03)": 140000,
+    "Đơn giá Vingroup": 100000
+   }
+  },
+  {
+   "code": "CT-16-02",
+   "groupNo": 16,
+   "seq": 2,
+   "normCode": "TT.26208",
+   "name": "Xác định độ bền rửa trôi",
+   "unit": "Mẫu",
+   "price": 500000,
+   "note": null,
+   "standards": "TCVN 9395; 22TCN 257; D5891; API-13AB",
+   "market": {
+    "Viện VLXD": 200000,
+    "Viện IBST (LAS 03)": 155000
+   }
+  },
+  {
+   "code": "CT-16-03",
+   "groupNo": 16,
+   "seq": 3,
+   "normCode": "TT.26203",
+   "name": "Xác định độ bền chu kỳ nóng lạnh của màng sơn",
+   "unit": "Mẫu",
+   "price": 500000,
+   "note": null,
+   "standards": "TCVN 9395; 22TCN 257; D6910; API-13AB",
+   "market": {
+    "Viện VLXD": 300000,
+    "Viện IBST (LAS 03)": 145000,
+    "Đơn giá Vingroup": 100000
+   }
+  },
+  {
+   "code": "CT-16-04",
+   "groupNo": 16,
+   "seq": 4,
+   "normCode": "TT.26201",
+   "name": "Xác định thời gian khô: Phương pháp A - Sử dụng máy ghi đường thẳng xác định thời gian khô",
+   "unit": "Mẫu",
+   "price": 500000,
+   "note": null,
+   "standards": "TCVN 9395; 22TCN 257; D4972; D1293; API-13B",
+   "market": {
+    "Viện VLXD": 200000,
+    "Viện IBST (LAS 03)": 92000,
+    "Đơn giá Vingroup": 60000
+   }
+  },
+  {
+   "code": "CT-16-05",
+   "groupNo": 16,
+   "seq": 5,
+   "normCode": "TT.26204",
+   "name": "Xác định độ bền kiềm của màng sơn",
+   "unit": "Mẫu",
+   "price": 500000,
+   "note": null,
+   "standards": "TCVN 9395; 22TCN 257; D6910; API-13AB",
+   "market": {
+    "Viện VLXD": 350000,
+    "Viện IBST (LAS 03)": 190000
+   }
+  },
+  {
+   "code": "CT-16-06",
+   "groupNo": 16,
+   "seq": 6,
+   "normCode": "TT.26209",
+   "name": "Xác định hàm lượng hợp chất hữ cơ bay hơi VOC",
+   "unit": "Mẫu",
+   "price": 1800000,
+   "note": null,
+   "standards": "TCVN 9395; 22TCN 257; D4381",
+   "market": {
+    "Viện VLXD": 300000,
+    "Viện IBST (LAS 03)": 155000,
+    "Đơn giá Vingroup": 100000
+   }
+  },
+  {
+   "code": "CT-17-01",
+   "groupNo": 17,
+   "seq": 1,
+   "normCode": "TT.26202",
+   "name": "Xác định Độ mịn, phần còn lại trên sàng 0,09 mm",
+   "unit": "Mẫu",
+   "price": 300000,
+   "note": null,
+   "standards": "TCVN 9395; 22TCN 257; D4308",
+   "market": {
+    "Viện VLXD": 250000,
+    "Viện IBST (LAS 03)": 140000,
+    "Đơn giá Vingroup": 100000
+   }
+  },
+  {
+   "code": "CT-17-02",
+   "groupNo": 17,
+   "seq": 2,
+   "normCode": "TT.26208",
+   "name": "Xác định thời gian đông kết",
+   "unit": "Mẫu",
+   "price": 300000,
+   "note": null,
+   "standards": "TCVN 9395; 22TCN 257; D5891; API-13AB",
+   "market": {
+    "Viện VLXD": 200000,
+    "Viện IBST (LAS 03)": 155000
+   }
+  },
+  {
+   "code": "CT-17-03",
+   "groupNo": 17,
+   "seq": 3,
+   "normCode": "TT.26203",
+   "name": "Xác định độ giữ nước",
+   "unit": "Mẫu",
+   "price": 300000,
+   "note": null,
+   "standards": "TCVN 9395; 22TCN 257; D6910; API-13AB",
+   "market": {
+    "Viện VLXD": 300000,
+    "Viện IBST (LAS 03)": 145000,
+    "Đơn giá Vingroup": 100000
+   }
+  },
+  {
+   "code": "CT-17-04",
+   "groupNo": 17,
+   "seq": 4,
+   "normCode": "TT.26201",
+   "name": "Xác định cường độ bám dính ở điều kiện tiêu chuẩn",
+   "unit": "Mẫu",
+   "price": 400000,
+   "note": null,
+   "standards": "TCVN 9395; 22TCN 257; D4972; D1293; API-13B",
+   "market": {
+    "Viện VLXD": 200000,
+    "Viện IBST (LAS 03)": 92000,
+    "Đơn giá Vingroup": 60000
+   }
+  },
+  {
+   "code": "CT-17-05",
+   "groupNo": 17,
+   "seq": 5,
+   "normCode": "TT.26204",
+   "name": "Xác định cường độ bám dính sau khi ngâm nước 72 h",
+   "unit": "Mẫu",
+   "price": 400000,
+   "note": null,
+   "standards": "TCVN 9395; 22TCN 257; D6910; API-13AB",
+   "market": {
+    "Viện VLXD": 350000,
+    "Viện IBST (LAS 03)": 190000
+   }
+  },
+  {
+   "code": "CT-17-06",
+   "groupNo": 17,
+   "seq": 6,
+   "normCode": "TT.26209",
+   "name": "Xác định cường độ bám dính sau khi thử chu kỳ sốc nhiệt",
+   "unit": "Mẫu",
+   "price": 800000,
+   "note": null,
+   "standards": "TCVN 9395; 22TCN 257; D4381",
+   "market": {
+    "Viện VLXD": 300000,
+    "Viện IBST (LAS 03)": 155000,
+    "Đơn giá Vingroup": 100000
+   }
+  }
+ ],
+ "importNotes": {
+  "ttRenumbered": [
+   "11.17 trùng -> 11.18",
+   "11.18 (Excel ghi 11.17)",
+   "11.18 trùng -> 11.19",
+   "11.19 (Excel ghi 11.18)",
+   "11.19 trùng -> 11.20",
+   "11.20 (Excel ghi 11.19)",
+   "11.20 trùng -> 11.21",
+   "11.21 (Excel ghi 11.20)",
+   "11.21 trùng -> 11.22",
+   "11.22 (Excel ghi 11.21)"
+  ],
+  "sharedNormCodes": [
+   "CQ.13101",
+   "CQ.13201",
+   "DA.01003",
+   "DA.10003",
+   "DA.11001",
+   "DA.11007",
+   "DA.21301",
+   "DA.27004",
+   "DA.28003",
+   "DA.28008",
+   "TT.03019",
+   "TT.12022",
+   "TT.14007",
+   "TT.14203",
+   "TT.26201",
+   "TT.26202",
+   "TT.26203",
+   "TT.26204",
+   "TT.26208",
+   "TT.26209"
+  ]
+ }
+}

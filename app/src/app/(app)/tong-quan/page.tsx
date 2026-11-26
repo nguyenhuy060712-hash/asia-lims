@@ -8,8 +8,8 @@ export const metadata: Metadata = { title: "Tổng quan" };
 
 const STEPS = [
   ["B1", "Nền móng: đăng nhập, xác thực 2 lớp, phân quyền động, ủy quyền, nhật ký, sao lưu", "done"],
-  ["B2", "Danh mục: khách hàng, nhân viên, thiết bị, phòng, tiêu chuẩn, chỉ tiêu & đơn giá", "next"],
-  ["B3", "Bộ máy công thức & màn hình Cấu hình, sổ xác minh", ""],
+  ["B2", "Danh mục: khách hàng, chứng chỉ nhân viên, thiết bị & hiệu chuẩn, phòng, văn bản, 204 chỉ tiêu & đơn giá", "done"],
+  ["B3", "Bộ máy công thức & màn hình Cấu hình, sổ xác minh", "next"],
   ["B4", "Cấu hình Gạch đất sét nung + Cốt liệu lớn", ""],
   ["B5", "Tiếp nhận → Hôm nay → Phiên thử", ""],
   ["B6", "Soát xét → Duyệt → Phiếu PDF", ""],

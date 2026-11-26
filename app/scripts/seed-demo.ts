@@ -9,7 +9,7 @@ import { betterAuth } from "better-auth";
 import { createDb } from "../src/db/create";
 import { migrateDb } from "../src/db/migrate";
 import { authOptions } from "../src/lib/auth-options";
-import { ensureDefaultRoles } from "../src/lib/seed-core";
+import { bootstrapData } from "../src/lib/bootstrap";
 import { createUserAccount } from "../src/lib/users-core";
 
 export const DEMO_PASSWORD = "Demo-asia-2026";
@@ -32,7 +32,7 @@ const NAMES: Record<string, [string, string]> = {
 
 const db = createDb(url);
 await migrateDb(db, url);
-await ensureDefaultRoles(db);
+await bootstrapData(db);
 const auth = betterAuth(authOptions(db));
 for (const r of await db.query.role.findMany()) {
   const email = `demo.${r.code}@asia.local`;

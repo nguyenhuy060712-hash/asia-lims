@@ -64,6 +64,17 @@ async function UserNav() {
         ...(has("ket_qua.duyet") ? [{ href: "/duyet", label: "Duyệt", soon: "B6" }] : []),
       ],
     },
+    ...(has("danh_muc.khach_hang.xem") || has("danh_muc.chi_tieu.xem") || has("danh_muc.thiet_bi.xem")
+      ? [{
+          title: "Danh mục",
+          items: [
+            ...(has("danh_muc.khach_hang.xem") ? [{ href: "/danh-muc/khach-hang", label: "Khách hàng" }] : []),
+            ...(has("danh_muc.chi_tieu.xem") ? [{ href: "/danh-muc/chi-tieu", label: "Chỉ tiêu & đơn giá" }] : []),
+            ...(has("danh_muc.thiet_bi.xem") ? [{ href: "/danh-muc/thiet-bi", label: "Thiết bị & hiệu chuẩn" }] : []),
+            ...(has("danh_muc.chi_tieu.xem") ? [{ href: "/danh-muc/tieu-chuan", label: "Văn bản theo dõi" }] : []),
+          ],
+        }]
+      : []),
     ...(has("he_thong.nguoi_dung") || has("he_thong.vai_tro") || has("he_thong.uy_quyen") || has("he_thong.nhat_ky")
       ? [{
           title: "Quản trị",

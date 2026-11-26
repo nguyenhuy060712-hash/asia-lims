@@ -33,6 +33,7 @@ export const PERMISSIONS = {
   "cau_hinh.duyet": { group: "Cấu hình kỹ thuật", label: "Duyệt phát hành cấu hình" },
 
   "tai_chinh.cong_no": { group: "Tài chính", label: "Thu tiền, công nợ" },
+  "tai_chinh.gia_thi_truong": { group: "Tài chính", label: "Xem giá tham khảo của đơn vị khác" },
   "chat_luong.bao_khong_phu_hop": { group: "Chất lượng", label: "Báo sự không phù hợp" },
 } as const;
 
@@ -64,7 +65,7 @@ export const DEFAULT_ROLES: DefaultRole[] = [
   },
   {
     code: "giam_doc", name: "Giám đốc", description: "Duyệt phát hành phiếu, duyệt cấu hình", requires2fa: true,
-    permissions: ["he_thong.uy_quyen", "he_thong.nhat_ky", "danh_muc.khach_hang", "danh_muc.khach_hang.xem", "danh_muc.thiet_bi", "danh_muc.thiet_bi.xem", "danh_muc.chi_tieu", "danh_muc.chi_tieu.xem", "tiep_nhan.tao", "tiep_nhan.sua_gia", "thu_nghiem.phan_cong", "thu_nghiem.thue_ngoai", "ket_qua.soat_xet", "ket_qua.duyet", "ket_qua.ban_thay_the", "cau_hinh.xem", "cau_hinh.duyet", "tai_chinh.cong_no", "chat_luong.bao_khong_phu_hop"],
+    permissions: ["he_thong.uy_quyen", "he_thong.nhat_ky", "danh_muc.khach_hang", "danh_muc.khach_hang.xem", "danh_muc.thiet_bi", "danh_muc.thiet_bi.xem", "danh_muc.chi_tieu", "danh_muc.chi_tieu.xem", "tiep_nhan.tao", "tiep_nhan.sua_gia", "thu_nghiem.phan_cong", "thu_nghiem.thue_ngoai", "ket_qua.soat_xet", "ket_qua.duyet", "ket_qua.ban_thay_the", "cau_hinh.xem", "cau_hinh.duyet", "tai_chinh.cong_no", "tai_chinh.gia_thi_truong", "chat_luong.bao_khong_phu_hop"],
   },
   {
     code: "truong_phong", name: "Trưởng phòng", description: "Phân công, soát xét", requires2fa: true,
@@ -80,7 +81,7 @@ export const DEFAULT_ROLES: DefaultRole[] = [
   },
   {
     code: "ke_toan", name: "Kế toán", description: "Đơn giá, thu tiền, công nợ", requires2fa: false,
-    permissions: ["danh_muc.khach_hang", "danh_muc.khach_hang.xem", "danh_muc.chi_tieu", "danh_muc.chi_tieu.xem", "tiep_nhan.sua_gia", "tai_chinh.cong_no"],
+    permissions: ["danh_muc.khach_hang", "danh_muc.khach_hang.xem", "danh_muc.chi_tieu", "danh_muc.chi_tieu.xem", "tiep_nhan.sua_gia", "tai_chinh.cong_no", "tai_chinh.gia_thi_truong"],
   },
   {
     code: "ql_ky_thuat", name: "Quản lý kỹ thuật", description: "Cấu hình phép thử, xác minh tiêu chuẩn", requires2fa: false,

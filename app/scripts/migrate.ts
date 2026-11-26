@@ -1,9 +1,12 @@
-// Áp dụng các tệp di chuyển CSDL (thư mục drizzle/). Chạy: npm run db:migrate
+// Áp dụng tệp di chuyển CSDL (thư mục drizzle/) và bổ sung dữ liệu nền còn thiếu. Chạy: npm run db:migrate
+// An toàn khi chạy lại nhiều lần; không ghi đè chỉnh sửa trên phần mềm. Docker chạy lệnh này mỗi lần khởi động.
 import "./env";
 import { createDb } from "../src/db/create";
 import { migrateDb } from "../src/db/migrate";
+import { bootstrapData } from "../src/lib/bootstrap";
 
 const db = createDb(process.env.DATABASE_URL);
 await migrateDb(db, process.env.DATABASE_URL);
-console.log("✓ Đã cập nhật cấu trúc CSDL");
+const b = await bootstrapData(db);
+console.log(`✓ Đã cập nhật CSDL (thêm ${b.catalog.params} chỉ tiêu, ${b.standards} văn bản; quyền mới: ${b.newPerms.join(", ") || "không"})`);
 process.exit(0);
