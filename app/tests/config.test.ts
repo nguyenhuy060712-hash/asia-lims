@@ -22,11 +22,11 @@ describe("Cấu hình có phiên bản – trình, duyệt, sửa", () => {
     ]);
   }, 60_000);
 
-  it("nạp tệp thành bản nháp, sổ xác minh có 21 mục; chạy lại không nhân đôi", async () => {
+  it("nạp tệp thành bản nháp, sổ xác minh có 23 mục; chạy lại không nhân đôi", async () => {
     const rows = await db.select().from(configVersion);
-    expect(rows.length).toBe(3);
+    expect(rows.length).toBe(17); // 10 biểu mẫu + 2 bộ mức yêu cầu + 3 bảng tra + 2 bảng số mẫu
     expect(rows.every((r) => r.status === "nhap")).toBe(true);
-    expect((await db.select().from(verificationItem)).length).toBe(21);
+    expect((await db.select().from(verificationItem)).length).toBe(23);
     expect(await importConfigFiles(db)).toBe(0);
   });
 
@@ -49,7 +49,8 @@ describe("Cấu hình có phiên bản – trình, duyệt, sửa", () => {
   it("sửa bản đang dùng → tạo bản 2 nháp; bản 1 vẫn dùng đến khi bản 2 được duyệt", async () => {
     const v1 = (await find("YC-GACH-DAT-SET"))!;
     const c = structuredClone(v1.content) as RequirementSet;
-    c.rules[2].value = 14;
+    const hut = (x: RequirementSet) => x.rules.find((r) => r.key === "hut_nuoc")!;
+    hut(c).value = 14;
     const d = await draftFrom(db, v1.id, "qlkt", c, "Thử đổi ngưỡng hút nước");
     expect(d).toMatchObject({ version: 2, created: true });
     // Ca "hút nước 10,4 % đạt" vẫn đúng với ngưỡng 14; ca 17 % vẫn không đạt
@@ -57,10 +58,10 @@ describe("Cấu hình có phiên bản – trình, duyệt, sửa", () => {
     // Không được mở thêm bản nháp thứ hai
     await expect(draftFrom(db, v1.id, "qlkt")).rejects.toThrow(/bản nháp/);
     // Ngưỡng 10 làm ca 10,4 % không còn đạt → không trình được
-    c.rules[2].value = 10;
+    hut(c).value = 10;
     await draftFrom(db, d.id, "qlkt", c);
     await expect(submitConfig(db, d.id, "qlkt")).rejects.toThrow(/Chưa trình được/);
-    c.rules[2].value = 14;
+    hut(c).value = 14;
     await draftFrom(db, d.id, "qlkt", c);
     await submitConfig(db, d.id, "qlkt");
     await returnConfig(db, d.id, "Cần căn cứ văn bản");

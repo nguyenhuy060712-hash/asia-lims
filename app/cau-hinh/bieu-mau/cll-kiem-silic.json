@@ -1,0 +1,196 @@
+{
+  "code": "BM-CLL-KIEM",
+  "version": 1,
+  "name": "Cốt liệu lớn – khả năng phản ứng kiềm-silic (phương pháp hóa)",
+  "standard": "TCVN 7572-14:2006",
+  "parameterCodes": [],
+  "rows": {
+    "count": 3,
+    "label": "Lần",
+    "labels": [
+      "1",
+      "2",
+      "3"
+    ]
+  },
+  "constants": {
+    "V_mau": 20
+  },
+  "inputs": [
+    {
+      "key": "g1",
+      "label": "Chén + SiO₂",
+      "unit": "g",
+      "perRow": true,
+      "range": [
+        1,
+        200
+      ]
+    },
+    {
+      "key": "g2",
+      "label": "Chén + tạp chất",
+      "unit": "g",
+      "perRow": true,
+      "range": [
+        1,
+        200
+      ]
+    },
+    {
+      "key": "V2",
+      "label": "Thể tích HCl mẫu thử (V2)",
+      "unit": "ml",
+      "perRow": true,
+      "range": [
+        0,
+        100
+      ]
+    },
+    {
+      "key": "V3",
+      "label": "Thể tích HCl mẫu trắng (V3)",
+      "unit": "ml",
+      "perRow": true,
+      "range": [
+        0,
+        100
+      ]
+    },
+    {
+      "key": "C",
+      "label": "Nồng độ HCl",
+      "unit": "N",
+      "perRow": false,
+      "range": [
+        0.001,
+        1
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "key": "Sc",
+      "label": "SiO₂ hòa tan Sc",
+      "unit": "mmol/L",
+      "perRow": true,
+      "expr": "3330 * (g1 - g2)"
+    },
+    {
+      "key": "Rc",
+      "label": "Độ giảm kiềm Rc",
+      "unit": "mmol/L",
+      "perRow": true,
+      "expr": "(20 * C / V_mau) * (V3 - V2) * 1000"
+    },
+    {
+      "key": "Sc_tb",
+      "perRow": false,
+      "expr": "TRUNG_BINH(Sc)"
+    },
+    {
+      "key": "Rc_tb",
+      "perRow": false,
+      "expr": "TRUNG_BINH(Rc)"
+    }
+  ],
+  "results": [
+    {
+      "key": "Sc_kq",
+      "label": "Hàm lượng SiO₂ hòa tan (Sc)",
+      "unit": "mmol/L",
+      "expr": "Sc_tb",
+      "step": 0.1
+    },
+    {
+      "key": "Rc_kq",
+      "label": "Độ giảm kiềm (Rc)",
+      "unit": "mmol/L",
+      "expr": "Rc_tb",
+      "step": 0.1
+    },
+    {
+      "key": "vung",
+      "label": "Khả năng phản ứng kiềm",
+      "expr": "NEU(Rc_tb >= 70, NEU(Sc_tb <= Rc_tb, 1, 0), NEU(Sc_tb <= 35 + Rc_tb / 2, 1, 0))",
+      "step": 1,
+      "text": {
+        "1": "Trong vùng cốt liệu vô hại",
+        "0": "Ngoài vùng vô hại – cần thử bổ sung bằng phương pháp thanh vữa"
+      }
+    }
+  ],
+  "requirementSet": "YC-CLL",
+  "verification": [
+    "V12"
+  ],
+  "cases": [
+    {
+      "name": "Đá 10-40",
+      "source": "Excel BB ĐÁ 10-40 (7.10): Sc 45,29 / 39,96 / 40,63; Rc 250 / 253,5 / 298,3 (Excel GÕ TAY 'Trong vùng CL vô hại')",
+      "sample": {},
+      "inputs": {
+        "g1": [
+          30.1052,
+          30.3152,
+          31.0122
+        ],
+        "g2": [
+          30.0916,
+          30.3032,
+          31.0
+        ],
+        "V2": [
+          13.25,
+          14.25,
+          13.354
+        ],
+        "V3": [
+          18.25,
+          19.32,
+          19.32
+        ],
+        "C": 0.05
+      },
+      "expect": {
+        "Sc_kq": 42.0,
+        "Rc_kq": 267.3,
+        "vung": "Trong vùng cốt liệu vô hại",
+        "pass": true
+      }
+    },
+    {
+      "name": "Sc lớn hơn Rc → ngoài vùng vô hại",
+      "source": "Ca tự tạo",
+      "sample": {},
+      "inputs": {
+        "g1": [
+          30.2,
+          30.2,
+          30.2
+        ],
+        "g2": [
+          30.0,
+          30.0,
+          30.0
+        ],
+        "V2": [
+          18,
+          18,
+          18
+        ],
+        "V3": [
+          19,
+          19,
+          19
+        ],
+        "C": 0.05
+      },
+      "expect": {
+        "vung": "Ngoài vùng vô hại – cần thử bổ sung bằng phương pháp thanh vữa",
+        "pass": false
+      }
+    }
+  ],
+  "notes": "Ranh giới vùng vô hại theo biểu đồ Sc–Rc (Rc ≥ 70: Sc ≤ Rc; Rc < 70: Sc ≤ 35 + Rc/2) – soạn theo thông lệ, BẮT BUỘC QLKT đối chiếu TCVN 7572-14 (V12). Chưa có trong bảng đơn giá."
+}

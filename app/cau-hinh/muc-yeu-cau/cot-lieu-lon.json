@@ -1,0 +1,213 @@
+{
+  "code": "YC-CLL",
+  "version": 1,
+  "name": "Cốt liệu lớn cho bê tông và vữa – mức yêu cầu",
+  "document": "TCVN 7570:2006 (như trong Excel ASIA) – cần QLKT đối chiếu bản gốc và QCVN 16:2023",
+  "rules": [
+    {
+      "key": "cap_phoi",
+      "label": "Thành phần hạt",
+      "result": "tich_luy_kq",
+      "op": "envelope",
+      "by": "co_hat",
+      "envelope": {
+        "5-10": {
+          "10": [
+            0,
+            10
+          ],
+          "5": [
+            90,
+            100
+          ]
+        },
+        "5-20": {
+          "20": [
+            0,
+            10
+          ],
+          "10": [
+            40,
+            70
+          ],
+          "5": [
+            90,
+            100
+          ]
+        },
+        "5-40": {
+          "40": [
+            0,
+            10
+          ],
+          "20": [
+            40,
+            70
+          ],
+          "5": [
+            90,
+            100
+          ]
+        },
+        "5-70": {
+          "70": [
+            0,
+            10
+          ],
+          "40": [
+            40,
+            70
+          ],
+          "5": [
+            90,
+            100
+          ]
+        },
+        "10-40": {
+          "40": [
+            0,
+            10
+          ],
+          "20": [
+            40,
+            70
+          ],
+          "10": [
+            90,
+            100
+          ]
+        },
+        "10-70": {
+          "70": [
+            0,
+            10
+          ],
+          "40": [
+            40,
+            70
+          ],
+          "10": [
+            90,
+            100
+          ]
+        },
+        "20-70": {
+          "70": [
+            0,
+            10
+          ],
+          "40": [
+            40,
+            70
+          ],
+          "20": [
+            90,
+            100
+          ]
+        }
+      },
+      "print": "Bao cấp phối cỡ hạt {v} mm"
+    },
+    {
+      "key": "bun",
+      "label": "Hàm lượng bùn, bụi, sét",
+      "result": "bbs_tb",
+      "op": "<=",
+      "by": "cap_bt",
+      "printAll": true,
+      "table": {
+        "tren_B30": 1.0,
+        "B25_B30": 2.0,
+        "B15_B25": 2.0,
+        "duoi_B15": 3.0
+      },
+      "print": "≤ {v} %"
+    },
+    {
+      "key": "thoi_det",
+      "label": "Hàm lượng hạt thoi dẹt",
+      "result": "td_tong",
+      "op": "<=",
+      "by": "cap_bt",
+      "printAll": true,
+      "table": {
+        "tren_B30": 15,
+        "B25_B30": 35,
+        "B15_B25": 35,
+        "duoi_B15": 35
+      },
+      "print": "≤ {v} %"
+    },
+    {
+      "key": "la",
+      "label": "Độ hao mòn Los Angeles",
+      "result": "LA",
+      "op": "<=",
+      "value": 50,
+      "print": "≤ {v} %"
+    },
+    {
+      "key": "cl",
+      "label": "Hàm lượng ion Cl⁻",
+      "result": "Cl",
+      "op": "<=",
+      "by": "muc_dich",
+      "printAll": true,
+      "table": {
+        "ung_suat_truoc": 0.01,
+        "thong_thuong": 0.05
+      },
+      "print": "≤ {v} %"
+    },
+    {
+      "key": "nen_dap_soi",
+      "label": "Độ nén dập (sỏi)",
+      "result": "Nd_kq",
+      "op": "<",
+      "by": "cap_bt",
+      "onlyIf": {
+        "loai": "soi"
+      },
+      "printAll": true,
+      "table": {
+        "tren_B30": 8,
+        "B25_B30": 8,
+        "B15_B25": 12,
+        "duoi_B15": 16
+      },
+      "print": "< {v} %"
+    },
+    {
+      "key": "nen_dap_soi_dam",
+      "label": "Độ nén dập (sỏi dăm)",
+      "result": "Nd_kq",
+      "op": "<",
+      "by": "cap_bt",
+      "onlyIf": {
+        "loai": "soi_dam"
+      },
+      "printAll": true,
+      "table": {
+        "tren_B30": 10,
+        "B25_B30": 10,
+        "B15_B25": 14,
+        "duoi_B15": 18
+      },
+      "print": "< {v} %"
+    },
+    {
+      "key": "kiem",
+      "label": "Khả năng phản ứng kiềm",
+      "result": "vung",
+      "op": "=",
+      "value": 1,
+      "print": "Trong vùng cốt liệu vô hại"
+    }
+  ],
+  "verification": [
+    "V10",
+    "V11",
+    "V12",
+    "V13"
+  ]
+}

@@ -4,9 +4,80 @@
   "name": "Gạch đất sét nung – mức yêu cầu",
   "document": "TCVN 1450/1451 hiện hành, QCVN 16:2023/BXD – cần QLKT đối chiếu bản gốc",
   "rules": [
-    { "key": "nen_tb", "label": "Cường độ nén trung bình", "result": "R_tb", "op": ">=", "by": "mac", "table": { "5": 5, "7.5": 7.5, "10": 10, "12.5": 12.5, "15": 15, "20": 20 }, "print": "≥ {v} MPa" },
-    { "key": "nen_min", "label": "Cường độ nén nhỏ nhất một viên", "result": "R_min", "op": ">=", "by": "mac", "table": { "5": 3.5, "7.5": 5, "10": 7.5, "12.5": 10, "15": 12.5, "20": 15 }, "print": "≥ {v} MPa" },
-    { "key": "hut_nuoc", "label": "Độ hút nước", "result": "X_tb", "op": "<=", "value": 16, "print": "≤ {v} %" }
+    {
+      "key": "nen_tb",
+      "label": "Cường độ nén trung bình",
+      "result": "R_tb",
+      "op": ">=",
+      "by": "mac",
+      "table": {
+        "5": 5,
+        "7.5": 7.5,
+        "10": 10,
+        "12.5": 12.5,
+        "15": 15,
+        "20": 20
+      },
+      "print": "≥ {v} MPa"
+    },
+    {
+      "key": "nen_min",
+      "label": "Cường độ nén nhỏ nhất một viên",
+      "result": "R_min",
+      "op": ">=",
+      "by": "mac",
+      "table": {
+        "5": 3.5,
+        "7.5": 5,
+        "10": 7.5,
+        "12.5": 10,
+        "15": 12.5,
+        "20": 15
+      },
+      "print": "≥ {v} MPa"
+    },
+    {
+      "key": "uon_tb",
+      "label": "Cường độ uốn trung bình",
+      "result": "Ru_tb",
+      "op": ">=",
+      "by": "mac",
+      "table": {
+        "5": 1.6,
+        "7.5": 1.8,
+        "10": 2.2,
+        "12.5": 2.5,
+        "15": 2.8,
+        "20": 3.4
+      },
+      "print": "≥ {v} MPa"
+    },
+    {
+      "key": "uon_min",
+      "label": "Cường độ uốn nhỏ nhất một viên",
+      "result": "Ru_min",
+      "op": ">=",
+      "by": "mac",
+      "table": {
+        "5": 0.8,
+        "7.5": 0.9,
+        "10": 1.1,
+        "12.5": 1.2,
+        "15": 1.4,
+        "20": 1.7
+      },
+      "print": "≥ {v} MPa"
+    },
+    {
+      "key": "hut_nuoc",
+      "label": "Độ hút nước",
+      "result": "X_tb",
+      "op": "<=",
+      "value": 16,
+      "print": "≤ {v} %"
+    }
   ],
-  "verification": ["V05"]
+  "verification": [
+    "V05"
+  ]
 }

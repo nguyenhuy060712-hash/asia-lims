@@ -10,11 +10,16 @@ const STEPS = [
   ["B1", "Nền móng: đăng nhập, xác thực 2 lớp, phân quyền động, ủy quyền, nhật ký, sao lưu", "done"],
   ["B2", "Danh mục: khách hàng, chứng chỉ nhân viên, thiết bị & hiệu chuẩn, phòng, văn bản, 204 chỉ tiêu & đơn giá", "done"],
   ["B3", "Bộ máy công thức an toàn, cấu hình có phiên bản (trình – duyệt bốn mắt), thử tính, sổ xác minh", "done"],
-  ["B4", "Cấu hình Gạch đất sét nung + Cốt liệu lớn", "next"],
-  ["B5", "Tiếp nhận → Hôm nay → Phiên thử", ""],
+  ["B4", "Cấu hình Gạch đất sét (nén, uốn, hút nước) + Cốt liệu lớn (7 phép thử), bảng tra mác đá, số mẫu cần nhận – khớp Excel", "done"],
+  ["B5", "Tiếp nhận → Hôm nay → Phiên thử", "next"],
   ["B6", "Soát xét → Duyệt → Phiếu PDF", ""],
   ["B7", "Công nợ, tra cứu, chỉ số", ""],
   ["B8", "Hoàn thiện, đào tạo, chạy song song", ""],
+  ["B9", "Cốt liệu mịn", ""],
+  ["B10", "Gạch bê tông", ""],
+  ["B11", "Vữa / keo dán gạch", ""],
+  ["B12", "Ống nhựa HDPE/PVC", ""],
+  ["B13", "Phần hoàn thiện: năng lực khi nhận, thầu phụ, môi trường, dữ liệu máy, giao nhận mẫu", ""],
 ] as const;
 
 async function OverviewPageContent() {

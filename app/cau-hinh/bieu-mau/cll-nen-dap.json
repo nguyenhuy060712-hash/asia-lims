@@ -1,0 +1,195 @@
+{
+  "code": "BM-CLL-NEN-DAP",
+  "version": 1,
+  "name": "Cốt liệu lớn – độ nén dập trạng thái bão hòa & mác đá",
+  "standard": "TCVN 7572-11:2006",
+  "parameterCodes": [
+    "CT-03-11"
+  ],
+  "rows": {
+    "count": 0,
+    "label": "Lần",
+    "labels": []
+  },
+  "sampleParams": [
+    {
+      "key": "loai",
+      "label": "Loại cốt liệu",
+      "options": [
+        {
+          "value": "da_dam",
+          "label": "Đá dăm"
+        },
+        {
+          "value": "soi",
+          "label": "Sỏi"
+        },
+        {
+          "value": "soi_dam",
+          "label": "Sỏi dăm"
+        }
+      ]
+    },
+    {
+      "key": "loai_da_goc",
+      "label": "Loại đá gốc",
+      "options": [
+        {
+          "value": "tram_tich",
+          "label": "Trầm tích"
+        },
+        {
+          "value": "xam_nhap",
+          "label": "Phún xuất xâm nhập, biến chất"
+        },
+        {
+          "value": "phun_trao",
+          "label": "Phún xuất phun trào"
+        }
+      ]
+    },
+    {
+      "key": "cap_bt",
+      "label": "Cấp bê tông dự kiến",
+      "options": [
+        {
+          "value": "tren_B30",
+          "label": "Trên B30"
+        },
+        {
+          "value": "B25_B30",
+          "label": "Trên B25 đến B30"
+        },
+        {
+          "value": "B15_B25",
+          "label": "B15 đến B25"
+        },
+        {
+          "value": "duoi_B15",
+          "label": "Dưới B15"
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "key": "D",
+      "label": "Đường kính xi lanh",
+      "unit": "mm",
+      "perRow": false,
+      "kind": "chon",
+      "options": [
+        "75",
+        "150"
+      ]
+    },
+    {
+      "key": "m1",
+      "label": "Khối lượng mẫu thử",
+      "unit": "g",
+      "perRow": false,
+      "range": [
+        100,
+        10000
+      ]
+    },
+    {
+      "key": "m2",
+      "label": "Khối lượng còn lại trên sàng kiểm tra",
+      "unit": "g",
+      "perRow": false,
+      "range": [
+        0,
+        10000
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "key": "Nd",
+      "label": "Độ nén dập",
+      "unit": "%",
+      "perRow": false,
+      "expr": "(m1 - m2) / m1 * 100"
+    }
+  ],
+  "results": [
+    {
+      "key": "Nd_kq",
+      "label": "Độ nén dập ở trạng thái bão hòa nước",
+      "unit": "%",
+      "expr": "Nd",
+      "step": 0.1
+    },
+    {
+      "key": "mac_da",
+      "label": "Mác đá dăm (theo độ nén dập bão hòa)",
+      "unit": "MPa",
+      "step": 1,
+      "text": {
+        "0": "Không áp dụng (sỏi)"
+      },
+      "expr": "NEU(loai == \"da_dam\", NEU(loai_da_goc == \"tram_tich\", TRA_KHOANG(MAC_DA_TRAM_TICH, LAM_TRON(Nd, 0.1)), NEU(loai_da_goc == \"xam_nhap\", TRA_KHOANG(MAC_DA_XAM_NHAP, LAM_TRON(Nd, 0.1)), TRA_KHOANG(MAC_DA_PHUN_TRAO, LAM_TRON(Nd, 0.1)))), 0)"
+    }
+  ],
+  "requirementSet": "YC-CLL",
+  "verification": [
+    "V10",
+    "V13",
+    "V23"
+  ],
+  "cases": [
+    {
+      "name": "Đá 5-10, đá gốc trầm tích",
+      "source": "Excel STT 62: 429 → 375 g (Excel 12,59; mác ghi tay 100)",
+      "sample": {
+        "loai": "da_dam",
+        "loai_da_goc": "tram_tich"
+      },
+      "inputs": {
+        "D": "75",
+        "m1": 429,
+        "m2": 375
+      },
+      "expect": {
+        "Nd_kq": 12.6,
+        "mac_da": 100
+      }
+    },
+    {
+      "name": "Đá 10-40, xi lanh 150",
+      "source": "Excel BB ĐÁ 10-40 (7.10): 3119 → 2722 g (Excel 12,73; mác 100)",
+      "sample": {
+        "loai": "da_dam",
+        "loai_da_goc": "tram_tich"
+      },
+      "inputs": {
+        "D": "150",
+        "m1": 3119,
+        "m2": 2722
+      },
+      "expect": {
+        "Nd_kq": 12.7,
+        "mac_da": 100
+      }
+    },
+    {
+      "name": "Sỏi, cấp BT B15–B25: nén dập 12,7 % ≥ 12 → không đạt",
+      "source": "Ca tự tạo",
+      "sample": {
+        "loai": "soi",
+        "cap_bt": "B15_B25"
+      },
+      "inputs": {
+        "D": "150",
+        "m1": 3119,
+        "m2": 2722
+      },
+      "expect": {
+        "mac_da": "Không áp dụng (sỏi)",
+        "pass": false
+      }
+    }
+  ],
+  "notes": "Mác đá tra Bảng 6 TCVN 7570:2006 theo loại đá gốc (bảng tra MAC_DA_*). Excel hiện GÕ TAY mác đá – phần mềm tự tra."
+}

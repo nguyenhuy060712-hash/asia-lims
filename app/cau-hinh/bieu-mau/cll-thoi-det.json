@@ -1,0 +1,229 @@
+{
+  "code": "BM-CLL-THOI-DET",
+  "version": 1,
+  "name": "Cốt liệu lớn – hàm lượng hạt thoi dẹt",
+  "standard": "TCVN 7572-13:2006",
+  "parameterCodes": [
+    "CT-03-02"
+  ],
+  "rows": {
+    "count": 0,
+    "label": "Cỡ hạt",
+    "by": "co_hat",
+    "sets": {
+      "5-10": [
+        "5-10"
+      ],
+      "5-20": [
+        "10-20",
+        "5-10"
+      ],
+      "5-40": [
+        "20-40",
+        "10-20",
+        "5-10"
+      ],
+      "5-70": [
+        "40-70",
+        "20-40",
+        "10-20",
+        "5-10"
+      ],
+      "10-40": [
+        "20-40",
+        "10-20"
+      ],
+      "10-70": [
+        "40-70",
+        "20-40",
+        "10-20"
+      ],
+      "20-70": [
+        "40-70",
+        "20-40"
+      ]
+    }
+  },
+  "sampleParams": [
+    {
+      "key": "co_hat",
+      "label": "Cỡ hạt",
+      "unit": "mm",
+      "options": [
+        {
+          "value": "5-10",
+          "label": "5-10 mm"
+        },
+        {
+          "value": "5-20",
+          "label": "5-20 mm"
+        },
+        {
+          "value": "5-40",
+          "label": "5-40 mm"
+        },
+        {
+          "value": "5-70",
+          "label": "5-70 mm"
+        },
+        {
+          "value": "10-40",
+          "label": "10-40 mm"
+        },
+        {
+          "value": "10-70",
+          "label": "10-70 mm"
+        },
+        {
+          "value": "20-70",
+          "label": "20-70 mm"
+        }
+      ]
+    },
+    {
+      "key": "cap_bt",
+      "label": "Cấp bê tông dự kiến",
+      "options": [
+        {
+          "value": "tren_B30",
+          "label": "Trên B30"
+        },
+        {
+          "value": "B25_B30",
+          "label": "Trên B25 đến B30"
+        },
+        {
+          "value": "B15_B25",
+          "label": "B15 đến B25"
+        },
+        {
+          "value": "duoi_B15",
+          "label": "Dưới B15"
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "key": "G",
+      "label": "Khối lượng mẫu thử",
+      "unit": "g",
+      "perRow": true,
+      "range": [
+        50,
+        50000
+      ],
+      "required": false
+    },
+    {
+      "key": "H",
+      "label": "Khối lượng hạt thoi dẹt",
+      "unit": "g",
+      "perRow": true,
+      "range": [
+        0,
+        50000
+      ],
+      "required": false
+    },
+    {
+      "key": "a",
+      "label": "Sót riêng của cỡ hạt (từ thành phần hạt)",
+      "unit": "%",
+      "perRow": true,
+      "range": [
+        0,
+        100
+      ],
+      "required": false
+    }
+  ],
+  "formulas": [
+    {
+      "key": "td",
+      "label": "Thoi dẹt từng cỡ",
+      "unit": "%",
+      "perRow": true,
+      "expr": "H / G * 100"
+    },
+    {
+      "key": "a_dung",
+      "label": "Trọng số dùng",
+      "unit": "%",
+      "perRow": true,
+      "expr": "NEU(td >= 0, a, 0)"
+    },
+    {
+      "key": "tda",
+      "perRow": true,
+      "expr": "td * a_dung"
+    }
+  ],
+  "results": [
+    {
+      "key": "td_tong",
+      "label": "Hàm lượng hạt thoi dẹt",
+      "unit": "%",
+      "expr": "TONG(tda) / TONG(a_dung)",
+      "step": 0.1
+    }
+  ],
+  "requirementSet": "YC-CLL",
+  "verification": [
+    "V10",
+    "V18",
+    "V22"
+  ],
+  "cases": [
+    {
+      "name": "Đá 5-10",
+      "source": "Excel STT 62: G 304, H 39 (Excel 12,83)",
+      "sample": {
+        "co_hat": "5-10",
+        "cap_bt": "tren_B30"
+      },
+      "inputs": {
+        "G": [
+          304
+        ],
+        "H": [
+          39
+        ],
+        "a": [
+          88.77
+        ]
+      },
+      "expect": {
+        "td_tong": 12.8,
+        "pass": true
+      }
+    },
+    {
+      "name": "Đá 10-40 – trung bình có trọng số theo % sót riêng",
+      "source": "Excel BB ĐÁ 10-40 (7.10): 692/47 và 544/34; Excel CỘNG THẲNG 6,79 + 6,25 = 13,04 % (khác TCVN 7572-13)",
+      "sample": {
+        "co_hat": "10-40",
+        "cap_bt": "B15_B25"
+      },
+      "inputs": {
+        "G": [
+          692,
+          544
+        ],
+        "H": [
+          47,
+          34
+        ],
+        "a": [
+          46.54,
+          41.25
+        ]
+      },
+      "expect": {
+        "td_tong": 6.5,
+        "pass": true
+      }
+    }
+  ],
+  "notes": "Chỉ thử các cỡ hạt có sót riêng ≥ 5 % (để trống các cỡ còn lại). Kết quả = Σ(thoi dẹt từng cỡ × % sót riêng) / Σ(% sót riêng). Excel ASIA cộng thẳng tỷ lệ các cỡ – cần QLKT xác nhận (L18)."
+}

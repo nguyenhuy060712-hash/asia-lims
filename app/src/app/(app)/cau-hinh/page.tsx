@@ -28,7 +28,7 @@ async function Content() {
   }));
   const waiting = rows.filter((r) => r.status === "cho_duyet").length;
   const red = register.filter((r) => r.level === "r").length;
-  const kinds: ConfigKind[] = ["bieu_mau", "muc_yeu_cau", "bang_tra"];
+  const kinds: ConfigKind[] = ["bieu_mau", "muc_yeu_cau", "bang_tra", "so_mau"];
 
   return (
     <div className="page">
@@ -48,9 +48,9 @@ async function Content() {
         return (
           <section key={k} className="card tbl-wrap" style={{ marginBottom: 16 }}>
             <div className="card-h"><h2>{KIND_LABEL[k]}</h2><span className="r sm muted">{list.length} mục</span></div>
-            {list.length === 0 ? <Empty>{k === "bang_tra" ? "Chưa có bảng tra – sẽ thêm khi cấu hình gạch bê tông, cốt liệu (B4)." : "Chưa có."}</Empty> : (
+            {list.length === 0 ? <Empty>Chưa có.</Empty> : (
               <table>
-                <thead><tr><th>Mã</th><th>Tên</th><th>{k === "bieu_mau" ? "Tiêu chuẩn · chỉ tiêu" : "Căn cứ"}</th><th>Đang dùng</th><th>Bản đang soạn</th><th>Mức dùng</th></tr></thead>
+                <thead><tr><th>Mã</th><th>Tên</th><th>{k === "bieu_mau" ? "Tiêu chuẩn · chỉ tiêu" : k === "bang_tra" ? "Tra theo" : "Căn cứ"}</th><th>Đang dùng</th><th>Bản đang soạn</th><th>Mức dùng</th></tr></thead>
                 <tbody>
                   {list.map(({ live, pending, latest }) => {
                     const show = live ?? latest;
@@ -60,7 +60,7 @@ async function Content() {
                       <tr key={latest.id}>
                         <td className="mono sm"><Link href={`/cau-hinh/${show.id}`}>{latest.code}</Link></td>
                         <td className="wrap"><Link href={`/cau-hinh/${show.id}`}>{latest.name}</Link></td>
-                        <td className="wrap sm">{k === "bieu_mau" ? <>{c.standard} · <span className="mono">{c.parameterCodes?.join(", ")}</span></> : c.document}</td>
+                        <td className="wrap sm">{k === "bieu_mau" ? <>{c.standard}{c.parameterCodes?.length ? <> · <span className="mono">{c.parameterCodes.join(", ")}</span></> : <span className="badge warn" style={{ marginLeft: 6 }}>chưa có trong bảng giá</span>}</> : k === "bang_tra" ? (show.content as { xLabel?: string }).xLabel : k === "so_mau" ? (show.content as { standard?: string }).standard : c.document}</td>
                         <td>{live ? <span className="badge ok">Phiên bản {live.version}</span> : <span className="badge">Chưa có</span>}</td>
                         <td>{pending ? <Link href={`/cau-hinh/${pending.id}`} style={{ fontWeight: 400 }}><StatusBadge status={pending.status} /> <span className="sm">phiên bản {pending.version}</span></Link> : <span className="muted">—</span>}</td>
                         <td>{live ? <UsageBadge usage={u.usage} blocking={u.blocking} /> : <span className="badge bad">⛔ Chưa duyệt</span>}</td>

@@ -189,7 +189,8 @@ const FUNCS: Record<string, Fn> = {
     const tb = tableArg(t, c, "TRA_KHOANG");
     if (tb.kind !== "khoang") throw new FormulaError("TRA_KHOANG: cần bảng khoảng");
     const xv = num(ev(x, c), "TRA_KHOANG");
-    const b = tb.bands.find((b) => (b.from == null || xv.gte(b.from)) && (b.to == null || xv.lt(b.to)));
+    const up = tb.closed === "upper";
+    const b = tb.bands.find((b) => (b.from == null || (up ? xv.gt(b.from) : xv.gte(b.from))) && (b.to == null || (up ? xv.lte(b.to) : xv.lt(b.to))));
     if (!b) throw new FormulaError(`TRA_KHOANG: ${xv.toString()} không thuộc khoảng nào của bảng ${tb.name}`);
     return typeof b.value === "number" ? new D(b.value) : b.value;
   },
@@ -268,6 +269,8 @@ export function evaluate(n: MathNode, ctx: Ctx): Value {
       if (fn === "and") return bool(evaluate(args[0], ctx)) && bool(evaluate(args[1], ctx));
       if (fn === "or") return bool(evaluate(args[0], ctx)) || bool(evaluate(args[1], ctx));
       const l = evaluate(args[0], ctx), r = evaluate(args[1], ctx);
+      // So sánh chữ (ví dụ loai_da == "tram_tich")
+      if ((fn === "equal" || fn === "unequal") && (typeof l === "string" || typeof r === "string")) return fn === "equal" ? l === r : l !== r;
       if (Array.isArray(l) || Array.isArray(r)) throw new FormulaError("Phép tính trên dãy: dùng công thức theo từng viên hoặc hàm TONG/TRUNG_BINH…");
       return BIN[fn](num(l, fn), num(r, fn));
     }

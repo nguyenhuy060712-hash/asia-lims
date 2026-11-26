@@ -1,0 +1,24 @@
+{
+  "code": "SM-GACH-DAT-SET",
+  "version": 1,
+  "name": "Gạch xây đất sét nung – số viên cần nhận",
+  "groupNo": 7,
+  "mode": "dem",
+  "unit": "viên",
+  "standard": "TCVN 6355-1…4:2009",
+  "items": [
+    { "key": "CT-07-01", "parameter": "CT-07-01", "label": "Kích thước & khuyết tật ngoại quan", "count": 5, "reuse": "CT-07-02", "note": "Đo xong dùng tiếp cho nén" },
+    { "key": "CT-07-02", "parameter": "CT-07-02", "label": "Cường độ nén", "count": 5 },
+    { "key": "CT-07-03", "parameter": "CT-07-03", "label": "Cường độ uốn", "count": 5 },
+    { "key": "CT-07-04", "parameter": "CT-07-04", "label": "Độ hút nước", "count": 5, "reuseOption": { "of": "CT-07-02", "label": "Dùng 5 nửa viên còn lại sau nén (TCVN 6355-4 cho phép)" } }
+  ],
+  "spare": { "count": 2, "label": "Dự phòng thử lại (khi 2 viên lệch > 35 %)" },
+  "retain": { "count": 3, "label": "Mẫu lưu" },
+  "verification": ["V19"],
+  "cases": [
+    { "name": "Đủ 4 chỉ tiêu → 20 viên", "select": ["CT-07-01", "CT-07-02", "CT-07-03", "CT-07-04"], "expect": { "total": 20, "allocation": { "CT-07-01": "1–5", "CT-07-02": "1–5", "CT-07-03": "6–10", "CT-07-04": "11–15", "du_phong": "16–17", "luu": "18–20" } } },
+    { "name": "Hút nước dùng nửa viên sau nén → 15 viên", "select": ["CT-07-01", "CT-07-02", "CT-07-03", "CT-07-04"], "attrs": { "CT-07-02": true }, "expect": { "total": 15, "allocation": { "CT-07-04": "1–5", "CT-07-03": "6–10" } } },
+    { "name": "Chỉ nén → 10 viên", "select": ["CT-07-02"], "expect": { "total": 10 } }
+  ],
+  "notes": "Số dự phòng và số mẫu lưu là đề xuất thiết kế – Giám đốc duyệt (V19). ASIA hiện nhận tối thiểu 15 viên (M1–M15)."
+}

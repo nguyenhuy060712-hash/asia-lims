@@ -1,0 +1,47 @@
+{
+  "code": "MAC_DA_TRAM_TICH",
+  "version": 1,
+  "name": "Mác đá dăm – đá trầm tích (TCVN 7570 Bảng 6)",
+  "kind": "khoang",
+  "xLabel": "Độ nén dập bão hòa (%)",
+  "closed": "upper",
+  "bands": [
+    {
+      "to": 11,
+      "value": 120
+    },
+    {
+      "from": 11,
+      "to": 13,
+      "value": 100
+    },
+    {
+      "from": 13,
+      "to": 15,
+      "value": 80
+    },
+    {
+      "from": 15,
+      "to": 20,
+      "value": 60
+    },
+    {
+      "from": 20,
+      "to": 28,
+      "value": 40
+    },
+    {
+      "from": 28,
+      "to": 38,
+      "value": 30
+    },
+    {
+      "from": 38,
+      "to": 54,
+      "value": 20
+    }
+  ],
+  "verification": [
+    "V13"
+  ]
+}

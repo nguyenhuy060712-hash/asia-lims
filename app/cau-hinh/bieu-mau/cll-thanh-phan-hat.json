@@ -1,0 +1,278 @@
+{
+  "code": "BM-CLL-TPH",
+  "version": 1,
+  "name": "Cốt liệu lớn – thành phần hạt",
+  "standard": "TCVN 7572-2:2006",
+  "parameterCodes": [
+    "CT-03-01"
+  ],
+  "rows": {
+    "count": 0,
+    "label": "Sàng",
+    "by": "co_hat",
+    "sets": {
+      "5-10": [
+        "10",
+        "5",
+        "<5"
+      ],
+      "5-20": [
+        "20",
+        "10",
+        "5",
+        "<5"
+      ],
+      "5-40": [
+        "40",
+        "20",
+        "5",
+        "<5"
+      ],
+      "5-70": [
+        "70",
+        "40",
+        "5",
+        "<5"
+      ],
+      "10-40": [
+        "40",
+        "20",
+        "10",
+        "<10"
+      ],
+      "10-70": [
+        "70",
+        "40",
+        "10",
+        "<10"
+      ],
+      "20-70": [
+        "70",
+        "40",
+        "20",
+        "<20"
+      ]
+    }
+  },
+  "sampleParams": [
+    {
+      "key": "co_hat",
+      "label": "Cỡ hạt",
+      "unit": "mm",
+      "options": [
+        {
+          "value": "5-10",
+          "label": "5-10 mm"
+        },
+        {
+          "value": "5-20",
+          "label": "5-20 mm"
+        },
+        {
+          "value": "5-40",
+          "label": "5-40 mm"
+        },
+        {
+          "value": "5-70",
+          "label": "5-70 mm"
+        },
+        {
+          "value": "10-40",
+          "label": "10-40 mm"
+        },
+        {
+          "value": "10-70",
+          "label": "10-70 mm"
+        },
+        {
+          "value": "20-70",
+          "label": "20-70 mm"
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "key": "sot_g",
+      "label": "Lượng sót trên sàng",
+      "unit": "g",
+      "perRow": true,
+      "range": [
+        0,
+        100000
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "key": "tong",
+      "label": "Tổng khối lượng",
+      "unit": "g",
+      "perRow": false,
+      "expr": "TONG(sot_g)"
+    },
+    {
+      "key": "sot_pt",
+      "label": "Sót riêng",
+      "unit": "%",
+      "perRow": true,
+      "expr": "sot_g * 100 / tong"
+    },
+    {
+      "key": "tich_luy",
+      "label": "Sót tích lũy",
+      "unit": "%",
+      "perRow": false,
+      "series": true,
+      "expr": "CONG_DON(sot_pt)"
+    }
+  ],
+  "results": [
+    {
+      "key": "sot_rieng",
+      "label": "Lượng sót riêng trên sàng",
+      "unit": "%",
+      "expr": "sot_pt",
+      "step": 0.1,
+      "perRow": true
+    },
+    {
+      "key": "tich_luy_kq",
+      "label": "Lượng sót tích lũy trên sàng",
+      "unit": "%",
+      "expr": "tich_luy",
+      "step": 0.1,
+      "perRow": true
+    }
+  ],
+  "requirementSet": "YC-CLL",
+  "verification": [
+    "V10",
+    "V13",
+    "V18"
+  ],
+  "stages": [
+    {
+      "name": "Sấy mẫu đến khối lượng không đổi",
+      "hours": 24
+    },
+    {
+      "name": "Sàng, cân"
+    }
+  ],
+  "cases": [
+    {
+      "name": "Đá 5-10",
+      "source": "Excel cốt liệu lớn, sheet ĐÁ 5-10 (10.10) STT 62 (Excel 2 số lẻ: 6,48 / 95,26 / 100)",
+      "sample": {
+        "co_hat": "5-10"
+      },
+      "inputs": {
+        "sot_g": [
+          216,
+          2957,
+          158
+        ]
+      },
+      "expect": {
+        "tich_luy_kq": [
+          6.5,
+          95.3,
+          100
+        ],
+        "pass": true
+      }
+    },
+    {
+      "name": "Đá 5-20",
+      "source": "Excel sheet ĐÁ 5-20 (10.10) – 4,00 / 50,87 / 96,80 / 100",
+      "sample": {
+        "co_hat": "5-20"
+      },
+      "inputs": {
+        "sot_g": [
+          251,
+          2941,
+          2882,
+          201
+        ]
+      },
+      "expect": {
+        "tich_luy_kq": [
+          4.0,
+          50.9,
+          96.8,
+          100
+        ],
+        "pass": true
+      }
+    },
+    {
+      "name": "Đá 10-40",
+      "source": "Excel sheet ĐÁ 10-40 (7.10) – 7,38 / 53,92 / 95,16 / 100",
+      "sample": {
+        "co_hat": "10-40"
+      },
+      "inputs": {
+        "sot_g": [
+          473,
+          2983,
+          2644,
+          310
+        ]
+      },
+      "expect": {
+        "tich_luy_kq": [
+          7.4,
+          53.9,
+          95.2,
+          100
+        ],
+        "pass": true
+      }
+    },
+    {
+      "name": "Đá 20-70",
+      "source": "Excel sheet ĐÁ 20-70 (7.10) – 9,02 / 55,63 / 93,66 / 100",
+      "sample": {
+        "co_hat": "20-70"
+      },
+      "inputs": {
+        "sot_g": [
+          1089,
+          5628,
+          4591,
+          766
+        ]
+      },
+      "expect": {
+        "tich_luy_kq": [
+          9.0,
+          55.6,
+          93.7,
+          100
+        ],
+        "pass": true
+      }
+    },
+    {
+      "name": "Sót trên Dmax 15 % → ngoài bao cấp phối",
+      "source": "Ca tự tạo",
+      "sample": {
+        "co_hat": "5-20"
+      },
+      "inputs": {
+        "sot_g": [
+          900,
+          2500,
+          2500,
+          100
+        ]
+      },
+      "expect": {
+        "pass": false
+      }
+    }
+  ],
+  "notes": "Bộ sàng và bao cấp phối theo TCVN 7570:2006 (Bảng 3) như trong Excel ASIA; hàng cuối là phần lọt sàng Dmin. Báo cáo 0,1 % (Tài liệu 03 mục 5.3) – Excel đang in 2 số lẻ."
+}

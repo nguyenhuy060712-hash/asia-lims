@@ -1,0 +1,150 @@
+{
+  "code": "BM-CLL-BUN",
+  "version": 1,
+  "name": "Cốt liệu lớn – hàm lượng bùn, bụi, sét",
+  "standard": "TCVN 7572-8:2006",
+  "parameterCodes": [
+    "CT-03-06"
+  ],
+  "rows": {
+    "count": 2,
+    "label": "Lần",
+    "labels": [
+      "1",
+      "2"
+    ]
+  },
+  "sampleParams": [
+    {
+      "key": "cap_bt",
+      "label": "Cấp bê tông dự kiến",
+      "options": [
+        {
+          "value": "tren_B30",
+          "label": "Trên B30"
+        },
+        {
+          "value": "B25_B30",
+          "label": "Trên B25 đến B30"
+        },
+        {
+          "value": "B15_B25",
+          "label": "B15 đến B25"
+        },
+        {
+          "value": "duoi_B15",
+          "label": "Dưới B15"
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "key": "m1",
+      "label": "Khối lượng mẫu trước khi rửa",
+      "unit": "g",
+      "perRow": true,
+      "range": [
+        100,
+        50000
+      ]
+    },
+    {
+      "key": "m2",
+      "label": "Khối lượng mẫu sau khi rửa, sấy",
+      "unit": "g",
+      "perRow": true,
+      "range": [
+        100,
+        50000
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "key": "bbs",
+      "label": "Bùn bụi sét từng lần",
+      "unit": "%",
+      "perRow": true,
+      "expr": "(m1 - m2) / m1 * 100"
+    }
+  ],
+  "results": [
+    {
+      "key": "bbs_tb",
+      "label": "Hàm lượng bùn, bụi, sét",
+      "unit": "%",
+      "expr": "TRUNG_BINH(bbs)",
+      "step": 0.1
+    }
+  ],
+  "warnings": [
+    {
+      "code": "K02",
+      "level": "canh_bao",
+      "when": "LON_NHAT(bbs) - NHO_NHAT(bbs) > 0.5",
+      "message": "Hai lần thử chênh nhau > 0,5 % – kiểm tra lại thao tác rửa/sấy"
+    }
+  ],
+  "requirementSet": "YC-CLL",
+  "verification": [
+    "V10",
+    "V18"
+  ],
+  "stages": [
+    {
+      "name": "Sấy mẫu",
+      "hours": 24
+    },
+    {
+      "name": "Ngâm, rửa đến nước trong",
+      "hours": 2
+    },
+    {
+      "name": "Sấy lại, cân",
+      "hours": 24
+    }
+  ],
+  "cases": [
+    {
+      "name": "Đá 5-10, cấp BT trên B30",
+      "source": "Excel STT 62: M1 642 → 636,29 g; M2 708 → 701,27 g (Excel 0,89 / 0,95 → TB 0,92)",
+      "sample": {
+        "cap_bt": "tren_B30"
+      },
+      "inputs": {
+        "m1": [
+          642,
+          708
+        ],
+        "m2": [
+          636.29,
+          701.27
+        ]
+      },
+      "expect": {
+        "bbs_tb": 0.9,
+        "pass": true
+      }
+    },
+    {
+      "name": "Chưa khai cấp bê tông → in đủ các mức, không kết luận",
+      "source": "Ca tự tạo",
+      "sample": {},
+      "inputs": {
+        "m1": [
+          642,
+          708
+        ],
+        "m2": [
+          636.29,
+          701.27
+        ]
+      },
+      "expect": {
+        "bbs_tb": 0.9
+      }
+    }
+  ],
+  "notes": "Excel hiện gõ thẳng % bùn bụi sét rồi tính ngược khối lượng sau rửa – phần mềm bắt buộc nhập khối lượng cân thực tế (quy tắc số đo gốc bắt buộc)."
+}

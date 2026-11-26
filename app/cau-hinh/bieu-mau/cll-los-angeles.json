@@ -1,0 +1,102 @@
+{
+  "code": "BM-CLL-LA",
+  "version": 1,
+  "name": "Cốt liệu lớn – độ hao mòn Los Angeles",
+  "standard": "TCVN 7572-12:2006",
+  "parameterCodes": [
+    "CT-03-12"
+  ],
+  "rows": {
+    "count": 0,
+    "label": "Lần",
+    "labels": []
+  },
+  "inputs": [
+    {
+      "key": "cap_phoi",
+      "label": "Cấp phối thử",
+      "perRow": false,
+      "kind": "chon",
+      "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    {
+      "key": "m0",
+      "label": "Khối lượng mẫu ban đầu",
+      "unit": "g",
+      "perRow": false,
+      "range": [
+        1000,
+        20000
+      ]
+    },
+    {
+      "key": "m1",
+      "label": "Khối lượng còn lại trên sàng 1,7 mm",
+      "unit": "g",
+      "perRow": false,
+      "range": [
+        0,
+        20000
+      ]
+    }
+  ],
+  "formulas": [],
+  "results": [
+    {
+      "key": "LA",
+      "label": "Độ hao mòn Los Angeles",
+      "unit": "%",
+      "expr": "(m0 - m1) / m0 * 100",
+      "step": 0.1
+    }
+  ],
+  "warnings": [
+    {
+      "code": "K01",
+      "level": "canh_bao",
+      "when": "m1 > m0",
+      "message": "Khối lượng sau thử lớn hơn ban đầu – kiểm tra số cân"
+    }
+  ],
+  "requirementSet": "YC-CLL",
+  "verification": [
+    "V10",
+    "V18"
+  ],
+  "cases": [
+    {
+      "name": "Đá 5-10 – cấp phối D",
+      "source": "Excel STT 62: 5040 → 4483 g (Excel 11,05)",
+      "sample": {},
+      "inputs": {
+        "cap_phoi": "D",
+        "m0": 5040,
+        "m1": 4483
+      },
+      "expect": {
+        "LA": 11.1,
+        "pass": true
+      }
+    },
+    {
+      "name": "Đá 10-40 – cấp phối D",
+      "source": "Excel BB ĐÁ 10-40 (7.10): 5274 → 4788 g (Excel 9,22)",
+      "sample": {},
+      "inputs": {
+        "cap_phoi": "D",
+        "m0": 5274,
+        "m1": 4788
+      },
+      "expect": {
+        "LA": 9.2,
+        "pass": true
+      }
+    }
+  ],
+  "notes": "Số bi theo cấp phối: A 12, B 11, C 8, D 6; 500 vòng (V10)."
+}

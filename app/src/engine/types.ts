@@ -26,6 +26,8 @@ export type Formula = {
   expr: string;
   /** true: tính cho từng viên/hàng (kết quả là dãy); false: tính một lần */
   perRow: boolean;
+  /** Công thức chung trả về dãy theo hàng (ví dụ CONG_DON) – hiện thành cột trong bảng */
+  series?: boolean;
 };
 
 export type OutlierRule = {
@@ -48,7 +50,14 @@ export type ResultDef = {
   expr: string;
   /** Bước làm tròn công bố, ví dụ 0.1 */
   step: number;
+  /** Kết quả là dãy theo hàng (ví dụ % sót tích lũy từng sàng) */
+  perRow?: boolean;
+  /** Kết quả dạng chữ: giá trị số sau làm tròn → câu in (ví dụ 1 → "Trong vùng cốt liệu vô hại") */
+  text?: Record<string, string>;
 };
+
+/** Cảnh báo tự động (sai lệch phương pháp…): biểu thức `when` đúng → gắn cờ */
+export type WarningRule = { code: string; level: "canh_bao" | "thong_tin"; when: string; perRow?: boolean; message: string };
 
 /** Biểu mẫu tính của một chỉ tiêu */
 export type FormSpec = {
@@ -57,14 +66,16 @@ export type FormSpec = {
   name: string;
   standard: string;
   parameterCodes: string[];
-  rows: { count: number; label: string; labels?: string[] };
-  /** Thuộc tính lấy từ thông tin mẫu khi tiếp nhận (mác, kích thước…) */
-  sampleParams?: { key: string; label: string; unit?: string }[];
+  /** Hàng nhập: cố định (count/labels) hoặc theo thuộc tính mẫu (by + sets, ví dụ bộ sàng theo cỡ hạt) */
+  rows: { count: number; label: string; labels?: string[]; by?: string; sets?: Record<string, string[]> };
+  /** Thuộc tính lấy từ thông tin mẫu khi tiếp nhận (mác, cỡ hạt…) */
+  sampleParams?: { key: string; label: string; unit?: string; options?: { value: string; label: string }[] }[];
   constants?: Record<string, number>;
   inputs: InputField[];
   formulas: Formula[];
   outlier?: OutlierRule;
   results: ResultDef[];
+  warnings?: WarningRule[];
   /** Mã bộ mức yêu cầu dùng để so */
   requirementSet?: string;
   /** Các mã trong sổ xác minh mà biểu mẫu này dựa vào */
@@ -79,7 +90,7 @@ export type TestCase = {
   source: string;
   sample: Record<string, number | string>;
   inputs: Record<string, number | string | (number | null)[] | null>;
-  expect: Record<string, number | string | boolean>;
+  expect: Record<string, number | string | boolean | number[]>;
 };
 
 export type RequirementRule = {
@@ -87,7 +98,8 @@ export type RequirementRule = {
   label: string;
   /** Kết quả (key trong results) được đem so */
   result: string;
-  op: ">=" | "<=" | ">" | "<" | "between" | "=";
+  /** envelope = bao cấp phối: so từng hàng (sàng) với khoảng [min, max] */
+  op: ">=" | "<=" | ">" | "<" | "between" | "=" | "envelope";
   /** Ngưỡng cố định */
   value?: number | string;
   min?: number;
@@ -95,6 +107,12 @@ export type RequirementRule = {
   /** Ngưỡng phụ thuộc thuộc tính mẫu: by = "mac", table = { "5": 5, "7.5": 7.5 } */
   by?: string;
   table?: Record<string, number | [number, number]>;
+  /** Bao cấp phối: theo giá trị thuộc tính (cỡ hạt) → nhãn hàng (sàng) → [min, max] */
+  envelope?: Record<string, Record<string, [number, number]>>;
+  /** Chưa khai thuộc tính (ví dụ cấp bê tông) → in đủ các mức, không tự kết luận */
+  printAll?: boolean;
+  /** Chỉ áp dụng khi thuộc tính mẫu khớp, ví dụ { "loai": "soi" } */
+  onlyIf?: Record<string, string>;
   /** Câu in trên phiếu; {v} = ngưỡng, {min}/{max} */
   print: string;
 };
@@ -111,4 +129,4 @@ export type RequirementSet = {
 export type LookupTable =
   | { code: string; version: number; name: string; kind: "2d"; xLabel: string; yLabel: string; xs: number[]; ys: number[]; values: (number | null)[][]; verification: string[] }
   | { code: string; version: number; name: string; kind: "1d"; xLabel: string; points: [number, number][]; verification: string[] }
-  | { code: string; version: number; name: string; kind: "khoang"; xLabel: string; bands: { from?: number; to?: number; value: number | string }[]; verification: string[] };
+  | { code: string; version: number; name: string; kind: "khoang"; xLabel: string; /** "upper": khoảng (từ, đến] – mặc định [từ, đến) */ closed?: "upper"; bands: { from?: number; to?: number; value: number | string }[]; verification: string[] };

@@ -1,0 +1,183 @@
+{
+  "code": "BM-GACH-UON",
+  "version": 1,
+  "name": "Gạch xây – cường độ bền uốn",
+  "standard": "TCVN 6355-3:2009",
+  "parameterCodes": [
+    "CT-07-03"
+  ],
+  "rows": {
+    "count": 5,
+    "label": "Viên"
+  },
+  "sampleParams": [
+    {
+      "key": "mac",
+      "label": "Mác gạch công bố",
+      "unit": "MPa"
+    }
+  ],
+  "inputs": [
+    {
+      "key": "b",
+      "label": "Chiều rộng",
+      "unit": "mm",
+      "perRow": true,
+      "range": [
+        40,
+        300
+      ]
+    },
+    {
+      "key": "h",
+      "label": "Chiều cao",
+      "unit": "mm",
+      "perRow": true,
+      "range": [
+        20,
+        300
+      ]
+    },
+    {
+      "key": "P",
+      "label": "Lực phá hủy",
+      "unit": "kN",
+      "perRow": true,
+      "range": [
+        0.1,
+        200
+      ]
+    },
+    {
+      "key": "L",
+      "label": "Khoảng cách gối",
+      "unit": "mm",
+      "perRow": false,
+      "range": [
+        50,
+        400
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "key": "Ru",
+      "label": "Cường độ uốn từng viên",
+      "unit": "MPa",
+      "perRow": true,
+      "expr": "3 * P * L / (2 * b * h ^ 2) * 1000"
+    }
+  ],
+  "results": [
+    {
+      "key": "Ru_tb",
+      "label": "Cường độ uốn trung bình",
+      "unit": "MPa",
+      "expr": "TRUNG_BINH(Ru)",
+      "step": 0.1
+    },
+    {
+      "key": "Ru_min",
+      "label": "Cường độ uốn nhỏ nhất của một viên",
+      "unit": "MPa",
+      "expr": "NHO_NHAT(Ru)",
+      "step": 0.1
+    }
+  ],
+  "warnings": [
+    {
+      "code": "SAI_LECH_PP",
+      "level": "canh_bao",
+      "when": "L < 150 or L > 200",
+      "message": "Khoảng cách gối ngoài 150–200 mm – chiều dài mẫu không phù hợp để thử theo TCVN 6355-3; nếu vẫn thử phải ghi sai lệch phương pháp trên phiếu"
+    }
+  ],
+  "requirementSet": "YC-GACH-DAT-SET",
+  "verification": [
+    "V04",
+    "V05"
+  ],
+  "stages": [
+    {
+      "name": "Ngâm/dưỡng mẫu, trát gối",
+      "days": 3
+    },
+    {
+      "name": "Uốn mẫu",
+      "hours": 1
+    }
+  ],
+  "cases": [
+    {
+      "name": "Mẫu 67 – gạch mác 10",
+      "source": "Excel gạch xây, sheet 67 (Excel làm tròn 0,01: TB 2,23)",
+      "sample": {
+        "mac": 10
+      },
+      "inputs": {
+        "b": [
+          95,
+          94,
+          96,
+          94,
+          94
+        ],
+        "h": [
+          55,
+          55,
+          54,
+          56,
+          55
+        ],
+        "P": [
+          2.88,
+          2.74,
+          2.06,
+          3.18,
+          3.33
+        ],
+        "L": 150
+      },
+      "expect": {
+        "Ru_tb": 2.2,
+        "Ru_min": 1.7,
+        "pass": true
+      }
+    },
+    {
+      "name": "Khoảng gối 120 mm → cảnh báo sai lệch phương pháp",
+      "source": "Ca tự tạo",
+      "sample": {
+        "mac": 10
+      },
+      "inputs": {
+        "b": [
+          95,
+          94,
+          96,
+          94,
+          94
+        ],
+        "h": [
+          55,
+          55,
+          54,
+          56,
+          55
+        ],
+        "P": [
+          2.88,
+          2.74,
+          2.06,
+          3.18,
+          3.33
+        ],
+        "L": 120
+      },
+      "expect": {
+        "flags": "SAI_LECH_PP"
+      }
+    }
+  ],
+  "notes": "Công thức 3PL/(2bh²), làm tròn 0,1 MPa theo thông lệ – chờ QLKT đối chiếu TCVN 6355-3 bản gốc (V04): khoảng gối, có loại viên lệch hay không, độ chính xác báo cáo."
+}

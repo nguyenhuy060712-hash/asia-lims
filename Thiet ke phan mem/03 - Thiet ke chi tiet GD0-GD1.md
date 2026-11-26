@@ -864,6 +864,8 @@ Mỗi nhãn ghi: nguồn (văn bản, điều/mục, liên kết/tệp), ngườ
 | V19 | Số mẫu dự phòng, số mẫu lưu (mục 4.3) | Thiết kế đề xuất | ⚫ | GĐ duyệt |
 | V20 | Hạn lưu mẫu 30 ngày | Thiết kế đề xuất | ⚫ | GĐ duyệt |
 | V21 | Giới hạn % sửa giá theo vai trò | Chưa có | ⚫ | GĐ quyết |
+| V22 | Thoi dẹt nhiều cỡ hạt: TB có trọng số theo % sót riêng – **Excel đang cộng thẳng** (đá 10-40: 13,04 % theo Excel, 6,5 % theo trọng số) — L18 | TCVN 7572-13 (đọc hiểu) | 🔴 | QLKT đối chiếu, chốt (bổ sung B4) |
+| V23 | Bộ sàng theo cỡ hạt, bao cấp phối & Bảng 6 mác đá dạng bảng tra | Excel + TCVN 7570 (soạn lại) | 🔴 | QLKT đối chiếu từng số (bổ sung B4) |
 
 **Hệ quả cho kế hoạch:** GĐ 1a cần V01–V05, V09–V13 đạt 🟢 (hoặc 🟡 có điều kiện) trước khi chạy chính thức → **bước B4 thêm việc "QLKT xác minh bản gốc"**; Claude hỗ trợ trích đúng điều/mục khi ASIA cung cấp bản tiêu chuẩn đang lưu.
 

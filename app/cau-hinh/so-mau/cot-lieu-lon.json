@@ -1,0 +1,31 @@
+{
+  "code": "SM-CLL",
+  "version": 1,
+  "name": "Cốt liệu lớn – khối lượng mẫu cần nhận",
+  "groupNo": 3,
+  "mode": "khoi_luong",
+  "unit": "kg",
+  "standard": "TCVN 7572-1:2006 Bảng 3",
+  "bands": ["5-10", "10-20", "20-40", "40-70", ">70"],
+  "bandOf": { "5-10": "5-10", "5-20": "10-20", "5-40": "20-40", "10-40": "20-40", "5-70": "40-70", "10-70": "40-70", "20-70": "40-70" },
+  "items": [
+    { "key": "CT-03-01", "parameter": "CT-03-01", "label": "Thành phần cỡ hạt", "kg": [5.0, 5.0, 15.0, 30.0, 50] },
+    { "key": "CT-03-06", "parameter": "CT-03-06", "label": "Bùn, bụi, sét", "kg": [0.25, 1.0, 5.0, 15.0, 15.0] },
+    { "key": "CT-03-02", "parameter": "CT-03-02", "label": "Hạt thoi dẹt", "kg": [10.0, 10.0, 10.0, 20.0, 30.0] },
+    { "key": "CT-03-11-75", "parameter": "CT-03-11", "label": "Nén dập (xi lanh 75 mm)", "kg": [0.8, 0.8, null, null, null] },
+    { "key": "CT-03-11-150", "parameter": "CT-03-11", "label": "Nén dập (xi lanh 150 mm)", "kg": [6.0, 6.0, 6.0, null, null] },
+    { "key": "CT-03-12", "parameter": "CT-03-12", "label": "Los Angeles", "kg": [10.0, 10.0, 20.0, null, null] },
+    { "key": "CT-03-03", "parameter": "CT-03-03", "label": "KLR, KLTT, độ hút nước", "kg": [0.5, 1.0, 2.5, 2.5, 2.5] },
+    { "key": "CT-03-04", "parameter": "CT-03-04", "label": "KL thể tích xốp, độ hổng", "kg": [6.5, 15.5, 30.0, 60.0, 60.0] },
+    { "key": "CT-03-05", "parameter": "CT-03-05", "label": "Độ ẩm", "kg": [1.0, 2.0, 5.0, 10.0, 20.0] },
+    { "key": "hoa", "label": "Phép thử hóa (Cl⁻, kiềm-silic)", "kg": [1.0, 1.0, 1.0, 1.0, 1.0], "note": "Ước tính – chưa có trong Bảng 3" }
+  ],
+  "retain": { "sameAs": "CT-03-01", "label": "Mẫu lưu (bằng 1 lần khối lượng thử thành phần hạt)" },
+  "factor": 1,
+  "verification": ["V09", "V19"],
+  "cases": [
+    { "name": "Đá 5-20, gói đầy đủ (thành phần hạt, bùn, thoi dẹt, nén dập 75, LA, hóa)", "select": ["CT-03-01", "CT-03-06", "CT-03-02", "CT-03-11-75", "CT-03-12", "hoa"], "attrs": { "co_hat": "5-20" }, "expect": { "total": 32.8 } },
+    { "name": "Đá 20-70: nén dập 75 mm phải đập xuống cỡ 10-20", "select": ["CT-03-01", "CT-03-11-75"], "attrs": { "co_hat": "20-70" }, "expect": { "total": 60.8 } }
+  ],
+  "notes": "Khối lượng nhỏ nhất theo TCVN 7572-1 Bảng 3; ô \"+\" = đập xuống cỡ nhỏ hơn liền kề. TCVN 7572-1 mục 4.2.4 yêu cầu mẫu trung bình không nhỏ hơn 4 lần khối lượng Bảng 3 – QLKT chốt hệ số (factor) khi xác minh V09."
+}

@@ -3,11 +3,12 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/db/create";
 import { configVersion, verificationItem } from "@/db/schema";
 import { lintForm, runCases } from "@/engine/run";
+import { runSamplingCases, type SamplingSpec } from "@/engine/sampling";
 import type { FormSpec, LookupTable, RequirementSet, VerifyLevel } from "@/engine/types";
 
-export type ConfigKind = "bieu_mau" | "muc_yeu_cau" | "bang_tra";
-export const KIND_LABEL: Record<ConfigKind, string> = { bieu_mau: "Biểu mẫu tính", muc_yeu_cau: "Mức yêu cầu", bang_tra: "Bảng tra" };
-export const KIND_DIR: Record<ConfigKind, string> = { bieu_mau: "bieu-mau", muc_yeu_cau: "muc-yeu-cau", bang_tra: "bang-tra" };
+export type ConfigKind = "bieu_mau" | "muc_yeu_cau" | "bang_tra" | "so_mau";
+export const KIND_LABEL: Record<ConfigKind, string> = { bieu_mau: "Biểu mẫu tính", muc_yeu_cau: "Mức yêu cầu", bang_tra: "Bảng tra", so_mau: "Số mẫu cần nhận" };
+export const KIND_DIR: Record<ConfigKind, string> = { bieu_mau: "bieu-mau", muc_yeu_cau: "muc-yeu-cau", bang_tra: "bang-tra", so_mau: "so-mau" };
 export const STATUS_LABEL: Record<string, string> = { nhap: "Bản nháp", cho_duyet: "Chờ duyệt", phat_hanh: "Đang dùng", ngung: "Đã thay thế" };
 export const LEVEL_LABEL: Record<VerifyLevel, string> = { g: "Đã xác minh bản gốc", y: "Nguồn thứ cấp", r: "Chưa xác minh", k: "Quyết định nội bộ" };
 
@@ -42,6 +43,8 @@ export const INITIAL_VERIFICATION: { code: string; title: string; source: string
   { code: "V19", title: "Số mẫu dự phòng, số mẫu lưu (mục 4.3)", source: "Thiết kế đề xuất", level: "k", action: "Giám đốc duyệt" },
   { code: "V20", title: "Hạn lưu mẫu 30 ngày", source: "Thiết kế đề xuất", level: "k", action: "Giám đốc duyệt" },
   { code: "V21", title: "Giới hạn % sửa giá theo vai trò", source: "Chưa có", level: "k", action: "Giám đốc quyết" },
+  { code: "V22", title: "Thoi dẹt nhiều cỡ hạt: trung bình có trọng số theo % sót riêng (Excel đang cộng thẳng)", source: "TCVN 7572-13:2006 (đọc hiểu); Excel ASIA khác", level: "r", action: "QLKT đối chiếu TCVN 7572-13 mục tính kết quả, chốt L18" },
+  { code: "V23", title: "Bộ sàng theo cỡ hạt & bảng Mác đá (Bảng 6) dạng bảng tra", source: "Excel ASIA + TCVN 7570:2006 (soạn lại)", level: "r", action: "QLKT đối chiếu từng số trong bảng tra MAC_DA_* và bao cấp phối" },
 ];
 
 export async function seedVerification(db: Db) {
@@ -89,6 +92,7 @@ export async function checkConfig(db: Db, row: Pick<ConfigRow, "kind" | "content
     if (!rs.rules?.length) problems.push("Chưa có quy tắc nào");
     for (const r of rs.rules ?? []) {
       if (!r.print) problems.push(`${r.label}: thiếu câu in trên phiếu`);
+      if (r.op === "envelope") { if (!Object.keys(r.envelope ?? {}).length) problems.push(`${r.label}: bao cấp phối đang trống`); continue; }
       if (r.by && !Object.keys(r.table ?? {}).length) problems.push(`${r.label}: bảng theo ${r.by} đang trống`);
       if (!r.by && r.op !== "between" && r.value == null) problems.push(`${r.label}: thiếu ngưỡng`);
       for (const [k, v] of Object.entries(r.table ?? {})) if (!Array.isArray(v) && !Number.isFinite(v)) problems.push(`${r.label}: ${r.by} ${k} có ngưỡng không hợp lệ`);
@@ -97,8 +101,30 @@ export async function checkConfig(db: Db, row: Pick<ConfigRow, "kind" | "content
     const forms = await db.select().from(configVersion).where(and(eq(configVersion.kind, "bieu_mau"), inArray(configVersion.status, ["phat_hanh", "nhap", "cho_duyet"])));
     const latest = new Map<string, ConfigRow>();
     for (const f of forms) if ((f.content as FormSpec).requirementSet === row.code && (!latest.has(f.code) || f.status === "phat_hanh")) latest.set(f.code, f);
-    const cases = [...latest.values()].flatMap((f) => runCases(f.content as FormSpec, { requirements: rs }).map((c) => ({ ...c, name: `${f.name}: ${c.name}` })));
+    const { tables } = await contextFor(db, { requirementSet: undefined } as FormSpec);
+    const cases = [...latest.values()].flatMap((f) => runCases(f.content as FormSpec, { requirements: rs, tables }).map((c) => ({ ...c, name: `${f.name}: ${c.name}` })));
     return { problems, cases, ok: problems.length === 0 && cases.every((c) => c.ok) };
+  }
+  if (row.kind === "so_mau") {
+    const sp = row.content as SamplingSpec;
+    const problems: string[] = [];
+    if (!sp.items?.length) problems.push("Chưa có chỉ tiêu nào");
+    if (!sp.cases?.length) problems.push("Chưa có ca kiểm tra nào");
+    const cases = runSamplingCases(sp).map((c) => ({ name: c.name, source: "Tài liệu 03 mục 4.3", ok: c.ok, diffs: c.diffs, out: null }));
+    return { problems, cases, ok: problems.length === 0 && cases.every((c) => c.ok) };
+  }
+  if (row.kind === "bang_tra") {
+    // Bảng tra đổi → chạy lại ca kiểm tra của các biểu mẫu dùng bảng này
+    const forms = await db.select().from(configVersion).where(and(eq(configVersion.kind, "bieu_mau"), inArray(configVersion.status, ["phat_hanh", "nhap", "cho_duyet"])));
+    const users = forms.filter((f) => JSON.stringify((f.content as FormSpec).results).includes(row.code) || JSON.stringify((f.content as FormSpec).formulas).includes(row.code));
+    const { tables } = await contextFor(db, { requirementSet: undefined } as FormSpec);
+    tables[row.code] = row.content as LookupTable;
+    const cases = [];
+    for (const f of users) {
+      const ctx = await contextFor(db, f.content as FormSpec);
+      cases.push(...runCases(f.content as FormSpec, { requirements: ctx.requirements, tables }).map((c) => ({ ...c, name: `${f.name}: ${c.name}` })));
+    }
+    return { problems: [] as string[], cases, ok: cases.every((c) => c.ok) };
   }
   return { problems: [] as string[], cases: [] as ReturnType<typeof runCases>, ok: true };
 }
@@ -195,6 +221,14 @@ export function sanitizeRequirementSet(base: RequirementSet, input: unknown): { 
     if (!OPS.has(op)) return { error: `${label}: phép so không hợp lệ.` };
     const rule: RequirementSet["rules"][number] = { key: clean(r.key, 40).replace(/[^a-z0-9_]/gi, "_") || `r${rules.length + 1}`, label, result: clean(r.result, 40), op, print: clean(r.print, 120) };
     if (!rule.result) return { error: `${label}: chưa chọn kết quả đem so.` };
+    if (r.printAll) rule.printAll = true;
+    if (op === "envelope") {
+      // Bao cấp phối không sửa trên giao diện: giữ nguyên từ bản gốc
+      const orig = base.rules.find((x) => x.key === rule.key && x.op === "envelope");
+      if (!orig) return { error: `${label}: bao cấp phối chỉ sửa qua tệp cấu hình.` };
+      rules.push({ ...orig, label, print: rule.print });
+      continue;
+    }
     if (r.by) {
       rule.by = clean(r.by, 40);
       const table: Record<string, number | [number, number]> = {};

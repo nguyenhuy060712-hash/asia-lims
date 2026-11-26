@@ -1,0 +1,37 @@
+{
+  "code": "MAC_DA_XAM_NHAP",
+  "version": 1,
+  "name": "Mác đá dăm – đá phún xuất xâm nhập, biến chất (TCVN 7570 Bảng 6)",
+  "kind": "khoang",
+  "xLabel": "Độ nén dập bão hòa (%)",
+  "closed": "upper",
+  "bands": [
+    {
+      "to": 12,
+      "value": 140
+    },
+    {
+      "from": 12,
+      "to": 16,
+      "value": 120
+    },
+    {
+      "from": 16,
+      "to": 20,
+      "value": 100
+    },
+    {
+      "from": 20,
+      "to": 25,
+      "value": 80
+    },
+    {
+      "from": 25,
+      "to": 34,
+      "value": 60
+    }
+  ],
+  "verification": [
+    "V13"
+  ]
+}

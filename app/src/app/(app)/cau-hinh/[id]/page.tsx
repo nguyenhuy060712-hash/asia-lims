@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,7 +7,8 @@ import { db } from "@/db/client";
 import { configVersion, user, verificationItem } from "@/db/schema";
 import { requirePermission } from "@/lib/dal";
 import { KIND_LABEL, checkConfig, usageOf, type ConfigKind } from "@/lib/config-core";
-import type { FormSpec, RequirementSet } from "@/engine/types";
+import type { FormSpec, LookupTable, RequirementSet } from "@/engine/types";
+import type { SamplingSpec } from "@/engine/sampling";
 import { PageLoading } from "@/components/page-loading";
 import { ActionForm } from "@/components/action-form";
 import { Crumb } from "@/components/catalog-ui";
@@ -15,6 +16,7 @@ import { LevelBadge, StatusBadge, UsageBadge } from "@/components/config-ui";
 import { approveConfigAction, newDraftAction, returnConfigAction, submitConfigAction } from "../actions";
 import { TrialCalc } from "./trial-calc";
 import { RequirementEditor } from "./requirement-editor";
+import { SamplingCalc } from "./sampling-calc";
 
 export const metadata: Metadata = { title: "Cấu hình" };
 const dt = (d: Date | null) => (d ? d.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" }) : "");
@@ -64,6 +66,13 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       <div className="grid g-2-1" style={{ alignItems: "start" }}>
         <div className="grid" style={{ alignContent: "start" }}>
           {kind === "bieu_mau" && <FormView spec={c} id={row.id} />}
+          {kind === "so_mau" && (
+            <section className="card">
+              <div className="card-h"><h2>Tính số mẫu cần nhận</h2><span className="r sm muted">{(row.content as SamplingSpec).standard}</span></div>
+              <SamplingCalc spec={row.content as SamplingSpec} />
+            </section>
+          )}
+          {kind === "bang_tra" && <TableView table={row.content as LookupTable} />}
           {kind === "muc_yeu_cau" && (
             <section className="card">
               <div className="card-h"><h2>Bảng mức yêu cầu</h2><span className="r sm muted">dùng cho {forms.map((f) => f.code).filter((x, i, a) => a.indexOf(x) === i).join(", ") || "—"}</span></div>
@@ -82,9 +91,13 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                     <td className="wrap">{x.name}</td>
                     <td className="wrap sm muted">{x.source}</td>
                     <td className="wrap sm">
-                      {x.out.retest ? "Phải thử lại" : x.out.results.map((r) => `${r.label}: ${r.published} ${r.unit ?? ""}`).join(" · ")}
-                      {x.out.rejected.length > 0 && <> · loại {x.out.rejected.map((r) => r + 1).join(", ")}</>}
-                      {x.out.pass !== null && <> · {x.out.pass ? "đạt" : "không đạt"}</>}
+                      {x.out && <>
+                        {x.out.retest ? "Phải thử lại" : x.out.results.map((r) => `${r.label}: ${r.published} ${r.unit ?? ""}`).join(" · ")}
+                        {x.out.rejected.length > 0 && <> · loại {x.out.rejected.map((r) => r + 1).join(", ")}</>}
+                        {x.out.flags.filter((f) => f.level === "canh_bao").map((f) => <span key={f.code}> · cờ {f.code}</span>)}
+                        {x.out.pass !== null && <> · {x.out.pass ? "đạt" : "không đạt"}</>}
+                      </>}
+                      {!x.out && x.ok && "Khớp"}
                       {x.diffs.map((d, j) => <div key={j} style={{ color: "var(--bad)" }}>{d}</div>)}
                     </td>
                     <td>{x.ok ? <span className="badge ok">✓</span> : <span className="badge bad">✗</span>}</td>
@@ -168,14 +181,42 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   );
 }
 
+function bandText(b: { from?: number; to?: number }, upper: boolean) {
+  if (b.from == null) return `${upper ? "≤" : "<"} ${dec(b.to!)}`;
+  if (b.to == null) return `${upper ? ">" : "≥"} ${dec(b.from)}`;
+  return upper ? `> ${dec(b.from)} đến ${dec(b.to)}` : `${dec(b.from)} đến < ${dec(b.to)}`;
+}
+
+function TableView({ table }: { table: LookupTable }) {
+  return (
+    <section className="card">
+      <div className="card-h"><h2>Bảng tra</h2><span className="r sm muted">{table.xLabel}</span></div>
+      <div className="tbl-wrap"><table>
+        {table.kind === "khoang" && (<>
+          <thead><tr><th>Khoảng</th><th className="num">Giá trị</th></tr></thead>
+          <tbody>{table.bands.map((b, i) => <tr key={i}><td>{bandText(b, table.closed === "upper")}</td><td className="num">{typeof b.value === "number" ? dec(b.value) : b.value}</td></tr>)}</tbody>
+        </>)}
+        {table.kind === "1d" && (<>
+          <thead><tr><th className="num">{table.xLabel}</th><th className="num">Giá trị</th></tr></thead>
+          <tbody>{table.points.map(([x, y], i) => <tr key={i}><td className="num">{dec(x)}</td><td className="num">{dec(y)}</td></tr>)}</tbody>
+        </>)}
+        {table.kind === "2d" && (<>
+          <thead><tr><th>{table.xLabel} / {table.yLabel}</th>{table.ys.map((y) => <th key={y} className="num">{dec(y)}</th>)}</tr></thead>
+          <tbody>{table.xs.map((x, i) => <tr key={x}><td className="num">{dec(x)}</td>{table.values[i].map((v, j) => <td key={j} className="num">{v == null ? "—" : dec(v)}</td>)}</tr>)}</tbody>
+        </>)}
+      </table></div>
+      <div className="card-b sm muted" style={{ borderTop: "1px solid var(--line)" }}>Giá trị trong bảng soạn theo tiêu chuẩn, QLKT đối chiếu bản gốc; đổi bảng phải chạy lại ca kiểm tra của mọi biểu mẫu dùng bảng.</div>
+    </section>
+  );
+}
+
 function FormView({ spec, id }: { spec: FormSpec; id: string }) {
-  const perRow = spec.formulas.filter((f) => f.perRow);
-  const agg = spec.formulas.filter((f) => !f.perRow);
+  const stageText = (s: NonNullable<FormSpec["stages"]>[number]) => [s.days ? `${s.days} ngày` : "", s.hours ? `${s.hours} giờ` : ""].filter(Boolean).join(" ");
   return (
     <>
       <section className="card">
-        <div className="card-h"><h2>Thử tính</h2><span className="r sm muted">{spec.rows.count} {spec.rows.label.toLowerCase()} · không lưu dữ liệu</span></div>
-        <TrialCalc id={id} rowLabel={spec.rows.label} rowCount={spec.rows.count} sampleParams={spec.sampleParams ?? []} inputs={spec.inputs} perRowFormulas={perRow} example={spec.cases[0]} />
+        <div className="card-h"><h2>Thử tính</h2><span className="r sm muted">{spec.rows.by ? `${spec.rows.label.toLowerCase()} theo ${spec.sampleParams?.find((p) => p.key === spec.rows.by)?.label.toLowerCase()}` : `${spec.rows.labels?.length ?? spec.rows.count} ${spec.rows.label.toLowerCase()}`} · không lưu dữ liệu</span></div>
+        <TrialCalc id={id} spec={spec} example={spec.cases[0]} />
       </section>
       <section className="card">
         <div className="card-h"><h2>Cách tính</h2></div>
@@ -183,14 +224,24 @@ function FormView({ spec, id }: { spec: FormSpec; id: string }) {
           <thead><tr><th>Bước</th><th>Ký hiệu</th><th>Nội dung</th><th>Công thức / quy tắc</th></tr></thead>
           <tbody>
             {spec.inputs.map((f) => <tr key={f.key}><td className="sm muted">Số đo{f.perRow ? " từng viên" : ""}</td><td className="mono">{f.key}</td><td className="wrap">{f.label}{f.unit ? ` (${f.unit})` : ""}</td><td className="sm muted">{f.range ? `Dải hợp lý ${dec(f.range[0])}–${dec(f.range[1])}` : "—"}</td></tr>)}
-            {perRow.map((f) => <tr key={f.key}><td className="sm muted">Tính từng viên</td><td className="mono">{f.key}</td><td className="wrap">{f.label}{f.unit ? ` (${f.unit})` : ""}</td><td className="mono sm">{f.expr}</td></tr>)}
-            {spec.outlier && <tr><td className="sm muted">Loại mẫu lệch</td><td className="mono">{spec.outlier.var}_hop_le</td><td className="wrap">Viên lệch &gt; {spec.outlier.thresholdPct} % so với trung bình bị loại; loại quá {spec.outlier.maxReject} viên → thử lại</td><td className="wrap sm muted">{spec.outlier.basis}</td></tr>}
-            {agg.map((f) => <tr key={f.key}><td className="sm muted">Tính chung</td><td className="mono">{f.key}</td><td className="wrap">{f.label}</td><td className="mono sm">{f.expr}</td></tr>)}
-            {spec.results.map((r) => <tr key={r.key}><td className="sm"><b style={{ fontWeight: 600 }}>Kết quả</b></td><td className="mono">{r.key}</td><td className="wrap">{r.label}{r.unit ? ` (${r.unit})` : ""}</td><td className="sm"><span className="mono">{r.expr}</span> · làm tròn {dec(r.step)}</td></tr>)}
+            {spec.formulas.map((f) => (
+              <Fragment key={f.key}>
+                <tr><td className="sm muted">{f.perRow ? `Tính từng ${spec.rows.label.toLowerCase()}` : "Tính chung"}</td><td className="mono">{f.key}</td><td className="wrap">{f.label ?? "—"}{f.unit ? ` (${f.unit})` : ""}</td><td className="mono sm wrap">{f.expr}</td></tr>
+                {spec.outlier?.var === f.key && <tr><td className="sm muted">Loại mẫu lệch</td><td className="mono">{spec.outlier.var}_hop_le</td><td className="wrap">Viên lệch &gt; {spec.outlier.thresholdPct} % so với trung bình bị loại; loại quá {spec.outlier.maxReject} viên → thử lại</td><td className="wrap sm muted">{spec.outlier.basis}</td></tr>}
+              </Fragment>
+            ))}
+            {spec.results.map((r) => <tr key={r.key}><td className="sm"><b style={{ fontWeight: 600 }}>Kết quả</b></td><td className="mono">{r.key}</td><td className="wrap">{r.label}{r.unit ? ` (${r.unit})` : ""}</td><td className="sm wrap"><span className="mono">{r.expr}</span> · làm tròn {dec(r.step)}{r.perRow ? " · theo từng hàng" : ""}</td></tr>)}
+            {spec.warnings?.map((w) => <tr key={w.code}><td className="sm muted">Cảnh báo {w.code}</td><td className="mono sm">khi</td><td className="wrap sm">{w.message}</td><td className="mono sm wrap">{w.when}</td></tr>)}
           </tbody>
         </table></div>
         {spec.notes && <div className="card-b sm muted" style={{ borderTop: "1px solid var(--line)" }}>{spec.notes}</div>}
       </section>
+      {spec.stages?.length ? (
+        <section className="card">
+          <div className="card-h"><h2>Công đoạn &amp; thời gian</h2><span className="r sm muted">dùng cho lịch “Hôm nay” ở B5</span></div>
+          <div className="card-b"><ol style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 6 }}>{spec.stages.map((s, i) => <li key={i}>{s.name}{stageText(s) && <span className="badge" style={{ marginLeft: 8 }}>{stageText(s)}</span>}</li>)}</ol></div>
+        </section>
+      ) : null}
     </>
   );
 }
