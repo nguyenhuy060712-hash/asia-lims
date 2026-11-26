@@ -8,5 +8,5 @@ import { bootstrapData } from "../src/lib/bootstrap";
 const db = createDb(process.env.DATABASE_URL);
 await migrateDb(db, process.env.DATABASE_URL);
 const b = await bootstrapData(db);
-console.log(`✓ Đã cập nhật CSDL (thêm ${b.catalog.params} chỉ tiêu, ${b.standards} văn bản; quyền mới: ${b.newPerms.join(", ") || "không"})`);
+console.log(`✓ Đã cập nhật CSDL (thêm ${b.catalog.params} chỉ tiêu, ${b.standards} văn bản, ${b.verification} mục sổ xác minh, ${b.configs} bản nháp cấu hình; quyền mới: ${b.newPerms.join(", ") || "không"})`);
 process.exit(0);

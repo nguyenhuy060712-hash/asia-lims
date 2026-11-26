@@ -15,6 +15,13 @@
       "when": 1795696071735,
       "tag": "0001_danh_muc",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795697726163,
+      "tag": "0002_cau_hinh",
+      "breakpoints": true
     }
   ]
 }

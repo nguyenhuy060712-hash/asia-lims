@@ -9,6 +9,8 @@ export type NavGroup = { title?: string; items: NavItem[] };
 /** Menu theo vai trò – danh sách mục do máy chủ lọc theo quyền, ở đây chỉ đánh dấu mục đang mở */
 export function SideNav({ groups }: { groups: NavGroup[] }) {
   const path = usePathname();
+  // Mục khớp dài nhất được đánh dấu (ví dụ /cau-hinh/xac-minh không làm sáng cả /cau-hinh)
+  const active = groups.flatMap((g) => g.items).map((i) => i.href).filter((h) => path === h || path.startsWith(h + "/")).sort((a, b) => b.length - a.length)[0];
   return (
     <>
       {groups.map((g, gi) => (
@@ -21,7 +23,7 @@ export function SideNav({ groups }: { groups: NavGroup[] }) {
                 <span className="tag">{it.soon}</span>
               </span>
             ) : (
-              <Link key={it.href} href={it.href} className="nav" aria-current={path === it.href || path.startsWith(it.href + "/") ? "page" : undefined}>
+              <Link key={it.href} href={it.href} className="nav" aria-current={it.href === active ? "page" : undefined}>
                 {it.label}
               </Link>
             ),

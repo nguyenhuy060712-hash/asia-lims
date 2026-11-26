@@ -39,6 +39,11 @@ const LABELS: Record<string, string> = {
   sua_thau_phu: "Sửa nhà thầu phụ",
   them_chung_chi: "Thêm chứng chỉ nhân viên",
   xoa_chung_chi: "Xóa chứng chỉ nhân viên",
+  sua_cau_hinh: "Sửa cấu hình (bản nháp)",
+  trinh_cau_hinh: "Trình duyệt cấu hình",
+  duyet_cau_hinh: "Duyệt phát hành cấu hình",
+  tra_lai_cau_hinh: "Trả lại cấu hình",
+  xac_minh: "Cập nhật sổ xác minh",
 };
 
 export function actionLabel(code: string) {

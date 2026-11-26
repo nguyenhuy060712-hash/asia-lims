@@ -1,0 +1,89 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import { and, eq } from "drizzle-orm";
+import { createDb, type Db } from "../src/db/create";
+import { migrateDb } from "../src/db/migrate";
+import { configVersion, user, verificationItem } from "../src/db/schema";
+import { bootstrapData } from "../src/lib/bootstrap";
+import { ConfigFlowError, approveConfig, checkConfig, draftFrom, returnConfig, submitConfig, usageOf } from "../src/lib/config-core";
+import { importConfigFiles } from "../src/lib/config-import";
+import type { RequirementSet } from "../src/engine/types";
+
+describe("Cấu hình có phiên bản – trình, duyệt, sửa", () => {
+  let db: Db;
+  const find = (code: string) => db.query.configVersion.findFirst({ where: eq(configVersion.code, code), orderBy: (t, { desc }) => [desc(t.version)] });
+  beforeAll(async () => {
+    db = createDb("pglite:memory");
+    await migrateDb(db, "pglite:memory");
+    await bootstrapData(db);
+    const now = new Date();
+    await db.insert(user).values([
+      { id: "qlkt", name: "QLKT", email: "qlkt@x.vn", emailVerified: true, createdAt: now, updatedAt: now },
+      { id: "gd", name: "GĐ", email: "gd@x.vn", emailVerified: true, createdAt: now, updatedAt: now },
+    ]);
+  }, 60_000);
+
+  it("nạp tệp thành bản nháp, sổ xác minh có 21 mục; chạy lại không nhân đôi", async () => {
+    const rows = await db.select().from(configVersion);
+    expect(rows.length).toBe(3);
+    expect(rows.every((r) => r.status === "nhap")).toBe(true);
+    expect((await db.select().from(verificationItem)).length).toBe(21);
+    expect(await importConfigFiles(db)).toBe(0);
+  });
+
+  it("biểu mẫu nén gạch qua hết ca kiểm tra", async () => {
+    const f = await find("BM-GACH-NEN");
+    const chk = await checkConfig(db, f!);
+    expect(chk.problems).toEqual([]);
+    expect(chk.cases.length).toBe(4);
+    expect(chk.ok).toBe(true);
+  });
+
+  it("người trình không tự duyệt được; người khác duyệt → đang dùng", async () => {
+    const f = (await find("YC-GACH-DAT-SET"))!;
+    await submitConfig(db, f.id, "qlkt");
+    await expect(approveConfig(db, f.id, "qlkt", null)).rejects.toThrow(ConfigFlowError);
+    await approveConfig(db, f.id, "gd", "Đồng ý");
+    expect((await find("YC-GACH-DAT-SET"))!.status).toBe("phat_hanh");
+  });
+
+  it("sửa bản đang dùng → tạo bản 2 nháp; bản 1 vẫn dùng đến khi bản 2 được duyệt", async () => {
+    const v1 = (await find("YC-GACH-DAT-SET"))!;
+    const c = structuredClone(v1.content) as RequirementSet;
+    c.rules[2].value = 14;
+    const d = await draftFrom(db, v1.id, "qlkt", c, "Thử đổi ngưỡng hút nước");
+    expect(d).toMatchObject({ version: 2, created: true });
+    // Ca "hút nước 10,4 % đạt" vẫn đúng với ngưỡng 14; ca 17 % vẫn không đạt
+    expect((await checkConfig(db, (await find("YC-GACH-DAT-SET"))!)).ok).toBe(true);
+    // Không được mở thêm bản nháp thứ hai
+    await expect(draftFrom(db, v1.id, "qlkt")).rejects.toThrow(/bản nháp/);
+    // Ngưỡng 10 làm ca 10,4 % không còn đạt → không trình được
+    c.rules[2].value = 10;
+    await draftFrom(db, d.id, "qlkt", c);
+    await expect(submitConfig(db, d.id, "qlkt")).rejects.toThrow(/Chưa trình được/);
+    c.rules[2].value = 14;
+    await draftFrom(db, d.id, "qlkt", c);
+    await submitConfig(db, d.id, "qlkt");
+    await returnConfig(db, d.id, "Cần căn cứ văn bản");
+    expect((await db.query.configVersion.findFirst({ where: eq(configVersion.id, d.id) }))!.status).toBe("nhap");
+    await submitConfig(db, d.id, "qlkt");
+    const r = await approveConfig(db, d.id, "gd", null);
+    expect(r.replaced).toEqual([1]);
+    const all = await db.select().from(configVersion).where(and(eq(configVersion.code, "YC-GACH-DAT-SET")));
+    expect(all.map((x) => [x.version, x.status]).sort()).toEqual([[1, "ngung"], [2, "phat_hanh"]]);
+  });
+
+  it("mức dùng theo sổ xác minh", () => {
+    const reg = [
+      { code: "V01", level: "g", verifiedOn: "2026-11-26" },
+      { code: "V02", level: "y", verifiedOn: null },
+      { code: "V03", level: "r", verifiedOn: null },
+      { code: "V19", level: "k", verifiedOn: null },
+      { code: "V20", level: "k", verifiedOn: "2026-11-26" },
+    ];
+    expect(usageOf(["V01", "V20"], reg).usage).toBe("chinh_thuc");
+    expect(usageOf(["V01", "V02"], reg)).toEqual({ usage: "co_dieu_kien", blocking: ["V02"] });
+    expect(usageOf(["V19"], reg).usage).toBe("co_dieu_kien");
+    expect(usageOf(["V02", "V03"], reg)).toEqual({ usage: "chay_thu", blocking: ["V03"] });
+    expect(usageOf(["V99"], reg).usage).toBe("chay_thu");
+  });
+});

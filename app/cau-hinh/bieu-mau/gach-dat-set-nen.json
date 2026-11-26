@@ -1,0 +1,83 @@
+{
+  "code": "BM-GACH-NEN",
+  "version": 1,
+  "name": "Gạch xây – cường độ bền nén",
+  "standard": "TCVN 6355-2:2009",
+  "parameterCodes": ["CT-07-02"],
+  "rows": { "count": 5, "label": "Viên" },
+  "sampleParams": [{ "key": "mac", "label": "Mác gạch công bố", "unit": "MPa" }],
+  "inputs": [
+    { "key": "a1", "label": "Mặt trên – dài", "unit": "mm", "perRow": true, "range": [40, 400] },
+    { "key": "b1", "label": "Mặt trên – rộng", "unit": "mm", "perRow": true, "range": [40, 400] },
+    { "key": "a2", "label": "Mặt dưới – dài", "unit": "mm", "perRow": true, "range": [40, 400] },
+    { "key": "b2", "label": "Mặt dưới – rộng", "unit": "mm", "perRow": true, "range": [40, 400] },
+    { "key": "P", "label": "Lực phá hủy", "unit": "kN", "perRow": true, "range": [1, 2000] }
+  ],
+  "formulas": [
+    { "key": "S", "label": "Diện tích chịu nén", "unit": "mm²", "perRow": true, "expr": "(a1 * b1 + a2 * b2) / 2" },
+    { "key": "R", "label": "Cường độ nén từng viên", "unit": "MPa", "perRow": true, "expr": "P * 1000 / S" }
+  ],
+  "outlier": {
+    "var": "R",
+    "thresholdPct": 35,
+    "maxReject": 1,
+    "minKeep": 4,
+    "basis": "TCVN 6355-2:2009 – cần đối chiếu bản gốc (V02)"
+  },
+  "results": [
+    { "key": "R_tb", "label": "Cường độ nén trung bình", "unit": "MPa", "expr": "TRUNG_BINH(R_hop_le)", "step": 0.1 },
+    { "key": "R_min", "label": "Cường độ nén nhỏ nhất của một viên", "unit": "MPa", "expr": "NHO_NHAT(R_hop_le)", "step": 0.1 }
+  ],
+  "requirementSet": "YC-GACH-DAT-SET",
+  "verification": ["V02", "V03", "V05"],
+  "stages": [{ "name": "Ngâm/dưỡng mẫu, trát mặt", "days": 3 }, { "name": "Nén mẫu", "hours": 1 }],
+  "cases": [
+    {
+      "name": "Mẫu 67 – gạch đất sét nung mác 7,5",
+      "source": "Bảng thử nghiệm Excel của ASIA (nhóm Gạch xây), mẫu số 67",
+      "sample": { "mac": 7.5 },
+      "inputs": {
+        "a1": [105, 106, 103, 103, 105],
+        "b1": [95, 94, 94, 95, 93],
+        "a2": [105, 106, 103, 103, 105],
+        "b2": [95, 94, 94, 95, 93],
+        "P": [78.96, 83.21, 74.02, 89.88, 74.81]
+      },
+      "expect": { "R_tb": 8.2, "R_min": 7.6, "rejected": "", "pass": true }
+    },
+    {
+      "name": "Một viên lệch nhiều → loại viên đó",
+      "source": "Ca tự tạo kiểm tra quy tắc loại mẫu",
+      "sample": { "mac": 7.5 },
+      "inputs": {
+        "a1": [100, 100, 100, 100, 100], "b1": [100, 100, 100, 100, 100],
+        "a2": [100, 100, 100, 100, 100], "b2": [100, 100, 100, 100, 100],
+        "P": [80, 82, 78, 81, 200]
+      },
+      "expect": { "rejected": "5", "R_tb": 8.0, "R_min": 7.8, "pass": true }
+    },
+    {
+      "name": "Hai viên lệch nhiều → phải thử lại",
+      "source": "Ca tự tạo kiểm tra quy tắc loại mẫu",
+      "sample": { "mac": 7.5 },
+      "inputs": {
+        "a1": [100, 100, 100, 100, 100], "b1": [100, 100, 100, 100, 100],
+        "a2": [100, 100, 100, 100, 100], "b2": [100, 100, 100, 100, 100],
+        "P": [80, 82, 30, 81, 200]
+      },
+      "expect": { "retest": true }
+    },
+    {
+      "name": "Không đạt mác 10",
+      "source": "Ca tự tạo dùng số liệu mẫu 67 nhưng khai mác 10",
+      "sample": { "mac": 10 },
+      "inputs": {
+        "a1": [105, 106, 103, 103, 105], "b1": [95, 94, 94, 95, 93],
+        "a2": [105, 106, 103, 103, 105], "b2": [95, 94, 94, 95, 93],
+        "P": [78.96, 83.21, 74.02, 89.88, 74.81]
+      },
+      "expect": { "R_tb": 8.2, "pass": false }
+    }
+  ],
+  "notes": "Tính trên giá trị đầy đủ của từng viên, chỉ làm tròn ở kết quả công bố (0,1 MPa). Excel cũ hiển thị từng viên 2 chữ số (7,65) – nếu làm tròn từng viên trước thì R_min = 7,7; phần mềm không làm tròn trung gian để tránh làm tròn hai lần."
+}

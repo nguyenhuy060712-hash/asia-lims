@@ -1,0 +1,12 @@
+{
+  "code": "YC-GACH-DAT-SET",
+  "version": 1,
+  "name": "Gạch đất sét nung – mức yêu cầu",
+  "document": "TCVN 1450/1451 hiện hành, QCVN 16:2023/BXD – cần QLKT đối chiếu bản gốc",
+  "rules": [
+    { "key": "nen_tb", "label": "Cường độ nén trung bình", "result": "R_tb", "op": ">=", "by": "mac", "table": { "5": 5, "7.5": 7.5, "10": 10, "12.5": 12.5, "15": 15, "20": 20 }, "print": "≥ {v} MPa" },
+    { "key": "nen_min", "label": "Cường độ nén nhỏ nhất một viên", "result": "R_min", "op": ">=", "by": "mac", "table": { "5": 3.5, "7.5": 5, "10": 7.5, "12.5": 10, "15": 12.5, "20": 15 }, "print": "≥ {v} MPa" },
+    { "key": "hut_nuoc", "label": "Độ hút nước", "result": "X_tb", "op": "<=", "value": 16, "print": "≤ {v} %" }
+  ],
+  "verification": ["V05"]
+}

@@ -19,6 +19,8 @@ Phần mềm quản lý phòng thí nghiệm vật liệu xây dựng cho Công 
 - CSDL: Drizzle ORM. Máy phát triển dùng PGlite (`DATABASE_URL=pglite:../.lims-data`, đặt NGOÀI thư mục app để máy chủ dev không tự tải lại); VPS dùng PostgreSQL 19.
 - Đăng nhập: Better Auth (email + mật khẩu, không tự đăng ký, TOTP 2 lớp). Bảng đăng nhập sinh bằng `npm run auth:generate`.
 - Phân quyền: danh mục quyền cố định ở `src/lib/permissions.ts`; vai trò/gán/ủy quyền trong CSDL (`src/db/schema/rbac.ts`).
+- Bộ máy công thức (`src/engine/`): `expr.ts` chỉ dùng **parse** của mathjs + danh sách nút/hàm cho phép (không evaluate của mathjs), số thập phân decimal.js, làm tròn nửa lên ở kết quả công bố; `run.ts` chạy biểu mẫu (từng viên → loại mẫu lệch → kết quả → so mức yêu cầu → cờ).
+- Cấu hình kỹ thuật: tệp JSON trong `cau-hinh/{bieu-mau,muc-yeu-cau,bang-tra}/` → `npm run db:migrate` nạp thành **bản nháp** (`src/lib/config-import.ts`); trình → Giám đốc duyệt (người duyệt ≠ người soạn) → đang dùng. Sửa bản đang dùng = tạo phiên bản mới. Mỗi biểu mẫu phải có ca kiểm tra (`cases`) lấy từ số liệu thật; mức dùng suy từ sổ xác minh V01–V21.
 - Thay đổi bảng: sửa schema → `npm run db:generate` → kiểm tra tệp trong `drizzle/` → `npm run db:migrate`.
 
 ## Lệnh

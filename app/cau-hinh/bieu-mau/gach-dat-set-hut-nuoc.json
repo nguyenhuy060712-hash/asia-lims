@@ -1,0 +1,38 @@
+{
+  "code": "BM-GACH-HUT-NUOC",
+  "version": 1,
+  "name": "Gạch xây – độ hút nước",
+  "standard": "TCVN 6355-4:2009",
+  "parameterCodes": ["CT-07-04"],
+  "rows": { "count": 5, "label": "Viên" },
+  "inputs": [
+    { "key": "m0", "label": "Khối lượng viên khô (sấy đến khối lượng không đổi)", "unit": "g", "perRow": true, "range": [100, 20000] },
+    { "key": "m1", "label": "Khối lượng viên bão hòa nước", "unit": "g", "perRow": true, "range": [100, 25000] }
+  ],
+  "formulas": [
+    { "key": "X", "label": "Độ hút nước từng viên", "unit": "%", "perRow": true, "expr": "(m1 - m0) / m0 * 100" }
+  ],
+  "results": [
+    { "key": "X_tb", "label": "Độ hút nước trung bình", "unit": "%", "expr": "TRUNG_BINH(X)", "step": 0.1 }
+  ],
+  "requirementSet": "YC-GACH-DAT-SET",
+  "verification": ["V01", "V05"],
+  "stages": [{ "name": "Sấy khô", "hours": 24 }, { "name": "Ngâm nước", "hours": 24 }],
+  "cases": [
+    {
+      "name": "Ca tính tay – trung bình 10,4 %",
+      "source": "Ca tự tạo (thay bằng số liệu thật của ASIA ở bước B4)",
+      "sample": {},
+      "inputs": { "m0": [2000, 2010, 1990, 2005, 1995], "m1": [2210, 2215, 2200, 2210, 2205] },
+      "expect": { "X_tb": 10.4, "pass": true }
+    },
+    {
+      "name": "Vượt 16 % → không đạt",
+      "source": "Ca tự tạo",
+      "sample": {},
+      "inputs": { "m0": [2000, 2000, 2000, 2000, 2000], "m1": [2340, 2350, 2330, 2345, 2335] },
+      "expect": { "X_tb": 17.0, "pass": false }
+    }
+  ],
+  "notes": "Độ hút nước tính trên khối lượng khô (m0) theo TCVN 6355-4:2009 – theo xác nhận của ASIA chỉ làm độ hút nước, không làm hệ số bão hòa."
+}

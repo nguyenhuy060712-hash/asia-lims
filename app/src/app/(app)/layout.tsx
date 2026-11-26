@@ -75,6 +75,15 @@ async function UserNav() {
           ],
         }]
       : []),
+    ...(has("cau_hinh.xem")
+      ? [{
+          title: "Kỹ thuật",
+          items: [
+            { href: "/cau-hinh", label: "Cấu hình phép thử" },
+            { href: "/cau-hinh/xac-minh", label: "Sổ xác minh căn cứ" },
+          ],
+        }]
+      : []),
     ...(has("he_thong.nguoi_dung") || has("he_thong.vai_tro") || has("he_thong.uy_quyen") || has("he_thong.nhat_ky")
       ? [{
           title: "Quản trị",

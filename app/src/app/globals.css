@@ -103,6 +103,8 @@ h3 { font-size: 14px; line-height: 20px; font-weight: 600; }
 .badge.info { background: var(--info-soft); color: var(--info); }
 .badge.brand { background: var(--brand-soft); color: var(--brand); }
 .grid { display: grid; gap: 16px; }
+/* Lưới một cột lồng trong cột khác: không để bảng rộng đẩy tràn sang cột bên cạnh */
+.grid:not(.g-2):not(.g-3):not(.g-4):not(.g-1-2):not(.g-2-1) { grid-template-columns: minmax(0, 1fr); }
 .g-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .g-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .g-1-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
@@ -165,3 +167,5 @@ textarea.inp { height: auto; min-height: 80px; padding: 8px 10px; }
   .page { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.calc-out { background: color-mix(in srgb, var(--brand-soft) 55%, transparent); font-variant-numeric: tabular-nums; }
+.calc th { white-space: normal; line-height: 1.3; padding-block: 6px; min-width: 64px; vertical-align: bottom; }
