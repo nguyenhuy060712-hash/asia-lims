@@ -1,0 +1,196 @@
+"use client";
+
+import { useMemo, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { rowLabelsOf, runForm, type RunOut } from "@/engine/run";
+import type { FormSpec, LookupTable, RequirementSet } from "@/engine/types";
+import type { StoredResult } from "@/lib/lab-core";
+import { saveDataAction } from "../actions";
+
+export type EntryItem = {
+  id: string;
+  code: string;
+  name: string;
+  attrs: Record<string, string | number>;
+  attrText: string;
+  allocation: string | null;
+  attempt: number;
+  status: string;
+  formConfigId: string | null;
+  reqConfigId: string | null;
+  inputs: Record<string, unknown> | null;
+  result: StoredResult | null;
+  paramName: string;
+  paramUnit: string;
+  decisionRule: string;
+};
+type Props = { sessionId: string; open: boolean; items: EntryItem[]; forms: Record<string, FormSpec>; reqs: Record<string, RequirementSet>; tables: Record<string, LookupTable> };
+
+const parse = (v: string) => {
+  const t = v.trim().replace(/\s/g, "").replace(",", ".");
+  if (t === "") return null;
+  const n = Number(t);
+  return Number.isFinite(n) ? n : NaN;
+};
+const show = (v: string | null | undefined) => (v == null ? "—" : Number(v).toLocaleString("vi-VN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const toStr = (v: unknown) => (v == null ? "" : typeof v === "number" ? String(v).replace(".", ",") : String(v));
+
+export function SessionEntry(p: Props) {
+  const done = p.items.filter((i) => i.status === "da_nhap" || i.status === "thu_lai").length;
+  return (
+    <div style={{ display: "grid", gap: 16 }}>
+      <div className="sm muted">Xong {done}/{p.items.length} mẫu · Tab/Enter để sang ô · số kiểu 78,96 hoặc 78.96 đều được · tự lưu khi rời ô</div>
+      {p.items.map((it) => <Card key={it.id} it={it} {...p} />)}
+    </div>
+  );
+}
+
+function Card({ it, sessionId, open, forms, reqs, tables }: Props & { it: EntryItem }) {
+  const spec = it.formConfigId ? forms[it.formConfigId] : null;
+  const labels = spec ? rowLabelsOf(spec, it.attrs) ?? [] : [];
+  const init = () => {
+    const v: Record<string, string | string[]> = {};
+    for (const f of spec?.inputs ?? []) {
+      const src = it.inputs?.[f.key];
+      v[f.key] = f.perRow ? labels.map((_, i) => toStr(Array.isArray(src) ? src[i] : "")) : toStr(src);
+    }
+    return v;
+  };
+  const [vals, setVals] = useState(init);
+  const [direct, setDirect] = useState(String((it.result?.direct && it.result.results[0]?.published) || ""));
+  const [status, setStatus] = useState(it.status);
+  const [server, setServer] = useState<StoredResult | null>(it.result);
+  const [msg, setMsg] = useState<{ ok?: string; error?: string } | null>(null);
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const dirty = useRef(false);
+  const locked = !open || status === "thu_lai";
+
+  const payload = () => {
+    const out: Record<string, (number | null)[] | number | string | null> = {};
+    for (const f of spec?.inputs ?? []) {
+      const raw = vals[f.key];
+      if (Array.isArray(raw)) out[f.key] = raw.map((x) => { const n = parse(x); return n == null || Number.isNaN(n) ? null : n; });
+      else if (f.kind === "chon" || f.kind === "chu") out[f.key] = raw || null;
+      else { const n = parse(raw); out[f.key] = n == null || Number.isNaN(n) ? null : n; }
+    }
+    return out;
+  };
+  const bad = useMemo(() => {
+    const b: string[] = [];
+    for (const f of spec?.inputs ?? []) {
+      const raw = vals[f.key];
+      if (f.kind === "chon" || f.kind === "chu") continue;
+      (Array.isArray(raw) ? raw : [raw]).forEach((x) => { if (Number.isNaN(parse(x))) b.push(f.label); });
+    }
+    return b;
+  }, [vals, spec]);
+  const local: RunOut | null = useMemo(() => {
+    if (!spec) return null;
+    try {
+      return runForm(spec, { sample: it.attrs, inputs: payload() }, { requirements: it.reqConfigId ? reqs[it.reqConfigId] : null, tables, decisionRule: it.decisionRule === "gia_tri_day_du" ? "gia_tri_day_du" : "gia_tri_cong_bo" });
+    } catch { return null; }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vals, spec]);
+
+  function save(final: boolean) {
+    if (bad.length) { setMsg({ error: `Không phải số: ${bad[0]}` }); return; }
+    start(async () => {
+      const r = await saveDataAction({ assignmentId: it.id, sessionId, inputs: payload(), final, direct: spec ? null : { value: direct, unit: it.paramUnit } });
+      if ("error" in r) { setMsg({ error: r.error }); return; }
+      dirty.current = false;
+      setServer(r.stored);
+      setStatus(r.status);
+      if (final) router.refresh();
+      setMsg({ ok: final ? (r.status === "thu_lai" ? "Phải thử lại – đã tạo lần thử mới với viên dự phòng (xem Hôm nay)." : "Đã xong mẫu – chờ soát xét.") : "Đã lưu nháp." });
+    });
+  }
+  const blur = () => { if (dirty.current && !locked) save(false); };
+  const set = (k: string, i: number | null, x: string) => {
+    dirty.current = true;
+    setVals((v) => ({ ...v, [k]: i == null ? x : (v[k] as string[]).map((y, j) => (j === i ? x : y)) }));
+  };
+  const out = local ?? null;
+  const rowFields = spec?.inputs.filter((f) => f.perRow) ?? [];
+  const oneFields = spec?.inputs.filter((f) => !f.perRow) ?? [];
+  const shown = spec?.formulas.filter((f) => f.perRow || f.series) ?? [];
+  const isDone = status === "da_nhap";
+
+  return (
+    <section className="card" style={isDone ? { borderColor: "color-mix(in srgb, var(--ok) 50%, var(--line))" } : status === "thu_lai" ? { borderColor: "var(--warn)" } : undefined}>
+      <div className="card-h">
+        <h2 className="mono" style={{ fontSize: 15 }}>{it.code}</h2>
+        <span className="sm muted">{it.attrText}{it.allocation ? ` · ${it.allocation}` : ""}{it.attempt > 1 ? ` · thử lại lần ${it.attempt}` : ""}</span>
+        <span className="r">{isDone ? <span className="badge ok">✓ Đã nhập</span> : status === "thu_lai" ? <span className="badge warn">Phải thử lại</span> : <span className="badge">Đang nhập</span>}</span>
+      </div>
+      <div className="card-b sm muted" style={{ paddingBottom: 0 }}>{it.name}</div>
+      {!spec ? (
+        <div className="card-b acts" style={{ alignItems: "flex-end" }}>
+          <div className="field" style={{ width: 260 }}><label htmlFor={`d-${it.id}`}>Kết quả {it.paramName} ({it.paramUnit})</label><input id={`d-${it.id}`} className="inp" value={direct} disabled={locked} onChange={(e) => { dirty.current = true; setDirect(e.target.value); }} onBlur={blur} /></div>
+          <span className="badge warn">Chưa có biểu mẫu tính – soát xét kỹ</span>
+        </div>
+      ) : (
+        <>
+          {oneFields.length > 0 && (
+            <div className="card-b acts" style={{ alignItems: "flex-end" }}>
+              {oneFields.map((f) => (
+                <div className="field" key={f.key} style={{ width: 170 }}>
+                  <label htmlFor={`${it.id}-${f.key}`}>{f.label}{f.unit ? ` (${f.unit})` : ""}</label>
+                  {f.kind === "chon" ? <select id={`${it.id}-${f.key}`} className="inp" value={vals[f.key] as string} disabled={locked} onChange={(e) => set(f.key, null, e.target.value)} onBlur={blur}><option value="">—</option>{f.options?.map((o) => <option key={o}>{o}</option>)}</select>
+                    : <input id={`${it.id}-${f.key}`} className="inp num" inputMode="decimal" value={vals[f.key] as string} disabled={locked} onChange={(e) => set(f.key, null, e.target.value)} onBlur={blur} />}
+                </div>
+              ))}
+            </div>
+          )}
+          {rowFields.length > 0 && (
+            <div className="tbl-wrap"><table className="calc">
+              <thead><tr><th>{spec.rows.label}</th>{rowFields.map((f) => <th key={f.key} className="num">{f.label}{f.unit ? <span className="muted"> ({f.unit})</span> : null}</th>)}{shown.map((f) => <th key={f.key} className="num calc-out">{f.label ?? f.key}{f.unit ? <span className="muted"> ({f.unit})</span> : null}</th>)}</tr></thead>
+              <tbody>{labels.map((l, i) => {
+                const rej = out?.rejected.includes(i);
+                const k01 = out?.flags.some((f) => f.code === "K01" && f.row === i);
+                return (
+                  <tr key={l} style={rej && !out?.retest ? { textDecoration: "line-through", color: "var(--fg-3)" } : undefined}>
+                    <td className="sm">{l}{rej && <span className={`badge ${out?.retest ? "bad" : "warn"}`} style={{ marginLeft: 6, textDecoration: "none" }}>{out?.retest ? "Lệch" : "Loại"}</span>}</td>
+                    {rowFields.map((f) => (
+                      <td key={f.key} className="num" style={{ padding: "4px 6px" }}>
+                        <input aria-label={`${it.code} ${f.label} ${spec.rows.label} ${l}`} className="inp num" style={{ height: 32, width: 78, textAlign: "right", borderColor: k01 ? "var(--bad)" : undefined }} inputMode="decimal"
+                          value={(vals[f.key] as string[])[i]} disabled={locked} onChange={(e) => set(f.key, i, e.target.value)} onBlur={blur} />
+                      </td>
+                    ))}
+                    {shown.map((f) => <td key={f.key} className="num calc-out">{show(out?.rows[f.key]?.[i])}</td>)}
+                  </tr>
+                );
+              })}</tbody>
+            </table></div>
+          )}
+        </>
+      )}
+      <div className="card-b" style={{ display: "grid", gap: 8, borderTop: "1px solid var(--line)" }}>
+        {out?.flags.filter((f) => f.level === "chan").map((f, i) => <div key={i} className="banner bad" style={{ margin: 0 }}><b>⛔</b><span>{f.message}</span></div>)}
+        {out?.flags.filter((f) => f.level !== "chan").map((f, i) => <div key={i} className={`banner ${f.level === "canh_bao" ? "warn" : "info"}`} style={{ margin: 0 }}><span>{f.message}</span></div>)}
+        {out?.errors.map((e, i) => <div key={i} className="banner warn" style={{ margin: 0 }}><span>{e}</span></div>)}
+        {out && out.results.length > 0 && (
+          <div className="acts" style={{ gap: 18 }}>
+            {out.results.map((r) => {
+              const ch = out.checks.filter((c) => c.result === r.key);
+              return (
+                <div key={r.key}>
+                  <div className="sm muted">{r.label}</div>
+                  <b style={{ fontSize: 18 }}>{r.values ? r.values.join(" · ") : r.published}</b> <span className="sm">{r.unit}</span>
+                  {ch.map((c) => <div key={c.key} className="sm">{c.rows ? c.print : `YC ${c.print}`} {c.pass === null ? <span className="badge warn">{c.reason ? "chưa so" : ""}</span> : c.pass ? <span className="badge ok">✓</span> : <span className="badge bad">✗</span>}</div>)}
+                </div>
+              );
+            })}
+          </div>
+        )}
+        <div className="acts" style={{ alignItems: "center" }}>
+          {msg?.error && <span className="err" role="alert">{msg.error}</span>}
+          {msg?.ok && <span className="okmsg" role="status">{msg.ok}</span>}
+          {pending && <span className="sm muted">Đang lưu…</span>}
+          {!locked && <button type="button" className={`btn ${isDone ? "" : "pri"}`} style={{ marginLeft: "auto" }} disabled={pending} onClick={() => save(true)}>{isDone ? "Lưu lại" : "Xong mẫu ✓"}</button>}
+        </div>
+        {server && isDone && server.results.length > 0 && <div className="sm muted">Máy chủ đã tính: {server.results.map((r) => `${r.label} ${r.published}`).join(" · ")}{server.configVersion ? ` (biểu mẫu phiên bản ${server.configVersion})` : ""}</div>}
+      </div>
+    </section>
+  );
+}

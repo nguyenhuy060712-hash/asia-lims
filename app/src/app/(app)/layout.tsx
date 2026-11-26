@@ -57,9 +57,9 @@ async function UserNav() {
     {
       title: "Phòng thí nghiệm",
       items: [
-        { href: "/hom-nay", label: "Hôm nay", soon: "B5" },
-        ...(has("tiep_nhan.tao") ? [{ href: "/tiep-nhan", label: "Tiếp nhận", soon: "B5" }] : []),
-        ...(has("thu_nghiem.nhap") ? [{ href: "/phien-thu", label: "Phiên thử", soon: "B5" }] : []),
+        { href: "/hom-nay", label: "Hôm nay" },
+        ...(has("tiep_nhan.tao") ? [{ href: "/tiep-nhan", label: "Tiếp nhận" }] : []),
+        ...(has("thu_nghiem.nhap") ? [{ href: "/phien-thu", label: "Phiên thử" }] : []),
         ...(has("ket_qua.soat_xet") ? [{ href: "/soat-xet", label: "Soát xét", soon: "B6" }] : []),
         ...(has("ket_qua.duyet") ? [{ href: "/duyet", label: "Duyệt", soon: "B6" }] : []),
       ],

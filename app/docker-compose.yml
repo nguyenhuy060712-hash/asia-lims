@@ -27,8 +27,10 @@ services:
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Thiếu BETTER_AUTH_SECRET}
       BETTER_AUTH_URL: ${PUBLIC_URL:?Thiếu PUBLIC_URL}
       BACKUP_DIR: /backups
+      FILES_DIR: /files
     volumes:
       - backups:/backups
+      - files:/files # ảnh phiếu giấy, PDF phiếu kết quả – chép ra ngoài VPS cùng bản sao lưu
     ports:
       - "127.0.0.1:3000:3000" # chỉ mở cho reverse proxy HTTPS trên cùng VPS
 
@@ -42,9 +44,11 @@ services:
       TZ: Asia/Ho_Chi_Minh
     volumes:
       - backups:/backups
+      - files:/files:ro
     # Sao lưu lúc 01:00 mỗi đêm; chép thư mục /backups ra nơi lưu trữ ngoài VPS (xem docker/README.md)
     command: ["sh", "-c", "while true; do now=$$(date +%H%M); if [ \"$$now\" = \"0100\" ]; then npx tsx scripts/backup.ts; sleep 61; fi; sleep 30; done"]
 
 volumes:
   dbdata:
   backups:
+  files:

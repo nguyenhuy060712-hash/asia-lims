@@ -1,0 +1,106 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import { and, eq } from "drizzle-orm";
+import { createDb, type Db } from "../src/db/create";
+import { migrateDb } from "../src/db/migrate";
+import { assignment, customer, request, requestLine, sample, testParameter, user } from "../src/db/schema";
+import { bootstrapData } from "../src/lib/bootstrap";
+import { LabError, addWorkingDays, checkSufficiency, confirmRequest, finishStage, formatNumber, groupSetup, nameConflicts, nextNumber, saveAssignmentData, startStage } from "../src/lib/lab-core";
+
+describe("Đánh số & ngày làm việc", () => {
+  it("định dạng đúng khuôn Tài liệu 03 mục 8", () => {
+    expect(formatNumber("phieu_yc", 18901, 2026, "GREENCERT")).toBe("18901.26/VLXD.ASIA-GREENCERT");
+    expect(formatNumber("mau", 4512, 2026)).toBe("M26-004512");
+    expect(formatNumber("phien_thu", 321, 2026)).toBe("PT26-00321");
+  });
+  it("cộng ngày làm việc bỏ thứ Bảy, Chủ nhật, ngày lễ", () => {
+    expect(addWorkingDays("2026-11-27", 1)).toBe("2026-11-30"); // thứ Sáu + 1 → thứ Hai
+    expect(addWorkingDays("2026-11-27", 2, ["2026-11-30"])).toBe("2026-12-02");
+  });
+  it("tên mẫu mâu thuẫn thuộc tính (K04)", () => {
+    expect(nameConflicts("Gạch đặc 215x96x56 M75", { mac: 5 })).toHaveLength(1);
+    expect(nameConflicts("Gạch đặc 215x96x56 M75", { mac: 7.5 })).toEqual([]);
+    expect(nameConflicts("Đá dăm (5-20 mm)", { co_hat: "10-40" })).toHaveLength(1);
+    expect(nameConflicts("Đá dăm (5-20 mm)", { co_hat: "5-20" })).toEqual([]);
+  });
+});
+
+describe("Luồng tiếp nhận → công đoạn → nhập số liệu", () => {
+  let db: Db;
+  let reqId = "";
+  beforeAll(async () => {
+    db = createDb("pglite:memory");
+    await migrateDb(db, "pglite:memory");
+    await bootstrapData(db);
+    const now = new Date();
+    await db.insert(user).values({ id: "tn", name: "Tiếp nhận", email: "tn@x.vn", emailVerified: true, createdAt: now, updatedAt: now });
+  }, 60_000);
+
+  it("số tăng dần, không trùng", async () => {
+    const a = await nextNumber(db, "phien_thu", 2026);
+    const b = await nextNumber(db, "phien_thu", 2026);
+    expect(b).toBe(a + 1);
+  });
+
+  it("kiểm đủ mẫu gạch: 20 đủ, 15 thiếu lưu, 8 không đủ", async () => {
+    const g = await groupSetup(db, 7);
+    expect(g.sampling?.code).toBe("SM-GACH-DAT-SET");
+    expect(g.attrs.map((a) => a.key)).toContain("mac");
+    const p = ["CT-07-01", "CT-07-02", "CT-07-03", "CT-07-04"];
+    expect(checkSufficiency(g.sampling, p, {}, 20).level).toBe("du");
+    expect(checkSufficiency(g.sampling, p, {}, 15).level).toBe("thieu_luu");
+    expect(checkSufficiency(g.sampling, p, {}, 8).level).toBe("khong_du");
+  });
+
+  it("xác nhận tiếp nhận tạo số phiếu, mã mẫu, chỉ định thử, phân viên", async () => {
+    const [c] = await db.insert(customer).values({ code: "GREENCERT", name: "GreenCert" }).returning();
+    const [r] = await db.insert(request).values({ customerId: c.id, groupNo: 7, receivedOn: "2026-11-26", createdBy: "tn" }).returning();
+    reqId = r.id;
+    const params = await db.select().from(testParameter);
+    const pick = (code: string) => params.find((p) => p.code === code)!.id;
+    await db.insert(requestLine).values(["CT-07-02", "CT-07-04"].map((code) => ({ requestId: r.id, parameterId: pick(code), qty: 1 })));
+    await db.insert(sample).values({ requestId: r.id, seq: 1, nameRaw: "Gạch đất sét nung 6 lỗ M75", attrs: {}, receivedQty: 20 });
+    await expect(confirmRequest(db, r.id, "tn")).rejects.toThrow(/chưa khai mác/);
+    await db.update(sample).set({ attrs: { mac: 7.5 } }).where(eq(sample.requestId, r.id));
+    const out = await confirmRequest(db, r.id, "tn");
+    expect(out.no).toMatch(/^\d{5}\.26\/VLXD\.ASIA-GREENCERT$/);
+    const s = await db.query.sample.findFirst({ where: eq(sample.requestId, r.id) });
+    expect(s?.code).toMatch(/^M26-\d{6}$/);
+    expect(s?.status).toBe("da_tiep_nhan");
+    const asg = await db.select().from(assignment).where(eq(assignment.sampleId, s!.id));
+    expect(asg).toHaveLength(2);
+    const nen = asg.find((a) => a.formCode === "BM-GACH-NEN")!;
+    expect(nen.allocation).toBe("viên 1–5");
+    expect(nen.status).toBe("cho_chuan_bi");
+    await expect(confirmRequest(db, r.id, "tn")).rejects.toThrow(LabError);
+  });
+
+  it("chưa xong chuẩn bị thì không nhập được; xong sớm phải có lý do (K08)", async () => {
+    const s = await db.query.sample.findFirst({ where: eq(sample.requestId, reqId) });
+    const nen = (await db.select().from(assignment).where(and(eq(assignment.sampleId, s!.id), eq(assignment.formCode, "BM-GACH-NEN"))))[0];
+    await expect(saveAssignmentData(db, nen.id, "tn", {})).rejects.toThrow(/chuẩn bị/);
+    const t0 = new Date("2026-11-26T02:00:00Z");
+    await startStage(db, nen.id, t0);
+    await expect(finishStage(db, nen.id, "TNV", null, new Date("2026-11-27T02:00:00Z"))).rejects.toThrow(/ghi lý do/);
+    await finishStage(db, nen.id, "TNV", "Khách cần gấp, GĐ đồng ý", new Date("2026-11-27T02:00:00Z"));
+    const after = await db.query.assignment.findFirst({ where: eq(assignment.id, nen.id) });
+    expect(after?.status).toBe("den_han");
+    expect((after?.deviations as unknown[]).length).toBe(1);
+  });
+
+  it("nhập số liệu mẫu 67 → đã nhập, máy chủ tự tính; 2 viên lệch → tạo lần thử 2", async () => {
+    const s = await db.query.sample.findFirst({ where: eq(sample.requestId, reqId) });
+    const nen = (await db.select().from(assignment).where(and(eq(assignment.sampleId, s!.id), eq(assignment.formCode, "BM-GACH-NEN"))))[0];
+    const faces = { a1: [105, 106, 103, 103, 105], b1: [95, 94, 94, 95, 93], a2: [105, 106, 103, 103, 105], b2: [95, 94, 94, 95, 93] };
+    const bad = await saveAssignmentData(db, nen.id, "tn", { ...faces, P: [78.96, 83.21, 30, 89.88, 200] }, { final: true });
+    expect(bad.status).toBe("thu_lai");
+    expect(bad.retestCreated).toBe(true);
+    const retry = (await db.select().from(assignment).where(and(eq(assignment.sampleId, s!.id), eq(assignment.attempt, 2))))[0];
+    expect(retry.status).toBe("den_han");
+    const ok = await saveAssignmentData(db, retry.id, "tn", { ...faces, P: [78.96, 83.21, 74.02, 89.88, 74.81] }, { final: true });
+    expect(ok.status).toBe("da_nhap");
+    expect(ok.stored.results.map((r) => r.published)).toEqual(["8,2", "7,6"]);
+    expect(ok.stored.pass).toBe(true);
+    const s2 = await db.query.sample.findFirst({ where: eq(sample.id, s!.id) });
+    expect(s2?.status).toBe("dang_thuc_hien"); // hút nước chưa làm
+  });
+});

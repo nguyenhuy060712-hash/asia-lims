@@ -1,0 +1,186 @@
+import { relations } from "drizzle-orm";
+import { boolean, date, index, integer, jsonb, pgTable, real, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { user } from "./auth";
+import { contact, customer, equipment, room, testParameter } from "./catalog";
+import { configVersion } from "./config";
+
+const id = () => text("id").primaryKey().$defaultFn(() => crypto.randomUUID());
+const created = () => timestamp("created_at").defaultNow().notNull();
+
+/** Bộ đếm đánh số tự động (Tài liệu 03 mục 8) – khóa theo loại + năm, không nhảy số khi hủy */
+export const counter = pgTable("counter", {
+  key: text("key").primaryKey(),
+  value: integer("value").notNull().default(0),
+});
+
+/* ===== PHIẾU YÊU CẦU ===== */
+export const request = pgTable(
+  "request",
+  {
+    id: id(),
+    no: text("no"), // 18901.26/VLXD.ASIA-GREENCERT – cấp khi xác nhận tiếp nhận
+    customerId: text("customer_id").notNull().references(() => customer.id),
+    contactId: text("contact_id").references(() => contact.id),
+    channel: text("channel").notNull().default("email"), // email | phan_mem | truc_tiep | grab
+    customerRef: text("customer_ref"),
+    deliveryRecord: text("delivery_record"), // biên bản giao mẫu
+    purpose: text("purpose"),
+    certNo: text("cert_no"),
+    printConclusion: boolean("print_conclusion").notNull().default(false),
+    decisionRule: text("decision_rule").notNull().default("gia_tri_cong_bo"),
+    printNote: text("print_note"),
+    groupNo: integer("group_no").notNull(),
+    receivedOn: date("received_on", { mode: "string" }).notNull(),
+    dueOn: date("due_on", { mode: "string" }),
+    status: text("status").notNull().default("nhap"), // nhap | da_tiep_nhan | huy
+    note: text("note"),
+    cancelReason: text("cancel_reason"),
+    createdBy: text("created_by").references(() => user.id),
+    createdAt: created(),
+    confirmedBy: text("confirmed_by").references(() => user.id),
+    confirmedAt: timestamp("confirmed_at"),
+  },
+  (t) => [uniqueIndex("request_no_uq").on(t.no), index("request_customer_idx").on(t.customerId), index("request_status_idx").on(t.status)],
+);
+
+/** Dòng chỉ tiêu & giá trên phiếu – giá áp dụng sửa được (có lý do) */
+export const requestLine = pgTable(
+  "request_line",
+  {
+    id: id(),
+    requestId: text("request_id").notNull().references(() => request.id, { onDelete: "cascade" }),
+    parameterId: text("parameter_id").notNull().references(() => testParameter.id),
+    qty: integer("qty").notNull().default(1),
+    catalogPrice: integer("catalog_price"),
+    appliedPrice: integer("applied_price"),
+    priceReason: text("price_reason"),
+    outsourced: boolean("outsourced").notNull().default(false),
+  },
+  (t) => [uniqueIndex("rline_req_param_uq").on(t.requestId, t.parameterId)],
+);
+
+/* ===== MẪU ===== */
+export const sample = pgTable(
+  "sample",
+  {
+    id: id(),
+    code: text("code"), // M26-004512 – cấp khi xác nhận
+    requestId: text("request_id").notNull().references(() => request.id, { onDelete: "cascade" }),
+    seq: integer("seq").notNull(),
+    nameRaw: text("name_raw").notNull(), // tên mẫu nguyên văn khách khai
+    attrs: jsonb("attrs").notNull().default({}), // mác, cỡ hạt, cấp BT…
+    origin: text("origin"),
+    samplingPlace: text("sampling_place"),
+    sealNo: text("seal_no"),
+    receivedQty: real("received_qty"),
+    requiredQty: real("required_qty"),
+    condition: text("condition"),
+    status: text("status").notNull().default("nhap"), // nhap | da_tiep_nhan | dang_thuc_hien | cho_soat_xet | … | huy
+    retainUntil: date("retain_until", { mode: "string" }),
+    createdAt: created(),
+  },
+  (t) => [uniqueIndex("sample_code_uq").on(t.code), index("sample_request_idx").on(t.requestId), index("sample_status_idx").on(t.status)],
+);
+
+/* ===== CHỈ ĐỊNH THỬ (một chỉ tiêu của một mẫu, một lần thử) ===== */
+export const assignment = pgTable(
+  "assignment",
+  {
+    id: id(),
+    sampleId: text("sample_id").notNull().references(() => sample.id, { onDelete: "cascade" }),
+    parameterId: text("parameter_id").notNull().references(() => testParameter.id),
+    formConfigId: text("form_config_id").references(() => configVersion.id), // phiên bản biểu mẫu chốt lúc tiếp nhận
+    requirementConfigId: text("requirement_config_id").references(() => configVersion.id),
+    formCode: text("form_code"),
+    attempt: integer("attempt").notNull().default(1),
+    allocation: text("allocation"), // "1–5" viên số / "5 kg"
+    technicianId: text("technician_id").references(() => user.id),
+    outsourced: boolean("outsourced").notNull().default(false),
+    // cho_chuan_bi | dang_chuan_bi | den_han | da_nhap | thu_lai | cho_gui | da_gui | da_soat_xet | huy
+    status: text("status").notNull().default("cho_chuan_bi"),
+    stages: jsonb("stages").notNull().default([]), // [{name, hours, startedAt, doneAt}]
+    deviations: jsonb("deviations").notNull().default([]), // sai lệch phương pháp [{text, by, at, print}]
+    inputs: jsonb("inputs"), // số đo gốc
+    result: jsonb("result"), // kết quả tính (RunOut rút gọn)
+    sessionId: text("session_id"),
+    enteredBy: text("entered_by").references(() => user.id),
+    enteredAt: timestamp("entered_at"),
+    createdAt: created(),
+  },
+  (t) => [index("asg_sample_idx").on(t.sampleId), index("asg_status_idx").on(t.status), index("asg_form_idx").on(t.formCode)],
+);
+
+/* ===== PHIÊN THỬ (mẻ) ===== */
+export const testSession = pgTable(
+  "test_session",
+  {
+    id: id(),
+    code: text("code").notNull(), // PT26-00321
+    formCode: text("form_code"),
+    parameterId: text("parameter_id").references(() => testParameter.id),
+    technicianId: text("technician_id").notNull().references(() => user.id),
+    mode: text("mode").notNull().default("truc_tiep"), // truc_tiep | giay
+    equipment: jsonb("equipment").notNull().default([]), // [{id, code, name, dueOn, state}] – ảnh chụp lúc dùng
+    roomId: text("room_id").references(() => room.id),
+    temperature: real("temperature"),
+    humidity: real("humidity"),
+    paperPhoto: text("paper_photo"), // đường dẫn tệp ảnh phiếu giấy
+    status: text("status").notNull().default("mo"), // mo | xong
+    startedAt: timestamp("started_at").defaultNow().notNull(),
+    finishedAt: timestamp("finished_at"),
+  },
+  (t) => [uniqueIndex("session_code_uq").on(t.code)],
+);
+
+/** Điều kiện môi trường theo phòng (S08) */
+export const envLog = pgTable(
+  "env_log",
+  {
+    id: id(),
+    roomId: text("room_id").notNull().references(() => room.id),
+    equipmentId: text("equipment_id").references(() => equipment.id),
+    at: timestamp("at").defaultNow().notNull(),
+    temperature: real("temperature").notNull(),
+    humidity: real("humidity"),
+    userId: text("user_id").references(() => user.id),
+  },
+  (t) => [index("env_room_at_idx").on(t.roomId, t.at)],
+);
+
+/** Tệp đính kèm (ảnh phiếu giấy, email khách, biên bản giao mẫu…) */
+export const attachment = pgTable("attachment", {
+  id: id(),
+  entity: text("entity").notNull(), // request | session | sample
+  entityId: text("entity_id").notNull(),
+  name: text("name").notNull(),
+  mime: text("mime").notNull(),
+  size: integer("size").notNull(),
+  path: text("path").notNull(),
+  sha256: text("sha256").notNull(),
+  uploadedBy: text("uploaded_by").references(() => user.id),
+  createdAt: created(),
+});
+
+export const requestRelations = relations(request, ({ one, many }) => ({
+  customer: one(customer, { fields: [request.customerId], references: [customer.id] }),
+  contact: one(contact, { fields: [request.contactId], references: [contact.id] }),
+  lines: many(requestLine),
+  samples: many(sample),
+}));
+export const requestLineRelations = relations(requestLine, ({ one }) => ({
+  request: one(request, { fields: [requestLine.requestId], references: [request.id] }),
+  parameter: one(testParameter, { fields: [requestLine.parameterId], references: [testParameter.id] }),
+}));
+export const sampleRelations = relations(sample, ({ one, many }) => ({
+  request: one(request, { fields: [sample.requestId], references: [request.id] }),
+  assignments: many(assignment),
+}));
+export const assignmentRelations = relations(assignment, ({ one }) => ({
+  sample: one(sample, { fields: [assignment.sampleId], references: [sample.id] }),
+  parameter: one(testParameter, { fields: [assignment.parameterId], references: [testParameter.id] }),
+  technician: one(user, { fields: [assignment.technicianId], references: [user.id] }),
+}));
+export const testSessionRelations = relations(testSession, ({ one }) => ({
+  technician: one(user, { fields: [testSession.technicianId], references: [user.id] }),
+  room: one(room, { fields: [testSession.roomId], references: [room.id] }),
+}));
