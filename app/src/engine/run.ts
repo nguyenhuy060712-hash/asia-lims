@@ -211,7 +211,7 @@ export function runForm(spec: FormSpec, input: RunInput, opts: RunOpts = {}): Ru
   if (req && results.length) {
     const src = opts.decisionRule === "gia_tri_day_du" ? full : pub;
     for (const rule of req.rules) {
-      if (rule.onlyIf && Object.entries(rule.onlyIf).some(([k, x]) => String(input.sample[k] ?? "") !== x)) continue;
+      if (rule.onlyIf && Object.entries(rule.onlyIf).some(([k, x]) => !x.split("|").includes(String(input.sample[k] ?? "")))) continue;
       const v = src[rule.result];
       if (v == null) continue;
       checks.push(checkRule(rule, v, input.sample, labels));

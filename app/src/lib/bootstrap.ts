@@ -1,5 +1,5 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import type { Db } from "@/db/create";
 import { ensureDefaultRoles } from "./seed-core";
 import { seedVerification } from "./config-core";
@@ -18,6 +18,9 @@ export async function bootstrapData(db: Db, catalogPath = join(process.cwd(), "d
   const today = todayVN();
   const standards = await seedStandards(db, today);
   const catalog = await importCatalog(db, JSON.parse(readFileSync(catalogPath, "utf8")) as CatalogJson, today);
+  // Chỉ tiêu bổ sung (có trong Excel thử nghiệm nhưng chưa có trong bảng đơn giá) – cùng thư mục, giá để trống
+  const extraPath = join(dirname(catalogPath), "chi-tieu-bo-sung.json");
+  if (existsSync(extraPath)) catalog.params += (await importCatalog(db, JSON.parse(readFileSync(extraPath, "utf8")) as CatalogJson, today)).params;
   const verification = await seedVerification(db);
   const configs = await importConfigFiles(db, configRoot);
   return { roles, newPerms, rooms, standards, catalog, verification, configs };

@@ -3,7 +3,9 @@
   "version": 1,
   "name": "Cốt liệu lớn – hàm lượng ion Cl⁻ tan trong axit",
   "standard": "TCVN 7572-15:2006",
-  "parameterCodes": [],
+  "parameterCodes": [
+    "CT-03-19"
+  ],
   "rows": {
     "count": 0,
     "label": "Lần",
@@ -129,5 +131,5 @@
       }
     }
   ],
-  "notes": "Chỉ tiêu này CHƯA có trong bảng đơn giá – ASIA bổ sung mã/giá. Mức yêu cầu trong Excel ghi chồng lấn (BTCT có ở cả hai dòng) – cần QLKT đối chiếu TCVN 7570 (V11)."
+  "notes": "Mã CT-03-19 bổ sung ở B9 – ASIA điền giá. Mức yêu cầu trong Excel ghi chồng lấn (BTCT có ở cả hai dòng) – cần QLKT đối chiếu TCVN 7570 (V11)."
 }

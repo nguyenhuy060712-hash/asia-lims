@@ -1,0 +1,10 @@
+{
+  "source": "Bổ sung B9 – các phép thử ASIA đang làm (có trong Excel) nhưng chưa có trong bảng đơn giá chốt. Giá để trống: ASIA điền ở Danh mục › Chỉ tiêu & đơn giá.",
+  "groups": [{ "no": 2, "name": "CỐT LIỆU MỊN" }, { "no": 3, "name": "CỐT LIỆU LỚN" }],
+  "items": [
+    { "code": "CT-02-14", "groupNo": 2, "seq": 14, "normCode": null, "name": "Xác định hàm lượng ion clorua (Cl⁻) tan trong axit", "unit": "Mẫu", "price": null, "note": "Bổ sung – chưa có trong bảng giá", "standards": "TCVN 7572-15", "market": {} },
+    { "code": "CT-02-15", "groupNo": 2, "seq": 15, "normCode": null, "name": "Xác định khả năng phản ứng kiềm – silic (phương pháp hóa)", "unit": "Mẫu", "price": null, "note": "Bổ sung – chưa có trong bảng giá", "standards": "TCVN 7572-14", "market": {} },
+    { "code": "CT-03-19", "groupNo": 3, "seq": 19, "normCode": null, "name": "Xác định hàm lượng ion clorua (Cl⁻) tan trong axit", "unit": "Mẫu", "price": null, "note": "Bổ sung – chưa có trong bảng giá", "standards": "TCVN 7572-15", "market": {} },
+    { "code": "CT-03-20", "groupNo": 3, "seq": 20, "normCode": null, "name": "Xác định khả năng phản ứng kiềm – silic (phương pháp hóa)", "unit": "Mẫu", "price": null, "note": "Bổ sung – chưa có trong bảng giá", "standards": "TCVN 7572-14", "market": {} }
+  ]
+}

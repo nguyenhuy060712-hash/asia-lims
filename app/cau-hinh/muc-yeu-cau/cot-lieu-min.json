@@ -1,0 +1,190 @@
+{
+  "code": "YC-CLM",
+  "version": 1,
+  "name": "Cốt liệu mịn cho bê tông và vữa – mức yêu cầu",
+  "document": "QCVN 16:2023/BXD; TCVN 9205:2012 (cát nghiền); TCVN 7570:2006 (cát tự nhiên) – như Excel ASIA, cần QLKT đối chiếu bản gốc",
+  "rules": [
+    {
+      "key": "cap_phoi",
+      "label": "Thành phần hạt",
+      "result": "tich_luy_kq",
+      "op": "envelope",
+      "by": "loai_cat",
+      "envelope": {
+        "nghien_tho": {
+          "2,5": [
+            0,
+            25
+          ],
+          "1,25": [
+            15,
+            50
+          ],
+          "0,63": [
+            35,
+            70
+          ],
+          "0,315": [
+            65,
+            90
+          ],
+          "0,14": [
+            80,
+            95
+          ]
+        },
+        "nghien_min": {
+          "2,5": [
+            0,
+            0
+          ],
+          "1,25": [
+            0,
+            15
+          ],
+          "0,63": [
+            5,
+            35
+          ],
+          "0,315": [
+            10,
+            65
+          ],
+          "0,14": [
+            65,
+            85
+          ]
+        },
+        "tu_nhien_tho": {
+          "2,5": [
+            0,
+            20
+          ],
+          "1,25": [
+            15,
+            45
+          ],
+          "0,63": [
+            35,
+            70
+          ],
+          "0,315": [
+            65,
+            90
+          ],
+          "0,14": [
+            90,
+            100
+          ]
+        },
+        "tu_nhien_min": {
+          "2,5": [
+            0,
+            0
+          ],
+          "1,25": [
+            0,
+            15
+          ],
+          "0,63": [
+            0,
+            35
+          ],
+          "0,315": [
+            5,
+            65
+          ],
+          "0,14": [
+            65,
+            90
+          ]
+        }
+      },
+      "print": "Bao cấp phối {v}"
+    },
+    {
+      "key": "lot_140",
+      "label": "Hàm lượng hạt lọt sàng 140 µm",
+      "result": "lot_140",
+      "op": "<=",
+      "by": "loai_cat",
+      "printAll": true,
+      "table": {
+        "nghien_tho": 16,
+        "nghien_min": 25,
+        "tu_nhien_tho": 10,
+        "tu_nhien_min": 35
+      },
+      "print": "≤ {v} %"
+    },
+    {
+      "key": "mk",
+      "label": "Mô đun độ lớn",
+      "result": "Mk",
+      "op": "between",
+      "by": "loai_cat",
+      "onlyIf": {
+        "loai_cat": "tu_nhien_tho|tu_nhien_min"
+      },
+      "table": {
+        "tu_nhien_tho": [
+          2.0,
+          3.3
+        ],
+        "tu_nhien_min": [
+          0.7,
+          2.0
+        ]
+      },
+      "print": "{min} – {max}"
+    },
+    {
+      "key": "bun",
+      "label": "Hàm lượng bùn, bụi, sét",
+      "result": "bbs_tb",
+      "op": "<=",
+      "by": "muc_dich_cat",
+      "printAll": true,
+      "table": {
+        "bt_tren_B30": 1.5,
+        "bt_den_B30": 3.0,
+        "vua": 10.0
+      },
+      "print": "≤ {v} %"
+    },
+    {
+      "key": "huu_co",
+      "label": "Tạp chất hữu cơ",
+      "result": "huu_co",
+      "op": "<=",
+      "value": 2,
+      "print": "Không thẫm hơn màu chuẩn"
+    },
+    {
+      "key": "cl",
+      "label": "Hàm lượng ion Cl⁻",
+      "result": "Cl",
+      "op": "<=",
+      "by": "muc_dich",
+      "printAll": true,
+      "table": {
+        "ung_suat_truoc": 0.01,
+        "thong_thuong": 0.05
+      },
+      "print": "≤ {v} %"
+    },
+    {
+      "key": "kiem",
+      "label": "Khả năng phản ứng kiềm",
+      "result": "vung",
+      "op": "=",
+      "value": 1,
+      "print": "Trong vùng cốt liệu vô hại"
+    }
+  ],
+  "verification": [
+    "V11",
+    "V12",
+    "V14"
+  ]
+}

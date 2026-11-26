@@ -138,7 +138,7 @@ w('cau-hinh/bieu-mau/cll-los-angeles.json', {
     "notes": "Số bi theo cấp phối: A 12, B 11, C 8, D 6; 500 vòng (V10)."})
 
 w('cau-hinh/bieu-mau/cll-clo.json', {
-    "code": "BM-CLL-CL", "version": 1, "name": "Cốt liệu lớn – hàm lượng ion Cl⁻ tan trong axit", "standard": "TCVN 7572-15:2006", "parameterCodes": [],
+    "code": "BM-CLL-CL", "version": 1, "name": "Cốt liệu lớn – hàm lượng ion Cl⁻ tan trong axit", "standard": "TCVN 7572-15:2006", "parameterCodes": ["CT-03-19"],
     "rows": {"count": 0, "label": "Lần", "labels": []}, "sampleParams": [muc_dich],
     "inputs": [{"key": "m", "label": "Khối lượng mẫu thử", "unit": "g", "perRow": F, "range": [1, 100]},
                {"key": "V1", "label": "Thể tích AgNO₃ cho vào", "unit": "ml", "perRow": F, "range": [1, 100]},
@@ -151,7 +151,7 @@ w('cau-hinh/bieu-mau/cll-clo.json', {
     "cases": [
         {"name": "Đá 5-10", "source": "Excel STT 62: m 5; V1 20; N 0,1; V2 19,86 (Excel 0,00994)", "sample": {"muc_dich": "ung_suat_truoc"}, "inputs": {"m": 5, "V1": 20, "N1": 0.1, "V2": 19.86, "N2": 0.1}, "expect": {"Cl": 0.010, "pass": T}},
         {"name": "Đá 10-40", "source": "Excel BB ĐÁ 10-40 (7.10): V2 19,9 (Excel 0,0071)", "sample": {"muc_dich": "ung_suat_truoc"}, "inputs": {"m": 5, "V1": 20, "N1": 0.1, "V2": 19.9, "N2": 0.1}, "expect": {"Cl": 0.007, "pass": T}}],
-    "notes": "Chỉ tiêu này CHƯA có trong bảng đơn giá – ASIA bổ sung mã/giá. Mức yêu cầu trong Excel ghi chồng lấn (BTCT có ở cả hai dòng) – cần QLKT đối chiếu TCVN 7570 (V11)."})
+    "notes": "Mã CT-03-19 bổ sung ở B9 – ASIA điền giá. Mức yêu cầu trong Excel ghi chồng lấn (BTCT có ở cả hai dòng) – cần QLKT đối chiếu TCVN 7570 (V11)."})
 
 MAC = ('NEU(loai == "da_dam", NEU(loai_da_goc == "tram_tich", TRA_KHOANG(MAC_DA_TRAM_TICH, LAM_TRON(Nd, 0.1)), '
        'NEU(loai_da_goc == "xam_nhap", TRA_KHOANG(MAC_DA_XAM_NHAP, LAM_TRON(Nd, 0.1)), TRA_KHOANG(MAC_DA_PHUN_TRAO, LAM_TRON(Nd, 0.1)))), 0)')
@@ -173,7 +173,7 @@ w('cau-hinh/bieu-mau/cll-nen-dap.json', {
     "notes": "Mác đá tra Bảng 6 TCVN 7570:2006 theo loại đá gốc (bảng tra MAC_DA_*). Excel hiện GÕ TAY mác đá – phần mềm tự tra."})
 
 w('cau-hinh/bieu-mau/cll-kiem-silic.json', {
-    "code": "BM-CLL-KIEM", "version": 1, "name": "Cốt liệu lớn – khả năng phản ứng kiềm-silic (phương pháp hóa)", "standard": "TCVN 7572-14:2006", "parameterCodes": [],
+    "code": "BM-CLL-KIEM", "version": 1, "name": "Cốt liệu lớn – khả năng phản ứng kiềm-silic (phương pháp hóa)", "standard": "TCVN 7572-14:2006", "parameterCodes": ["CT-03-20"],
     "rows": {"count": 3, "label": "Lần", "labels": ["1", "2", "3"]},
     "constants": {"V_mau": 20},
     "inputs": [{"key": "g1", "label": "Chén + SiO₂", "unit": "g", "perRow": T, "range": [1, 200]},
@@ -198,7 +198,7 @@ w('cau-hinh/bieu-mau/cll-kiem-silic.json', {
          "expect": {"Sc_kq": 42.0, "Rc_kq": 267.3, "vung": "Trong vùng cốt liệu vô hại", "pass": T}},
         {"name": "Sc lớn hơn Rc → ngoài vùng vô hại", "source": "Ca tự tạo", "sample": {},
          "inputs": {"g1": [30.2] * 3, "g2": [30.0] * 3, "V2": [18] * 3, "V3": [19] * 3, "C": 0.05}, "expect": {"vung": "Ngoài vùng vô hại – cần thử bổ sung bằng phương pháp thanh vữa", "pass": F}}],
-    "notes": "Ranh giới vùng vô hại theo biểu đồ Sc–Rc (Rc ≥ 70: Sc ≤ Rc; Rc < 70: Sc ≤ 35 + Rc/2) – soạn theo thông lệ, BẮT BUỘC QLKT đối chiếu TCVN 7572-14 (V12). Chưa có trong bảng đơn giá."})
+    "notes": "Ranh giới vùng vô hại theo biểu đồ Sc–Rc (Rc ≥ 70: Sc ≤ Rc; Rc < 70: Sc ≤ 35 + Rc/2) – soạn theo thông lệ, BẮT BUỘC QLKT đối chiếu TCVN 7572-14 (V12). Mã CT-03-20 bổ sung ở B9 – ASIA điền giá."})
 
 w('cau-hinh/muc-yeu-cau/cot-lieu-lon.json', {
     "code": "YC-CLL", "version": 1, "name": "Cốt liệu lớn cho bê tông và vữa – mức yêu cầu",

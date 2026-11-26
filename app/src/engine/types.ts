@@ -111,7 +111,7 @@ export type RequirementRule = {
   envelope?: Record<string, Record<string, [number, number]>>;
   /** Chưa khai thuộc tính (ví dụ cấp bê tông) → in đủ các mức, không tự kết luận */
   printAll?: boolean;
-  /** Chỉ áp dụng khi thuộc tính mẫu khớp, ví dụ { "loai": "soi" } */
+  /** Chỉ áp dụng khi thuộc tính mẫu khớp, ví dụ { "loai": "soi" }; nhiều giá trị cách nhau bằng "|" */
   onlyIf?: Record<string, string>;
   /** Câu in trên phiếu; {v} = ngưỡng, {min}/{max} */
   print: string;

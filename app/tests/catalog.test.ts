@@ -68,12 +68,12 @@ describe("Nạp danh mục chỉ tiêu từ bảng đơn giá Excel", () => {
     await migrateDb(db, "pglite:memory");
   }, 60_000);
 
-  it("nạp đủ 17 nhóm, 204 chỉ tiêu, giá và giá tham khảo", async () => {
+  it("nạp đủ 17 nhóm, 204 chỉ tiêu (+4 bổ sung), giá và giá tham khảo", async () => {
     const r = await bootstrapData(db);
     expect(r.catalog.groups).toBe(17);
-    expect(r.catalog.params).toBe(204);
+    expect(r.catalog.params).toBe(208);
     expect((await db.select().from(materialGroup)).length).toBe(17);
-    expect((await db.select().from(testParameter)).length).toBe(204);
+    expect((await db.select().from(testParameter)).length).toBe(208);
     expect((await db.select().from(testPrice)).length).toBe(201); // 3 chỉ tiêu chưa có giá
     expect((await db.select().from(marketPrice)).length).toBeGreaterThan(100);
   });
@@ -89,7 +89,7 @@ describe("Nạp danh mục chỉ tiêu từ bảng đơn giá Excel", () => {
     await db.update(testParameter).set({ name: "Tên đã sửa trên phần mềm" }).where(eq(testParameter.id, p!.id));
     const r = await bootstrapData(db);
     expect(r.catalog.params).toBe(0);
-    expect((await db.select().from(testParameter)).length).toBe(204);
+    expect((await db.select().from(testParameter)).length).toBe(208);
     expect((await db.query.testParameter.findFirst({ where: eq(testParameter.id, p!.id) }))?.name).toBe("Tên đã sửa trên phần mềm");
   });
 });

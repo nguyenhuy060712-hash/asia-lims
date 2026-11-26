@@ -24,7 +24,9 @@ describe("Cấu hình có phiên bản – trình, duyệt, sửa", () => {
 
   it("nạp tệp thành bản nháp, sổ xác minh có 23 mục; chạy lại không nhân đôi", async () => {
     const rows = await db.select().from(configVersion);
-    expect(rows.length).toBe(17); // 10 biểu mẫu + 2 bộ mức yêu cầu + 3 bảng tra + 2 bảng số mẫu
+    const { readdirSync } = await import("node:fs");
+    const files = ["bieu-mau", "muc-yeu-cau", "bang-tra", "so-mau"].reduce((t, d) => t + readdirSync(`cau-hinh/${d}`).filter((f) => f.endsWith(".json")).length, 0);
+    expect(rows.length).toBe(files); // mỗi tệp cấu hình → đúng một bản nháp
     expect(rows.every((r) => r.status === "nhap")).toBe(true);
     expect((await db.select().from(verificationItem)).length).toBe(23);
     expect(await importConfigFiles(db)).toBe(0);

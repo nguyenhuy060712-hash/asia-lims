@@ -3,7 +3,9 @@
   "version": 1,
   "name": "Cốt liệu lớn – khả năng phản ứng kiềm-silic (phương pháp hóa)",
   "standard": "TCVN 7572-14:2006",
-  "parameterCodes": [],
+  "parameterCodes": [
+    "CT-03-20"
+  ],
   "rows": {
     "count": 3,
     "label": "Lần",
@@ -192,5 +194,5 @@
       }
     }
   ],
-  "notes": "Ranh giới vùng vô hại theo biểu đồ Sc–Rc (Rc ≥ 70: Sc ≤ Rc; Rc < 70: Sc ≤ 35 + Rc/2) – soạn theo thông lệ, BẮT BUỘC QLKT đối chiếu TCVN 7572-14 (V12). Chưa có trong bảng đơn giá."
+  "notes": "Ranh giới vùng vô hại theo biểu đồ Sc–Rc (Rc ≥ 70: Sc ≤ Rc; Rc < 70: Sc ≤ 35 + Rc/2) – soạn theo thông lệ, BẮT BUỘC QLKT đối chiếu TCVN 7572-14 (V12). Mã CT-03-20 bổ sung ở B9 – ASIA điền giá."
 }

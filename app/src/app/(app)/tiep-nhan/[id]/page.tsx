@@ -121,7 +121,7 @@ async function Content({ params: routeParams }: { params: Promise<{ id: string }
                   <input type="hidden" name="requestId" value={r.id} />
                   <div className="field">
                     <label htmlFor="paste">Dán danh sách mẫu (từ Excel/email) – mỗi dòng một mẫu, các cột cách nhau bằng Tab hoặc dấu ;</label>
-                    <textarea id="paste" name="paste" className="inp mono" rows={4} placeholder={["Tên mẫu", ...setup.attrs.map((a) => a.label), "Số lượng nhận", "Số tem"].join(" ; ") + "\n" + (r.groupNo === 7 ? "Gạch đất sét nung 6 lỗ 200x75x115 M75 ; 7,5 ; 20 ; 13962GC" : r.groupNo === 3 ? "Đá dăm 1x2 (5-20 mm) ; 5-20 ; B15 đến B25 ; Đá dăm ; Trầm tích ; ; 35 ; 15069GC" : "")} />
+                    <textarea id="paste" name="paste" className="inp mono" rows={4} placeholder={["Tên mẫu", ...setup.attrs.map((a) => a.label), "Số lượng nhận", "Số tem"].join(" ; ") + "\n" + (r.groupNo === 7 ? "Gạch đất sét nung 6 lỗ 200x75x115 M75 ; 7,5 ; 20 ; 13962GC" : r.groupNo === 3 ? "Đá dăm 1x2 (5-20 mm) ; 5-20 ; B15 đến B25 ; Đá dăm ; Trầm tích ; ; 35 ; 15069GC" : r.groupNo === 2 ? "Cát nghiền dùng cho bê tông và vữa ; Cát nghiền – thô ; Bê tông cấp ≤ B30 ; ; ; 20 ; 15063GC" : "")} />
                     <span className="hint">Thứ tự cột: {["Tên mẫu", ...setup.attrs.map((a) => a.label + (a.options ? ` (${a.options.map((o) => o.label).join("/")})` : "")), `Số lượng nhận (${setup.sampling?.unit ?? "…"})`, "Số tem"].join(" · ")}. Mác gạch ghi 7,5 hoặc M75 đều được.</span>
                   </div>
                   <div className="acts"><button type="submit" className="btn">Thêm mẫu</button></div>

@@ -1,0 +1,79 @@
+{
+  "code": "BM-CLM-HUU-CO",
+  "version": 1,
+  "name": "Cốt liệu mịn – tạp chất hữu cơ (so màu)",
+  "standard": "TCVN 7572-9:2006",
+  "parameterCodes": [
+    "CT-02-05"
+  ],
+  "rows": {
+    "count": 0,
+    "label": "Lần",
+    "labels": []
+  },
+  "inputs": [
+    {
+      "key": "mau",
+      "label": "Màu dung dịch so với màu chuẩn",
+      "perRow": false,
+      "kind": "chon",
+      "options": [
+        "Nhạt hơn màu chuẩn",
+        "Bằng màu chuẩn",
+        "Thẫm hơn màu chuẩn"
+      ]
+    }
+  ],
+  "formulas": [],
+  "results": [
+    {
+      "key": "huu_co",
+      "label": "Tạp chất hữu cơ",
+      "step": 1,
+      "expr": "NEU(mau == \"Nhạt hơn màu chuẩn\", 1, NEU(mau == \"Bằng màu chuẩn\", 2, 3))",
+      "text": {
+        "1": "Nhạt hơn màu chuẩn",
+        "2": "Bằng màu chuẩn",
+        "3": "Thẫm hơn màu chuẩn"
+      }
+    }
+  ],
+  "requirementSet": "YC-CLM",
+  "verification": [
+    "V14"
+  ],
+  "stages": [
+    {
+      "name": "Ngâm mẫu trong dung dịch NaOH",
+      "hours": 24
+    },
+    {
+      "name": "So màu"
+    }
+  ],
+  "cases": [
+    {
+      "name": "Nhạt hơn màu chuẩn → đạt",
+      "source": "Excel CÁT mịn: kết quả 'Nhạt hơn màu chuẩn'",
+      "sample": {},
+      "inputs": {
+        "mau": "Nhạt hơn màu chuẩn"
+      },
+      "expect": {
+        "huu_co": "Nhạt hơn màu chuẩn",
+        "pass": true
+      }
+    },
+    {
+      "name": "Thẫm hơn màu chuẩn → không đạt",
+      "source": "Ca tự tạo",
+      "sample": {},
+      "inputs": {
+        "mau": "Thẫm hơn màu chuẩn"
+      },
+      "expect": {
+        "pass": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "code": "BM-CLM-TPH",
+  "version": 1,
+  "name": "Cốt liệu mịn – thành phần hạt & mô đun độ lớn",
+  "standard": "TCVN 7572-2:2006",
+  "parameterCodes": [
+    "CT-02-01"
+  ],
+  "rows": {
+    "count": 7,
+    "label": "Sàng (mm)",
+    "labels": [
+      "5",
+      "2,5",
+      "1,25",
+      "0,63",
+      "0,315",
+      "0,14",
+      "<0,14"
+    ]
+  },
+  "sampleParams": [
+    {
+      "key": "loai_cat",
+      "label": "Loại cát",
+      "options": [
+        {
+          "value": "tu_nhien_tho",
+          "label": "Cát tự nhiên – thô"
+        },
+        {
+          "value": "tu_nhien_min",
+          "label": "Cát tự nhiên – mịn"
+        },
+        {
+          "value": "nghien_tho",
+          "label": "Cát nghiền – thô"
+        },
+        {
+          "value": "nghien_min",
+          "label": "Cát nghiền – mịn"
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "key": "sot_g",
+      "label": "Lượng sót trên sàng",
+      "unit": "g",
+      "perRow": true,
+      "range": [
+        0,
+        50000
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "key": "tong",
+      "label": "Tổng khối lượng",
+      "unit": "g",
+      "perRow": false,
+      "expr": "TONG(sot_g)"
+    },
+    {
+      "key": "sot_pt",
+      "label": "Sót riêng",
+      "unit": "%",
+      "perRow": true,
+      "expr": "sot_g * 100 / tong"
+    },
+    {
+      "key": "tich_luy",
+      "label": "Sót tích lũy",
+      "unit": "%",
+      "perRow": false,
+      "series": true,
+      "expr": "CONG_DON(sot_pt)"
+    }
+  ],
+  "results": [
+    {
+      "key": "sot_rieng",
+      "label": "Lượng sót riêng trên sàng",
+      "unit": "%",
+      "expr": "sot_pt",
+      "step": 0.1,
+      "perRow": true
+    },
+    {
+      "key": "tich_luy_kq",
+      "label": "Lượng sót tích lũy trên sàng",
+      "unit": "%",
+      "expr": "tich_luy",
+      "step": 0.1,
+      "perRow": true
+    },
+    {
+      "key": "Mk",
+      "label": "Mô đun độ lớn",
+      "expr": "(tich_luy[2] + tich_luy[3] + tich_luy[4] + tich_luy[5] + tich_luy[6]) / 100",
+      "step": 0.01
+    },
+    {
+      "key": "lot_140",
+      "label": "Hàm lượng hạt lọt qua sàng 140 µm",
+      "unit": "%",
+      "expr": "sot_pt[7]",
+      "step": 0.1
+    }
+  ],
+  "requirementSet": "YC-CLM",
+  "verification": [
+    "V14",
+    "V18"
+  ],
+  "stages": [
+    {
+      "name": "Sấy mẫu đến khối lượng không đổi",
+      "hours": 24
+    },
+    {
+      "name": "Sàng, cân"
+    }
+  ],
+  "cases": [
+    {
+      "name": "Cát nghiền mịn (STT 3, 12953.26)",
+      "source": "Excel cốt liệu mịn – lọt 140 µm 22,62 %; Mk 1,44",
+      "sample": {
+        "loai_cat": "nghien_min"
+      },
+      "inputs": {
+        "sot_g": [
+          0,
+          0,
+          12.25,
+          187.25,
+          255.84,
+          315.25,
+          225.25
+        ]
+      },
+      "expect": {
+        "Mk": 1.44,
+        "lot_140": 22.6,
+        "pass": true
+      }
+    },
+    {
+      "name": "Cát nghiền thô (STT 5, 18012.26)",
+      "source": "Excel sheet THÔ (10.10) – sót tích lũy 2,28 / 17,90 / 48,89 / 83,02 / 93,53; lọt 140 µm 6,47 %; Mk 2,46",
+      "sample": {
+        "loai_cat": "nghien_tho"
+      },
+      "inputs": {
+        "sot_g": [
+          0,
+          218,
+          1497,
+          2969,
+          3270,
+          1007,
+          620
+        ]
+      },
+      "expect": {
+        "tich_luy_kq": [
+          0,
+          2.3,
+          17.9,
+          48.9,
+          83.0,
+          93.5,
+          100
+        ],
+        "Mk": 2.46,
+        "lot_140": 6.5,
+        "pass": true
+      }
+    },
+    {
+      "name": "Cát nghiền thô nhiều hạt mịn → lọt 140 µm vượt 16 %",
+      "source": "Ca tự tạo",
+      "sample": {
+        "loai_cat": "nghien_tho"
+      },
+      "inputs": {
+        "sot_g": [
+          0,
+          200,
+          1400,
+          2800,
+          3000,
+          800,
+          1800
+        ]
+      },
+      "expect": {
+        "pass": false
+      }
+    }
+  ],
+  "notes": "Mk = (A2,5 + A1,25 + A0,63 + A0,315 + A0,14)/100 (A: sót tích lũy %, TCVN 7572-2). Báo cáo sót 0,1 %, Mk 0,01 (Tài liệu 03 mục 5.3) – Excel in 2 số lẻ."
+}

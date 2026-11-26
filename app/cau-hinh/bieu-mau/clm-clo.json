@@ -1,0 +1,116 @@
+{
+  "code": "BM-CLM-CL",
+  "version": 1,
+  "name": "Cốt liệu mịn – hàm lượng ion Cl⁻ tan trong axit",
+  "standard": "TCVN 7572-15:2006",
+  "parameterCodes": [
+    "CT-02-14"
+  ],
+  "rows": {
+    "count": 0,
+    "label": "Lần",
+    "labels": []
+  },
+  "sampleParams": [
+    {
+      "key": "muc_dich",
+      "label": "Dùng cho",
+      "options": [
+        {
+          "value": "ung_suat_truoc",
+          "label": "BT cốt thép ứng suất trước"
+        },
+        {
+          "value": "thong_thuong",
+          "label": "BT, BTCT và vữa thông thường"
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "key": "m",
+      "label": "Khối lượng mẫu thử",
+      "unit": "g",
+      "perRow": false,
+      "range": [
+        1,
+        100
+      ]
+    },
+    {
+      "key": "V1",
+      "label": "Thể tích AgNO₃ cho vào",
+      "unit": "ml",
+      "perRow": false,
+      "range": [
+        1,
+        100
+      ]
+    },
+    {
+      "key": "N1",
+      "label": "Nồng độ AgNO₃",
+      "unit": "N",
+      "perRow": false,
+      "range": [
+        0.001,
+        1
+      ]
+    },
+    {
+      "key": "V2",
+      "label": "Thể tích NH₄SCN chuẩn độ",
+      "unit": "ml",
+      "perRow": false,
+      "range": [
+        0,
+        100
+      ]
+    },
+    {
+      "key": "N2",
+      "label": "Nồng độ NH₄SCN",
+      "unit": "N",
+      "perRow": false,
+      "range": [
+        0.001,
+        1
+      ]
+    }
+  ],
+  "formulas": [],
+  "results": [
+    {
+      "key": "Cl",
+      "label": "Hàm lượng ion Cl⁻ tan trong axit",
+      "unit": "%",
+      "expr": "0.0355 * (V1 * N1 - V2 * N2) / m * 100",
+      "step": 0.001
+    }
+  ],
+  "requirementSet": "YC-CLM",
+  "verification": [
+    "V11"
+  ],
+  "cases": [
+    {
+      "name": "Cát nghiền thô STT 5 – Cl⁻ 0,014 %",
+      "source": "Excel sheet THÔ (10.10): kết quả 0,014 (số đo gốc DỰNG LẠI cho khớp – Excel không lưu số đo)",
+      "sample": {
+        "muc_dich": "thong_thuong"
+      },
+      "inputs": {
+        "m": 5,
+        "V1": 20,
+        "N1": 0.1,
+        "V2": 19.8,
+        "N2": 0.1
+      },
+      "expect": {
+        "Cl": 0.014,
+        "pass": true
+      }
+    }
+  ]
+}

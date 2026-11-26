@@ -1,0 +1,134 @@
+{
+  "code": "BM-CLM-BUN",
+  "version": 1,
+  "name": "Cốt liệu mịn – hàm lượng bùn, bụi, sét",
+  "standard": "TCVN 7572-8:2006",
+  "parameterCodes": [
+    "CT-02-04"
+  ],
+  "rows": {
+    "count": 2,
+    "label": "Lần",
+    "labels": [
+      "1",
+      "2"
+    ]
+  },
+  "sampleParams": [
+    {
+      "key": "muc_dich_cat",
+      "label": "Dùng cho",
+      "options": [
+        {
+          "value": "bt_tren_B30",
+          "label": "Bê tông cấp > B30"
+        },
+        {
+          "value": "bt_den_B30",
+          "label": "Bê tông cấp ≤ B30"
+        },
+        {
+          "value": "vua",
+          "label": "Vữa"
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "key": "m1",
+      "label": "Khối lượng mẫu trước khi rửa",
+      "unit": "g",
+      "perRow": true,
+      "range": [
+        50,
+        20000
+      ]
+    },
+    {
+      "key": "m2",
+      "label": "Khối lượng mẫu sau khi rửa, sấy",
+      "unit": "g",
+      "perRow": true,
+      "range": [
+        50,
+        20000
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "key": "bbs",
+      "label": "Bùn bụi sét từng lần",
+      "unit": "%",
+      "perRow": true,
+      "expr": "(m1 - m2) / m1 * 100"
+    }
+  ],
+  "results": [
+    {
+      "key": "bbs_tb",
+      "label": "Hàm lượng bùn, bụi, sét",
+      "unit": "%",
+      "expr": "TRUNG_BINH(bbs)",
+      "step": 0.1
+    }
+  ],
+  "warnings": [
+    {
+      "code": "K02",
+      "level": "canh_bao",
+      "when": "LON_NHAT(bbs) - NHO_NHAT(bbs) > 0.5",
+      "message": "Hai lần thử chênh nhau > 0,5 % – kiểm tra lại thao tác rửa/sấy"
+    }
+  ],
+  "requirementSet": "YC-CLM",
+  "verification": [
+    "V14",
+    "V18"
+  ],
+  "cases": [
+    {
+      "name": "Cát dùng cho bê tông ≤ B30",
+      "source": "Ca tự tạo – thay bằng số liệu thật của ASIA",
+      "sample": {
+        "muc_dich_cat": "bt_den_B30"
+      },
+      "inputs": {
+        "m1": [
+          500,
+          500
+        ],
+        "m2": [
+          493.5,
+          492.9
+        ]
+      },
+      "expect": {
+        "bbs_tb": 1.4,
+        "pass": true
+      }
+    },
+    {
+      "name": "Cùng số liệu, bê tông > B30 → không đạt (≤ 1,5 %)",
+      "source": "Ca tự tạo",
+      "sample": {
+        "muc_dich_cat": "bt_tren_B30"
+      },
+      "inputs": {
+        "m1": [
+          500,
+          500
+        ],
+        "m2": [
+          492,
+          491.5
+        ]
+      },
+      "expect": {
+        "bbs_tb": 1.7,
+        "pass": false
+      }
+    }
+  ]
+}
