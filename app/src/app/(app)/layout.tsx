@@ -2,6 +2,9 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/dal";
+import { db } from "@/db/client";
+import { todayVN } from "@/lib/catalog-core";
+import { noticesFor } from "@/lib/notify-core";
 import type { Permission } from "@/lib/permissions";
 import { SideNav, type NavGroup } from "@/components/nav";
 import { SignOutButton } from "@/components/sign-out";
@@ -21,6 +24,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="top-r">
           {process.env.NODE_ENV !== "production" && <span className="env-tag">Môi trường phát triển</span>}
           <Suspense fallback={null}>
+            <Bell />
+          </Suspense>
+          <Suspense fallback={null}>
             <UserBadge />
           </Suspense>
           <SignOutButton />
@@ -33,6 +39,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </nav>
       <main className="main">{children}</main>
     </div>
+  );
+}
+
+/** Chuông: tổng số việc cần xử lý theo vai trò – bấm tới danh sách việc */
+async function Bell() {
+  const u = await getCurrentUser();
+  if (!u) return null;
+  const n = (await noticesFor(db, u.id, u.access.permissions, todayVN())).filter((x) => x.level !== "info").reduce((t, x) => t + x.count, 0);
+  return (
+    <Link href="/tong-quan#viec" className="bell" aria-label={`${n} việc cần xử lý`} title="Việc cần xử lý">
+      🔔{n > 0 && <span>{n > 99 ? "99+" : n}</span>}
+    </Link>
   );
 }
 
@@ -82,6 +100,22 @@ async function UserNav() {
           items: [
             { href: "/cau-hinh", label: "Cấu hình phép thử" },
             { href: "/cau-hinh/xac-minh", label: "Sổ xác minh căn cứ" },
+          ],
+        }]
+      : []),
+    {
+      title: "Tra cứu & tiền",
+      items: [
+        { href: "/tra-cuu", label: "Tra cứu" },
+        ...(has("tai_chinh.cong_no") ? [{ href: "/cong-no", label: "Công nợ" }] : []),
+      ],
+    },
+    ...(has("chat_luong.bao_khong_phu_hop") || has("cau_hinh.sua_bang") || has("ket_qua.duyet")
+      ? [{
+          title: "Chất lượng",
+          items: [
+            ...(has("cau_hinh.sua_bang") || has("ket_qua.duyet") ? [{ href: "/chat-luong/truy-vet", label: "Truy vết ảnh hưởng" }] : []),
+            ...(has("chat_luong.bao_khong_phu_hop") ? [{ href: "/chat-luong/khong-phu-hop", label: "Sự không phù hợp" }] : []),
           ],
         }]
       : []),

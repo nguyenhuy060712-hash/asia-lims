@@ -3,6 +3,10 @@ import { PageLoading } from "@/components/page-loading";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/dal";
+import { db } from "@/db/client";
+import { addDays, fmtDate, fmtMoney, todayVN } from "@/lib/catalog-core";
+import { noticesFor } from "@/lib/notify-core";
+import { kpis } from "@/lib/kpi-core";
 
 export const metadata: Metadata = { title: "Tổng quan" };
 
@@ -13,8 +17,8 @@ const STEPS = [
   ["B4", "Cấu hình Gạch đất sét (nén, uốn, hút nước) + Cốt liệu lớn (7 phép thử), bảng tra mác đá, số mẫu cần nhận – khớp Excel", "done"],
   ["B5", "Tiếp nhận hàng loạt + giá áp dụng, kiểm đủ mẫu, phân viên, tem QR, Hôm nay, công đoạn, phiên thử (trực tiếp/giấy), môi trường, thử lại", "done"],
   ["B6", "Soát xét theo ngoại lệ, duyệt hàng loạt (bốn mắt, KT. Giám đốc), phiếu PDF + QR xác thực + mã băm, trả kết quả, bản thay thế, mẫu lưu", "done"],
-  ["B7", "Công nợ, tra cứu, chỉ số", "next"],
-  ["B8", "Hoàn thiện, đào tạo, chạy song song", ""],
+  ["B7", "Thu tiền & công nợ (tuổi nợ, Excel), tra cứu & xuất Excel, chỉ số, việc cần làm theo vai trò, truy vết phiếu bị ảnh hưởng, sự không phù hợp", "done"],
+  ["B8", "Hoàn thiện, đào tạo, chạy song song", "next"],
   ["B9", "Cốt liệu mịn", ""],
   ["B10", "Gạch bê tông", ""],
   ["B11", "Vữa / keo dán gạch", ""],
@@ -24,6 +28,11 @@ const STEPS = [
 
 async function OverviewPageContent() {
   const u = await requireUser();
+  const today = todayVN();
+  const notices = await noticesFor(db, u.id, u.access.permissions, today);
+  const from = addDays(today, -30);
+  const showKpi = u.access.permissions.has("ket_qua.duyet") || u.access.permissions.has("he_thong.nhat_ky");
+  const k = showKpi ? await kpis(db, from, today, today) : null;
   return (
     <div className="page">
       <div className="crumb">Trang chủ</div>
@@ -33,11 +42,40 @@ async function OverviewPageContent() {
           <p>{u.title || "Chưa có chức danh"} · {u.email}</p>
         </div>
       </div>
-      <div className="grid g-3" style={{ marginBottom: 16 }}>
-        <div className="card kpi"><div className="l">Vai trò</div><div className="v">{u.access.roles.length}</div><div className="sm muted">{u.access.roles.map((r) => r.name).join(", ") || "Chưa được gán"}</div></div>
-        <div className="card kpi"><div className="l">Quyền hiệu lực</div><div className="v">{u.access.permissions.size}</div><div className="sm muted">gồm cả quyền được ủy quyền</div></div>
-        <div className="card kpi"><div className="l">Xác thực 2 lớp</div><div className="v" style={{ color: u.twoFactorEnabled ? "var(--ok)" : "var(--warn)" }}>{u.twoFactorEnabled ? "Đã bật" : "Chưa bật"}</div><div className="sm muted"><Link href="/bao-mat">Quản lý bảo mật</Link></div></div>
+      <div className="grid g-2-1" style={{ alignItems: "start", marginBottom: 16 }}>
+        <section className="card" id="viec">
+          <div className="card-h"><h2>Việc cần làm</h2><span className="r sm muted">theo vai trò của bạn</span></div>
+          <div className="card-b" style={{ display: "grid", gap: 8 }}>
+            {notices.length === 0 && <p className="muted" style={{ margin: 0 }}>Không có việc tồn đọng.</p>}
+            {notices.map((n, i) => (
+              <Link key={i} href={n.href} className={`banner ${n.level === "bad" ? "bad" : n.level === "warn" ? "warn" : "info"}`} style={{ margin: 0, textDecoration: "none", color: "inherit" }}>
+                <b style={{ minWidth: 34, textAlign: "right" }}>{n.count}</b><span>{n.text}</span><span style={{ marginLeft: "auto" }}>›</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+        <section className="card">
+          <div className="card-h"><h2>Tài khoản</h2></div>
+          <div className="card-b sm" style={{ display: "grid", gap: 6 }}>
+            <div><span className="muted">Vai trò:</span> {u.access.roles.map((r) => r.name + (r.via === "uy_quyen" ? ` (ủy quyền từ ${r.fromName})` : "")).join(", ") || "Chưa được gán"}</div>
+            <div><span className="muted">Xác thực 2 lớp:</span> <b style={{ color: u.twoFactorEnabled ? "var(--ok)" : "var(--warn)" }}>{u.twoFactorEnabled ? "Đã bật" : "Chưa bật"}</b> · <Link href="/bao-mat">Bảo mật</Link></div>
+          </div>
+        </section>
       </div>
+      {k && (
+        <section className="card" style={{ marginBottom: 16 }}>
+          <div className="card-h"><h2>Chỉ số 30 ngày qua</h2><span className="r sm muted">mẫu nhận từ {fmtDate(from)} · mục tiêu theo Tài liệu 03 mục 16</span></div>
+          <div className="grid g-4" style={{ padding: 16 }}>
+            <div className="card kpi"><div className="l">Mẫu nhận / đã phát hành</div><div className="v">{k.received} / {k.issued}</div></div>
+            <div className="card kpi"><div className="l">Thời gian trả TB</div><div className="v">{k.tatDays == null ? "—" : `${k.tatDays.toFixed(1).replace(".", ",")} ngày`}</div><div className="sm muted">mục tiêu giảm 20 %</div></div>
+            <div className="card kpi"><div className="l">Trễ hạn</div><div className="v" style={{ color: (k.latePct ?? 0) > 5 ? "var(--bad)" : undefined }}>{k.latePct == null ? "—" : `${k.latePct.toFixed(1).replace(".", ",")} %`}</div><div className="sm muted">mục tiêu &lt; 5 % · {k.lateCount} mẫu</div></div>
+            <div className="card kpi"><div className="l">Phát hành lại / thử lại</div><div className="v">{k.reissued} / {k.retest}</div></div>
+            <div className="card kpi"><div className="l">Chỉ tiêu / TNV / ngày</div><div className="v">{k.perTechDay == null ? "—" : k.perTechDay.toFixed(1).replace(".", ",")}</div></div>
+            <div className="card kpi"><div className="l">Nhận thiếu số lượng</div><div className="v">{k.shortPct == null ? "—" : `${k.shortPct.toFixed(1).replace(".", ",")} %`}</div></div>
+            <div className="card kpi"><div className="l">Công nợ &gt; 30 ngày</div><div className="v" style={{ color: k.debtOver30 ? "var(--warn)" : undefined }}>{fmtMoney(k.debtOver30)}</div><div className="sm muted">tổng còn nợ {fmtMoney(k.debtTotal)}</div></div>
+          </div>
+        </section>
+      )}
       <section className="card">
         <div className="card-h"><h2>Tiến độ xây dựng phần mềm</h2><span className="r sm muted">Tài liệu 06 – Phương án triển khai</span></div>
         <div className="tbl-wrap">

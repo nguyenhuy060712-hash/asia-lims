@@ -1,0 +1,70 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { asc } from "drizzle-orm";
+import { db } from "@/db/client";
+import { materialGroup } from "@/db/schema";
+import { requireUser } from "@/lib/dal";
+import { fmtDate } from "@/lib/catalog-core";
+import { SAMPLE_STATUS } from "@/lib/lab-core";
+import { searchSamples, type SearchFilter } from "@/lib/search-core";
+import { PageLoading } from "@/components/page-loading";
+import { Crumb, Empty } from "@/components/catalog-ui";
+
+export const metadata: Metadata = { title: "Tra cứu" };
+
+/** S12 – Tra cứu & xuất Excel */
+async function Content({ searchParams }: { searchParams: Promise<SearchFilter> }) {
+  await requireUser();
+  const f = await searchParams;
+  const groups = await db.select().from(materialGroup).orderBy(asc(materialGroup.no));
+  const searched = Object.values(f).some(Boolean);
+  const rows = searched ? await searchSamples(db, f, 300) : [];
+  const qs = new URLSearchParams(Object.entries(f).filter(([, v]) => v) as [string, string][]).toString();
+  return (
+    <div className="page">
+      <Crumb items={[["Tra cứu"]]} />
+      <div className="phead">
+        <div className="t"><h1>Tra cứu</h1><p>Tìm mẫu theo mã mẫu, số phiếu yêu cầu/kết quả, khách hàng, tên mẫu, số tem, nguồn gốc; lọc theo ngày nhận, nhóm, trạng thái, đạt/không.</p></div>
+        {searched && <div className="acts"><a className="btn" href={`/api/xuat/tra-cuu?${qs}`}>⬇ Xuất Excel ({rows.length})</a></div>}
+      </div>
+      <form className="card card-b" role="search" style={{ marginBottom: 16, display: "grid", gap: 12 }}>
+        <div className="field"><label htmlFor="q">Từ khóa</label><input id="q" name="q" className="inp" defaultValue={f.q} placeholder="M26-000123, KQ26-…, GreenCert, gạch 6 lỗ, 13962GC…" /></div>
+        <div className="grid g-4" style={{ gap: 10 }}>
+          <div className="field"><label htmlFor="from">Nhận từ ngày</label><input id="from" name="from" type="date" className="inp" defaultValue={f.from} /></div>
+          <div className="field"><label htmlFor="to">Đến ngày</label><input id="to" name="to" type="date" className="inp" defaultValue={f.to} /></div>
+          <div className="field"><label htmlFor="nhom">Nhóm vật liệu</label><select id="nhom" name="nhom" className="inp" defaultValue={f.nhom ?? ""}><option value="">Tất cả</option>{groups.map((g) => <option key={g.id} value={g.no}>{g.no}. {g.name}</option>)}</select></div>
+          <div className="field"><label htmlFor="tt">Trạng thái</label><select id="tt" name="tt" className="inp" defaultValue={f.tt ?? ""}><option value="">Tất cả</option>{Object.entries(SAMPLE_STATUS).filter(([k]) => k !== "nhap").map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+        </div>
+        <div className="acts">
+          <div className="field" style={{ width: 200 }}><label htmlFor="kq">Kết quả (nội bộ)</label><select id="kq" name="kq" className="inp" defaultValue={f.kq ?? ""}><option value="">Tất cả</option><option value="dat">Đạt</option><option value="khong_dat">Không đạt</option></select></div>
+          <button className="btn pri" style={{ alignSelf: "flex-end" }}>Tìm</button>
+          {searched && <Link className="btn ghost" href="/tra-cuu" style={{ alignSelf: "flex-end" }}>Xóa lọc</Link>}
+        </div>
+      </form>
+      {searched && (
+        <section className="card tbl-wrap">
+          {rows.length === 0 ? <Empty>Không tìm thấy mẫu phù hợp.</Empty> : (
+            <table>
+              <thead><tr><th>Mã mẫu</th><th>Khách hàng · tên mẫu</th><th>Nhận</th><th>Kết quả</th><th>Phiếu KQ</th><th>Trạng thái</th></tr></thead>
+              <tbody>{rows.map((r) => (
+                <tr key={r.s.id}>
+                  <td className="mono sm"><Link href={`/mau/${r.s.id}`}>{r.s.code}</Link><div className="muted">{r.reqNo}</div></td>
+                  <td className="wrap sm"><b style={{ fontWeight: 500 }}>{r.cust}</b><div>{r.s.nameRaw}</div></td>
+                  <td className="sm">{fmtDate(r.receivedOn)}</td>
+                  <td className="wrap sm">{r.results.slice(0, 4).map((x, i) => <div key={i}>{x.label}: <b>{x.value}</b> {x.unit}</div>)}{r.results.length > 4 && <span className="muted">+{r.results.length - 4}</span>}{r.pass === false && <span className="badge bad">Không đạt</span>}</td>
+                  <td className="mono sm">{r.report ? <a href={`/api/phieu/${r.report.id}`} target="_blank" rel="noopener">{r.report.no}</a> : "—"}</td>
+                  <td className="sm">{SAMPLE_STATUS[r.s.status] ?? r.s.status}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}
+
+export default function Page(props: { searchParams: Promise<SearchFilter> }) {
+  return <Suspense fallback={<PageLoading />}><Content {...props} /></Suspense>;
+}

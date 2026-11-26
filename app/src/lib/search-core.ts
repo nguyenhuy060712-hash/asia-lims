@@ -1,0 +1,37 @@
+import { and, desc, eq, gte, ilike, inArray, lte, or, type SQL } from "drizzle-orm";
+import type { Db } from "@/db/create";
+import { assignment, customer, report, request, sample, testParameter } from "@/db/schema";
+import type { StoredResult } from "./lab-core";
+
+export type SearchFilter = { q?: string; from?: string; to?: string; nhom?: string; tt?: string; kq?: string };
+const isDate = (v?: string) => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v);
+
+/** S12 – Tra cứu mẫu: theo mã mẫu/số phiếu/khách/tên mẫu/số tem/số phiếu KQ, khoảng ngày nhận, nhóm, trạng thái, đạt/không */
+export async function searchSamples(db: Db, f: SearchFilter, limit = 300) {
+  const conds: SQL[] = [];
+  if (isDate(f.from)) conds.push(gte(request.receivedOn, f.from!));
+  if (isDate(f.to)) conds.push(lte(request.receivedOn, f.to!));
+  if (f.nhom && /^\d+$/.test(f.nhom)) conds.push(eq(request.groupNo, Number(f.nhom)));
+  if (f.tt) conds.push(eq(sample.status, f.tt));
+  for (const w of (f.q ?? "").trim().split(/\s+/).filter(Boolean).slice(0, 6)) {
+    const like = `%${w}%`;
+    const rIds = (await db.select({ s: report.sampleId }).from(report).where(ilike(report.no, like))).map((x) => x.s);
+    conds.push(or(ilike(sample.code, like), ilike(sample.nameRaw, like), ilike(sample.sealNo, like), ilike(sample.origin, like), ilike(request.no, like), ilike(request.customerRef, like), ilike(customer.name, like), ilike(customer.code, like), ...(rIds.length ? [inArray(sample.id, rIds)] : []))!);
+  }
+  const rows = await db
+    .select({ s: sample, reqNo: request.no, reqId: request.id, receivedOn: request.receivedOn, dueOn: request.dueOn, groupNo: request.groupNo, cust: customer.name })
+    .from(sample).innerJoin(request, eq(request.id, sample.requestId)).innerJoin(customer, eq(customer.id, request.customerId))
+    .where(and(...conds, inArray(request.status, ["da_tiep_nhan", "huy"])))
+    .orderBy(desc(request.receivedOn), desc(sample.code)).limit(limit);
+  const ids = rows.map((r) => r.s.id);
+  const asg = ids.length ? await db.select({ a: assignment, name: testParameter.name }).from(assignment).innerJoin(testParameter, eq(testParameter.id, assignment.parameterId)).where(inArray(assignment.sampleId, ids)) : [];
+  const reps = ids.length ? await db.select().from(report).where(and(inArray(report.sampleId, ids), eq(report.status, "hieu_luc"))) : [];
+  const out = rows.map((r) => {
+    const items = asg.filter((x) => x.a.sampleId === r.s.id && x.a.status !== "huy" && x.a.status !== "thu_lai");
+    const results = items.flatMap((x) => ((x.a.result as StoredResult | null)?.results ?? []).map((y) => ({ test: x.name, label: y.label, value: y.published, unit: y.unit ?? "" })));
+    const passes = items.map((x) => (x.a.result as StoredResult | null)?.pass).filter((p) => p !== null && p !== undefined);
+    const pass = passes.length ? passes.every(Boolean) : null;
+    return { ...r, results, pass, report: reps.find((x) => x.sampleId === r.s.id) ?? null };
+  });
+  return f.kq === "dat" ? out.filter((x) => x.pass === true) : f.kq === "khong_dat" ? out.filter((x) => x.pass === false) : out;
+}

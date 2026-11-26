@@ -71,6 +71,10 @@ const LABELS: Record<string, string> = {
   huy_mau_luu: "Hủy mẫu lưu",
   vi_tri_mau_luu: "Cập nhật vị trí mẫu lưu",
   tai_phieu: "Tải phiếu kết quả PDF",
+  thu_tien: "Ghi thu tiền",
+  xuat_excel: "Xuất Excel",
+  bao_khong_phu_hop: "Báo sự không phù hợp",
+  xu_ly_khong_phu_hop: "Quyết định xử lý sự không phù hợp",
 };
 
 export function actionLabel(code: string) {

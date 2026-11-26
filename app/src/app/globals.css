@@ -191,3 +191,6 @@ textarea.inp { height: auto; min-height: 80px; padding: 8px 10px; }
 .status-pill { display: inline-flex; align-items: center; gap: 6px; }
 .tl { border-left: 2px solid var(--line); padding-left: 12px; display: grid; gap: 10px; }
 .purple { background: color-mix(in srgb, #7c3aed 14%, transparent); color: #6d28d9; }
+.bell { position: relative; font-size: 18px; text-decoration: none; padding: 4px 6px; border-radius: 8px; }
+.bell:hover { background: var(--surface-2); }
+.bell span { position: absolute; top: -2px; right: -4px; background: var(--bad); color: #fff; font-size: 10px; font-weight: 700; border-radius: 9px; padding: 0 5px; line-height: 16px; min-width: 16px; text-align: center; }

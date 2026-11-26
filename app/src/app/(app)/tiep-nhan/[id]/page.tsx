@@ -4,7 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
-import { assignment, contact, materialGroup, request, sample, testParameter, testPrice } from "@/db/schema";
+import { assignment, contact, materialGroup, payment, request, sample, testParameter, testPrice } from "@/db/schema";
+import { PAY_STATUS, requestMoney } from "@/lib/money-core";
+import { addPaymentAction } from "../../cong-no/actions";
 import { requirePermission } from "@/lib/dal";
 import { fmtDate, fmtMoney, priceOn, todayVN } from "@/lib/catalog-core";
 import { ASG_STATUS, SAMPLE_STATUS, checkSufficiency, groupSetup, nameConflicts } from "@/lib/lab-core";
@@ -34,6 +36,9 @@ async function Content({ params: routeParams }: { params: Promise<{ id: string }
   const asg = samples.length && !draft ? await db.query.assignment.findMany({ where: inArray(assignment.sampleId, samples.map((s) => s.id)), with: { parameter: { columns: { code: true, name: true } } } }) : [];
   const total = r.lines.reduce((t, l) => t + (l.appliedPrice ?? 0) * l.qty * Math.max(samples.length, 1), 0);
   const today = todayVN();
+  const canMoney = u.access.permissions.has("tai_chinh.cong_no");
+  const money = r.status === "da_tiep_nhan" ? (await requestMoney(db, [r.id])).get(r.id) : null;
+  const pays = canMoney && money ? await db.select().from(payment).where(eq(payment.requestId, r.id)) : [];
 
   const sampleInfo = samples.map((s) => {
     const attrs = s.attrs as Record<string, unknown>;
@@ -213,6 +218,30 @@ async function Content({ params: routeParams }: { params: Promise<{ id: string }
                   <button type="submit" className="btn pri" disabled={blocking.length > 0}>Xác nhận tiếp nhận</button>
                   <span className="hint">Cấp số phiếu, mã mẫu, chốt phiên bản biểu mẫu & mức yêu cầu, phân viên, lập công đoạn và hạn trả.</span>
                 </ActionForm>
+              </div>
+            </section>
+          )}
+
+          {money && (
+            <section className="card">
+              <div className="card-h"><h2>Thanh toán</h2><span className={`r badge ${money.status === "da_thu" ? "ok" : money.status === "mot_phan" ? "warn" : ""}`}>{PAY_STATUS[money.status]}</span></div>
+              <div className="card-b" style={{ display: "grid", gap: 10 }}>
+                <div className="sm">Thành tiền <b>{fmtMoney(money.billed)} đ</b> · đã thu <b>{fmtMoney(money.paid)} đ</b> · còn <b style={{ color: money.due > 0 ? "var(--bad)" : undefined }}>{fmtMoney(money.due)} đ</b></div>
+                {pays.map((p) => <div key={p.id} className="sm muted">{fmtDate(p.paidOn)} · {fmtMoney(p.amount)} đ · {p.method === "tien_mat" ? "tiền mặt" : p.method === "chuyen_khoan" ? "chuyển khoản" : "khác"}{p.note ? ` · ${p.note}` : ""}</div>)}
+                {canMoney && money.due !== 0 && (
+                  <ActionForm action={addPaymentAction} resetOnOk>
+                    <input type="hidden" name="requestId" value={r.id} />
+                    <div className="grid g-2" style={{ gap: 8 }}>
+                      <div className="field"><label htmlFor="amount">Số tiền thu (đ)</label><input id="amount" name="amount" className="inp num" defaultValue={money.due > 0 ? fmtMoney(money.due) : ""} required /></div>
+                      <div className="field"><label htmlFor="paidOn">Ngày thu</label><input id="paidOn" name="paidOn" type="date" className="inp" defaultValue={today} /></div>
+                    </div>
+                    <div className="grid g-2" style={{ gap: 8 }}>
+                      <div className="field"><label htmlFor="method">Hình thức</label><select id="method" name="method" className="inp" defaultValue="chuyen_khoan"><option value="chuyen_khoan">Chuyển khoản</option><option value="tien_mat">Tiền mặt</option><option value="khac">Khác</option></select></div>
+                      <div className="field"><label htmlFor="pnote">Ghi chú</label><input id="pnote" name="note" className="inp" placeholder="Số UNC, người nộp…" /></div>
+                    </div>
+                    <button type="submit" className="btn">Ghi thu</button>
+                  </ActionForm>
+                )}
               </div>
             </section>
           )}

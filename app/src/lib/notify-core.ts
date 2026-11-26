@@ -1,0 +1,44 @@
+import { and, eq, inArray, isNotNull, isNull, lte, or } from "drizzle-orm";
+import type { Db } from "@/db/create";
+import { assignment, calibration, configVersion, equipment, nonconformity, request, sample, verificationItem } from "@/db/schema";
+import type { Permission } from "./permissions";
+import { addDays, calibrationState } from "./catalog-core";
+
+export type Notice = { level: "bad" | "warn" | "info"; text: string; href: string; count: number };
+
+/**
+ * Thông báo theo vai trò (Tài liệu 05 – chuông): tính từ dữ liệu, không lưu riêng.
+ * Mỗi mục bấm vào đi thẳng tới chỗ cần xử lý.
+ */
+export async function noticesFor(db: Db, userId: string, perms: Set<Permission>, today: string): Promise<Notice[]> {
+  const out: Notice[] = [];
+  const add = (n: Notice) => { if (n.count > 0) out.push(n); };
+  if (perms.has("thu_nghiem.nhap")) {
+    const back = await db.select({ id: assignment.id }).from(assignment).where(and(eq(assignment.status, "den_han"), isNotNull(assignment.reviewNote), or(eq(assignment.technicianId, userId), eq(assignment.enteredBy, userId))));
+    add({ level: "bad", text: "chỉ tiêu bị trả lại cần nhập/thử lại", href: "/hom-nay", count: back.length });
+    const due = await db.select({ id: assignment.id }).from(assignment).where(and(eq(assignment.status, "den_han"), eq(assignment.outsourced, false), or(eq(assignment.technicianId, userId), isNull(assignment.technicianId))));
+    add({ level: "info", text: "chỉ tiêu đến hạn thử", href: "/hom-nay", count: due.length });
+  }
+  if (perms.has("ket_qua.soat_xet")) add({ level: "warn", text: "mẫu chờ soát xét", href: "/soat-xet", count: (await db.select({ id: sample.id }).from(sample).where(eq(sample.status, "cho_soat_xet"))).length });
+  if (perms.has("ket_qua.duyet")) {
+    add({ level: "warn", text: "phiếu chờ duyệt", href: "/duyet", count: (await db.select({ id: sample.id }).from(sample).where(eq(sample.status, "cho_duyet"))).length });
+    add({ level: "bad", text: "sự không phù hợp chờ quyết định", href: "/chat-luong/khong-phu-hop", count: (await db.select({ id: nonconformity.id }).from(nonconformity).where(eq(nonconformity.status, "mo"))).length });
+  }
+  if (perms.has("cau_hinh.duyet")) add({ level: "warn", text: "cấu hình chờ duyệt", href: "/cau-hinh", count: (await db.select({ id: configVersion.id }).from(configVersion).where(eq(configVersion.status, "cho_duyet"))).length });
+  if (perms.has("cau_hinh.sua_bang")) add({ level: "warn", text: "căn cứ kỹ thuật chưa xác minh 🔴", href: "/cau-hinh/xac-minh", count: (await db.select({ c: verificationItem.code }).from(verificationItem).where(eq(verificationItem.level, "r"))).length });
+  if (perms.has("tiep_nhan.tao")) {
+    const overdue = await db.select({ id: sample.id }).from(sample).innerJoin(request, eq(request.id, sample.requestId)).where(and(lte(request.dueOn, addDays(today, -1)), inArray(sample.status, ["da_tiep_nhan", "dang_thuc_hien", "cho_soat_xet", "cho_duyet"])));
+    add({ level: "bad", text: "mẫu quá hạn trả kết quả", href: "/tra-cuu?tt=dang_thuc_hien", count: overdue.length });
+    const ready = await db.select({ id: sample.id }).from(sample).where(eq(sample.status, "da_phat_hanh"));
+    add({ level: "info", text: "phiếu đã phát hành chưa trả khách", href: "/tra-cuu?tt=da_phat_hanh", count: ready.length });
+    const retain = await db.select({ id: sample.id }).from(sample).where(and(lte(sample.retainUntil, today), isNull(sample.disposedAt), inArray(sample.status, ["da_phat_hanh", "da_tra"])));
+    add({ level: "info", text: "mẫu lưu đến hạn hủy", href: "/mau-luu", count: retain.length });
+  }
+  if (perms.has("danh_muc.thiet_bi")) {
+    const eqs = await db.select({ id: equipment.id }).from(equipment).where(eq(equipment.status, "dang_dung"));
+    const cals = eqs.length ? await db.select().from(calibration).where(inArray(calibration.equipmentId, eqs.map((e) => e.id))) : [];
+    const n = eqs.filter((e) => { const s = calibrationState(cals.filter((c) => c.equipmentId === e.id), today).state; return s === "sap_het_han" || s === "het_han" || s === "chua_co"; }).length;
+    add({ level: "warn", text: "thiết bị sắp/đã hết hạn hiệu chuẩn", href: "/danh-muc/thiet-bi", count: n });
+  }
+  return out;
+}
