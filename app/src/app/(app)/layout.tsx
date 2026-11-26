@@ -1,0 +1,81 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/dal";
+import type { Permission } from "@/lib/permissions";
+import { SideNav, type NavGroup } from "@/components/nav";
+import { SignOutButton } from "@/components/sign-out";
+
+/**
+ * Khung ứng dụng – phần tĩnh (logo, khung) hiện ngay; menu theo quyền và tên người dùng
+ * tải riêng theo phiên. Nội dung trang tự kiểm tra quyền trong vùng tải của trang.
+ */
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="app">
+      <header className="top">
+        <Link href="/tong-quan" className="logo">
+          <span className="logo-mark">AS</span>
+          <span><b>ASIA LIMS</b><span>Phòng thí nghiệm VLXD</span></span>
+        </Link>
+        <div className="top-r">
+          {process.env.NODE_ENV !== "production" && <span className="env-tag">Môi trường phát triển</span>}
+          <Suspense fallback={null}>
+            <UserBadge />
+          </Suspense>
+          <SignOutButton />
+        </div>
+      </header>
+      <nav className="side" aria-label="Điều hướng chính">
+        <Suspense fallback={<span className="nav muted">Đang tải menu…</span>}>
+          <UserNav />
+        </Suspense>
+      </nav>
+      <main className="main">{children}</main>
+    </div>
+  );
+}
+
+async function UserBadge() {
+  const u = await getCurrentUser();
+  if (!u) return null;
+  const initials = u.name.split(/\s+/).filter(Boolean).slice(-2).map((w) => w[0]).join("").toUpperCase();
+  return (
+    <div className="who">
+      <i aria-hidden="true">{initials}</i>
+      <div><b>{u.name}</b><small>{u.access.roles[0]?.name ?? "Chưa có vai trò"}</small></div>
+    </div>
+  );
+}
+
+async function UserNav() {
+  const u = await getCurrentUser();
+  if (!u) redirect("/dang-nhap");
+  const has = (p: Permission) => u.access.permissions.has(p);
+  const groups: NavGroup[] = [
+    { items: [{ href: "/tong-quan", label: "Tổng quan" }] },
+    {
+      title: "Phòng thí nghiệm",
+      items: [
+        { href: "/hom-nay", label: "Hôm nay", soon: "B5" },
+        ...(has("tiep_nhan.tao") ? [{ href: "/tiep-nhan", label: "Tiếp nhận", soon: "B5" }] : []),
+        ...(has("thu_nghiem.nhap") ? [{ href: "/phien-thu", label: "Phiên thử", soon: "B5" }] : []),
+        ...(has("ket_qua.soat_xet") ? [{ href: "/soat-xet", label: "Soát xét", soon: "B6" }] : []),
+        ...(has("ket_qua.duyet") ? [{ href: "/duyet", label: "Duyệt", soon: "B6" }] : []),
+      ],
+    },
+    ...(has("he_thong.nguoi_dung") || has("he_thong.vai_tro") || has("he_thong.uy_quyen") || has("he_thong.nhat_ky")
+      ? [{
+          title: "Quản trị",
+          items: [
+            ...(has("he_thong.nguoi_dung") ? [{ href: "/quan-tri/nguoi-dung", label: "Người dùng" }] : []),
+            ...(has("he_thong.vai_tro") ? [{ href: "/quan-tri/vai-tro", label: "Vai trò & phân quyền" }] : []),
+            ...(has("he_thong.uy_quyen") ? [{ href: "/quan-tri/uy-quyen", label: "Ủy quyền" }] : []),
+            ...(has("he_thong.nhat_ky") ? [{ href: "/quan-tri/nhat-ky", label: "Nhật ký hệ thống" }] : []),
+          ],
+        }]
+      : []),
+    { title: "Tài khoản", items: [{ href: "/bao-mat", label: "Bảo mật & mật khẩu" }] },
+  ];
+  return <SideNav groups={groups} />;
+}

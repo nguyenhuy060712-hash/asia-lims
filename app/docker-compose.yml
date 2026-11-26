@@ -1,0 +1,50 @@
+# ASIA LIMS trên VPS: ứng dụng + PostgreSQL 19 + sao lưu hằng ngày
+# Biến bí mật đặt trong tệp .env cạnh tệp này (KHÔNG đưa lên Git). Mẫu: docker/.env.vps.example
+services:
+  db:
+    image: postgres:19
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: asia_lims
+      POSTGRES_USER: asia
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Thiếu POSTGRES_PASSWORD}
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - dbdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U asia -d asia_lims"]
+      interval: 10s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://asia:${POSTGRES_PASSWORD}@db:5432/asia_lims
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Thiếu BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: ${PUBLIC_URL:?Thiếu PUBLIC_URL}
+      BACKUP_DIR: /backups
+    volumes:
+      - backups:/backups
+    ports:
+      - "127.0.0.1:3000:3000" # chỉ mở cho reverse proxy HTTPS trên cùng VPS
+
+  backup:
+    build: .
+    restart: unless-stopped
+    depends_on: [db]
+    environment:
+      DATABASE_URL: postgres://asia:${POSTGRES_PASSWORD}@db:5432/asia_lims
+      BACKUP_DIR: /backups
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - backups:/backups
+    # Sao lưu lúc 01:00 mỗi đêm; chép thư mục /backups ra nơi lưu trữ ngoài VPS (xem docker/README.md)
+    command: ["sh", "-c", "while true; do now=$$(date +%H%M); if [ \"$$now\" = \"0100\" ]; then npx tsx scripts/backup.ts; sleep 61; fi; sleep 30; done"]
+
+volumes:
+  dbdata:
+  backups:

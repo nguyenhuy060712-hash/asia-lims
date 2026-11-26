@@ -3,3 +3,4 @@ Cac Ban thu nghiem/
 *.xlsx
 *.xlsm
 ~$*
+.lims-data/
