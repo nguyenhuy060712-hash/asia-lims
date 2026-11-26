@@ -126,7 +126,7 @@ Ví dụ thật từ file gạch bê tông của ASIA: **Mác 5 MPa** (lớp 1) 
 
 | # | Vị trí | Vấn đề | Đề xuất |
 |---|---|---|---|
-| L1 | Gạch xây đất sét nung – độ hút nước | Công thức chia cho **khối lượng bão hòa** `(m_ướt − m_khô)/m_ướt`, trong khi file gạch bê tông lại chia cho **khối lượng khô** `(m_ướt − m_khô)/m_khô`. Hai file mâu thuẫn nhau. TCVN 6355-4 tính theo khối lượng mẫu khô. Ví dụ mẫu 67: đang ra 9,45 %, tính đúng chuẩn ra ~10,44 % | Dùng chia khối lượng khô – **ASIA xác nhận** |
+| L1 | Gạch xây đất sét nung – độ hút nước | Chỉ tiêu là **độ hút nước** (không có chỉ tiêu "độ bão hòa"; tiêu đề cột Excel ghi "khối lượng mẫu bão hòa" là ghi nhầm – phần mềm đặt tên đúng là *khối lượng mẫu sau ngâm nước*). Công thức đang chia cho **khối lượng sau ngâm** `(m_ngâm − m_khô)/m_ngâm`, trong khi file gạch bê tông chia cho **khối lượng khô** `(m_ngâm − m_khô)/m_khô`. Hai file mâu thuẫn nhau. Ví dụ mẫu 67: đang ra 9,45 %, chia khối lượng khô ra 10,44 % | Thống nhất 1 công thức theo TCVN 6355-4 – **ASIA xác nhận** |
 | L2 | Cốt liệu lớn – bùn bụi sét | Nhập thẳng kết quả % rồi tính **ngược** ra khối lượng sau rửa | Nhập 2 lần cân (trước/sau rửa) → tính % |
 | L3 | Ống HDPE – điều kiện môi trường | Nhiệt độ, độ ẩm sinh bằng `RAND()` | Ghi số đo thực theo ngày/phòng |
 | L4 | Vữa keo – lực kéo | Nhập "lực kéo" đơn vị MPa; diện tích đầu kéo tính ra nhưng **không dùng**; π lấy 3,14 | Nhập lực (N) → cường độ = Lực/Diện tích; π chuẩn |

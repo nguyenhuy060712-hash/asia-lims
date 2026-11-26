@@ -128,7 +128,7 @@ Số phiếu yêu cầu · Số tham chiếu của khách · Khách hàng · Đ�
 - ⚙️ Cảnh báo tự động: "Chiều dài mẫu không phù hợp để thử theo TCVN 6355-3" khi L ngoài 150–200 mm (đang ghi tay trong file)
 
 ### D3. Độ hút nước (TCVN 6355-4) ⚠️L1
-- 🟨 Mỗi viên: khối lượng bão hòa `m1`, khối lượng khô `m0` (g)
+- 🟨 Mỗi viên: khối lượng mẫu sau ngâm nước `m1`, khối lượng mẫu khô `m0` (g) *(Excel ghi nhầm tiêu đề "khối lượng mẫu bão hòa" – đây chỉ là độ hút nước)*
 - ⚙️ `H[i] = (m1[i] − m0[i]) / m0[i] × 100` · `H_tb`
 - 🟩 TB ≤ 16 % (theo file – đối chiếu QCVN)
 
