@@ -1,0 +1,205 @@
+{
+  "code": "BM-GBT-KT",
+  "version": 1,
+  "name": "Gạch bê tông – khuyết tật ngoại quan",
+  "standard": "TCVN 6477:2016",
+  "parameterCodes": [
+    "CT-09-01"
+  ],
+  "rows": {
+    "count": 5,
+    "label": "Viên"
+  },
+  "inputs": [
+    {
+      "key": "cong",
+      "label": "Độ cong vênh",
+      "unit": "mm",
+      "perRow": true,
+      "range": [
+        0,
+        50
+      ]
+    },
+    {
+      "key": "sut_nho",
+      "label": "Số vết sứt góc 5–10 mm",
+      "perRow": true,
+      "range": [
+        0,
+        50
+      ]
+    },
+    {
+      "key": "sut_lon",
+      "label": "Số vết sứt > 10 mm",
+      "perRow": true,
+      "range": [
+        0,
+        50
+      ]
+    },
+    {
+      "key": "nut_nho",
+      "label": "Số vết nứt ≤ 20 mm",
+      "perRow": true,
+      "range": [
+        0,
+        50
+      ]
+    },
+    {
+      "key": "nut_lon",
+      "label": "Số vết nứt > 20 mm",
+      "perRow": true,
+      "range": [
+        0,
+        50
+      ]
+    }
+  ],
+  "formulas": [],
+  "results": [
+    {
+      "key": "cong_max",
+      "label": "Độ cong vênh lớn nhất",
+      "unit": "mm",
+      "expr": "LON_NHAT(cong)",
+      "step": 0.1
+    },
+    {
+      "key": "sut_nho_max",
+      "label": "Vết sứt góc 5–10 mm (nhiều nhất trên một viên)",
+      "expr": "LON_NHAT(sut_nho)",
+      "step": 1,
+      "text": {
+        "0": "Không có"
+      }
+    },
+    {
+      "key": "sut_lon_max",
+      "label": "Vết sứt > 10 mm",
+      "expr": "LON_NHAT(sut_lon)",
+      "step": 1,
+      "text": {
+        "0": "Không có"
+      }
+    },
+    {
+      "key": "nut_nho_max",
+      "label": "Vết nứt ≤ 20 mm (nhiều nhất trên một viên)",
+      "expr": "LON_NHAT(nut_nho)",
+      "step": 1,
+      "text": {
+        "0": "Không có"
+      }
+    },
+    {
+      "key": "nut_lon_max",
+      "label": "Vết nứt > 20 mm",
+      "expr": "LON_NHAT(nut_lon)",
+      "step": 1,
+      "text": {
+        "0": "Không có"
+      }
+    }
+  ],
+  "requirementSet": "YC-GBT",
+  "verification": [
+    "V06"
+  ],
+  "cases": [
+    {
+      "name": "5 viên đạt",
+      "source": "Ca tự tạo – thay bằng số liệu thật",
+      "sample": {},
+      "inputs": {
+        "cong": [
+          1,
+          2,
+          1.5,
+          0,
+          2.5
+        ],
+        "sut_nho": [
+          0,
+          1,
+          2,
+          0,
+          0
+        ],
+        "sut_lon": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "nut_nho": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "nut_lon": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expect": {
+        "cong_max": 2.5,
+        "sut_lon_max": "Không có",
+        "pass": true
+      }
+    },
+    {
+      "name": "Một viên nứt > 20 mm → không đạt",
+      "source": "Ca tự tạo",
+      "sample": {},
+      "inputs": {
+        "cong": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "sut_nho": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sut_lon": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "nut_nho": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "nut_lon": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "expect": {
+        "pass": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "code": "YC-GBT",
+  "version": 1,
+  "name": "Gạch bê tông – mức yêu cầu",
+  "document": "TCVN 6477:2016; QCVN 16:2023/BXD – như Excel ASIA, cần QLKT đối chiếu bản gốc",
+  "rules": [
+    {
+      "key": "nen_tb",
+      "label": "Cường độ nén trung bình",
+      "result": "R_tb",
+      "op": ">=",
+      "by": "mac",
+      "table": {
+        "3.5": 3.5,
+        "5": 5,
+        "7.5": 7.5,
+        "10": 10,
+        "12.5": 12.5,
+        "15": 15,
+        "20": 20
+      },
+      "print": "≥ {v} MPa"
+    },
+    {
+      "key": "nen_min",
+      "label": "Cường độ nén nhỏ nhất một viên",
+      "result": "R_min",
+      "op": ">=",
+      "by": "mac",
+      "table": {
+        "3.5": 3.1,
+        "5": 4.5,
+        "7.5": 6.7,
+        "10": 9,
+        "12.5": 11.2,
+        "15": 13.5,
+        "20": 18
+      },
+      "print": "≥ {v} MPa"
+    },
+    {
+      "key": "hut",
+      "label": "Độ hút nước",
+      "result": "X_tb",
+      "op": "<=",
+      "by": "mac",
+      "table": {
+        "3.5": 14,
+        "5": 14,
+        "7.5": 12,
+        "10": 12,
+        "12.5": 12,
+        "15": 12
+      },
+      "print": "≤ {v} %"
+    },
+    {
+      "key": "tham",
+      "label": "Độ thấm nước (khối xây có trát)",
+      "result": "T_tb",
+      "op": "<=",
+      "by": "xay_trat",
+      "onlyIf": {
+        "xay_trat": "co_trat"
+      },
+      "table": {
+        "co_trat": 16
+      },
+      "print": "≤ {v} L/m².h"
+    },
+    {
+      "key": "rong",
+      "label": "Độ rỗng",
+      "result": "rong_tb",
+      "op": "<=",
+      "value": 65,
+      "print": "≤ {v} %"
+    },
+    {
+      "key": "cong",
+      "label": "Độ cong vênh",
+      "result": "cong_max",
+      "op": "<=",
+      "value": 3,
+      "print": "≤ {v} mm"
+    },
+    {
+      "key": "sut_nho",
+      "label": "Vết sứt góc 5–10 mm",
+      "result": "sut_nho_max",
+      "op": "<=",
+      "value": 2,
+      "print": "≤ {v} vết"
+    },
+    {
+      "key": "sut_lon",
+      "label": "Vết sứt > 10 mm",
+      "result": "sut_lon_max",
+      "op": "<=",
+      "value": 0,
+      "print": "Không cho phép"
+    },
+    {
+      "key": "nut_nho",
+      "label": "Vết nứt ≤ 20 mm",
+      "result": "nut_nho_max",
+      "op": "<=",
+      "value": 1,
+      "print": "≤ {v} vết"
+    },
+    {
+      "key": "nut_lon",
+      "label": "Vết nứt > 20 mm",
+      "result": "nut_lon_max",
+      "op": "<=",
+      "value": 0,
+      "print": "Không cho phép"
+    }
+  ],
+  "verification": [
+    "V06",
+    "V08"
+  ]
+}

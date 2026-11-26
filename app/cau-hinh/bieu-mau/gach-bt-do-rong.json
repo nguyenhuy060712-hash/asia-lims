@@ -1,0 +1,129 @@
+{
+  "code": "BM-GBT-RONG",
+  "version": 1,
+  "name": "Gạch bê tông – độ rỗng",
+  "standard": "TCVN 6477:2016",
+  "parameterCodes": [
+    "CT-09-05"
+  ],
+  "rows": {
+    "count": 3,
+    "label": "Viên"
+  },
+  "inputs": [
+    {
+      "key": "D",
+      "label": "Chiều dài đo",
+      "unit": "mm",
+      "perRow": true,
+      "range": [
+        50,
+        600
+      ]
+    },
+    {
+      "key": "R",
+      "label": "Chiều rộng đo",
+      "unit": "mm",
+      "perRow": true,
+      "range": [
+        40,
+        400
+      ]
+    },
+    {
+      "key": "C",
+      "label": "Chiều cao đo",
+      "unit": "mm",
+      "perRow": true,
+      "range": [
+        30,
+        400
+      ]
+    },
+    {
+      "key": "mc",
+      "label": "Khối lượng cát lấp lỗ rỗng",
+      "unit": "g",
+      "perRow": true,
+      "range": [
+        1,
+        20000
+      ]
+    },
+    {
+      "key": "rho",
+      "label": "Khối lượng thể tích xốp của cát",
+      "unit": "g/cm³",
+      "perRow": false,
+      "range": [
+        1,
+        2
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "key": "V",
+      "label": "Thể tích viên",
+      "unit": "cm³",
+      "perRow": true,
+      "expr": "D * R * C / 1000"
+    },
+    {
+      "key": "rong",
+      "label": "Độ rỗng từng viên",
+      "unit": "%",
+      "perRow": true,
+      "expr": "mc / rho / V * 100"
+    }
+  ],
+  "results": [
+    {
+      "key": "rong_tb",
+      "label": "Độ rỗng",
+      "unit": "%",
+      "expr": "TRUNG_BINH(rong)",
+      "step": 0.1
+    }
+  ],
+  "requirementSet": "YC-GBT",
+  "verification": [
+    "V08"
+  ],
+  "cases": [
+    {
+      "name": "Sheet 10 – thể tích từ kích thước đo (L15)",
+      "source": "Excel: ρ 1,434; cát 498 / 385 / 374 g; Excel gõ cứng V = 2394 cm³ → TB 12,21 %. Phần mềm tính V từ kích thước đo của chính 3 viên (199×134×95, 198×135×95, 195×132×95)",
+      "sample": {},
+      "inputs": {
+        "D": [
+          199,
+          198,
+          195
+        ],
+        "R": [
+          134,
+          135,
+          132
+        ],
+        "C": [
+          95,
+          95,
+          95
+        ],
+        "mc": [
+          498,
+          385,
+          374
+        ],
+        "rho": 1.434
+      },
+      "expect": {
+        "rong_tb": 11.6,
+        "pass": true
+      }
+    }
+  ],
+  "notes": "Đo độ rỗng TRƯỚC khi nén trên chính 3 viên nén (viên 1–3)."
+}

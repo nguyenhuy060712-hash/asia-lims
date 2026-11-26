@@ -1,0 +1,115 @@
+{
+  "code": "BM-GBT-THAM",
+  "version": 1,
+  "name": "Gạch bê tông – độ thấm nước",
+  "standard": "TCVN 6477:2016",
+  "parameterCodes": [
+    "CT-09-04"
+  ],
+  "rows": {
+    "count": 3,
+    "label": "Viên"
+  },
+  "sampleParams": [
+    {
+      "key": "xay_trat",
+      "label": "Khối xây",
+      "options": [
+        {
+          "value": "co_trat",
+          "label": "Có trát"
+        },
+        {
+          "value": "khong_trat",
+          "label": "Không trát"
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "key": "V",
+      "label": "Thể tích nước thấm",
+      "unit": "ml",
+      "perRow": true,
+      "range": [
+        0,
+        5000
+      ]
+    },
+    {
+      "key": "A",
+      "label": "Diện tích mặt thấm (0,0045 hoặc 0,018)",
+      "unit": "m²",
+      "perRow": false,
+      "range": [
+        0.004,
+        0.02
+      ]
+    },
+    {
+      "key": "t",
+      "label": "Thời gian thấm",
+      "unit": "h",
+      "perRow": false,
+      "range": [
+        0.5,
+        24
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "key": "T",
+      "label": "Độ thấm từng viên",
+      "unit": "L/m².h",
+      "perRow": true,
+      "expr": "V / (A * t) / 1000"
+    }
+  ],
+  "results": [
+    {
+      "key": "T_tb",
+      "label": "Độ thấm nước",
+      "unit": "L/m².h",
+      "expr": "TRUNG_BINH(T)",
+      "step": 0.1
+    }
+  ],
+  "requirementSet": "YC-GBT",
+  "verification": [
+    "V08"
+  ],
+  "stages": [
+    {
+      "name": "Gắn ống thấm, chờ ổn định",
+      "hours": 1
+    },
+    {
+      "name": "Đo lượng nước thấm",
+      "hours": 2
+    }
+  ],
+  "cases": [
+    {
+      "name": "Sheet 10 – khối xây có trát",
+      "source": "Excel: V 89 / 102 / 100 ml; A 0,0045; t 2 → 9,89 / 11,33 / 11,11 → TB 10,78",
+      "sample": {
+        "xay_trat": "co_trat"
+      },
+      "inputs": {
+        "V": [
+          89,
+          102,
+          100
+        ],
+        "A": 0.0045,
+        "t": 2
+      },
+      "expect": {
+        "T_tb": 10.8,
+        "pass": true
+      }
+    }
+  ]
+}

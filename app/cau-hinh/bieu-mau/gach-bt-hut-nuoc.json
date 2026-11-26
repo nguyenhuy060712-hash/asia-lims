@@ -1,0 +1,103 @@
+{
+  "code": "BM-GBT-HUT-NUOC",
+  "version": 1,
+  "name": "Gạch bê tông – độ hút nước",
+  "standard": "TCVN 6355-4:2009 (theo TCVN 6477)",
+  "parameterCodes": [
+    "CT-09-03"
+  ],
+  "rows": {
+    "count": 3,
+    "label": "Viên"
+  },
+  "sampleParams": [
+    {
+      "key": "mac",
+      "label": "Mác gạch bê tông",
+      "unit": "MPa"
+    }
+  ],
+  "inputs": [
+    {
+      "key": "m0",
+      "label": "Khối lượng viên khô",
+      "unit": "g",
+      "perRow": true,
+      "range": [
+        100,
+        30000
+      ]
+    },
+    {
+      "key": "m1",
+      "label": "Khối lượng viên sau khi ngâm nước",
+      "unit": "g",
+      "perRow": true,
+      "range": [
+        100,
+        35000
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "key": "X",
+      "label": "Độ hút nước từng viên",
+      "unit": "%",
+      "perRow": true,
+      "expr": "(m1 - m0) / m0 * 100"
+    }
+  ],
+  "results": [
+    {
+      "key": "X_tb",
+      "label": "Độ hút nước trung bình",
+      "unit": "%",
+      "expr": "TRUNG_BINH(X)",
+      "step": 0.1
+    }
+  ],
+  "requirementSet": "YC-GBT",
+  "verification": [
+    "V01",
+    "V06"
+  ],
+  "stages": [
+    {
+      "name": "Sấy 105–110 °C đến khối lượng không đổi",
+      "hours": 24
+    },
+    {
+      "name": "Ngâm nước",
+      "hours": 24
+    },
+    {
+      "name": "Cân"
+    }
+  ],
+  "cases": [
+    {
+      "name": "Sheet 10 – mác 5",
+      "source": "Excel: 4710/4303; 4685/4288; 4832/4365 → 9,46 / 9,26 / 10,70 → TB 9,81",
+      "sample": {
+        "mac": 5
+      },
+      "inputs": {
+        "m0": [
+          4303,
+          4288,
+          4365
+        ],
+        "m1": [
+          4710,
+          4685,
+          4832
+        ]
+      },
+      "expect": {
+        "X_tb": 9.8,
+        "pass": true
+      }
+    }
+  ]
+}

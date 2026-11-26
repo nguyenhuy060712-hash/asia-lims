@@ -1,0 +1,178 @@
+{
+  "code": "BM-GBT-NEN",
+  "version": 1,
+  "name": "Gạch bê tông – cường độ chịu nén (có hệ số hình dạng)",
+  "standard": "TCVN 6477:2016",
+  "parameterCodes": [
+    "CT-09-02"
+  ],
+  "rows": {
+    "count": 3,
+    "label": "Viên"
+  },
+  "sampleParams": [
+    {
+      "key": "mac",
+      "label": "Mác gạch bê tông",
+      "unit": "MPa"
+    },
+    {
+      "key": "cao_dn",
+      "label": "Chiều cao danh nghĩa",
+      "unit": "mm"
+    },
+    {
+      "key": "rong_dn",
+      "label": "Chiều rộng danh nghĩa",
+      "unit": "mm"
+    }
+  ],
+  "inputs": [
+    {
+      "key": "a",
+      "label": "Chiều dài mặt nén",
+      "unit": "mm",
+      "perRow": true,
+      "range": [
+        50,
+        600
+      ]
+    },
+    {
+      "key": "b",
+      "label": "Chiều rộng mặt nén",
+      "unit": "mm",
+      "perRow": true,
+      "range": [
+        40,
+        400
+      ]
+    },
+    {
+      "key": "P",
+      "label": "Lực phá hủy",
+      "unit": "kN",
+      "perRow": true,
+      "range": [
+        1,
+        3000
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "key": "K",
+      "label": "Hệ số hình dạng",
+      "perRow": false,
+      "expr": "NOI_SUY_2D(BANG_K_6477, cao_dn, NEU(rong_dn > 250, 250, rong_dn))"
+    },
+    {
+      "key": "R",
+      "label": "Cường độ nén từng viên",
+      "unit": "MPa",
+      "perRow": true,
+      "expr": "P * 1000 / (a * b) * K"
+    }
+  ],
+  "results": [
+    {
+      "key": "R_tb",
+      "label": "Cường độ nén trung bình",
+      "unit": "MPa",
+      "expr": "TRUNG_BINH(R)",
+      "step": 0.1
+    },
+    {
+      "key": "R_min",
+      "label": "Cường độ nén nhỏ nhất của một viên",
+      "unit": "MPa",
+      "expr": "NHO_NHAT(R)",
+      "step": 0.1
+    },
+    {
+      "key": "K_kq",
+      "label": "Hệ số hình dạng K đã dùng",
+      "expr": "K",
+      "step": 0.01
+    }
+  ],
+  "requirementSet": "YC-GBT",
+  "verification": [
+    "V06",
+    "V07"
+  ],
+  "stages": [
+    {
+      "name": "Dưỡng ẩm, làm phẳng mặt nén",
+      "days": 1
+    },
+    {
+      "name": "Nén mẫu",
+      "hours": 1
+    }
+  ],
+  "cases": [
+    {
+      "name": "Sheet 10 (11075.26) – gạch rỗng 6 lỗ 200×135×95, mác 5",
+      "source": "Excel KQTN gạch BT: Excel dùng K = 0,78 (chỉ nội suy theo rộng ở hàng cao 65) → TB 6,01; nội suy cả 2 chiều theo TCVN 6477 Phụ lục A K = 0,91 → TB 7,0 (L14 – chờ ASIA xác nhận)",
+      "sample": {
+        "mac": 5,
+        "cao_dn": 95,
+        "rong_dn": 135
+      },
+      "inputs": {
+        "a": [
+          199,
+          198,
+          195
+        ],
+        "b": [
+          134,
+          135,
+          132
+        ],
+        "P": [
+          184,
+          210,
+          215
+        ]
+      },
+      "expect": {
+        "K_kq": 0.91,
+        "R_tb": 7.0,
+        "R_min": 6.3,
+        "pass": true
+      }
+    },
+    {
+      "name": "Cùng số liệu, khai mác 7,5 → không đạt (min 6,3 < 6,7)",
+      "source": "Ca tự tạo",
+      "sample": {
+        "mac": 7.5,
+        "cao_dn": 95,
+        "rong_dn": 135
+      },
+      "inputs": {
+        "a": [
+          199,
+          198,
+          195
+        ],
+        "b": [
+          134,
+          135,
+          132
+        ],
+        "P": [
+          184,
+          210,
+          215
+        ]
+      },
+      "expect": {
+        "pass": false
+      }
+    }
+  ],
+  "notes": "K nội suy tuyến tính theo cả chiều cao và chiều rộng danh nghĩa (bảng BANG_K_6477). Excel cũ dùng K = 0,78 – sai khác L14/V07."
+}
