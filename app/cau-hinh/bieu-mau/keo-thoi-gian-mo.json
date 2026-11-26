@@ -102,6 +102,13 @@
   "verification": [
     "V15"
   ],
+  "env": {
+    "tMin": 21,
+    "tMax": 25,
+    "hMin": 45,
+    "hMax": 55,
+    "note": "TCVN 7899-2: (23 ± 2) °C; (50 ± 5) %"
+  },
   "cases": [
     {
       "name": "10515.26 – mốc 30 phút vẫn đạt 0,912 N/mm² → ghi ≥ 30 phút",

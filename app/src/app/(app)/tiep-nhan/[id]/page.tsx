@@ -6,6 +6,7 @@ import { asc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
 import { assignment, contact, materialGroup, payment, request, sample, testParameter, testPrice } from "@/db/schema";
 import { PAY_STATUS, requestMoney } from "@/lib/money-core";
+import { capabilityReview } from "@/lib/b13-core";
 import { addPaymentAction } from "../../cong-no/actions";
 import { requirePermission } from "@/lib/dal";
 import { fmtDate, fmtMoney, priceOn, todayVN } from "@/lib/catalog-core";
@@ -36,6 +37,7 @@ async function Content({ params: routeParams }: { params: Promise<{ id: string }
   const asg = samples.length && !draft ? await db.query.assignment.findMany({ where: inArray(assignment.sampleId, samples.map((s) => s.id)), with: { parameter: { columns: { code: true, name: true } } } }) : [];
   const total = r.lines.reduce((t, l) => t + (l.appliedPrice ?? 0) * l.qty * Math.max(samples.length, 1), 0);
   const today = todayVN();
+  const capIssues = draft && r.lines.length ? await capabilityReview(db, r.id, today) : [];
   const canMoney = u.access.permissions.has("tai_chinh.cong_no");
   const money = r.status === "da_tiep_nhan" ? (await requestMoney(db, [r.id])).get(r.id) : null;
   const pays = canMoney && money ? await db.select().from(payment).where(eq(payment.requestId, r.id)) : [];
@@ -193,6 +195,7 @@ async function Content({ params: routeParams }: { params: Promise<{ id: string }
           {!draft && asg.length > 0 && (
             <section className="card">
               <div className="card-h"><h2>Chỉ định thử</h2></div>
+              {r.capabilityNote && <div className="card-b sm" style={{ borderBottom: "1px solid var(--line)" }}><span className="muted">Xem xét năng lực:</span> {r.capabilityNote}</div>}
               <div className="tbl-wrap"><table>
                 <thead><tr><th>Mẫu</th><th>Chỉ tiêu</th><th>Phân viên</th><th>Lần</th><th>Trạng thái</th></tr></thead>
                 <tbody>{asg.sort((a, b) => (a.sampleId + a.parameter.code).localeCompare(b.sampleId + b.parameter.code)).map((a) => (
@@ -214,6 +217,13 @@ async function Content({ params: routeParams }: { params: Promise<{ id: string }
                 {sampleInfo.some((x) => x.conflicts.length) && <div className="banner bad" style={{ margin: 0 }}><span>Có tên mẫu mâu thuẫn thuộc tính (K04) – xác nhận với khách trước khi nhận.</span></div>}
                 <ActionForm action={confirmRequestAction}>
                   <input type="hidden" name="requestId" value={r.id} />
+                  {capIssues.length > 0 && (
+                    <div className="perm-grp" style={{ gap: 6 }}>
+                      <b style={{ fontWeight: 600 }}>Xem xét năng lực (ISO/IEC 17025 mục 7.1)</b>
+                      {capIssues.map((i, k) => <div key={k} className="sm" style={{ color: i.level === "canh_bao" ? "var(--warn)" : "var(--fg-2)" }}>{i.level === "canh_bao" ? "⚠" : "ℹ"} {i.text}</div>)}
+                      {capIssues.some((i) => i.level === "canh_bao") && <div className="field"><label htmlFor="capabilityNote">Cách xử lý đã thống nhất với khách</label><input id="capabilityNote" name="capabilityNote" className="inp" placeholder="Khách đồng ý thuê ngoài chỉ tiêu …" /></div>}
+                    </div>
+                  )}
                   {shorts.length > 0 && <label className="check sm"><input type="checkbox" name="allowShort" /> Khách đồng ý nhận thiếu – ghi vào nhật ký</label>}
                   <button type="submit" className="btn pri" disabled={blocking.length > 0}>Xác nhận tiếp nhận</button>
                   <span className="hint">Cấp số phiếu, mã mẫu, chốt phiên bản biểu mẫu & mức yêu cầu, phân viên, lập công đoạn và hạn trả.</span>

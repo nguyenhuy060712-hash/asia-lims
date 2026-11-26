@@ -48,9 +48,23 @@ Mục tiêu dựng lại < 4 giờ. Diễn tập ngày 26/11/2026 trên dữ li�
 | Thiết bị sắp hết hạn hiệu chuẩn | Hôm nay / chuông 🔔 |
 | Nhật ký đăng nhập thất bại bất thường | Quản trị › Nhật ký hệ thống |
 
-## 7. Việc còn chờ ASIA
+## 7. Tình trạng các nhóm vật liệu (26/11/2026)
+| Nhóm | Biểu mẫu tính | Ca kiểm tra | Căn cứ chờ xác minh |
+|---|---|---|---|
+| Gạch đất sét nung | nén, uốn, hút nước | Excel mẫu 67 | V01–V05 |
+| Cốt liệu lớn | 7 phép thử + mác đá | Excel đá 5-10, 5-20, 10-40, 20-70 | V09–V13, V22, V23 |
+| Cốt liệu mịn | thành phần hạt + Mk, bùn, hữu cơ, Cl⁻, kiềm | Excel cát nghiền thô/mịn | V11, V12, V14 |
+| Gạch bê tông | nén (hệ số K), độ rỗng, thấm, hút nước, khuyết tật | Excel sheet 10 | V06–V08 (L14, L15) |
+| Keo dán gạch | bám dính F1–F4 (±20 %), thời gian mở | Excel 10515.26 | V15, V16 |
+| Ống nhựa HDPE | 12 chỉ tiêu | Excel sheet 25 | V17 |
+Các cấu hình đã nạp ở dạng **bản nháp** – QLKT trình, Giám đốc duyệt mới dùng; căn cứ 🔴 thì chỉ chạy thử, chưa phát hành phiếu.
+
+## 8. Việc còn chờ ASIA
 1. QLKT đối chiếu bản gốc tiêu chuẩn: V01–V05, V09–V13, **V22** (thoi dẹt: Excel cộng thẳng, phần mềm tính trung bình có trọng số), **V23** (bảng mác đá, bao cấp phối) – chưa xác minh thì phiếu chưa phát hành được.
 2. Giám đốc quyết: số mẫu dự phòng/lưu (V19), hạn lưu mẫu 30 ngày (V20), giới hạn % sửa giá (V21).
 3. Thông tin công ty in trên phiếu, logo; mẫu phiếu thật để so bố cục.
 4. Bổ sung mã/giá cho Cl⁻ và phản ứng kiềm-silic (chưa có trong bảng đơn giá).
-5. Số liệu thật cho ca kiểm tra hút nước gạch, các nhóm GĐ 1b.
+5. Số liệu thật thay các ca "tự tạo/dựng lại" (đã ghi rõ trong cột Nguồn của từng ca kiểm tra).
+6. Giá cho 21 chỉ tiêu bổ sung (Cl⁻, kiềm-silic, nhóm keo dán gạch, nhóm ống nhựa) – Danh mục › Chỉ tiêu & đơn giá.
+7. Số mẫu cần nhận cho cốt liệu mịn, keo dán gạch, ống nhựa (chưa cấu hình – cần QLKT khai theo tiêu chuẩn).
+8. Chứng chỉ thử nghiệm viên theo lĩnh vực (để xem xét năng lực khi nhận không cảnh báo).

@@ -16,6 +16,9 @@ const GUIDES: Guide[] = [
     ["Chọn chỉ tiêu; sửa giá áp dụng nếu cần (ghi lý do – vượt giới hạn % phải Giám đốc)."],
     ["Xem cột Nhận/cần: ✓ đủ · ◐ đủ thử nhưng thiếu dự phòng/lưu · ✗ không đủ (K05). Tên mẫu mâu thuẫn mác/cỡ hạt (K04) → hỏi lại khách."],
     ["Bấm Xác nhận tiếp nhận → phần mềm cấp số phiếu, mã mẫu, phân viên, hạn trả. In tem QR dán túi/khay; viết mã ngắn lên từng viên bằng bút sơn."],
+    ["Có cảnh báo năng lực (chưa tự công bố, chưa có người có chứng chỉ): thống nhất với khách (thuê ngoài/không nhận) và ghi vào ô Xem xét năng lực."],
+    ["Chỉ tiêu thuê ngoài: Thầu phụ › Ghi đã gửi; khi có kết quả: nhập kết quả, số phiếu gốc, tải phiếu gốc.", "/thau-phu"],
+    ["Giao mẫu giữa các bộ phận: mở mẫu › Giao nhận mẫu (người giao, người nhận, nơi để)."],
     ["Khi phiếu kết quả phát hành: mở mẫu › Phiếu kết quả › tải PDF gửi khách › Ghi nhận đã trả."],
   ] },
   { id: "thu-nghiem", title: "Thử nghiệm hằng ngày", who: "Thử nghiệm viên", need: ["thu_nghiem.nhap"], steps: [
@@ -26,6 +29,7 @@ const GUIDES: Guide[] = [
     ["Nhập số đo gốc: máy tính ngay từng viên, loại viên lệch, so mức yêu cầu. Ô đỏ = nghi gõ nhầm đơn vị (K01) – kiểm tra lại."],
     ["Bấm Xong mẫu ✓. Nếu ≥ 2 viên lệch → phần mềm tự tạo lần thử lại với viên dự phòng (hiện ở Hôm nay)."],
     ["Nhập từ phiếu giấy: In phiếu ghi giấy ở Hôm nay, ghi khi thử, nhập lại và tải ảnh phiếu (K13). Xong mẻ ▶ khi hết mẫu."],
+    ["Số liệu xuất từ máy thử/Excel: chép cả cột (hoặc khối nhiều cột) rồi dán vào ô đầu – phần mềm tự điền xuống/sang phải."],
   ] },
   { id: "soat-xet", title: "Soát xét", who: "Trưởng phòng", need: ["ket_qua.soat_xet"], steps: [
     ["Mở Soát xét: mẫu chia 3 nhóm – toàn đạt / có cảnh báo / không đạt.", "/soat-xet"],

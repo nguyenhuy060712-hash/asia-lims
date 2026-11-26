@@ -65,6 +65,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
                   <div className="field"><label htmlFor="temperature">Nhiệt độ (°C)</label><input id="temperature" name="temperature" className="inp num" inputMode="decimal" placeholder="để trống = lần ghi gần nhất hôm nay" /></div>
                   <div className="field"><label htmlFor="humidity">Độ ẩm (%)</label><input id="humidity" name="humidity" className="inp num" inputMode="decimal" /></div>
                 </div>
+                <div className="field"><label htmlFor="envReason">Lý do nếu môi trường ngoài yêu cầu của phép thử</label><input id="envReason" name="envReason" className="inp" placeholder="Chỉ ghi khi phần mềm báo ngoài khoảng" /></div>
               </div>
             </section>
           </div>

@@ -4,7 +4,8 @@ import { and, desc, eq, gte, inArray } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db/client";
-import { assignment, attachment, calibration, envLog, equipment, room, testSession } from "@/db/schema";
+import { assignment, attachment, calibration, configVersion, envLog, equipment, room, testSession } from "@/db/schema";
+import type { FormSpec } from "@/engine/types";
 import { audit, checkPermission } from "@/lib/dal";
 import { storeFile } from "@/lib/files";
 import { calibrationState, todayVN, usable } from "@/lib/catalog-core";
@@ -104,8 +105,20 @@ export async function openSessionAction(_: ActionResult, fd: FormData): Promise<
   }
   if (t == null || Number.isNaN(t)) return { error: "Ghi nhiệt độ – độ ẩm nơi thử (K07) hoặc chọn phòng đã ghi hôm nay." };
   if (roomId && s(fd, "temperature")) await db.insert(envLog).values({ roomId, temperature: t, humidity: h == null || Number.isNaN(h) ? null : h, userId: c.user.id });
+  // Giới hạn môi trường của phép thử (ví dụ keo dán gạch 23 ± 2 °C; 50 ± 5 %)
+  const form = list[0].formConfigId ? await db.query.configVersion.findFirst({ where: eq(configVersion.id, list[0].formConfigId) }) : null;
+  const env = (form?.content as FormSpec | undefined)?.env;
+  const hh = h == null || Number.isNaN(h) ? null : h;
+  const outEnv = env ? [env.tMin != null && t < env.tMin, env.tMax != null && t > env.tMax, env.hMin != null && hh != null && hh < env.hMin, env.hMax != null && hh != null && hh > env.hMax].some(Boolean) || ((env.hMin != null || env.hMax != null) && hh == null) : false;
+  const envReason = s(fd, "envReason");
+  if (outEnv && !envReason) return { error: `Điều kiện môi trường ${String(t).replace(".", ",")} °C${hh != null ? ` / ${String(hh).replace(".", ",")} %` : " (chưa ghi độ ẩm)"} ngoài yêu cầu của phép thử (${env!.tMin ?? "…"}–${env!.tMax ?? "…"} °C; ${env!.hMin ?? "…"}–${env!.hMax ?? "…"} %) – ghi lý do vẫn thử (in là sai lệch phương pháp) hoặc chờ điều chỉnh phòng.` };
   const year = Number(today.slice(0, 4));
   const code = formatNumber("phien_thu", await nextNumber(db, "phien_thu", year), year);
+  if (outEnv) for (const a of list) {
+    const devs = (a.deviations as { text: string; by: string; at: string; print: boolean }[]) ?? [];
+    devs.push({ text: `Điều kiện môi trường khi thử ${String(t).replace(".", ",")} °C${hh != null ? ` / ${String(hh).replace(".", ",")} %` : ""} ngoài yêu cầu – ${envReason}`, by: c.user.name, at: new Date().toISOString(), print: true });
+    await db.update(assignment).set({ deviations: devs }).where(eq(assignment.id, a.id));
+  }
   const [ss] = await db.insert(testSession).values({
     code, formCode: list[0].formCode, parameterId: list[0].parameterId, technicianId: c.user.id,
     mode: s(fd, "mode") === "giay" ? "giay" : "truc_tiep", equipment: snap, roomId, temperature: t, humidity: h == null || Number.isNaN(h) ? null : h,

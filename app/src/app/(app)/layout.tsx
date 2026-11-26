@@ -85,6 +85,7 @@ async function UserNav() {
         ...(has("ket_qua.soat_xet") ? [{ href: "/soat-xet", label: "Soát xét" }] : []),
         ...(has("ket_qua.duyet") ? [{ href: "/duyet", label: "Duyệt" }] : []),
         ...(has("tiep_nhan.tao") ? [{ href: "/mau-luu", label: "Mẫu lưu" }] : []),
+        ...(has("thu_nghiem.thue_ngoai") ? [{ href: "/thau-phu", label: "Thầu phụ" }] : []),
       ],
     },
     ...(has("danh_muc.khach_hang.xem") || has("danh_muc.chi_tieu.xem") || has("danh_muc.thiet_bi.xem")

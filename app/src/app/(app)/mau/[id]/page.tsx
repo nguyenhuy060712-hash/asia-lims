@@ -4,10 +4,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, asc, desc, eq, inArray, or } from "drizzle-orm";
 import { db } from "@/db/client";
-import { assignment, auditLog, report, sample, testSession } from "@/db/schema";
+import { assignment, auditLog, report, sample, sampleTransfer, testSession } from "@/db/schema";
 import { requireUser } from "@/lib/dal";
 import { ActionForm } from "@/components/action-form";
 import { markSentAction, reopenAction } from "../../ket-qua/actions";
+import { transferAction } from "../../thau-phu/actions";
 import { fmtDate } from "@/lib/catalog-core";
 import { ASG_STATUS, SAMPLE_STATUS, groupSetup, stageStatus, type StoredResult } from "@/lib/lab-core";
 import { actionLabel } from "@/lib/audit-labels";
@@ -31,6 +32,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const logs = await db.select().from(auditLog).where(or(and(eq(auditLog.entity, "mau"), eq(auditLog.entityId, id)), and(eq(auditLog.entity, "phieu_yc"), eq(auditLog.entityId, s.requestId)), ...(asg.length ? [and(eq(auditLog.entity, "chi_dinh_thu"), inArray(auditLog.entityId, asg.map((a) => a.id)))] : []))).orderBy(desc(auditLog.at)).limit(60);
   const setup = await groupSetup(db, s.request.groupNo);
   const reports = await db.select().from(report).where(eq(report.sampleId, id)).orderBy(desc(report.revision));
+  const transfers = await db.select().from(sampleTransfer).where(eq(sampleTransfer.sampleId, id)).orderBy(desc(sampleTransfer.at));
   const can = (p: "tiep_nhan.tao" | "ket_qua.ban_thay_the") => u.access.permissions.has(p);
   const VIA: Record<string, string> = { email: "Email", tai_ve: "Khách tải về", ban_in: "Bản in", zalo: "Zalo" };
   const attrs = s.attrs as Record<string, unknown>;
@@ -99,6 +101,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             </div></div>
           </section>
         </div>
+        <div className="grid" style={{ alignContent: "start" }}>
         <section className="card">
           <div className="card-h"><h2>Thông tin mẫu</h2></div>
           <div className="card-b">
@@ -115,6 +118,26 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             </dl>
           </div>
         </section>
+        <section className="card">
+          <div className="card-h"><h2>Giao nhận mẫu</h2></div>
+          <div className="card-b" style={{ display: "grid", gap: 8 }}>
+            {transfers.map((t) => <div key={t.id} className="sm"><b style={{ fontWeight: 500 }}>{t.fromWho} → {t.toWho}</b>{t.location ? ` · ${t.location}` : ""} <span className="muted">· {dt(t.at)}</span>{t.note && <div className="muted">{t.note}</div>}</div>)}
+            {transfers.length === 0 && <span className="sm muted">Chưa ghi giao nhận.</span>}
+            {u.access.permissions.has("chat_luong.bao_khong_phu_hop") && (
+              <ActionForm action={transferAction} resetOnOk>
+                <input type="hidden" name="sampleId" value={s.id} />
+                <div className="grid g-2" style={{ gap: 8 }}>
+                  <div className="field"><label htmlFor="from">Người giao</label><input id="from" name="from" className="inp" defaultValue={u.name} required /></div>
+                  <div className="field"><label htmlFor="to">Người nhận</label><input id="to" name="to" className="inp" required /></div>
+                </div>
+                <div className="field"><label htmlFor="location">Vị trí / nơi để</label><input id="location" name="location" className="inp" placeholder="Bể ngâm 2, kệ B3…" /></div>
+                <div className="field"><label htmlFor="tnote">Ghi chú</label><input id="tnote" name="note" className="inp" /></div>
+                <button type="submit" className="btn sm">Ghi giao nhận</button>
+              </ActionForm>
+            )}
+          </div>
+        </section>
+        </div>
       </div>
     </div>
   );

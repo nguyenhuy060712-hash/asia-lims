@@ -8,6 +8,7 @@ import { appMeta, assignment, contact, customer, request, requestLine, sample, t
 import { audit, checkPermission } from "@/lib/dal";
 import { priceOn, todayVN } from "@/lib/catalog-core";
 import { LabError, confirmRequest, groupSetup, refreshSampleStatus } from "@/lib/lab-core";
+import { capabilityReview } from "@/lib/b13-core";
 import type { ActionResult } from "@/components/action-form";
 
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -223,8 +224,12 @@ export async function confirmRequestAction(_: ActionResult, fd: FormData): Promi
   const c = await checkPermission("tiep_nhan.tao");
   if ("error" in c) return c;
   const id = s(fd, "requestId");
+  const issues = await capabilityReview(db, id, todayVN());
+  const capNote = s(fd, "capabilityNote");
+  if (issues.some((i) => i.level === "canh_bao") && !capNote) return { error: "Có vấn đề về năng lực (xem khối Xem xét năng lực) – ghi cách xử lý đã thống nhất với khách trước khi nhận." };
   try {
     const out = await confirmRequest(db, id, c.user.id, { allowShort: fd.get("allowShort") === "on" });
+    await db.update(request).set({ capabilityNote: capNote || (issues.length ? "Đã xem xét – không có vấn đề cần xử lý" : null) }).where(eq(request.id, id));
     await audit(c.user, { action: "xac_nhan_tiep_nhan", entity: "phieu_yc", entityId: id, after: out, reason: fd.get("allowShort") === "on" ? "Nhận thiếu mẫu – khách đồng ý" : null });
   } catch (e) {
     if (e instanceof LabError) return { error: e.message };

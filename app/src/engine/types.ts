@@ -83,6 +83,8 @@ export type FormSpec = {
   /** Các mã trong sổ xác minh mà biểu mẫu này dựa vào */
   verification: string[];
   stages?: { name: string; hours?: number; days?: number; note?: string }[];
+  /** Điều kiện môi trường bắt buộc khi thử (K07) – ngoài khoảng thì phải ghi sai lệch phương pháp */
+  env?: { tMin?: number; tMax?: number; hMin?: number; hMax?: number; note?: string };
   cases: TestCase[];
   notes?: string;
 };

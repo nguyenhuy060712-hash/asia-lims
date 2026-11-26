@@ -39,7 +39,7 @@ export function SessionEntry(p: Props) {
   const done = p.items.filter((i) => i.status === "da_nhap" || i.status === "thu_lai").length;
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <div className="sm muted">Xong {done}/{p.items.length} mẫu · Tab/Enter để sang ô · số kiểu 78,96 hoặc 78.96 đều được · tự lưu khi rời ô</div>
+      <div className="sm muted">Xong {done}/{p.items.length} mẫu · Tab/Enter để sang ô · số kiểu 78,96 hoặc 78.96 đều được · dán cả cột/khối số từ máy thử hoặc Excel vào ô đầu · tự lưu khi rời ô</div>
       {p.items.map((it) => <Card key={it.id} it={it} {...p} />)}
     </div>
   );
@@ -110,6 +110,27 @@ function Card({ it, sessionId, open, forms, reqs, tables }: Props & { it: EntryI
     dirty.current = true;
     setVals((v) => ({ ...v, [k]: i == null ? x : (v[k] as string[]).map((y, j) => (j === i ? x : y)) }));
   };
+  // Dán khối từ máy thử / Excel: nhiều dòng → điền xuống; nhiều cột (Tab) → điền sang phải
+  const pasteBlock = (e: React.ClipboardEvent<HTMLInputElement>, fi: number, i: number) => {
+    const text = e.clipboardData.getData("text");
+    if (!/[\r\n\t]/.test(text.trim())) return;
+    e.preventDefault();
+    const grid = text.replace(/\r/g, "").trim().split("\n").map((r) => r.split("\t"));
+    const cols = (spec?.inputs ?? []).filter((f) => f.perRow);
+    dirty.current = true;
+    setVals((v) => {
+      const nv = { ...v };
+      grid.forEach((row, r) => row.forEach((cell, c) => {
+        const f = cols[fi + c];
+        if (!f || i + r >= labels.length) return;
+        const arr = [...(nv[f.key] as string[])];
+        arr[i + r] = cell.trim();
+        nv[f.key] = arr;
+      }));
+      return nv;
+    });
+    setMsg({ ok: `Đã dán ${grid.length} dòng × ${grid[0].length} cột – kiểm tra rồi bấm Xong mẫu.` });
+  };
   const out = local ?? null;
   const rowFields = spec?.inputs.filter((f) => f.perRow) ?? [];
   const oneFields = spec?.inputs.filter((f) => !f.perRow) ?? [];
@@ -151,9 +172,9 @@ function Card({ it, sessionId, open, forms, reqs, tables }: Props & { it: EntryI
                 return (
                   <tr key={l} style={rej && !out?.retest ? { textDecoration: "line-through", color: "var(--fg-3)" } : undefined}>
                     <td className="sm">{l}{rej && <span className={`badge ${out?.retest ? "bad" : "warn"}`} style={{ marginLeft: 6, textDecoration: "none" }}>{out?.retest ? "Lệch" : "Loại"}</span>}</td>
-                    {rowFields.map((f) => (
+                    {rowFields.map((f, fi) => (
                       <td key={f.key} className="num" style={{ padding: "4px 6px" }}>
-                        <input aria-label={`${it.code} ${f.label} ${spec.rows.label} ${l}`} className="inp num" style={{ height: 32, width: 78, textAlign: "right", borderColor: k01 ? "var(--bad)" : undefined }} inputMode="decimal"
+                        <input onPaste={(e) => pasteBlock(e, fi, i)} aria-label={`${it.code} ${f.label} ${spec.rows.label} ${l}`} className="inp num" style={{ height: 32, width: 78, textAlign: "right", borderColor: k01 ? "var(--bad)" : undefined }} inputMode="decimal"
                           value={(vals[f.key] as string[])[i]} disabled={locked} onChange={(e) => set(f.key, i, e.target.value)} onBlur={blur} />
                       </td>
                     ))}

@@ -34,6 +34,7 @@ for code, param, cond, stages, sig, exp in BOND:
         "outlier": {"var": "sig", "thresholdPct": 20, "maxReject": 5, "minKeep": 5, "basis": "TCVN 7899-2:2008 – loại giá trị ngoài ±20 % trung bình; còn < 5 giá trị thì thử lại"},
         "results": [{"key": "sigma_tb", "label": f"Cường độ bám dính khi kéo – {cond}", "unit": "N/mm²", "expr": "TRUNG_BINH(sig_hop_le)", "step": 0.1}],
         "requirementSet": "YC-KEO", "verification": ["V15", "V16"],
+        "env": {"tMin": 21, "tMax": 25, "hMin": 45, "hMax": 55, "note": "TCVN 7899-2: (23 ± 2) °C; (50 ± 5) %"},
         "stages": stages,
         "cases": [
             {"name": f"10515.26 – keo C2 ({code})", "source": f"Excel VỮA KEO sheet input – Excel nhập thẳng ứng suất (TB {sum(sig)/10:.3f} N/mm²); ca này dựng lại lực kéo đứt = ứng suất × 1963,5 mm²",
@@ -58,6 +59,7 @@ w('cau-hinh/bieu-mau/keo-thoi-gian-mo.json', {
         {"key": "dat", "label": "Mốc đạt (phút)", "perRow": T, "expr": "NEU(sig >= nguong, t, 0)"}],
     "results": [{"key": "t_mo", "label": "Thời gian mở", "unit": "phút", "expr": "LON_NHAT(dat)", "step": 1, "prefix": {"when": "LON_NHAT(dat) == LON_NHAT(t)", "text": "≥ "}}],
     "requirementSet": "YC-KEO", "verification": ["V15"],
+    "env": {"tMin": 21, "tMax": 25, "hMin": 45, "hMax": 55, "note": "TCVN 7899-2: (23 ± 2) °C; (50 ± 5) %"},
     "cases": [{"name": "10515.26 – mốc 30 phút vẫn đạt 0,912 N/mm² → ghi ≥ 30 phút", "source": "Excel VỮA KEO: Excel cũ ghi 25 phút (L16 – đã chốt theo TCVN 7899)", "sample": {"loai_keo": "C2", "dac_tinh": "thuong"},
                "inputs": {"t": MOC, "Fk": to_N(F5)}, "expect": {"t_mo": "≥ 30", "pass": T}},
               {"name": "Mốc 25 phút tụt dưới 0,5 → thời gian mở 20 phút", "source": "Ca tự tạo", "sample": {"loai_keo": "C1", "dac_tinh": "thuong"},

@@ -35,6 +35,7 @@ export const request = pgTable(
     status: text("status").notNull().default("nhap"), // nhap | da_tiep_nhan | huy
     note: text("note"),
     cancelReason: text("cancel_reason"),
+    capabilityNote: text("capability_note"), // xem xét năng lực khi nhận (ISO/IEC 17025 mục 7.1)
     createdBy: text("created_by").references(() => user.id),
     createdAt: created(),
     confirmedBy: text("confirmed_by").references(() => user.id),
@@ -221,3 +222,38 @@ export const reportRelations = relations(report, ({ one }) => ({
   sample: one(sample, { fields: [report.sampleId], references: [sample.id] }),
   approver: one(user, { fields: [report.approvedBy], references: [user.id] }),
 }));
+
+/* ===== GỬI THẦU PHỤ (S24) ===== */
+export const subcontract = pgTable(
+  "subcontract",
+  {
+    id: id(),
+    assignmentId: text("assignment_id").notNull().references(() => assignment.id),
+    subcontractorId: text("subcontractor_id").notNull(),
+    sentOn: date("sent_on", { mode: "string" }).notNull(),
+    sentBy: text("sent_by").references(() => user.id),
+    receivedOn: date("received_on", { mode: "string" }),
+    reportNo: text("report_no"), // số phiếu kết quả của thầu phụ
+    resultText: text("result_text"),
+    filePath: text("file_path"),
+    fileSha256: text("file_sha256"),
+    receivedBy: text("received_by").references(() => user.id),
+  },
+  (t) => [index("subcontract_asg_idx").on(t.assignmentId)],
+);
+
+/* ===== GIAO NHẬN MẪU (chuỗi quản lý mẫu) ===== */
+export const sampleTransfer = pgTable(
+  "sample_transfer",
+  {
+    id: id(),
+    sampleId: text("sample_id").notNull().references(() => sample.id),
+    fromWho: text("from_who").notNull(),
+    toWho: text("to_who").notNull(),
+    location: text("location"),
+    note: text("note"),
+    at: timestamp("at").defaultNow().notNull(),
+    recordedBy: text("recorded_by").references(() => user.id),
+  },
+  (t) => [index("transfer_sample_idx").on(t.sampleId)],
+);
