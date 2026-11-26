@@ -4,6 +4,8 @@
 *Ngày 26/11/2026 · Phản biện từ 3 vai: CEO · Chuyên gia kiểm định/ISO 17025 · Người dùng hằng ngày*
 *Mức độ: 🔴 Phải sửa trước khi code · 🟠 Nên sửa · 🟢 Cải tiến thêm*
 
+> **Trạng thái (26/11/2026):** Đã tích hợp vào **Tài liệu 03 v2.1**. Theo trả lời của ASIA: **E1 (mã hóa mẫu – ráp mã) BỎ** vì ASIA không mã hóa mẫu; **E7** chốt *không in kết luận*; **C4** đổi thành *giá theo chỉ tiêu, sửa được trên phiếu/đơn hàng*; **E5** thuê ngoài do ASIA tự quyết từng chỉ tiêu; **E16/L1** chốt chia **khối lượng mẫu khô** theo TCVN 6355-4.
+
 ---
 
 ## TÓM TẮT KẾT LUẬN

@@ -1,5 +1,5 @@
 # PHỤ LỤC 03b – ĐẶC TẢ PHÉP THỬ 7 NHÓM VẬT LIỆU
-*Đi kèm Tài liệu 03 · 26/11/2026 · Nguồn: phân tích công thức trong 7 file Excel của ASIA*
+*Đi kèm Tài liệu 03 v2.1 · 26/11/2026 · Nguồn: phân tích công thức trong 7 file Excel của ASIA + tra TCVN 6355-2, 6355-4, 6477, 7572-1, 7899-2 (nguồn ở Tài liệu 03 mục 20). Số lượng mẫu & phân viên: xem Tài liệu 03 mục 4.3; làm tròn: mục 5.3.*
 
 > **Cách đọc:**
 > - 🟦 **Tiếp nhận** = thuộc tính khai 1 lần khi nhận mẫu (lớp 1)
@@ -13,7 +13,7 @@
 ---
 
 ## A. THÔNG TIN CHUNG MỌI MẪU (🟦 Tiếp nhận)
-Số phiếu yêu cầu · Số tham chiếu của khách · Khách hàng · Địa chỉ · Biên bản giao mẫu · Số tem niêm phong · Tên mẫu (tự ghép) · Nguồn gốc (nhà sản xuất) · Địa chỉ lấy mẫu · Câu ghi chú "Được đối chiếu ráp mã sau khi có kết quả thử nghiệm" (tùy chọn theo khách) · Mục đích thử (chứng nhận hợp quy/…) · Số chứng nhận · Người lấy mẫu · Ngày nhận · Mô tả mẫu (số lượng, khối lượng, tình trạng niêm phong) · Có mẫu lưu hay không.
+Số phiếu yêu cầu · Số tham chiếu của khách · Khách hàng · Địa chỉ · Biên bản giao mẫu · Số tem niêm phong · **Tên mẫu nguyên văn khách khai** (hệ thống chỉ cảnh báo khi mâu thuẫn với thuộc tính) · Nguồn gốc (nhà sản xuất) · Địa chỉ lấy mẫu · Dòng ghi chú in theo khách (ví dụ "Được đối chiếu ráp mã sau khi có kết quả thử nghiệm" – chỉ là chữ in, ASIA không mã hóa mẫu) · Số viên/khối lượng nhận · Mục đích thử (chứng nhận hợp quy/…) · Số chứng nhận · Người lấy mẫu · Ngày nhận · Mô tả mẫu (số lượng, khối lượng, tình trạng niêm phong) · Có mẫu lưu hay không.
 
 **Tự động:** Ngày báo cáo = ngày duyệt · Hạn trả = ngày nhận + thời gian chuẩn (ngày làm việc) · Thử nghiệm viên, Trưởng phòng, Giám đốc in phiếu = người thực tế đã thực hiện/soát xét/duyệt.
 
@@ -113,12 +113,15 @@ Số phiếu yêu cầu · Số tham chiếu của khách · Khách hàng · Đ�
 ## D. GẠCH XÂY ĐẤT SÉT NUNG – TCVN 6355-2,3,4:2009; đánh giá QCVN 16:2023/BXD
 
 **🟦 Thuộc tính:** Kiểu (đặc / rỗng) · Số lỗ · Kích thước danh nghĩa D×R×C (mm) · Mác (M35, M50, M75, M100, M125, M150, M200…) · Số chứng nhận.
-**Tự ghép tên mẫu:** "Gạch đất sét nung, {kiểu} {số lỗ} lỗ, kích thước {D}×{R}×{C} (mm), {Mác}".
+**Tên mẫu:** giữ nguyên văn khách khai; mẫu gợi ý "Gạch đất sét nung, {kiểu} {số lỗ} lỗ, kích thước {D}×{R}×{C} (mm), {Mác}" chỉ dùng để **kiểm tra mâu thuẫn** (ví dụ tên ghi M75 nhưng mác chọn M50).
+**Số mẫu:** 5 nén · 5 uốn · 5 hút nước (hoặc dùng 5 nửa viên sau nén) · 2 dự phòng · 3 lưu → đề nghị nhận 20 viên (Tài liệu 03 mục 4.3).
 
-### D1. Cường độ chịu nén (TCVN 6355-2)
-- 🟩 Số viên: 5 · Cách chuẩn bị mẫu (nửa viên chồng / nguyên viên) theo kiểu gạch
-- 🟨 Mỗi viên: dài `a[i]`, rộng `b[i]` (mm), lực phá hủy `P[i]` (kN)
-- ⚙️ `S[i] = a[i] × b[i]` · `R[i] = P[i] / S[i] × 1000` (MPa) · `R_tb = TRUNG_BINH(R)` · `R_min = NHO_NHAT(R)`
+### D1. Cường độ chịu nén (TCVN 6355-2:2009) ⚠️L17
+- 🟩 Số viên: 5 (nguyên viên; gạch rỗng 4 lỗ/phi tiêu chuẩn: 5 nửa viên) · Lớp làm phẳng: hồ/vữa xi măng TCVN 6260 đạt ≥ 16 MPa ở 3 ngày → **công đoạn chờ lớp làm phẳng** (thời gian QLKT khai theo bản gốc)
+- 🟨 Mỗi viên: kích thước **hai mặt ép** `a1,b1` và `a2,b2` (mm), lực phá hủy `P[i]` (kN)
+- ⚙️ `S[i] = (a1[i]×b1[i] + a2[i]×b2[i]) / 2` · `R[i] = P[i] × 1000 / S[i]` (MPa)
+- ⚙️ **Loại mẫu lệch**: 1 viên lệch > 35 % so với TB 5 viên → loại, lấy TB 4 viên còn lại; ≥ 2 viên lệch → **thử lại** bằng mẫu khác (dùng viên dự phòng)
+- ⚙️ `R_tb` làm tròn **0,1 MPa** · `R_min = NHO_NHAT(R_hop_le)`
 - 🟩 Bảng theo mác (từ file): Mác 5 → TB ≥ 5 / min ≥ 3,5 · 7,5 → 7,5 / 5 · 10 → 10 / 7,5 · 12,5 → 12,5 / 10 · 15 → 15 / 12,5 · 20 → 20 / 15
 
 ### D2. Cường độ chịu uốn (TCVN 6355-3)
@@ -127,17 +130,18 @@ Số phiếu yêu cầu · Số tham chiếu của khách · Khách hàng · Đ�
 - 🟩 Theo mác: 5 → 1,6/0,8 · 7,5 → 1,8/0,9 · 10 → 2,2/1,1 · 12,5 → 2,5/1,2 · 15 → 2,8/1,4 · 20 → 3,4/1,7
 - ⚙️ Cảnh báo tự động: "Chiều dài mẫu không phù hợp để thử theo TCVN 6355-3" khi L ngoài 150–200 mm (đang ghi tay trong file)
 
-### D3. Độ hút nước (TCVN 6355-4) ⚠️L1
-- 🟨 Mỗi viên: khối lượng mẫu sau ngâm nước `m1`, khối lượng mẫu khô `m0` (g) *(Excel ghi nhầm tiêu đề "khối lượng mẫu bão hòa" – đây chỉ là độ hút nước)*
-- ⚙️ `H[i] = (m1[i] − m0[i]) / m0[i] × 100` · `H_tb`
+### D3. Độ hút nước (TCVN 6355-4:2009) ✅L1 đã chốt theo tiêu chuẩn
+- 🟩 Công đoạn: **sấy 105–110 °C** đến khối lượng không đổi (thường ≥ 24 h; 2 lần cân cách ≥ 3 h, chênh ≤ 0,2 %) → để nguội → **ngâm nước 27 ± 2 °C, 24 h** (mực nước cao hơn mẫu ≥ 20 mm) → lau mặt bằng khăn ẩm, cân trong ≤ 3 phút. Cân chính xác 1 g
+- 🟨 Mỗi viên: `m0` = khối lượng mẫu sau khi sấy khô, `m1` = khối lượng mẫu sau khi ngâm nước (g) *(Excel ghi nhầm tiêu đề "khối lượng mẫu bão hòa")*
+- ⚙️ `X[i] = (m1[i] − m0[i]) / m0[i] × 100` — **chia khối lượng mẫu khô** (TCVN 6355-4 mục 2, 6) · `X_tb` = TB 5 mẫu, **chính xác 0,1 %**
 - 🟩 TB ≤ 16 % (theo file – đối chiếu QCVN)
 
 ### 🧪 Ca kiểm tra gạch đất sét (sheet "67", 18901.26)
 | Chỉ tiêu | Đầu vào | Mong đợi |
 |---|---|---|
-| Nén | a×b: 105×95, 106×94, 103×94, 103×95, 105×93; P: 78,96 / 83,21 / 74,02 / 89,88 / 74,81 kN | R: 7,92 / 8,35 / 7,65 / 9,19 / 7,66 · **TB 8,15** · min 7,65 |
+| Nén | a×b (Excel chỉ có 1 mặt → ca kiểm tra nhập mặt 2 = mặt 1): 105×95, 106×94, 103×94, 103×95, 105×93; P: 78,96 / 83,21 / 74,02 / 89,88 / 74,81 kN | R: 7,92 / 8,35 / 7,65 / 9,19 / 7,66 · không viên nào lệch > 35 % · **TB 8,2 MPa** (đầy đủ 8,15) · min 7,65 |
 | Uốn | b×h: 95×55, 94×55, 96×54, 94×56, 94×55; L 150; P: 2,88 / 2,74 / 2,06 / 3,18 / 3,33 | **TB 2,23** |
-| Hút nước | m1/m0: 2100/1903, 2115/1912, 2088/1899, 2130/1926, 2132/1926 | Excel: 9,45 % · **Đúng chuẩn (chia m0): 10,44 %** ⚠️L1 |
+| Hút nước | m1/m0: 2100/1903, 2115/1912, 2088/1899, 2130/1926, 2132/1926 | **Theo TCVN 6355-4: 10,4 %** (Excel cũ ra 9,5 % do chia khối lượng sau ngâm) |
 | Kết luận | Mác ghi trong sheet = 10 | TB 8,15 < 10 → **Không đạt** nếu mác 10 ⚠️L13 |
 
 ---
@@ -199,14 +203,14 @@ Số phiếu yêu cầu · Số tham chiếu của khách · Khách hàng · Đ�
 ### Chung cho F1–F4 (cường độ bám dính khi kéo)
 - 🟩 Đường kính đầu kéo D = 50 mm → `A = PI × D² / 4 = 1963,5 mm²` ⚠️L4
 - 🟨 10 mẫu: **lực kéo đứt** `F[i]` (N) + kiểu phá hoại (tùy chọn: AF-S, AF-T, CF-A, CF-S, CF-T, BT)
-- ⚙️ `σ[i] = F[i] / A` (N/mm²) · `σ_hop_le = LOAI_NGOAI_LAI(σ, ±20 %, tối thiểu 5)` ⚠️L5 · `σ_tb = TRUNG_BINH(σ_hop_le)`
+- ⚙️ `σ[i] = F[i] / A` (N/mm²) · **TCVN 7899-2** ✅L5: TB 10 mẫu → loại giá trị ngoài **±20 %** TB → còn ≥ 5 giá trị: tính TB mới; < 5: **thử lại** · `σ_tb` làm tròn 0,1 N/mm² · ghi kiểu phá hoại từng mẫu
 - Điều kiện dưỡng hộ (in phiếu): F1 28 ngày tiêu chuẩn · F2 7 ngày tiêu chuẩn + 20 ngày ngâm nước · F3 14 ngày tiêu chuẩn + 14 ngày sấy 70 °C · F4 7 ngày + 21 ngày ngâm + 25 chu kỳ đóng băng–tan băng
 - 🟩 C1: ≥ 0,5 N/mm² (cả 4) · C2: ≥ 1,0 N/mm² (cả 4) – theo file
 
-### F5. Thời gian mở ⚠️L16
+### F5. Thời gian mở ✅L16 đã chốt
 - 🟨 Các mốc thời gian đặt gạch (10, 15, 20, 25, 30 … phút) và cường độ bám dính tương ứng
-- ⚙️ `thoi_gian_mo = thời gian lớn nhất mà cường độ ≥ 0,5 N/mm²` (cấu hình cách xác định)
-- 🟩 ≥ 20 phút
+- ⚙️ `thoi_gian_mo` = **khoảng thời gian lớn nhất mà cường độ bám dính khi kéo ≥ 0,5 N/mm²** (TCVN 7899-1/-2). Nếu mốc lớn nhất đã thử vẫn đạt → ghi "≥ {mốc lớn nhất} phút"
+- 🟩 Thường ≥ 20 phút; loại F (đóng rắn nhanh) ≥ 10 phút; loại E (kéo dài) ≥ 30 phút
 
 ### Điều kiện môi trường bắt buộc: nhiệt độ (23 ± 2) °C… → 🟩 khai giới hạn; ghi số đo thực (đang in cứng "27 ± 2 °C; 65 ± 5 %")
 
@@ -217,7 +221,8 @@ Số phiếu yêu cầu · Số tham chiếu của khách · Khách hàng · Đ�
 | F2 ngâm nước | 1,382 1,519 1,463 1,574 1,326 1,488 1,554 1,407 1,596 1,345 | TB 1,465 |
 | F3 gia nhiệt | 1,283 1,417 1,156 1,369 1,224 1,438 1,327 1,192 1,408 1,256 | TB 1,307 |
 | F4 đóng băng | 1,127 1,184 1,063 1,152 1,098 1,176 1,041 1,139 1,087 1,193 | TB 1,126 |
-| F5 thời gian mở | 10′ 1,752 · 15′ 1,545 · 20′ 1,247 · 25′ 1,099 · 30′ 0,912 | Excel: 25 phút ⚠️L16 |
+| F5 thời gian mở | 10′ 1,752 · 15′ 1,545 · 20′ 1,247 · 25′ 1,099 · 30′ 0,912 | **≥ 30 phút** (Excel cũ ghi 25) |
+| Quy tắc ±20 % | F1–F4 ở trên | Không giá trị nào ngoài ±20 % → TB công bố: F1 1,8 · F2 1,5 · F3 1,3 · F4 1,1 N/mm² |
 
 ---
 

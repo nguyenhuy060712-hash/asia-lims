@@ -1,656 +1,791 @@
 # PHẦN MỀM QUẢN LÝ PHÒNG THÍ NGHIỆM – CÔNG TY ASIA
 ## Tài liệu 03: THIẾT KẾ CHI TIẾT GIAI ĐOẠN 0 & GIAI ĐOẠN 1
 
-*Phiên bản 1.0 · Ngày 26/11/2026 · Trạng thái: chờ duyệt, CHƯA CODE*
-*Kèm theo: [03b – Phụ lục đặc tả phép thử 7 nhóm vật liệu](03b%20-%20Phu%20luc%20dac%20ta%20phep%20thu.md)*
+*Phiên bản 2.1 · Ngày 26/11/2026 · Trạng thái: chờ duyệt, CHƯA CODE*
+*Kèm theo: [03b – Phụ lục đặc tả phép thử](03b%20-%20Phu%20luc%20dac%20ta%20phep%20thu.md) · Căn cứ phản biện: [04 – Phản biện thiết kế](04%20-%20Phan%20bien%20thiet%20ke.md)*
+
+### Lịch sử phiên bản
+| Phiên bản | Nội dung |
+|---|---|
+| 1.0 | Bản đầu |
+| 2.0 | Tích hợp phản biện Tài liệu 04 (chia GĐ 1a/1b, phân viên, công đoạn & dưỡng hộ, phiên thử theo mẻ, phiếu ghi giấy, cấu hình "AI soạn – người duyệt", tiền tối thiểu, làm tròn, sai lệch phương pháp, thầu phụ, xem xét yêu cầu, danh sách + "Hôm nay", soát xét theo ngoại lệ, duyệt trên điện thoại, KPI, QR tối giản) |
+| **2.1** | Theo trả lời của ASIA: **không mã hóa mẫu** (bỏ phần ráp mã); **không in kết luận** trên phiếu cho tổ chức chứng nhận; TNV **vừa ghi giấy vừa nhập trực tiếp**; **số lượng mẫu, phân viên, mẫu lưu** do thiết kế tính theo tiêu chuẩn (mục 4.3); **thuê ngoài** do ASIA tự quyết từng chỉ tiêu; **giá theo chỉ tiêu, sửa được khi lập phiếu/đơn hàng** (bỏ bảng giá theo khách); **làm tròn** theo tiêu chuẩn (mục 5.3); **phương án máy in nhãn** (mục 15.2). Tra văn bản gốc: **độ hút nước gạch chia khối lượng mẫu khô** (TCVN 6355-4); **quy tắc loại mẫu lệch** của TCVN 6355-2 (35 %) và TCVN 7899-2 (±20 %); **thời gian mở** keo dán gạch |
 
 ---
 
 ## MỤC LỤC
 1. Mục tiêu & phạm vi
-2. Bức tranh tổng thể: 3 lớp dữ liệu và "bộ máy công thức"
-3. Kết quả mổ xẻ công thức trong 7 file Excel (và các lỗi phát hiện)
-4. Thiết kế BỘ MÁY CẤU HÌNH PHÉP THỬ (trái tim hệ thống)
-5. Thiết kế MỨC YÊU CẦU & KẾT LUẬN (thay đổi quy chuẩn không cần sửa phần mềm)
+2. Bức tranh tổng thể
+3. Kết quả mổ xẻ công thức 7 file Excel (và lỗi phát hiện)
+4. Bộ máy cấu hình phép thử (gồm số lượng mẫu & phân viên)
+5. Mức yêu cầu, làm tròn & kết luận
 6. Mô hình dữ liệu
 7. Quy trình nghiệp vụ & trạng thái
 8. Đánh số tự động
 9. Phân quyền động
 10. Mẫu in Biên bản & Phiếu kết quả
 11. Toàn vẹn dữ liệu, nhật ký, khóa phiếu
-12. Thiết kế trải nghiệm (UX) & danh sách màn hình
-13. Quản lý thay đổi: thêm/bớt/cập nhật quy định mới
-14. Yêu cầu phi chức năng (tốc độ, bảo mật, sao lưu)
-15. Kế hoạch kiểm thử
-16. Kế hoạch triển khai GĐ 0 – GĐ 1 & tiêu chí nghiệm thu
-17. Các điểm cần ASIA xác nhận
+12. Tiền tối thiểu
+13. Thiết kế trải nghiệm (UX) & màn hình
+14. Quản lý thay đổi
+15. Yêu cầu phi chức năng & thiết bị ngoại vi (máy in nhãn)
+16. KPI
+17. Kế hoạch kiểm thử
+18. Kế hoạch triển khai & nghiệm thu
+19. Các điểm còn cần ASIA xác nhận
+20. Nguồn tra cứu
 
 ---
 
 ## 1. MỤC TIÊU & PHẠM VI
 
 ### 1.1. Mục tiêu
-Thay thế hoàn toàn 7 file Excel bằng một hệ thống web, trong đó:
-- **Nhập một lần, dùng mọi nơi**: thông tin khách hàng, mẫu, mác, kích thước… nhập lúc tiếp nhận, tự chảy vào công thức, biên bản, phiếu kết quả.
-- **Mọi công thức, hằng số, bảng tra, mức yêu cầu đều là CẤU HÌNH** – sửa được trên giao diện, có phiên bản, không cần lập trình viên.
-- **Tự tính – tự so sánh – tự kết luận**, đúng chiều "số đo gốc → kết quả".
+Thay thế 7 file Excel bằng hệ thống web, trong đó:
+- **Nhập một lần, dùng mọi nơi**.
+- **Công thức, hằng số, bảng tra, mức yêu cầu, số lượng mẫu, thời gian công đoạn đều là CẤU HÌNH có phiên bản** – thay đổi không cần sửa phần mềm.
+- **Tự tính – tự loại mẫu lệch theo tiêu chuẩn – tự làm tròn – tự so mức yêu cầu**, đúng chiều "số đo gốc → kết quả".
+- **Đúng cách phòng thí nghiệm làm việc**: theo mẻ, có thời gian sấy/ngâm/dưỡng hộ, ghi giấy hoặc nhập trực tiếp.
 - **In đúng mẫu phiếu hiện tại** của ASIA.
-- Dễ dùng: thử nghiệm viên nhập liệu nhanh như Excel (phím Tab/Enter, dán từ Excel), trên máy tính và điện thoại.
+- **Chạy thật sớm** (GĐ 1a) rồi mở rộng.
 
 ### 1.2. Phạm vi
-| Giai đoạn | Nội dung |
-|---|---|
-| **GĐ 0 – Nền móng** | Đăng nhập & bảo mật; phân quyền động; danh mục dùng chung (khách hàng, nhân sự, thiết bị, phòng/khu vực, đơn vị đo, tiêu chuẩn); **bộ máy cấu hình phép thử** (Studio); bảng tra; bộ mức yêu cầu; đánh số tự động; nhật ký; sao lưu; triển khai VPS |
-| **GĐ 1 – Lõi phòng thí nghiệm** | Tiếp nhận yêu cầu & mẫu; phân công; nhập số liệu & tự tính; điều kiện môi trường; soát xét; duyệt; phát hành PDF (Biên bản + Phiếu KQ + Phụ lục); trả kết quả; mẫu lưu; tra cứu; bảng điều khiển; cấu hình đầy đủ **7 nhóm vật liệu** hiện có |
+| Giai đoạn | Nội dung | Mục tiêu |
+|---|---|---|
+| **GĐ 0 – Nền móng** | Đăng nhập & bảo mật; phân quyền động; danh mục; bộ máy công thức; kho cấu hình + nạp phiên bản; đánh số; nhật ký; sao lưu; VPS | Làm liền với 1a |
+| **GĐ 1a – Chạy thật sớm** | Luồng cốt lõi cho **Gạch xây đất sét nung + Cốt liệu lớn**: tiếp nhận hàng loạt, tính số mẫu cần nhận & phân viên, công đoạn & lịch "Hôm nay", phiên thử theo mẻ (giấy hoặc trực tiếp), soát xét theo ngoại lệ, duyệt (cả điện thoại), PDF, QR, trả KQ, mẫu lưu, tiền tối thiểu, tra cứu, KPI cơ bản, in tem nhãn | **6–8 tuần** |
+| **GĐ 1b – Mở rộng** | **Cốt liệu mịn, Gạch bê tông, Vữa/keo dán gạch, Ống nhựa**; xem xét năng lực khi nhận; thầu phụ đầy đủ; môi trường theo thiết bị; đính kèm dữ liệu máy; tổng quan GĐ; giao nhận mẫu | Theo nhịp từng nhóm |
 
-**Ngoài phạm vi GĐ 0–1** (đã có trong lộ trình sau): đọc email bằng AI, cổng khách hàng, báo giá/hợp đồng/công nợ, hóa đơn điện tử, ký số, công bố năng lực, báo cáo Sở XD. *Thiết kế GĐ 0–1 chừa sẵn chỗ cho các phần này để không phải làm lại.*
+**Ngoài phạm vi GĐ 0–1** (đã chừa chỗ): AI đọc email & phiếu giấy, cổng khách hàng, báo giá/hợp đồng/công nợ đầy đủ, hóa đơn điện tử, ký số từ xa, công bố năng lực, báo cáo Sở XD, độ không đảm bảo đo, phân hệ ISO đầy đủ.
 
 ---
 
 ## 2. BỨC TRANH TỔNG THỂ
 
-### 2.1. Ba lớp dữ liệu chảy vào mỗi phép thử
-Đây là câu trả lời cho câu hỏi "chỗ nào đưa dữ liệu vào trước": trong Excel của ASIA, dữ liệu đến từ 3 nguồn khác nhau nhưng đang trộn lẫn trong 1 sheet. Phần mềm tách bạch rõ:
-
+### 2.1. Ba lớp dữ liệu
 ```
- LỚP 1 – DỮ LIỆU TIẾP NHẬN (nhập 1 lần, bởi bộ phận tiếp nhận)
-   Khách hàng, số phiếu YC, biên bản giao mẫu, số tem, tên mẫu, nguồn gốc,
-   nơi lấy mẫu, ngày nhận… + THUỘC TÍNH SẢN PHẨM: mác, kích thước danh nghĩa,
-   loại (cát thô/mịn, gạch có trát/không trát), cỡ hạt (5-10, 5-20…), cấp BT dự kiến…
+ LỚP 1 – TIẾP NHẬN (nhập 1 lần)
+   Khách, số phiếu YC, biên bản giao mẫu, số tem, TÊN MẪU NGUYÊN VĂN KHÁCH KHAI,
+   nguồn gốc, nơi lấy mẫu, số viên/khối lượng nhận
+   + THUỘC TÍNH KỸ THUẬT: mác, kích thước, loại (cát thô/mịn, gạch có/không trát),
+     cỡ hạt (5-10, 5-20…), cấp BT dự kiến…
                     │
- LỚP 2 – DỮ LIỆU CẤU HÌNH (quản trị kỹ thuật thiết lập sẵn, có phiên bản)
-   Hằng số (đường kính xi lanh 75mm, tải 50kN, π…), bảng tra (hệ số hình dạng,
-   mác đá theo độ nén dập, cấp phối hạt…), mức yêu cầu theo quy chuẩn/tiêu chuẩn
+ LỚP 2 – CẤU HÌNH (QL kỹ thuật, có phiên bản)
+   Hằng số, bảng tra, mức yêu cầu, công đoạn & thời gian, số lượng mẫu & quy tắc
+   phân viên, quy tắc loại mẫu lệch, độ chính xác báo cáo
                     │
- LỚP 3 – SỐ ĐO GỐC (thử nghiệm viên nhập khi làm thí nghiệm)
-   Kích thước từng viên, lực phá hủy, khối lượng cân, lượng sót trên sàng,
-   thể tích chuẩn độ…, kèm: thiết bị đã dùng, nhiệt độ/độ ẩm, ngày giờ thử
+ LỚP 3 – SỐ ĐO GỐC (TNV, theo PHIÊN THỬ/MẺ – ghi giấy rồi nhập, hoặc nhập trực tiếp)
+   Kích thước, lực, khối lượng, lượng sót sàng, thể tích chuẩn độ…
+   + thiết bị, môi trường, ngày giờ thử, ảnh/tệp bằng chứng
                     ▼
-        BỘ MÁY CÔNG THỨC → KẾT QUẢ → SO MỨC YÊU CẦU → KẾT LUẬN
+  CÔNG THỨC → LOẠI MẪU LỆCH → LÀM TRÒN → SO MỨC YÊU CẦU → (đạt/không: nội bộ)
                     ▼
-          Biên bản thử nghiệm + Phiếu kết quả + Phụ lục (PDF)
+       Biên bản thử nghiệm + Phiếu kết quả + Phụ lục (PDF)
 ```
 
-Ví dụ thật từ file gạch bê tông của ASIA: **Mác 5 MPa** (lớp 1) + **bảng tra mức yêu cầu TCVN 6477:2016** (lớp 2) → hệ thống tự biết "TB ≥ 5, nhỏ nhất ≥ 4,5"; **kích thước 135×95** (lớp 1) + **bảng hệ số hình dạng** (lớp 2) → tự nội suy K = 0,78; **lực phá hủy 184 kN** (lớp 3) → cường độ = 184 / 26.666 × 0,78 × 1000 = 5,38 MPa.
-
-### 2.2. Các khối chức năng
+### 2.2. Khối chức năng
 ```
-┌──────────────── GIAO DIỆN WEB (máy tính + điện thoại) ────────────────┐
-│ Tiếp nhận │ Bảng việc │ Nhập số liệu │ Soát xét/Duyệt │ Tra cứu │ Studio │
-└───────────────────────────────┬────────────────────────────────────────┘
-                                │
-┌───────────────────────── MÁY CHỦ ỨNG DỤNG ────────────────────────────┐
-│ Quy trình & trạng thái │ BỘ MÁY CÔNG THỨC │ Bộ so mức yêu cầu │ Đánh số │
-│ Phân quyền │ Nhật ký │ Sinh PDF │ Thông báo │ Hàng đợi việc nền          │
-└───────────────────────────────┬────────────────────────────────────────┘
-                                │
-     Cơ sở dữ liệu PostgreSQL  +  Kho tệp (PDF, ảnh mẫu)  +  Sao lưu
+┌──────────────────── GIAO DIỆN WEB (máy tính + điện thoại) ─────────────────────┐
+│ Tiếp nhận │ Hôm nay │ Phiên thử │ Soát xét │ Duyệt │ Tra cứu │ Công nợ │ Cấu hình │
+└──────────────────────────────────┬─────────────────────────────────────────────┘
+┌──────────────────────────── MÁY CHỦ ỨNG DỤNG ──────────────────────────────────┐
+│ Quy trình & trạng thái tự chuyển │ Lịch công đoạn │ Tính số mẫu & phân viên     │
+│ BỘ MÁY CÔNG THỨC │ So mức YC │ Đánh số │ Phân quyền │ Nhật ký │ Sinh PDF & tem   │
+│ Tiền │ Thông báo │ Hàng đợi việc nền                                           │
+└──────────────────────────────────┬─────────────────────────────────────────────┘
+   PostgreSQL + Kho tệp + Sao lưu          Kho cấu hình (tệp + Git) ──nạp──►
 ```
 
 ---
 
 ## 3. KẾT QUẢ MỔ XẺ CÔNG THỨC TRONG 7 FILE EXCEL
 
-### 3.1. Các KIỂU tính toán đang dùng (bộ máy công thức phải hỗ trợ đủ)
-| # | Kiểu tính | Ví dụ thật trong file ASIA |
+### 3.1. Các kiểu tính toán
+| # | Kiểu tính | Ví dụ |
 |---|---|---|
-| K1 | Công thức số học trên từng viên/mẫu | Cường độ nén gạch = Lực / (Dài×Rộng) × 1000 |
-| K2 | Tổng hợp nhiều viên: trung bình, nhỏ nhất, lớn nhất, tổng | TB 5 viên, MIN 3 viên |
-| K3 | Chuỗi tích lũy | Lượng sót tích lũy trên sàng = cộng dồn % sót riêng |
-| K4 | Chỉ số tổng hợp | Mô đun độ lớn cát = Σ(sót tích lũy sàng 2,5→0,14)/100 |
-| K5 | Tra bảng 1 chiều theo thuộc tính | Mác gạch 10 → TB ≥ 10, min ≥ 7,5; uốn TB ≥ 2,2, min ≥ 1,1 |
-| K6 | **Tra bảng 2 chiều có nội suy** | Hệ số hình dạng K theo chiều cao × chiều rộng (TCVN 6477 Phụ lục A) |
-| K7 | Tra bảng theo khoảng | Mác đá dăm theo độ nén dập (TCVN 7570 Bảng 6) |
-| K8 | Chọn theo lựa chọn | Diện tích mặt thấm theo loại (0,0045 m² / 0,018 m²); cấp phối theo cỡ hạt 5-10/5-20/10-40/20-70 |
-| K9 | Hóa học – chuẩn độ | Cl⁻ = 0,0355 × (V_AgNO₃×N₁ − V_NH₄SCN×N₂) / m × 100 |
-| K10 | Tính từ hằng số thiết bị | Diện tích đầu kéo = π×D²/4 (D=50mm) |
-| K11 | Kết quả dạng chữ/chọn | "Không có", "Không đổi màu", "Trong vùng cốt liệu vô hại" |
-| K12 | So sánh nhiều điều kiện | Bùn bụi sét: >B30 ≤1,0; B15–B30 ≤2,0; <B15 ≤3,0 |
-| K13 | So với dải (bao cấp phối) | Sót tích lũy sàng 5 mm phải trong 90–100 % |
-| K14 | Tính ngày | Ngày trả = ngày nhận + N ngày |
-| K15 | Chọn mẫu hợp lệ / loại bỏ ngoại lai | (Theo tiêu chuẩn vữa keo dán gạch – cần xác nhận, xem 3.3) |
+| K1 | Công thức trên từng viên | Cường độ nén = Lực / Diện tích |
+| K2 | Tổng hợp nhiều viên | TB, MIN |
+| K3 | Chuỗi tích lũy | Sót tích lũy trên sàng |
+| K4 | Chỉ số tổng hợp | Mô đun độ lớn cát |
+| K5 | Tra bảng 1 chiều | Mác → mức yêu cầu |
+| K6 | Tra bảng 2 chiều có nội suy | Hệ số hình dạng K (TCVN 6477) |
+| K7 | Tra theo khoảng | Mác đá theo độ nén dập |
+| K8 | Chọn theo lựa chọn | Diện tích mặt thấm; bao cấp phối theo cỡ hạt |
+| K9 | Hóa – chuẩn độ | Cl⁻ |
+| K10 | Từ hằng số thiết bị | Diện tích đầu kéo π·D²/4 |
+| K11 | Kết quả dạng chữ | "Không có", "Không đổi màu" |
+| K12 | So nhiều điều kiện | Bùn bụi sét theo cấp BT |
+| K13 | So bao cấp phối | Sót tích lũy trong khoảng |
+| K14 | Tính ngày | Hạn trả theo công đoạn |
+| K15 | **Loại mẫu lệch theo tiêu chuẩn** | Gạch nén: lệch > 35 % TB → loại (TCVN 6355-2); keo dán gạch: ngoài ±20 % TB → loại, còn ≥ 5 giá trị thì tính lại, < 5 thì thử lại (TCVN 7899-2) |
 
-### 3.2. Danh mục phép thử hiện có (chi tiết từng công thức ở Phụ lục 03b)
-| Nhóm | Sản phẩm / biến thể | Chỉ tiêu |
+### 3.2. Danh mục phép thử (chi tiết ở Phụ lục 03b)
+| Nhóm | Chỉ tiêu | GĐ |
 |---|---|---|
-| Cốt liệu lớn | Đá dăm, sỏi, sỏi dăm; cỡ 5-10, 5-20, 10-40, 20-70, 5-40, 5-70, 10-70 | Thành phần hạt; bùn bụi sét; thoi dẹt; Los Angeles; Cl⁻; phản ứng kiềm-silic; nén dập bão hòa + mác đá |
-| Cốt liệu mịn | Cát tự nhiên, cát nghiền thô/mịn | Thành phần hạt + mô đun; hạt lọt sàng 140 µm; hạt sét; bùn bụi sét; sét cục; tạp chất hữu cơ; Cl⁻; phản ứng kiềm |
-| Gạch xây đất sét nung | Gạch đặc, rỗng 2/4/6 lỗ… theo mác | Cường độ nén; cường độ uốn; độ hút nước; (kích thước, khuyết tật ngoại quan) |
-| Gạch bê tông | Gạch đặc, rỗng có trát/không trát, block, tự chèn (TCVN 6476) | Khuyết tật ngoại quan; độ rỗng; cường độ nén (có hệ số hình dạng); độ thấm nước; độ hút nước |
-| Vữa/keo dán gạch | C1, C2 (TCVN 7899) | Bám dính chuẩn; sau ngâm nước; sau gia nhiệt; sau đóng băng–tan băng; thời gian mở |
-| Ống nhựa | HDPE gân xoắn luồn cáp (TCVN 8699), PVC-U | Màu, ngoại quan; đường kính; chiều dày; bước ren; uốn cong; độ bền nén/biến dạng; Vicat; điện áp đánh thủng; hấp thụ nước; hồi phục; thử cháy; bền màu; bền hóa chất; thủy tĩnh 80 °C |
-| Bảng đơn giá | ~240 chỉ tiêu / 24 nhóm | Nguồn để dựng **Danh mục chỉ tiêu** (mã, tên, đơn vị tính, đơn giá, thời gian, tiêu chuẩn) |
+| Cốt liệu lớn | Thành phần hạt; bùn bụi sét; thoi dẹt; Los Angeles; Cl⁻; kiềm-silic; nén dập + mác đá | **1a** |
+| Gạch xây đất sét nung | Nén; uốn; độ hút nước; kích thước, ngoại quan | **1a** |
+| Cốt liệu mịn | Thành phần hạt + mô đun; lọt sàng 140 µm; hạt sét; bùn bụi sét; sét cục; hữu cơ; Cl⁻; kiềm | 1b |
+| Gạch bê tông | Ngoại quan; độ rỗng; nén (hệ số hình dạng); thấm; hút nước | 1b |
+| Vữa/keo dán gạch | Bám dính 4 điều kiện; thời gian mở | 1b |
+| Ống nhựa | 14–16 chỉ tiêu (TCVN 8699…) | 1b |
+| Bảng đơn giá | ~240 chỉ tiêu → Danh mục chỉ tiêu | GĐ 0 |
 
-### 3.3. ⚠️ Lỗi & điểm bất thường phát hiện trong file hiện tại
-*(Phần mềm sẽ sửa theo đúng tiêu chuẩn – cần kỹ thuật ASIA xác nhận từng điểm trước khi cấu hình.)*
-
-| # | Vị trí | Vấn đề | Đề xuất |
-|---|---|---|---|
-| L1 | Gạch xây đất sét nung – độ hút nước | Chỉ tiêu là **độ hút nước** (không có chỉ tiêu "độ bão hòa"; tiêu đề cột Excel ghi "khối lượng mẫu bão hòa" là ghi nhầm – phần mềm đặt tên đúng là *khối lượng mẫu sau ngâm nước*). Công thức đang chia cho **khối lượng sau ngâm** `(m_ngâm − m_khô)/m_ngâm`, trong khi file gạch bê tông chia cho **khối lượng khô** `(m_ngâm − m_khô)/m_khô`. Hai file mâu thuẫn nhau. Ví dụ mẫu 67: đang ra 9,45 %, chia khối lượng khô ra 10,44 % | Thống nhất 1 công thức theo TCVN 6355-4 – **ASIA xác nhận** |
-| L2 | Cốt liệu lớn – bùn bụi sét | Nhập thẳng kết quả % rồi tính **ngược** ra khối lượng sau rửa | Nhập 2 lần cân (trước/sau rửa) → tính % |
-| L3 | Ống HDPE – điều kiện môi trường | Nhiệt độ, độ ẩm sinh bằng `RAND()` | Ghi số đo thực theo ngày/phòng |
-| L4 | Vữa keo – lực kéo | Nhập "lực kéo" đơn vị MPa; diện tích đầu kéo tính ra nhưng **không dùng**; π lấy 3,14 | Nhập lực (N) → cường độ = Lực/Diện tích; π chuẩn |
-| L5 | Vữa keo – quy tắc tính TB | TB cộng đủ 10 mẫu. Tiêu chuẩn thử keo dán gạch (TCVN 7899-2, tương đương EN 1348) có quy tắc loại giá trị lệch xa trung bình rồi tính lại | **ASIA xác nhận** quy tắc → cấu hình hàm "loại ngoại lai" |
-| L6 | Vữa keo – sheet output | Ô mẫu 1-2 lấy dòng đã quy đổi, mẫu 3-10 lấy dòng thô (tham chiếu lệch dòng) | Tự hết khi bỏ Excel |
-| L7 | Cốt liệu mịn | Nhiều ô kết quả hiện giá trị "23" (giá trị giữ chỗ), mẫu phiếu còn ghi **QCVN 16:2019**, **"LAS-XD 1794"** và tên đơn vị khác | Bỏ, dùng mẫu chuẩn ASIA, quy chuẩn hiện hành |
-| L8 | Nhiều file | Kết luận gõ cứng ("Trong vùng cốt liệu vô hại", "Không bị đánh thủng") | Kết luận do bộ so sánh sinh ra hoặc TNV chọn có ghi nhận |
-| L9 | Nhiều file | Ngày thử nghiệm = ngày nhận mẫu; ngày trả = ngày nhận + 5 (hoặc +17) cố định | Ghi ngày thử thực tế; hạn trả theo thời gian chuẩn từng chỉ tiêu |
-| L10 | Nhiều file | Lỗi `#REF!`, `#N/A`, liên kết sang file khác đã mất | Tự hết khi bỏ Excel |
-| L11 | Bảng đơn giá | STT lẫn lộn (42, 13.1, 14.1 nằm sai nhóm), một mã dùng cho nhiều chỉ tiêu (DA.11007 cho 3 dòng) | Chuẩn hóa mã khi nhập danh mục |
-| L12 | Gạch | Mác lấy theo cột riêng, nhưng tên mẫu cũng ghi mác bằng chữ → có thể lệch nhau | Mác là thuộc tính có cấu trúc; tên mẫu tự ghép từ thuộc tính |
-| L13 | Gạch xây – sheet "67" | Ô Mác **gõ cứng = 10** (không lấy từ sheet nhập). Kết quả nén TB 8,15 MPa < 10 nhưng ghi chú vẫn "Các chỉ tiêu thử phù hợp mức quy định QCVN16:2023/BXD" → nguy cơ **kết luận sai** khi copy sheet | Mác lấy từ dữ liệu tiếp nhận; kết luận do máy sinh. ASIA kiểm tra lại mẫu này |
-| L14 | Gạch bê tông – hệ số hình dạng K | Bảng tra 2 chiều có tính cả nội suy theo chiều cao (ra **0,91** cho mẫu cao 95 mm, rộng 135 mm) nhưng công thức cường độ lại lấy ô chỉ nội suy theo chiều rộng ở hàng cao 65 mm (**0,78**). Nếu đúng phải là 0,91 thì cường độ TB mẫu số 10 là ~7,0 MPa chứ không phải 6,0 MPa | **ASIA xác nhận** cách nội suy theo TCVN 6477:2016 Phụ lục A |
-| L15 | Gạch bê tông – độ rỗng | Thể tích viên dùng kích thước **gõ cứng 19×14×9 cm** trong khi mẫu đo 19×13,5×9,5 cm | Lấy từ kích thước đo thực tế |
-| L16 | Vữa keo – thời gian mở | Tại 30 phút cường độ còn 0,912 N/mm² (≥ 0,5) nhưng kết quả ghi 25 phút | **ASIA xác nhận** cách xác định thời gian mở |
+### 3.3. Lỗi & điểm bất thường trong file hiện tại
+| # | Vị trí | Vấn đề | Xử lý trong phần mềm | Trạng thái |
+|---|---|---|---|---|
+| L1 | Gạch đất sét – **độ hút nước** | Chỉ tiêu là độ hút nước (tiêu đề Excel "khối lượng mẫu bão hòa" là ghi nhầm). Excel chia **khối lượng sau ngâm**; file gạch BT chia **khối lượng khô** | **TCVN 6355-4:2009** mục 2 & 6: tỷ lệ nước hút vào **so với khối lượng mẫu khô**; m₀ = khối lượng sau sấy khô, m₁ = sau ngâm → **X = (m₁ − m₀)/m₀ × 100**, TB 5 mẫu, **chính xác 0,1 %**. Mẫu 67: 10,4 % (Excel 9,5 %) | ✅ Đã chốt theo tiêu chuẩn |
+| L2 | Cốt liệu lớn – bùn bụi sét | Nhập % rồi tính ngược | Nhập 2 lần cân → tính % | ✅ |
+| L3 | Ống HDPE – môi trường | `RAND()` | Ghi số đo thực | ✅ |
+| L4 | Vữa keo – lực kéo | Nhập MPa, diện tích không dùng, π = 3,14 | Nhập lực (N) → σ = F/A | ✅ |
+| L5 | Vữa keo – TB | Cộng đủ 10 mẫu | **TCVN 7899-2**: TB 10 mẫu → loại giá trị ngoài ±20 % → còn ≥ 5 tính TB mới, < 5 thử lại | ✅ Đã chốt |
+| L6 | Vữa keo – output | Tham chiếu lệch dòng | Tự hết | ✅ |
+| L7 | Cốt liệu mịn | Ô "23" giữ chỗ; mẫu phiếu cũ đơn vị khác, QCVN 16:2019 | Mẫu chuẩn ASIA | ✅ |
+| L8 | Nhiều file | Kết luận gõ cứng | Máy sinh / TNV chọn có ghi nhận | ✅ |
+| L9 | Nhiều file | Ngày thử = ngày nhận; trả = nhận + hằng số | Ngày thử thực tế; hạn trả theo công đoạn | ✅ |
+| L10 | Nhiều file | `#REF!`, liên kết hỏng | Tự hết | ✅ |
+| L11 | Bảng đơn giá | STT lẫn lộn | Chuẩn hóa mã | ✅ |
+| L12 | Gạch | Mác ở cột riêng và trong tên → lệch | Mác là thuộc tính; cảnh báo khi tên mâu thuẫn | ✅ |
+| L13 | Gạch – sheet "67" | Mác gõ cứng 10, TB 8,15 nhưng ghi "phù hợp" | Mác từ tiếp nhận; đạt/không do máy | ⚠️ ASIA kiểm tra lại mẫu này |
+| L14 | Gạch BT – hệ số K | Bảng nội suy 2 chiều ra 0,91 nhưng công thức dùng 0,78 | Phần mềm nội suy **cả 2 chiều** theo TCVN 6477 Phụ lục A | ⚠️ ASIA xác nhận |
+| L15 | Gạch BT – độ rỗng | Thể tích viên gõ cứng | Kích thước đo | ✅ |
+| L16 | Vữa keo – thời gian mở | 30′ còn 0,912 N/mm² nhưng ghi 25′ | **Thời gian mở = khoảng thời gian lớn nhất mà cường độ bám dính ≥ 0,5 N/mm²** (TCVN 7899-1/-2) → mẫu này phải ghi ≥ 30 phút | ✅ Đã chốt |
+| **L17** | Gạch đất sét – **nén** | Excel lấy TB đủ 5 viên, **không áp quy tắc loại mẫu lệch**; diện tích dùng 1 mặt | **TCVN 6355-2**: R = P/S, S = **TB tiết diện hai mặt ép**; TB 5 mẫu, **0,1 MPa**; 1 mẫu lệch > 35 % TB → loại, lấy TB 4 mẫu; 2 mẫu lệch → **thử lại** | ✅ Mới phát hiện |
 
 ---
 
-## 4. BỘ MÁY CẤU HÌNH PHÉP THỬ (trái tim hệ thống)
+## 4. BỘ MÁY CẤU HÌNH PHÉP THỬ
 
 ### 4.1. Khái niệm
-| Khái niệm | Giải thích | Ví dụ |
+| Khái niệm | Giải thích |
+|---|---|
+| **Chỉ tiêu** | Phép đo bán cho khách, có đơn giá, có cờ thuê ngoài |
+| **Biểu mẫu tính** | Công đoạn + số mẫu + nhập + tính + loại mẫu lệch + làm tròn của 1 chỉ tiêu, **có phiên bản** |
+| **Bảng tra** | Bảng số dùng chung, có phiên bản |
+| **Bộ mức yêu cầu** | Ngưỡng theo văn bản, phiên bản + ngày hiệu lực |
+| **Loại sản phẩm** | Thuộc tính kỹ thuật + **quy tắc số mẫu & phân viên** + gói chỉ tiêu mặc định |
+| **Gói thử** | Bộ chỉ tiêu hay đi cùng |
+
+### 4.2. Cấu trúc một Biểu mẫu tính (9 phần)
+1. **Thông tin chung**: mã, tên, tiêu chuẩn, đơn vị, độ chính xác báo cáo, loại thiết bị (nhiều), yêu cầu môi trường (phòng/thiết bị), cho phép thuê ngoài.
+2. **Công đoạn & thời gian**: ví dụ hút nước gạch = *Sấy 105–110 °C đến khối lượng không đổi (≥ 24 h, 2 lần cân cách ≥ 3 h, chênh ≤ 0,2 %)* → *Để nguội* → *Ngâm nước 27 ± 2 °C, 24 h* → *Cân (≤ 3 phút sau khi vớt)*.
+3. **Số mẫu & phân viên** (mục 4.3).
+4. **Tham số từ tiếp nhận** (`mac`, `cao_dn`, `rong_dn`, `co_hat`…).
+5. **Hằng số & bảng tra**.
+6. **Trường nhập**: mã, nhãn, đơn vị, kiểu, **dải hợp lý**, bắt buộc; dạng đơn / theo viên / bảng hàng cố định.
+7. **Công thức** (cú pháp gần Excel, tên biến):
+```
+S[i]        = (a1[i]*b1[i] + a2[i]*b2[i]) / 2          (mm², TB hai mặt ép – TCVN 6355-2)
+R[i]        = P[i] * 1000 / S[i]                         (MPa, P nhập kN)
+R_hop_le    = LOAI_LECH(R, 35%, toi_da_loai = 1)         → loại 1 viên; ≥ 2 viên lệch → "THỬ LẠI"
+R_tb        = LAM_TRON(TRUNG_BINH(R_hop_le), 0,1)
+```
+8. **Quy tắc loại mẫu lệch**: ngưỡng %, số mẫu tối đa được loại, số mẫu tối thiểu còn lại, hành động khi vượt (thử lại → hệ thống tạo lại công đoạn thử, báo thiếu mẫu nếu không đủ viên lưu).
+9. **Kết quả xuất & mẫu in** + **tự phát hiện sai lệch phương pháp** (ví dụ khoảng gối uốn ngoài quy định).
+
+### 4.3. SỐ LƯỢNG MẪU, PHÂN VIÊN, MẪU LƯU (thiết kế tự tính theo tiêu chuẩn)
+**Nguyên tắc**
+- Mỗi biểu mẫu khai **số mẫu cần thử** theo tiêu chuẩn phương pháp.
+- Khi tiếp nhận, hệ thống cộng các chỉ tiêu được chọn → **số lượng tối thiểu cần nhận = Σ(số mẫu thử) − (phần được dùng lại) + mẫu lưu + dự phòng thử lại**, và **báo ngay nếu khách gửi thiếu**.
+- **Dùng lại mẫu** khi tiêu chuẩn cho phép (ví dụ TCVN 6355-4 cho dùng **5 nửa viên còn lại sau thử nén** để thử hút nước; viên đo kích thước/ngoại quan dùng tiếp cho thử cơ lý).
+- **Phân viên tự động** theo thứ tự, in số viên lên biên bản và tem.
+- Tất cả con số dưới đây là **cấu hình** – QL kỹ thuật sửa khi cần.
+
+**Gạch xây đất sét nung (TCVN 6355-1…4)**
+| Chỉ tiêu | Số mẫu thử | Viên số | Ghi chú |
+|---|---|---|---|
+| Kích thước & khuyết tật ngoại quan | 5 | 1–5 | Đo xong dùng tiếp cho nén |
+| Cường độ nén | 5 (nguyên viên hoặc 5 nửa viên với gạch rỗng 4 lỗ/phi tiêu chuẩn) | 1–5 | |
+| Cường độ uốn | 5 | 6–10 | |
+| Độ hút nước | 5 | 11–15 *(hoặc 5 nửa còn lại sau nén – tùy chọn)* | |
+| **Dự phòng thử lại** | 2 | 16–17 | Cho trường hợp 2 mẫu lệch > 35 % |
+| **Mẫu lưu** | 3 | 18–20 | |
+| **Tổng đề nghị nhận** | **20 viên** (tối thiểu 15 – đúng như ASIA đang dùng M1–M15) | | |
+
+**Gạch bê tông (TCVN 6477:2016)** *(GĐ 1b)*
+| Chỉ tiêu | Số mẫu | Viên số |
 |---|---|---|
-| **Chỉ tiêu** | Một phép đo bán cho khách, có đơn giá | "Cường độ chịu nén gạch – TCVN 6355-2" |
-| **Biểu mẫu tính** *(Phương pháp)* | Cách nhập + cách tính của 1 chỉ tiêu, **có phiên bản** | v1: 5 viên, lực kN, diện tích = D×R |
-| **Bảng tra** | Bảng số dùng chung, có phiên bản | Hệ số hình dạng TCVN 6477 Phụ lục A |
-| **Bộ mức yêu cầu** | Ngưỡng đạt theo văn bản, có phiên bản & ngày hiệu lực | QCVN 16:2023 sửa đổi TT 41/2026 – Gạch |
-| **Loại sản phẩm** | Danh sách thuộc tính cần khai lúc tiếp nhận + gói chỉ tiêu mặc định | "Gạch bê tông rỗng": mác, D×R×C, có trát/không trát |
-| **Gói thử** | Bộ chỉ tiêu hay đi cùng nhau | "Gạch đất sét nung – chứng nhận hợp quy": nén + uốn + hút nước |
+| Kích thước & ngoại quan | 5 | 1–5 (dùng tiếp) |
+| Cường độ nén | 3 nguyên viên | 1–3 |
+| Độ thấm nước | 3 | 4–6 |
+| Độ hút nước | 3 | 7–9 |
+| Độ rỗng | 3 | dùng lại 1–3 trước khi nén (đo cát lấp lỗ) |
+| Dự phòng + lưu | 1 + 3 | 10–13 |
+| **Tổng đề nghị nhận** | **13 viên** (tiêu chuẩn lấy 10 viên/lô) | |
 
-### 4.2. Cấu trúc một Biểu mẫu tính
-Mỗi biểu mẫu gồm 6 phần, tất cả khai báo trên giao diện **Studio**:
+**Cốt liệu lớn (TCVN 7572-1:2006)** – tính theo khối lượng
+- 🟩 Bảng 3 – khối lượng nhỏ nhất cho từng phép thử (kg), theo cỡ hạt **5–10 / 10–20 / 20–40 / 40–70 / > 70 mm**:
+  | Phép thử | 5–10 | 10–20 | 20–40 | 40–70 | > 70 |
+  |---|---|---|---|---|---|
+  | Thành phần cỡ hạt | 5,0 | 5,0 | 15,0 | 30,0 | 50 |
+  | Bùn, bụi, sét | 0,25 | 1,0 | 5,0 | 15,0 | 15,0 |
+  | Hạt thoi dẹt | 10,0 | 10,0 | 10,0 | 20,0 | 30,0 |
+  | Nén dập (xi lanh 75 mm) | 0,8 | 0,8 | + | + | + |
+  | Nén dập (xi lanh 150 mm) | 6,0 | 6,0 | 6,0 | + | + |
+  | Los Angeles | 10,0 | 10,0 | 20,0 | + | + |
+  | KLR, KLTT, độ hút nước | 0,5 | 1,0 | 2,5 | 2,5 | 2,5 |
+  | KL thể tích xốp, độ hổng | 6,5 | 15,5 | 30,0 | 60,0 | 60,0 |
+  | Độ ẩm | 1,0 | 2,0 | 5,0 | 10,0 | 20,0 |
+  *("+" : đập xuống cỡ nhỏ hơn liền kề trước khi thử)*
+- ⚙️ Khối lượng cần nhận = Σ khối lượng các phép thử đã chọn (theo cỡ hạt lớn nhất) × **hệ số rút gọn/dự phòng** (cấu hình) + **mẫu lưu** (mặc định bằng 1 lần khối lượng thử thành phần hạt). TCVN 7572-1 mục 4.2.4 yêu cầu mẫu trung bình không nhỏ hơn 4 lần khối lượng Bảng 3 – QLKT chốt cách áp hệ số này khi cấu hình.
+- Ví dụ đá 5-20, gói đầy đủ (thành phần hạt, bùn, thoi dẹt, nén dập 75 mm, LA, Cl⁻, kiềm): Σ ≈ 26,8 kg + hóa ~1 kg → hệ thống hiển thị "**tối thiểu ~28 kg thử + lưu ~5 kg**" (trước hệ số).
+- Bảng 2 – khối lượng mẫu ban đầu khi **lấy mẫu tại nguồn**: Dmax 10 mm 2,5 kg · 20 mm 5,0 kg · 40 mm 10,0 kg · 70 mm 15,0 kg (dùng khi ASIA tự lấy mẫu).
 
-**① Thông tin chung**: mã, tên, tiêu chuẩn thử, đơn vị kết quả, số chữ số thập phân hiển thị, thiết bị bắt buộc (loại thiết bị), điều kiện môi trường cần ghi (có/không, giới hạn cho phép).
+**Cốt liệu mịn (TCVN 7572-1 Bảng 1)** *(GĐ 1b)*: cấu hình khối lượng theo Bảng 1 tương tự.
 
-**② Tham số đầu vào từ tiếp nhận (lớp 1)** – khai báo cần lấy thuộc tính nào của mẫu:
-`mac` (Mác, MPa) · `chieu_cao_dn`, `chieu_rong_dn` (kích thước danh nghĩa) · `loai_trat` (có trát/không trát)…
+**Vữa/keo dán gạch (GĐ 1b)**: 1 bao nguyên (thường 25 kg) – thử ~10 kg cho 5 nhóm × 10 mẫu; lưu phần còn lại (≥ 5 kg) trong bao kín.
 
-**③ Hằng số & bảng tra (lớp 2)** – ví dụ `D_xi_lanh = 75 mm`, `tai_trong = 50 kN`, `bang_he_so_hinh_dang`.
+**Ống nhựa (GĐ 1b)**: số đoạn ống & chiều dài theo từng chỉ tiêu TCVN 8699 – QLKT khai khi cấu hình nhóm này; hệ thống cộng tổng chiều dài cần nhận.
 
-**④ Trường nhập (lớp 3)** – mỗi trường có: mã, nhãn, đơn vị, kiểu (số/chữ/lựa chọn/có-không/ảnh), giới hạn hợp lý (min/max để cảnh báo gõ nhầm), bắt buộc hay không. Trường có thể là:
-- **Đơn**: `khoi_luong_mau` (g)
-- **Theo viên/lần lặp**: `dai[1..n]`, `rong[1..n]`, `luc[1..n]` – số viên n cấu hình được (mặc định 5, tối thiểu 3…)
-- **Bảng có hàng cố định**: lượng sót trên từng cỡ sàng; hàng sàng lấy theo cỡ hạt đã chọn ở tiếp nhận
+**Mẫu lưu – thời hạn**: tiêu chuẩn phương pháp không quy định; phiếu ASIA ghi "không nhận khiếu nại khi hết hạn lưu mẫu theo quy định" → **ASIA quy định nội bộ**. Thiết kế mặc định: **lưu 30 ngày kể từ ngày phát hành phiếu**, cấu hình theo nhóm vật liệu/khách; đến hạn hệ thống nhắc hủy, ghi người hủy.
 
-**⑤ Công thức (tính tự động)** – viết bằng tên biến, cú pháp gần Excel, ví dụ:
-```
-dien_tich[i]  = dai[i] * rong[i]                                   (mm²)
-K             = NOI_SUY_2D(bang_he_so_hinh_dang, chieu_cao_dn, chieu_rong_dn)
-cuong_do[i]   = luc[i] / dien_tich[i] * K * 1000                    (MPa)
-cuong_do_tb   = TRUNG_BINH(cuong_do)
-cuong_do_min  = NHO_NHAT(cuong_do)
-```
-**⑥ Kết quả xuất ra** – chọn biến nào là kết quả chính (in phiếu), biến nào chỉ in ở biên bản, biến nào là phụ lục (bảng cấp phối).
-
-### 4.3. Thư viện hàm (đủ cho 7 nhóm hiện tại + mở rộng)
+### 4.4. Thư viện hàm
 | Nhóm | Hàm |
 |---|---|
-| Số học | `+ − × ÷ ^`, `CAN()`, `TRI_TUYET_DOI()`, `PI`, `LOG()` |
+| Số học | `+ − × ÷ ^`, `CAN`, `TRI_TUYET_DOI`, `PI`, `LOG` |
 | Tổng hợp | `TONG`, `TRUNG_BINH`, `NHO_NHAT`, `LON_NHAT`, `DEM`, `DO_LECH_CHUAN`, `TRUNG_VI` |
-| Chuỗi | `CONG_DON(x)` (tích lũy), `TI_LE_PHAN_TRAM(x, tong)` |
-| Tra bảng | `TRA(bang, khoa)`, `TRA_KHOANG(bang, gia_tri)`, `NOI_SUY(bang, x)`, `NOI_SUY_2D(bang, x, y)` |
-| Điều kiện | `NEU(dk, a, b)`, `CHON(lua_chon, …)`, `VA`, `HOAC` |
-| Làm tròn | `LAM_TRON(x, n)`, `LAM_TRON_TCVN(x, n)` (quy tắc làm tròn theo tiêu chuẩn), `LAM_TRON_BOI(x, 0,5)` |
-| Chọn mẫu | `LOAI_NGOAI_LAI(x, ±%, so_toi_thieu)` → trả về tập giá trị hợp lệ + đánh dấu viên bị loại |
-| Ngày | `CONG_NGAY_LAM_VIEC(ngay, n)` (bỏ chủ nhật/ngày lễ theo lịch cấu hình) |
+| Chuỗi | `CONG_DON`, `TI_LE_PHAN_TRAM` |
+| Tra bảng | `TRA`, `TRA_KHOANG`, `NOI_SUY`, `NOI_SUY_2D` |
+| Điều kiện | `NEU`, `CHON`, `VA`, `HOAC` |
+| Làm tròn | `LAM_TRON(x, buoc)` – bước 0,1 / 0,01 / 0,5 / 1…, `LAM_TRON_TCVN` |
+| Loại mẫu lệch | `LOAI_LECH(x, nguong_%, toi_da_loai, toi_thieu_con_lai)` → tập hợp lệ + viên bị loại + cờ "thử lại" |
+| Ngày | `CONG_NGAY_LAM_VIEC` |
 
-> Ghi chú kỹ thuật: ngôn ngữ công thức chạy trong "hộp cát" an toàn (không truy cập được gì ngoài các biến của phép thử), tính bằng số thập phân chính xác (tránh sai số kiểu 0,9199999 như Excel). Thư viện cụ thể sẽ chọn và kiểm tra phiên bản mới nhất khi code.
+**Kỹ thuật:** thư viện biểu thức có sẵn, đã kiểm chứng, chạy trong hộp cát, số thập phân chính xác; tên hàm tiếng Việt là lớp hiển thị. Chọn thư viện khi code (tra bản mới nhất).
 
-### 4.4. Tính lại tức thì & phụ thuộc
-- Hệ thống tự lập **đồ thị phụ thuộc** giữa các biến: nhập `luc[3]` → chỉ tính lại `cuong_do[3]`, `cuong_do_tb`, `cuong_do_min`, kết luận. Màn hình nhập thấy kết quả **ngay khi gõ**.
-- Phát hiện vòng lặp công thức, biến chưa khai báo, sai đơn vị **ngay trong Studio** (không để lỗi lọt xuống TNV).
+### 4.5. Tính lại tức thì · 4.6. Đơn vị đo
+Đồ thị phụ thuộc biến; kết quả hiện khi gõ; phát hiện vòng lặp/biến thiếu/sai đơn vị lúc cấu hình. Quy đổi tự động kN↔N, MPa↔N/mm², g↔kg, mm↔cm↔m, ml↔L.
 
-### 4.5. Đơn vị đo
-- Mỗi trường/biến khai báo đơn vị; hệ thống biết quy đổi (kN↔N, MPa↔N/mm², g↔kg, mm↔cm↔m, ml↔L).
-- Studio cảnh báo khi công thức cộng hai đại lượng khác đơn vị.
+### 4.7. Quản lý cấu hình: "AI soạn – người duyệt"
+```
+  Kho cấu hình (tệp có cấu trúc + Git)
+  ├── bieu-mau/   ├── bang-tra/   ├── muc-yeu-cau/   ├── so-mau/   └── mau-in/
+  ① QLKT yêu cầu bằng lời → ② Claude Code soạn/sửa tệp + ca kiểm tra
+  ③ Tự chạy ca kiểm tra → ④ QLKT xem so sánh trên giao diện → GĐ duyệt
+  ⑤ Nạp thành phiên bản mới + ngày hiệu lực
+```
+**Giao diện "Cấu hình" GĐ 1**: xem mọi thứ (tiếng Việt); **sửa trực tiếp các bảng hay đổi** (mức yêu cầu, bảng tra, đơn giá, thời gian công đoạn, số mẫu, dải hợp lý, độ chính xác); chạy thử; duyệt & phát hành; xem trước tác động. Trình sửa công thức trên giao diện: chỉ làm khi thực tế cần.
 
-### 4.6. Chạy thử trong Studio (bắt buộc trước khi phát hành biểu mẫu)
-- Mỗi biểu mẫu có **bộ ca kiểm tra**: số liệu đầu vào + kết quả mong đợi. Bộ ca ban đầu lấy **từ chính các file Excel của ASIA** (ví dụ mẫu số 67 gạch xây: TB nén 8,15 MPa; đá 5-10: nén dập 12,59 %, Los Angeles 11,05 %, thoi dẹt 12,83 %, Cl⁻ 0,00994 %).
-- Bấm "Chạy thử" → so từng kết quả; chỉ khi **tất cả khớp** (hoặc có giải thích sai khác như lỗi L1) mới được **Phát hành**.
-
-### 4.7. Phiên bản
-- Biểu mẫu ở 3 trạng thái: **Nháp → Đã phát hành → Ngừng dùng**.
-- Sửa biểu mẫu đã phát hành = tạo **phiên bản mới**. Mẫu đang thử giữ phiên bản cũ; mẫu tiếp nhận sau ngày hiệu lực dùng phiên bản mới.
-- Mỗi kết quả lưu lại **đúng phiên bản biểu mẫu + bảng tra + bộ mức yêu cầu** đã dùng → in lại phiếu năm sau vẫn ra y hệt.
+### 4.8. Ca kiểm tra · 4.9. Phiên bản
+- Ca kiểm tra từ Excel ASIA, so **theo độ chính xác báo cáo**; với L1, L5, L16, L17 ca kiểm tra ghi **kết quả đúng chuẩn** (khác Excel, có chú thích).
+- Nháp → Đã phát hành → Ngừng dùng; mẫu đang thử giữ phiên bản cũ; mỗi kết quả lưu đúng phiên bản biểu mẫu + bảng tra + mức yêu cầu.
 
 ---
 
-## 5. MỨC YÊU CẦU & KẾT LUẬN
+## 5. MỨC YÊU CẦU, LÀM TRÒN & KẾT LUẬN
 
 ### 5.1. Bộ mức yêu cầu
-Mỗi bộ = 1 văn bản căn cứ (QCVN 16:2023/BXD + TT 41/2026; TCVN 6477:2016; TCVN 7570:2006; TCVN 9205:2012; TCVN 7899-1; TCVN 8699:2011…), có:
-- Số hiệu, tên, **ngày hiệu lực**, ngày hết hiệu lực, văn bản thay thế, tệp gốc đính kèm.
-- Danh sách **quy tắc**, mỗi quy tắc gồm:
+Mỗi bộ = 1 văn bản căn cứ (QCVN 16:2023/BXD + TT 41/2026; TCVN 6477:2016; TCVN 7570:2006; TCVN 9205:2012; TCVN 7899-1:2008; TCVN 8699:2011…), có ngày hiệu lực, văn bản thay thế, tệp gốc. Quy tắc: chỉ tiêu · điều kiện (theo thuộc tính) · biến so · kiểu so (≥, ≤, khoảng, chữ, bao cấp phối) · ngưỡng · câu in phiếu.
 
-| Trường | Ví dụ |
-|---|---|
-| Áp dụng cho chỉ tiêu | Cường độ nén gạch bê tông |
-| Điều kiện áp dụng (theo thuộc tính mẫu) | `mac = 5` |
-| Biến được so | `cuong_do_tb` |
-| Kiểu so | ≥ / ≤ / trong khoảng / bằng chữ / nằm trong bao cấp phối |
-| Ngưỡng | 5,0 |
-| Câu in ra phiếu | "TB: ≥ 5,0" |
+### 5.2. Ví dụ
+**Gạch bê tông theo mác (TCVN 6477:2016)**: 3,5 → TB ≥ 3,5 / min ≥ 3,1 · 5 → 5 / 4,5 · 7,5 → 7,5 / 6,7 · 10 → 10 / 9 · 12,5 → 12,5 / 11,2 · 15 → 15 / 13,5 · 20 → 20 / 18; hút nước 3,5–5 ≤ 14 %, 7,5–15 ≤ 12 %.
+**Bùn bụi sét đá** theo cấp BT: > B30 ≤ 1,0 · B15–B30 ≤ 2,0 · < B15 ≤ 3,0 → không có cấp BT thì in cả 3 dòng.
+**Cấp phối**: bao [min–max] mỗi sàng theo cỡ hạt/loại cát.
 
-### 5.2. Ví dụ cấu hình thật
-**Gạch bê tông theo mác (TCVN 6477:2016)** – một bảng, không phải viết công thức:
-| Mác | Nén TB ≥ | Nén min ≥ | Hút nước ≤ (%) |
-|---|---|---|---|
-| 3,5 | 3,5 | 3,1 | 14 |
-| 5,0 | 5,0 | 4,5 | 14 |
-| 7,5 | 7,5 | 6,7 | 12 |
-| 10 | 10 | 9,0 | 12 |
-| 12,5 | 12,5 | 11,2 | … |
-| 15 | 15 | 13,5 | 12 |
-| 20 | 20 | 18 | … |
-*(Số liệu lấy từ bảng tra trong file ASIA – kỹ thuật ASIA rà lại theo văn bản gốc khi nhập.)*
+### 5.3. Làm tròn (độ chính xác báo cáo) – theo tiêu chuẩn
+| Chỉ tiêu | Báo cáo chính xác đến | Căn cứ |
+|---|---|---|
+| Gạch – cường độ nén | **0,1 MPa** | TCVN 6355-2 (đã tra) |
+| Gạch – cường độ uốn | 0,1 MPa | TCVN 6355-3 *(cùng bộ, đối chiếu bản gốc khi cấu hình)* |
+| Gạch – độ hút nước | **0,1 %** | TCVN 6355-4 mục 6 (đã tra) |
+| Gạch BT – cường độ nén | **0,1 MPa** | TCVN 6477 (đã tra) |
+| Gạch BT – độ thấm nước | 0,1 L/m².h | TCVN 6477 *(đối chiếu)* |
+| Gạch BT – độ rỗng | 0,1 % | thông lệ |
+| Cốt liệu – sót trên sàng, bùn bụi sét, thoi dẹt, nén dập, Los Angeles, hạt sét | 0,1 % | TCVN 7572 các phần *(đối chiếu từng phần khi cấu hình)* |
+| Cát – mô đun độ lớn | 0,01 | TCVN 7572-2 *(đối chiếu)* |
+| Cl⁻ | 0,001 % | TCVN 7572-15 *(đối chiếu)* |
+| Keo dán gạch – bám dính | 0,1 N/mm² | TCVN 7899-2 *(đối chiếu)* |
+| Thời gian mở | theo mốc thử (phút) | TCVN 7899-2 |
+| Ống nhựa – kích thước | 0,01 mm; % đến 0,1 | TCVN 8699 *(đối chiếu)* |
+- Lưu **giá trị đầy đủ** + **giá trị công bố**; phiếu in giá trị công bố; cách làm tròn: quy tắc làm tròn số thông thường (≥ 5 lên).
+- Các dòng "*đối chiếu*" do QLKT kiểm bản gốc khi nạp cấu hình nhóm đó (thao tác 1 lần).
 
-**Bùn bụi sét trong đá** – điều kiện theo cấp bê tông:
-| Cấp BT | ≤ (%) |
-|---|---|
-| > B30 | 1,0 |
-| B15 – B30 | 2,0 |
-| < B15 | 3,0 |
-→ Nếu lúc tiếp nhận khách khai cấp BT, hệ thống kết luận đúng cấp; nếu không khai, phiếu **in cả 3 dòng mức yêu cầu** như hiện tại và kết luận "đáp ứng cho cấp ≤ …".
-
-**Cấp phối hạt** – kiểu "bao cấp phối": mỗi cỡ sàng một khoảng [min–max], chọn bảng theo cỡ hạt (5-10, 5-20…) hoặc loại cát (thô/mịn).
-
-### 5.3. Kết luận
-- **Mỗi chỉ tiêu**: Đạt / Không đạt / Không đánh giá (không có mức yêu cầu) / Cần xem xét (thiếu điều kiện).
-- **Cả mẫu**: "Các chỉ tiêu thử nghiệm phù hợp mức quy định của …" hoặc liệt kê chỉ tiêu không phù hợp – sinh tự động, người duyệt được sửa câu chữ (có ghi nhận).
-- **Quy tắc so sánh** cấu hình theo bộ yêu cầu: so trên giá trị **đã làm tròn** theo số chữ số công bố (mặc định) hay giá trị đầy đủ. *(ISO/IEC 17025 mục 7.8.6 yêu cầu PTN công bố quy tắc ra quyết định – ASIA xác nhận quy tắc đang áp dụng.)*
-- Chỉ tiêu dạng chữ (Vicat, bền màu…): TNV chọn từ danh sách kết quả cho phép; hệ thống so với giá trị yêu cầu.
+### 5.4. Kết luận
+- Hệ thống **luôn tính đạt/không nội bộ** để cảnh báo soát xét (so trên giá trị công bố).
+- **Phiếu gửi tổ chức chứng nhận: KHÔNG in câu kết luận** (đã chốt) – chỉ kết quả + mức yêu cầu. Đây là **mặc định cho mọi khách**; cài đặt "có in kết luận" vẫn để sẵn theo từng khách nếu sau này có khách yêu cầu.
+- Chỉ tiêu dạng chữ: TNV chọn từ danh sách; hệ thống so giá trị yêu cầu.
 
 ---
 
 ## 6. MÔ HÌNH DỮ LIỆU
 
-### 6.1. Sơ đồ quan hệ chính
+### 6.1. Sơ đồ
 ```
-KhachHang ──< NguoiLienHe
-    │
-    └──< PhieuYeuCau ──< Mau ──< ChiDinhThu >── ChiTieu ──< BieuMauTinh(phiên bản)
-              │           │         │                          │
-              │           │         ├──< SoLieu (giá trị nhập/tính, theo phiên bản)
-              │           │         ├──> NhanVien (TNV), ThietBi(đã dùng), DieuKienMoiTruong
-              │           │         └──> KetLuan
-              │           ├──< AnhMau, MauLuu
-              │           └──> LoaiSanPham (thuộc tính khai báo)
-              └──< PhieuKetQua (phiên bản phát hành, PDF, mã QR)
-
-BoMucYeuCau(phiên bản) ──< QuyTac        BangTra(phiên bản) ──< DongBangTra
-VaiTro ──< Quyen ; NhanVien >──< VaiTro ; NhatKy (mọi thay đổi)
-ThietBi ──< HieuChuan ; Phong ──< DieuKienMoiTruong (theo ngày)
+KhachHang ──< NguoiLienHe ; KhachHang ──1 CaiDatKhach
+    └──< PhieuYeuCau ──< DongChiTieuPhieu (giá áp dụng, sửa được)
+              └──< Mau ──< ChiDinhThu >── ChiTieu ──< BieuMauTinh (phiên bản)
+                    │          ├──< CongDoan ; ├──< PhanVien ; ├──< SoLieu ; ──> KetLuan
+                    │          └──> PhienThu (mẻ) ──< ThietBiDung, DieuKienMoiTruong
+                    ├──< AnhMau, MauLuu, GiaoNhanMau
+                    └──> LoaiSanPham
+              ├──< PhieuKetQua ; └──< ThanhToan
+BoMucYeuCau ──< QuyTac ; BangTra ──< DongBangTra ; VaiTro ──< Quyen ; NhanVien >──< VaiTro
+UyQuyen ; NhatKy ; SaiLechPhuongPhap ; SuKhongPhuHop ; ThietBi ──< HieuChuan, KiemTraGiuaKy
+Phong ; DonViThauPhu ──< GuiThauPhu
 ```
 
-### 6.2. Các bảng & trường chính
+### 6.2. Bảng & trường chính
 **Danh mục**
 | Bảng | Trường chính |
 |---|---|
-| KhachHang | mã viết tắt (GREENCERT, ICB…), tên đầy đủ, mã số thuế, địa chỉ, email nhận kết quả, ghi chú |
-| NguoiLienHe | khách hàng, họ tên, chức vụ, SĐT, email |
-| NhanVien | họ tên, chức danh in phiếu, chữ ký (ảnh – dùng đến khi có ký số), vai trò, nhóm vật liệu được giao, chứng chỉ (lĩnh vực, ngày hết hạn) |
-| ThietBi | mã, tên, số hiệu, hãng, phạm vi đo, phòng đặt, **ngày hiệu chuẩn, hạn hiệu chuẩn**, tệp chứng nhận, trạng thái |
-| Phong | tên phòng/khu vực, giới hạn nhiệt độ – độ ẩm |
-| TieuChuan | số hiệu, tên, năm, trạng thái hiệu lực, văn bản thay thế |
-| DonVi | ký hiệu, đại lượng, hệ số quy đổi |
-| NhomVatLieu | tên, mã, người phụ trách |
-| LoaiSanPham | nhóm, tên, **danh sách thuộc tính** (tên, kiểu, đơn vị, bắt buộc, danh sách chọn), mẫu ghép tên mẫu tự động, gói chỉ tiêu mặc định |
-| ChiTieu | mã (DA.xxxx), tên, đơn vị tính tiền (mẫu/tổ mẫu/vị trí…), đơn giá (có lịch sử), thời gian thực hiện chuẩn (ngày), tiêu chuẩn thử, nhóm, thiết bị cần, TNV đủ năng lực, biểu mẫu tính hiện hành |
+| KhachHang | mã viết tắt, tên, MST, địa chỉ, email nhận KQ |
+| CaiDatKhach | có in kết luận (mặc định **không**), quy tắc ra quyết định, mục đích mặc định, người liên hệ mặc định, email KQ, hạn lưu mẫu, câu ghi chú mặc định (ví dụ "Được đối chiếu ráp mã sau khi có kết quả thử nghiệm" – chỉ là **dòng chữ in** theo yêu cầu khách) |
+| NguoiLienHe | khách, họ tên, chức vụ, SĐT, email |
+| NhanVien | họ tên, chức danh in phiếu, chữ ký (ảnh), vai trò, nhóm vật liệu phụ trách, chứng chỉ (lĩnh vực, hạn) |
+| ThietBi | mã, tên, số hiệu, phạm vi đo, phòng, hạn hiệu chuẩn, kiểm tra giữa kỳ, chứng nhận, trạng thái, có ghi môi trường (tủ sấy, bể ngâm) |
+| Phong, TieuChuan, DonVi, NhomVatLieu | như cũ |
+| LoaiSanPham | nhóm, tên, thuộc tính kỹ thuật, **quy tắc số mẫu & phân viên**, gói mặc định, mẫu gợi ý tên (chỉ để kiểm tra mâu thuẫn) |
+| ChiTieu | mã, tên, đơn vị tính tiền, **đơn giá** (lịch sử), thời gian chuẩn, tiêu chuẩn, nhóm, biểu mẫu hiện hành, độ chính xác báo cáo, **thuê ngoài (ASIA tự quyết, bật/tắt + đơn vị mặc định)**, độ KĐBĐ (để trống được), có trong danh mục tự công bố |
+| DonViThauPhu | tên, liên hệ |
 
 **Nghiệp vụ**
 | Bảng | Trường chính |
 |---|---|
-| PhieuYeuCau | số phiếu (tự sinh), khách hàng, người liên hệ, kênh nhận (email/trực tiếp/Grab/NV lấy), ngày nhận, hạn trả, mục đích (chứng nhận hợp quy/kiểm tra chất lượng…), số chứng nhận, biên bản giao mẫu, tệp đính kèm, trạng thái |
-| Mau | mã mẫu (tự sinh), phiếu YC, loại sản phẩm, **giá trị thuộc tính** (mác, kích thước…), tên mẫu (tự ghép, sửa được), nguồn gốc, địa chỉ lấy mẫu, người lấy mẫu, số tem, số lượng/khối lượng, mô tả tình trạng khi nhận, ảnh, trạng thái, hạn lưu mẫu |
-| ChiDinhThu | mẫu, chỉ tiêu, phiên bản biểu mẫu, bộ mức yêu cầu, TNV, ngày bắt đầu/kết thúc thử, thiết bị đã dùng, điều kiện môi trường, trạng thái, ghi chú |
-| SoLieu | chỉ định thử, mã biến, chỉ số viên, giá trị, đơn vị, loại (nhập/tính), người nhập, thời điểm |
-| KetLuan | chỉ định thử, kết quả hiển thị, mức yêu cầu in, đạt/không đạt |
-| DieuKienMoiTruong | phòng, ngày giờ, nhiệt độ, độ ẩm, người ghi, thiết bị đo |
-| PhieuKetQua | số phiếu KQ, mẫu, **số phiên bản phát hành**, thay thế cho phiếu nào, lý do, người soát xét, người duyệt, thời điểm, tệp PDF (biên bản/kết quả/phụ lục), mã kiểm tra QR, đã gửi khách lúc |
-| MauLuu | mẫu, vị trí lưu, ngày hết hạn lưu, ngày hủy, người hủy |
+| PhieuYeuCau | số phiếu, khách, liên hệ, kênh nhận, ngày nhận, hạn trả (tính), mục đích, số chứng nhận, biên bản giao mẫu, đính kèm, có in kết luận, tổng tiền, trạng thái |
+| **DongChiTieuPhieu** | phiếu YC, chỉ tiêu, số lượng, **đơn giá danh mục**, **đơn giá áp dụng** (sửa được), lý do điều chỉnh, thành tiền |
+| Mau | mã mẫu, phiếu YC, loại sản phẩm, **tên mẫu nguyên văn**, thuộc tính kỹ thuật, nguồn gốc, nơi lấy mẫu, người lấy mẫu, số tem, **số viên/khối lượng nhận**, **số cần tối thiểu (tính)**, mô tả tình trạng, ảnh, trạng thái, hạn lưu |
+| PhanVien | mẫu, chỉ định thử, danh sách số viên / khối lượng phân bổ, vai trò (thử / dự phòng / lưu) |
+| ChiDinhThu | mẫu, chỉ tiêu, phiên bản biểu mẫu, bộ mức YC, TNV, trạng thái, **thuê ngoài (có/không)**, lần thử (1, 2 nếu thử lại) |
+| CongDoan | chỉ định thử, tên, dự kiến bắt đầu/kết thúc, thực tế, người làm, trạng thái |
+| PhienThu | mã, chỉ tiêu/công đoạn, ngày giờ, TNV, các chỉ định thử trong mẻ, **cách nhập (giấy/trực tiếp)**, ảnh phiếu giấy |
+| ThietBiDung | phiên thử, thiết bị, hạn hiệu chuẩn lúc dùng |
+| DieuKienMoiTruong | phòng hoặc thiết bị, thời điểm, nhiệt độ, độ ẩm, người ghi |
+| SoLieu | chỉ định thử, mã biến, chỉ số viên, giá trị, đơn vị, loại (nhập/tính), giá trị đầy đủ & công bố, **bị loại do lệch (có/không)**, người nhập, thời điểm, tệp bằng chứng |
+| KetLuan | chỉ định thử, kết quả công bố, mức YC in, đạt/không (nội bộ) |
+| SaiLechPhuongPhap | chỉ định thử, nội dung, tự phát hiện/tay, in phiếu |
+| PhieuKetQua | số phiếu, mẫu, phiên bản, thay thế cho, lý do, soát xét, duyệt, thời điểm, PDF, mã băm, mã QR, đã gửi lúc |
+| GuiThauPhu | chỉ định thử, đơn vị, ngày gửi/nhận, phiếu gốc |
+| GiaoNhanMau | mẫu, từ – cho, vị trí, thời điểm |
+| MauLuu | mẫu, vị trí, hạn lưu, ngày hủy, người hủy |
+| SuKhongPhuHop | mẫu/chỉ tiêu, mô tả, người báo, xử lý |
+| ThanhToan | phiếu YC, số tiền, đã thu, ngày, hình thức |
 
 ### 6.3. Quy mô
-2.000 mẫu/tháng × ~4 chỉ tiêu × ~20 giá trị ≈ 160.000 giá trị/tháng ≈ 2 triệu/năm – nhỏ đối với PostgreSQL. PDF ~200 KB × 2.000 = ~400 MB/tháng → cần kế hoạch dung lượng (mục 14).
+~2 triệu giá trị/năm; PDF ~5 GB/năm.
 
 ---
 
 ## 7. QUY TRÌNH NGHIỆP VỤ & TRẠNG THÁI
 
-### 7.1. Trạng thái của MẪU
+### 7.1. Trạng thái MẪU (tự chuyển)
 ```
-Nháp ─► Đã tiếp nhận ─► Đang thử ─► Chờ soát xét ─► Chờ duyệt ─► Đã phát hành ─► Đã trả KQ
-                │            ▲             │             │              │
-                │            └── Trả lại ◄─┴─────────────┘              ├─► Phát hành bản thay thế
-                └─► Hủy (ghi lý do)                                      └─► Mẫu lưu → Đã hủy mẫu
+Nháp ─► Đã tiếp nhận ─► Đang thực hiện ─► Chờ soát xét ─► Chờ duyệt ─► Đã phát hành ─► Đã trả KQ
+             │      (chờ chuẩn bị · đang sấy/ngâm/   ▲           │              ├─► Bản thay thế R1, R2…
+             │       dưỡng hộ · đang thử · thử lại · └─ Trả lại ◄┘              └─► Mẫu lưu → Đã hủy mẫu
+             │       chờ thầu phụ)
+             └─► Hủy (lý do)
 ```
-- Mẫu chuyển "Chờ soát xét" khi **tất cả chỉ tiêu** đã nhập xong.
-- "Trả lại" bắt buộc ghi lý do, quay về TNV kèm đánh dấu ô cần sửa.
 
-### 7.2. Trạng thái của từng CHỈ TIÊU
-`Chờ phân công → Đã phân công → Đang thử → Đã nhập xong → (Đã soát xét)`
-Một mẫu nhiều chỉ tiêu, mỗi chỉ tiêu có thể do TNV khác nhau làm, song song.
+### 7.2. Trạng thái CHỈ TIÊU
+`Chờ phân công → Đã phân công → [Chuẩn bị] → [Đang sấy/ngâm/dưỡng hộ – đếm ngược] → Đến hạn thử → Đã nhập → (Thử lại nếu vượt quy tắc loại mẫu lệch) → Đã soát xét`
+Thuê ngoài: `Chờ gửi → Đã gửi → Đã nhận kết quả`.
 
-### 7.3. Các bước chi tiết
-| Bước | Ai | Việc | Hệ thống tự động |
+### 7.3. Các bước
+| Bước | Ai | Việc | Tự động |
 |---|---|---|---|
-| 1. Tạo phiếu YC | Tiếp nhận | Chọn khách (gõ 3 chữ là gợi ý), dán/đính kèm email & biên bản giao mẫu | Sinh số phiếu; gợi ý người liên hệ |
-| 2. Khai mẫu | Tiếp nhận | Chọn loại sản phẩm → điền thuộc tính (mác, kích thước…) → tick gói chỉ tiêu | Tự ghép tên mẫu; tự tick chỉ tiêu mặc định; tính **hạn trả** = ngày nhận + max(thời gian chuẩn các chỉ tiêu) theo ngày làm việc; tạm tính tiền theo đơn giá |
-| 3. Nhận mẫu | Tiếp nhận | Chụp ảnh, ghi tình trạng, số tem | In **tem QR** dán lên mẫu |
-| 4. Phân công | Trưởng phòng | Kéo-thả hoặc phân công hàng loạt | Gợi ý TNV đủ năng lực, ít việc nhất; báo cho TNV |
-| 5. Thử nghiệm | TNV | Quét QR → mở đúng phiếu nhập; chọn thiết bị; nhập số đo | Chặn thiết bị quá hạn hiệu chuẩn; điền sẵn điều kiện môi trường của phòng trong ngày; tính tức thì; cảnh báo giá trị bất thường |
-| 6. Soát xét | Trưởng phòng | Xem toàn bộ, so mức yêu cầu | Tô màu ô không đạt/bất thường; xem trước PDF |
-| 7. Duyệt | Giám đốc (hoặc người được ủy quyền) | Duyệt từng phiếu hoặc **duyệt hàng loạt** | Khóa số liệu; sinh PDF; gắn mã QR xác thực |
-| 8. Trả KQ | Tiếp nhận/TNV | Gửi email/tải về/in | Ghi nhận đã gửi; đặt hạn lưu mẫu |
+| 1. Tạo phiếu YC | Tiếp nhận | Chọn khách (tự điền cài đặt khách); đính kèm; **dán hàng loạt** nhiều mẫu | Số phiếu |
+| 2. Chỉ tiêu & giá | Tiếp nhận/Kinh doanh | Tick gói chỉ tiêu; **sửa đơn giá từng dòng khi cần** (ghi lý do) | Giá danh mục, thành tiền |
+| 3. Xem xét yêu cầu | Tiếp nhận | Bật **thuê ngoài** cho chỉ tiêu nếu ASIA quyết định | Kiểm tra năng lực (GĐ 1b) |
+| 4. Khai mẫu | Tiếp nhận | Tên mẫu nguyên văn, thuộc tính, **số viên/khối lượng nhận** | Cảnh báo tên mâu thuẫn; **tính số cần tối thiểu, báo thiếu**; hạn trả theo công đoạn |
+| 5. Nhận mẫu & phân viên | Tiếp nhận | Ảnh, tình trạng | **Phân viên tự động**; in **tem nhãn** (mục 15.2) |
+| 6. Phân công | Tự động + TP | Chỉnh ngoại lệ | Theo TNV phụ trách nhóm, cân tải |
+| 7. Thực hiện | TNV | Theo "Hôm nay": sấy, ngâm, dưỡng hộ, thử theo **phiên thử** | Đếm ngược, nhắc đúng ngày |
+| 8. Nhập số liệu | TNV | **Hai cách** (U1): (a) in phiếu ghi giấy → ghi khi thử → nhập dồn cuối buổi + chụp ảnh phiếu giấy; (b) nhập trực tiếp trên máy tính bảng/điện thoại cạnh máy | Chặn thiết bị quá hạn; tính tức thì; **loại mẫu lệch**; nếu phải **thử lại** → tạo lần thử 2 với viên dự phòng |
+| 9. Soát xét | TP | Theo ngoại lệ | Tô ô bất thường; xem trước PDF |
+| 10. Duyệt | GĐ / ủy quyền | Hàng loạt, cả điện thoại | Khóa; PDF; QR; mã băm |
+| 11. Trả KQ | Tiếp nhận | Email/tải/in | Ghi đã gửi; hạn lưu mẫu |
+| 12. Thu tiền | Kế toán | Cập nhật | Công nợ |
 
-### 7.4. Cảnh báo & thông báo
-- Mẫu **sắp đến hạn** (còn 1 ngày) → vàng; **quá hạn** → đỏ; gửi thông báo cho trưởng phòng.
-- Thiết bị sắp hết hạn hiệu chuẩn (30 ngày) → báo quản lý thiết bị.
-- Chưa ghi điều kiện môi trường trong ngày → nhắc phụ trách phòng lúc 9 giờ sáng.
-- Chứng chỉ TNV sắp hết hạn.
+### 7.4. Lịch "Hôm nay"
+Mẫu đến ngày thử (nhóm theo chỉ tiêu → "Mở phiên thử" / "In phiếu ghi giấy"); mẫu cần chuẩn bị/đưa vào sấy/ngâm; mẫu cần thử lại; sắp trễ/đã trễ; thiết bị cần ghi môi trường.
+
+### 7.5. Cảnh báo & thông báo
+Sắp hạn/quá hạn; thiết bị sắp hết hạn hiệu chuẩn (30 ngày); chưa ghi môi trường lúc 9 giờ; chứng chỉ TNV sắp hết hạn; mẫu thầu phụ quá hạn; mẫu lưu đến hạn hủy; **tóm tắt cuối ngày cho GĐ**.
 
 ---
 
 ## 8. ĐÁNH SỐ TỰ ĐỘNG
-Mọi mẫu số đều là **khuôn cấu hình được**, có bộ đếm theo năm/khách hàng.
-
-| Loại số | Khuôn mặc định (theo cách ASIA đang dùng) | Ví dụ |
+| Loại số | Khuôn mặc định | Ví dụ |
 |---|---|---|
 | Số phiếu yêu cầu | `{STT:5}.{YY}/VLXD.ASIA-{MA_KH}` | `18901.26/VLXD.ASIA-GREENCERT` |
 | Mã mẫu | `M{YY}-{STT:6}` | `M26-004512` |
-| Số phiếu kết quả | `KQ{YY}-{STT:6}` (+ `-R1`, `-R2` khi phát hành lại) | `KQ26-004512-R1` |
+| Số phiếu kết quả | `KQ{YY}-{STT:6}` (+`-R1`…) | `KQ26-004512-R1` |
+| Số phiên thử | `PT{YY}-{STT:5}` | `PT26-00321` |
 | Số hợp đồng | `{STT:2}/{YYYY}/HĐLK.ASIA-{MA_KH}` | `01/2026/HĐLK.ASIA-ICB` |
-
-- Bộ đếm **không bao giờ trùng, không nhảy số khi hủy** (số đã hủy vẫn giữ, ghi lý do) – phục vụ kiểm tra ISO.
-- Có thể nhập tay số do khách cấp (ví dụ số phiếu yêu cầu của GreenCert "16868.26/VLXD") vào trường riêng "Số tham chiếu của khách".
+Khuôn cấu hình được; không trùng, không nhảy số khi hủy; trường "Số tham chiếu của khách".
 
 ---
 
 ## 9. PHÂN QUYỀN ĐỘNG
 
 ### 9.1. Nguyên tắc
-- **Quyền** là danh sách cố định do phần mềm định nghĩa (ví dụ `mau.tiep_nhan`, `so_lieu.nhap`, `phieu.duyet`, `studio.phat_hanh_bieu_mau`).
-- **Vai trò** = tập quyền, **quản trị viên tự tạo/sửa**.
-- **Phạm vi**: một vai trò có thể giới hạn theo nhóm vật liệu (TNV gạch chỉ thấy mẫu gạch) và theo "chỉ của mình".
-- Một người có nhiều vai trò. **Ủy quyền tạm thời** (giám đốc đi vắng → ủy quyền duyệt cho phó GĐ từ ngày… đến ngày…), ghi rõ trên phiếu "KT. Giám đốc".
-- Nguyên tắc **4 mắt**: người nhập số liệu không được tự soát xét/duyệt phiếu của chính mình.
+Quyền cố định do phần mềm định nghĩa; vai trò = tập quyền (quản trị tự tạo/sửa); phạm vi theo nhóm vật liệu/"của mình"; nhiều vai trò/người; ủy quyền có thời hạn ("KT. Giám đốc"); **4 mắt** (người nhập không tự soát xét/duyệt); kiểm tra ở máy chủ.
 
 ### 9.2. Vai trò định nghĩa sẵn
-| Quyền \ Vai trò | Quản trị | Giám đốc | Trưởng phòng | TNV | Tiếp nhận | Kế toán | QL kỹ thuật (Studio) | Chỉ xem |
+| Quyền \ Vai trò | Quản trị | Giám đốc | Trưởng phòng | TNV | Tiếp nhận | Kế toán | QL kỹ thuật | Chỉ xem |
 |---|---|---|---|---|---|---|---|---|
-| Quản lý người dùng, vai trò | ✔ | | | | | | | |
-| Danh mục khách hàng | ✔ | ✔ | ✔ | | ✔ | ✔ | | 👁 |
-| Danh mục thiết bị, phòng | ✔ | ✔ | ✔ | 👁 | | | ✔ | 👁 |
+| Người dùng, vai trò | ✔ | | | | | | | |
+| Khách hàng & cài đặt khách | ✔ | ✔ | ✔ | | ✔ | ✔ | | 👁 |
+| Thiết bị, phòng | ✔ | ✔ | ✔ | 👁 | | | ✔ | 👁 |
 | Tạo phiếu YC, khai mẫu | | ✔ | ✔ | | ✔ | | | |
-| Phân công | | ✔ | ✔ | | | | | |
-| Nhập số liệu | | | ✔ | ✔ (việc của mình) | | | | |
-| Ghi điều kiện môi trường | | | ✔ | ✔ | | | | |
+| **Sửa đơn giá trên phiếu** | | ✔ | | | ✔ (trong giới hạn % cấu hình) | ✔ | | |
+| **Bật/tắt thuê ngoài** | | ✔ | ✔ | | | | ✔ | |
+| Phân công (điều chỉnh) | | ✔ | ✔ | | | | | |
+| Nhập số liệu, phiên thử | | | ✔ | ✔ (việc của mình) | | | | |
+| Ghi môi trường | | | ✔ | ✔ | | | | |
 | Soát xét | | ✔ | ✔ | | | | | |
-| Duyệt & phát hành | | ✔ | (nếu được ủy quyền) | | | | | |
+| Duyệt & phát hành | | ✔ | (ủy quyền) | | | | | |
 | Phát hành bản thay thế | | ✔ | | | | | | |
-| Studio: biểu mẫu, bảng tra, mức yêu cầu | | 👁 | 👁 | | | | ✔ | |
-| Phát hành phiên bản biểu mẫu | | ✔ | | | | | ✔ (cần GĐ duyệt) | |
-| Xem đơn giá, tiền | ✔ | ✔ | ✔ | | ✔ | ✔ | | |
-| Xem nhật ký hệ thống | ✔ | ✔ | | | | | | |
-
-*(✔ = đầy đủ, 👁 = chỉ xem. Ma trận này là cấu hình ban đầu – sửa được.)*
+| Cấu hình: xem | | 👁 | 👁 | | | | ✔ | |
+| Cấu hình: sửa bảng | | | | | | | ✔ | |
+| Cấu hình: duyệt phát hành | | ✔ | | | | | | |
+| Đơn giá danh mục | ✔ | ✔ | 👁 | | 👁 | ✔ | | |
+| Thu tiền / công nợ | | ✔ | | | ✔ (ghi nhận) | ✔ | | |
+| Báo sự không phù hợp | ✔ | ✔ | ✔ | ✔ | ✔ | | ✔ | |
+| Nhật ký hệ thống | ✔ | ✔ | | | | | | |
 
 ---
 
 ## 10. MẪU IN BIÊN BẢN & PHIẾU KẾT QUẢ
 
 ### 10.1. Nguyên tắc
-- Giữ **đúng bố cục phiếu hiện tại** của ASIA (theo yêu cầu): tiêu đề "KẾT QUẢ THỬ NGHIỆM", khối thông tin mẫu, bảng chỉ tiêu (STT – Chỉ tiêu – Đơn vị – Kết quả – Mức yêu cầu), ghi chú, chữ ký 3 cấp (Thử nghiệm viên – Trưởng phòng – Giám đốc), 4 điều khoản cuối trang, phụ lục cấp phối.
-- Mẫu in được ghép từ **khối**: Tiêu đề công ty · Khối thông tin mẫu · Khối bảng kết quả (mỗi chỉ tiêu tự sinh dòng) · Khối phụ lục (bảng sàng, từng viên) · Khối chữ ký · Khối điều khoản · Chân trang (số trang "Trang x/y", mã QR xác thực, số phiếu).
-- **Hai loại tài liệu cho mỗi mẫu**: *Biên bản thử nghiệm* (toàn bộ số đo gốc, từng viên, có chỗ ký khách hàng/đại diện nhóm) và *Phiếu kết quả* (kết quả + mức yêu cầu + kết luận) + *Phụ lục*.
-- Logo, tên công ty, địa chỉ, điều khoản cuối trang, câu "Được đối chiếu ráp mã…" → **cấu hình**, không cứng trong code.
-- Kiểm tra cập nhật: bỏ mã LAS-XD nếu còn (NĐ 14/2026), thay bằng thông tin tự công bố nếu ASIA muốn.
+- Giữ **đúng bố cục phiếu hiện tại**; ghép từ khối: Tiêu đề · Thông tin mẫu · Bảng kết quả (STT – Chỉ tiêu – Đơn vị – Kết quả – Mức yêu cầu) · Phụ lục · Sai lệch phương pháp · Ghi chú thầu phụ · (Kết luận – **mặc định không in**) · Chữ ký 3 cấp · Điều khoản · Chân trang (Trang x/y, số phiếu, QR).
+- **Tên mẫu in nguyên văn khách khai**; dòng ghi chú theo khách (ví dụ câu "ráp mã") là cấu hình.
+- Viên bị loại do lệch: biên bản ghi rõ "Viên … bị loại (lệch …% > 35 %)"; phiếu KQ in TB của các viên hợp lệ.
+- **Ba tài liệu**: Biên bản thử nghiệm (số đo gốc, số viên) · Phiếu kết quả · Phụ lục.
+- **Phiếu ghi số liệu giấy**: in trắng cho mỗi phiên thử, QR phiên, đúng ô theo biểu mẫu, đủ hàng cho số viên mỗi mẫu.
+- Bỏ mã LAS-XD nếu còn (NĐ 14/2026).
 
 ### 10.2. Kỹ thuật
-- Mẫu viết bằng HTML/CSS theo khổ A4, xuất PDF phía máy chủ → bản PDF **lưu vĩnh viễn**, không sinh lại (in lại = tải đúng bản cũ).
-- Chữ ký: GĐ 1 dùng ảnh chữ ký đã scan (chỉ chèn sau khi người đó bấm duyệt); GĐ sau thay bằng ký số từ xa.
-- Mã QR trỏ tới trang xác thực công khai: nhập/quét → hiện số phiếu, ngày phát hành, tình trạng (còn hiệu lực/đã bị thay thế) – chống làm giả phiếu.
+HTML/CSS A4 → PDF máy chủ, lưu vĩnh viễn; chữ ký ảnh chèn sau khi duyệt (đến khi có ký số); chốt mẫu phiếu sớm ở bước demo.
+
+### 10.3. Trang xác thực QR tối giản
+Chỉ: số phiếu, ngày phát hành, trạng thái (còn hiệu lực / bị thay thế bởi …), mã băm PDF. Không tên khách, nhà sản xuất, kết quả.
 
 ---
 
 ## 11. TOÀN VẸN DỮ LIỆU, NHẬT KÝ, KHÓA PHIẾU
-*(Đáp ứng tinh thần ISO/IEC 17025: 7.5 hồ sơ kỹ thuật, 7.8 báo cáo kết quả, 7.11 kiểm soát dữ liệu)*
-
-1. **Nhật ký mọi thay đổi**: ai – lúc nào – sửa gì – giá trị cũ – giá trị mới – lý do (bắt buộc lý do khi sửa số đo sau khi đã nộp soát xét).
-2. **Không xóa cứng**: dữ liệu nghiệp vụ chỉ "hủy" có lý do.
-3. **Khóa sau duyệt**: số liệu, PDF bị khóa. Sửa = **phát hành bản thay thế** (R1, R2…), phiếu cũ đánh dấu "đã bị thay thế", QR của phiếu cũ báo điều này.
-4. **Ghi lại bối cảnh**: phiên bản biểu mẫu, bảng tra, bộ mức yêu cầu, thiết bị + hạn hiệu chuẩn tại thời điểm thử, điều kiện môi trường.
-5. **Số đo gốc bắt buộc**: không có ô "nhập kết quả" trực tiếp cho chỉ tiêu định lượng (trừ khi biểu mẫu khai rõ là chỉ tiêu đọc trực tiếp từ máy, ví dụ nhiệt độ Vicat).
-6. **Đồng hồ máy chủ** là nguồn thời gian duy nhất (người dùng không tự sửa ngày giờ thử; ngày thử được nhập nhưng không được muộn hơn hiện tại, không sớm hơn ngày nhận).
+1. Nhật ký mọi thay đổi (ai – lúc nào – cũ – mới – lý do).
+2. Không xóa cứng.
+3. Khóa sau duyệt; sửa = bản thay thế; QR phiếu cũ báo bị thay thế.
+4. Lưu bối cảnh: phiên bản cấu hình, thiết bị + hạn HC, môi trường, phiên thử, cách nhập (giấy/trực tiếp).
+5. Số đo gốc bắt buộc (trừ chỉ tiêu "đọc trực tiếp từ máy").
+6. Bằng chứng: ảnh phiếu ghi giấy, ảnh màn hình máy, tệp xuất – đính vào phiên thử.
+7. Thời gian theo máy chủ; ngày thử khớp lịch công đoạn.
+8. Viên bị loại vẫn lưu số liệu, chỉ đánh dấu "loại" (không xóa).
+9. Nút báo sự không phù hợp.
 
 ---
 
-## 12. THIẾT KẾ TRẢI NGHIỆM (UX)
+## 12. TIỀN TỐI THIỂU
+| Chức năng | Mô tả |
+|---|---|
+| Đơn giá danh mục | Theo chỉ tiêu (từ bảng đơn giá chốt), có lịch sử |
+| **Giá áp dụng trên phiếu/đơn hàng** | Mặc định = giá danh mục; **sửa được từng dòng** khi lập phiếu/báo giá (ghi lý do; người sửa và % chênh lệch lưu nhật ký; giới hạn % theo vai trò) |
+| Thành tiền | Số lượng × giá áp dụng theo đơn vị tính |
+| Thu tiền | Chưa thu / Một phần / Đã thu; ngày, hình thức |
+| Công nợ | Theo khách, tuổi nợ; xuất Excel |
+| Giá thị trường | Bảng tham khảo đối thủ – chỉ GĐ/Kinh doanh |
+*Báo giá đầy đủ, hợp đồng, hóa đơn điện tử: GĐ 3 – sẽ dùng chung "giá áp dụng" này.*
 
-### 12.1. Nguyên tắc
-1. **Ít gõ nhất**: gợi ý, điền sẵn, chọn từ danh sách; thuộc tính sản phẩm quyết định mọi thứ phía sau.
-2. **Nhanh như Excel** cho người nhập số liệu: lưới nhập, Tab/Enter di chuyển, **dán nguyên khối từ Excel**, tự lưu (không có nút "Lưu" để quên).
-3. **Thấy kết quả ngay**: gõ số đo → kết quả, mức yêu cầu, đạt/không hiện ngay cạnh.
-4. **Màu sắc có nghĩa nhất quán**: xanh = đạt/xong, đỏ = không đạt/quá hạn, vàng = cảnh báo/sắp hạn, xám = chưa làm.
-5. **Một màn hình một việc**; thao tác hàng loạt cho người quản lý.
-6. **Tìm mọi thứ bằng một ô** (Ctrl+K): gõ số phiếu, mã mẫu, tên khách, số tem.
-7. **Điện thoại** cho TNV tại phòng thí nghiệm: quét QR, nhập số, chụp ảnh.
-8. **Tiếng Việt chuẩn ngành**, định dạng số kiểu Việt Nam (dấu phẩy thập phân) nhưng chấp nhận cả dấu chấm khi gõ/dán.
-9. Hỗ trợ **chế độ sáng/tối**, cỡ chữ rõ, đạt chuẩn dễ tiếp cận (tương phản, điều hướng bàn phím).
+---
 
-### 12.2. Bố cục chung
+## 13. THIẾT KẾ TRẢI NGHIỆM (UX)
+
+### 13.1. Nguyên tắc
+1. Đúng nhịp phòng thí nghiệm: mẻ, lịch công đoạn, **giấy hoặc trực tiếp**.
+2. Ít gõ nhất: cài đặt khách, dán hàng loạt, nhân bản, gợi ý.
+3. Nhanh như Excel: lưới, Tab/Enter, dán khối, tự lưu.
+4. Thấy kết quả ngay, cạnh mức yêu cầu; viên bị loại gạch ngang + lý do.
+5. Theo ngoại lệ cho người quản lý.
+6. Trạng thái tự chuyển.
+7. Màu: xanh đạt/xong · đỏ không đạt/quá hạn · vàng cảnh báo · xám chưa làm · tím đang sấy/ngâm/dưỡng hộ.
+8. Ctrl+K tìm mọi thứ.
+9. Điện thoại/máy tính bảng: TNV nhập cạnh máy, quét tem; GĐ duyệt.
+10. Số kiểu Việt Nam, chấp nhận dấu chấm khi dán.
+11. Học trong màn hình, video 2 phút/vai trò, môi trường tập dượt.
+12. Không mất dữ liệu khi mất mạng (nháp cục bộ + đồng bộ).
+
+### 13.2. Bố cục
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│ [Logo ASIA]  🔍 Tìm số phiếu, mẫu, khách hàng… (Ctrl+K)   🔔3  👤 Văn │
+│ [Logo ASIA]  🔍 Tìm số phiếu, mẫu, khách… (Ctrl+K)        🔔3  👤 Văn │
 ├────────────┬─────────────────────────────────────────────────────────┤
-│ Tổng quan  │                                                         │
+│ Hôm nay    │                                                         │
 │ Tiếp nhận  │                 NỘI DUNG MÀN HÌNH                       │
-│ Bảng việc  │                                                         │
-│ Việc của tôi│                                                        │
+│ Mẫu        │                                                         │
+│ Phiên thử  │                                                         │
 │ Soát xét   │                                                         │
 │ Duyệt      │                                                         │
 │ Tra cứu    │                                                         │
-│ Mẫu lưu    │                                                         │
+│ Công nợ    │                                                         │
 │ ─────────  │                                                         │
 │ Danh mục   │                                                         │
-│ Studio     │                                                         │
+│ Cấu hình   │                                                         │
 │ Quản trị   │                                                         │
 └────────────┴─────────────────────────────────────────────────────────┘
 ```
-Menu hiển thị **theo vai trò** (TNV chỉ thấy "Việc của tôi", "Tra cứu").
 
-### 12.3. Danh sách màn hình GĐ 0–1
-| # | Màn hình | Người dùng chính |
-|---|---|---|
-| S01 | Đăng nhập (+ xác thực 2 lớp) | Tất cả |
-| S02 | Tổng quan (bảng điều khiển theo vai trò) | Tất cả |
-| S03 | Danh sách phiếu yêu cầu | Tiếp nhận |
-| S04 | **Tạo/sửa phiếu yêu cầu & khai mẫu** | Tiếp nhận |
-| S05 | Nhận mẫu & in tem QR | Tiếp nhận |
-| S06 | **Bảng việc (Kanban) & phân công** | Trưởng phòng |
-| S07 | Việc của tôi | TNV |
-| S08 | **Nhập số liệu thử nghiệm** | TNV |
-| S09 | Điều kiện môi trường hằng ngày | TNV/Phụ trách phòng |
-| S10 | **Soát xét mẫu** | Trưởng phòng |
-| S11 | **Duyệt & phát hành (đơn lẻ / hàng loạt)** | Giám đốc |
-| S12 | Chi tiết mẫu (dòng thời gian toàn bộ lịch sử) | Tất cả |
-| S13 | Tra cứu nâng cao & xuất Excel | Tất cả |
-| S14 | Mẫu lưu & hủy mẫu | Tiếp nhận |
-| S15 | Danh mục: khách hàng, nhân viên, thiết bị, phòng, tiêu chuẩn | Quản trị |
-| S16 | Danh mục chỉ tiêu & đơn giá | QL kỹ thuật/Kế toán |
-| S17 | Loại sản phẩm & gói thử | QL kỹ thuật |
-| S18 | **Studio: Biểu mẫu tính** (thiết kế + chạy thử + phát hành) | QL kỹ thuật |
-| S19 | Studio: Bảng tra | QL kỹ thuật |
-| S20 | Studio: Bộ mức yêu cầu | QL kỹ thuật |
-| S21 | Studio: Mẫu in | QL kỹ thuật |
-| S22 | Quản trị: người dùng, vai trò, ủy quyền | Quản trị |
-| S23 | Quản trị: khuôn đánh số, lịch ngày nghỉ, cấu hình chung | Quản trị |
-| S24 | Nhật ký hệ thống | Quản trị/GĐ |
-| S25 | Trang xác thực phiếu (công khai, quét QR) | Bên ngoài |
-
-### 12.4. Phác thảo các màn hình quan trọng
-
-**S04 – Tạo phiếu yêu cầu & khai mẫu**
-```
-┌ PHIẾU YÊU CẦU  18901.26/VLXD.ASIA-GREENCERT (tự sinh) ──────── [Lưu nháp] [Xác nhận] ┐
-│ Khách hàng: [GreenCert ▾]  Người liên hệ: [Nguyễn A ▾]  Kênh: (•)Email ( )Trực tiếp ( )Grab│
-│ Số tham chiếu của khách: [16868.26/VLXD]   Biên bản giao mẫu: [39224.GC/BBGM-GS1]        │
-│ Mục đích: [Chứng nhận hợp quy ▾]   Đính kèm: 📎 email.pdf  📎 bbgm.jpg                    │
-├─ MẪU 1 ─────────────────────────────────────────────────────────────────────────────────┤
-│ Loại sản phẩm: [Gạch đất sét nung – gạch rỗng ▾]                                         │
-│   Số lỗ [6]  Kích thước [200]×[95]×[125] mm   Mác [M50 ▾]   Có trát? [Có ▾]               │
-│ Tên mẫu (tự ghép): Gạch đất sét nung, 6 lỗ, 200×95×125 (mm), M50            [✎ sửa]      │
-│ Nguồn gốc: [Cty TNHH VLXD Mỹ Cúc]  Nơi lấy mẫu: [Thôn Thủ Thiện Hạ, Tây Sơn, Gia Lai]     │
-│ Số tem: [13962GC]   Số lượng: [15 viên]                                                  │
-│ Chỉ tiêu (gói "Gạch đất sét nung – QCVN 16"): ☑ Nén  ☑ Uốn  ☑ Hút nước  ☐ Kích thước     │
-│ Căn cứ đánh giá: [QCVN 16:2023/BXD (TT 41/2026) ▾]                                       │
-│ Hạn trả dự kiến: 18/04/2026 (5 ngày làm việc)   Tạm tính: 650.000 đ                       │
-├──────────────────────────────────────────────────────────────────────────────────────────┤
-│ [+ Thêm mẫu]  [⧉ Nhân bản mẫu này]  (mẫu tương tự chỉ sửa kích thước/mác)                │
-└──────────────────────────────────────────────────────────────────────────────────────────┘
-```
-→ Một phiếu nhiều mẫu; "Nhân bản" giúp nhập 10 mẫu gạch cùng lô trong 1 phút.
-
-**S06 – Bảng việc (Kanban)**
-```
- Lọc: [Tất cả nhóm ▾] [Khách ▾] [TNV ▾]  🔴 3 quá hạn  🟡 5 sắp hạn
-┌ Chờ phân công (12) ┬ Đang thử (20) ─┬ Chờ soát xét (7) ┬ Chờ duyệt (4) ┬ Đã phát hành ┐
-│ M26-004512 🟡       │ M26-004498 🔴   │ M26-004470        │ ...            │ ...          │
-│ Gạch 6 lỗ M50       │ Đá 5-20         │ Cát nghiền thô    │                │              │
-│ GreenCert · hạn 18/4│ TNV: Công · 3/4 │ ✅ 4/4 đạt         │                │              │
-│ [Giao cho ▾]        │ ▓▓▓▓▓░ 75%      │                   │                │              │
-```
-Kéo thẻ sang cột/người để phân công; chọn nhiều thẻ → phân công hàng loạt.
-
-**S08 – Nhập số liệu (màn hình quan trọng nhất)**
-```
-┌ M26-004512 · Gạch đặc 215×96×56 · Mác 7,5 · Cường độ chịu nén (TCVN 6355-2:2009) · BM v2 ┐
-│ Thiết bị: [Máy nén 2000kN – MN01 ✅ hạn HC 12/2026 ▾]  Phòng: Lab 1 · 27,4°C · 66% (đã ghi)│
-│ Ngày thử: [15/04/2026]                                                                  │
-├──────┬──────────┬──────────┬──────────┬────────────┬──────────────┬────────────────────┤
-│ Viên │ Dài (mm) │ Rộng (mm)│ D.tích   │ Lực (kN)   │ Cường độ MPa │                    │
-│  1   │ [105   ] │ [95    ] │  9.975   │ [78,96  ]  │   7,92       │                    │
-│  2   │ [106   ] │ [94    ] │  9.964   │ [83,21  ]  │   8,35       │                    │
-│  3   │ [103   ] │ [94    ] │  9.682   │ [74,02  ]  │   7,65       │                    │
-│  4   │ [103   ] │ [95    ] │  9.785   │ [89,88  ]  │   9,19  ⚠    │ lệch +13% so với TB│
-│  5   │ [105   ] │ [93    ] │  9.765   │ [74,81  ]  │   7,66       │                    │
-├──────┴──────────┴──────────┴──────────┴────────────┴──────────────┴────────────────────┤
-│ KẾT QUẢ:  TB = 8,15 MPa   Min = 7,65 MPa                                                │
-│ YÊU CẦU (QCVN 16:2023 – Mác 7,5):  TB ≥ 7,5 ✅   Min ≥ 5,0 ✅                 → ĐẠT     │
-├─────────────────────────────────────────────────────────────────────────────────────────┤
-│ Ghi chú: [                                   ]   📷 Ảnh mẫu sau nén                      │
-│ Tự lưu lúc 10:42 ✓                       [◀ Chỉ tiêu trước] [Xong chỉ tiêu này ▶ Uốn]   │
-└─────────────────────────────────────────────────────────────────────────────────────────┘
-```
-- Ô xám = tự tính; ô trắng = nhập. Dán khối số từ Excel vào lưới được.
-- Gõ ngoài giới hạn hợp lý (ví dụ lực 7896 thay vì 78,96) → viền đỏ, hỏi lại.
-- Trên điện thoại: hiển thị từng viên dạng thẻ, bàn phím số.
-
-**S10 – Soát xét**: hai cột – trái là bảng kết quả từng chỉ tiêu (đạt/không đạt, ô bất thường được tô), phải là **xem trước PDF thật**. Nút: `Chấp nhận` · `Trả lại (chọn ô + lý do)`.
-
-**S11 – Duyệt hàng loạt**: danh sách phiếu chờ duyệt, lọc "chỉ phiếu toàn đạt, không cảnh báo" → chọn tất cả → `Duyệt & phát hành 15 phiếu`. Phiếu có cảnh báo/không đạt phải mở xem từng phiếu.
-
-**S18 – Studio biểu mẫu tính**
-```
-┌ Biểu mẫu: Cường độ nén gạch bê tông (TCVN 6477:2016) · v3 (Nháp) ──── [Chạy thử] [Phát hành] ┐
-│ ① Thông tin  ② Tham số từ tiếp nhận  ③ Hằng số/Bảng tra  ④ Trường nhập  ⑤ Công thức  ⑥ Kết quả │
-├───────────────────────────────────────────────────────────────────────────────────────────────┤
-│ ⑤ CÔNG THỨC                                                                                    │
-│  dien_tich[i] = dai[i] * rong[i]                          mm²   ✓                              │
-│  K            = NOI_SUY_2D(he_so_hinh_dang, cao_dn, rong_dn)    ✓ (thử: 135×95 → 0,78)         │
-│  cuong_do[i]  = luc[i] / dien_tich[i] * K * 1000          MPa   ✓                              │
-│  cuong_do_tb  = TRUNG_BINH(cuong_do)                      MPa   ✓                              │
-├───────────────────────────────────────────────────────────────────────────────────────────────┤
-│ CA KIỂM TRA (từ Excel mẫu số 10 – 11075.26):  cuong_do_tb mong đợi 6,008 → tính được 6,008 ✅   │
-└───────────────────────────────────────────────────────────────────────────────────────────────┘
-```
-
-**S02 – Tổng quan** (Giám đốc): số mẫu nhận/trả trong tuần–tháng, số quá hạn, thời gian trả trung bình, khối lượng theo nhóm vật liệu và theo khách hàng, việc theo từng TNV, thiết bị sắp hết hạn hiệu chuẩn.
-
-### 12.5. Phím tắt chính
-`Ctrl+K` tìm · `N` tạo phiếu mới · `Tab/Enter` sang ô · `Ctrl+Enter` xong chỉ tiêu · `Alt+→/←` chỉ tiêu kế/trước · `?` xem toàn bộ phím tắt.
-
----
-
-## 13. QUẢN LÝ THAY ĐỔI: THÊM / BỚT / CẬP NHẬT QUY ĐỊNH MỚI
-Đây là các tình huống sẽ xảy ra thường xuyên và **cách xử lý không cần lập trình**:
-
-| Tình huống | Ai làm | Thao tác trong phần mềm | Ảnh hưởng |
+### 13.3. Danh sách màn hình
+| # | Màn hình | Người dùng | GĐ |
 |---|---|---|---|
-| Quy chuẩn mới thay đổi mức yêu cầu (như TT 41/2026) | QL kỹ thuật | Studio → Bộ mức yêu cầu → **Nhân bản thành phiên bản mới** → sửa ngưỡng → đặt ngày hiệu lực → GĐ duyệt | Mẫu nhận từ ngày hiệu lực dùng bộ mới; phiếu cũ giữ nguyên. Màn hình **xem trước tác động**: "47 mẫu đang thử sẽ… (giữ bộ cũ / chuyển bộ mới?)" |
-| Tiêu chuẩn thử nghiệm đổi phương pháp tính | QL kỹ thuật | Studio → Biểu mẫu → phiên bản mới → sửa công thức → **chạy ca kiểm tra** → phát hành | Như trên |
-| Thêm chỉ tiêu mới cho nhóm có sẵn | QL kỹ thuật | Thêm chỉ tiêu (mã, giá, thời gian) → tạo biểu mẫu (nhân bản biểu mẫu tương tự) → gắn vào gói thử | Có ngay khi tiếp nhận |
-| Thêm nhóm vật liệu mới (thép, bê tông, nhựa đường…) | QL kỹ thuật (+ AI ở GĐ 2) | Tạo loại sản phẩm & thuộc tính → tạo các biểu mẫu → bộ mức yêu cầu → mẫu in → gói thử | Không cần cập nhật phần mềm |
-| Đổi đơn giá | Kế toán/GĐ | Danh mục chỉ tiêu → đơn giá mới + ngày áp dụng | Phiếu tạo sau ngày đó |
-| Đổi mẫu phiếu, logo, điều khoản | QL kỹ thuật | Studio → Mẫu in → phiên bản mới | Phiếu phát hành sau đó |
-| Thay thiết bị / thêm TNV | Quản trị | Danh mục | Phân công & chọn thiết bị cập nhật ngay; (GĐ 4) nhắc công bố lại năng lực |
-| Đổi cách đánh số | Quản trị | Khuôn đánh số | Áp dụng cho số mới |
+| S01 | Đăng nhập (+ 2 lớp) | Tất cả | 0 |
+| S02 | **Hôm nay** | TNV, TP | 1a |
+| S03 | Danh sách phiếu yêu cầu | Tiếp nhận | 1a |
+| S04 | **Tạo phiếu YC – nhập hàng loạt, giá áp dụng** | Tiếp nhận | 1a |
+| S05 | Nhận mẫu – kiểm đủ số lượng – phân viên – in tem | Tiếp nhận | 1a |
+| S06 | Danh sách mẫu (lọc/nhóm) + điều chỉnh phân công | TP | 1a |
+| S07 | **Phiên thử (mẻ)** – nhập trực tiếp / nhập từ phiếu giấy | TNV | 1a |
+| S08 | Ghi điều kiện môi trường | TNV | 1a |
+| S09 | **Soát xét theo ngoại lệ** | TP | 1a |
+| S10 | **Duyệt hàng loạt (máy tính + điện thoại)** | GĐ | 1a |
+| S11 | Chi tiết mẫu (dòng thời gian) | Tất cả | 1a |
+| S12 | Tra cứu & xuất Excel | Tất cả | 1a |
+| S13 | Mẫu lưu & hủy mẫu (giao nhận: 1b) | Tiếp nhận | 1a |
+| S14 | Công nợ & thu tiền | Kế toán | 1a |
+| S15 | Danh mục: khách & cài đặt, nhân viên, thiết bị, phòng, tiêu chuẩn, thầu phụ | Quản trị | 0 |
+| S16 | Danh mục chỉ tiêu & đơn giá (+ cờ thuê ngoài) | QLKT/Kế toán | 0 |
+| S17 | Loại sản phẩm, số mẫu & phân viên, gói thử | QLKT | 0 |
+| S18 | **Cấu hình: xem – sửa bảng – chạy thử – duyệt** | QLKT, GĐ | 0 |
+| S19 | Quản trị: người dùng, vai trò, ủy quyền | Quản trị | 0 |
+| S20 | Quản trị: khuôn đánh số, ngày nghỉ, cấu hình chung, mẫu tem | Quản trị | 0 |
+| S21 | Nhật ký hệ thống | Quản trị/GĐ | 0 |
+| S22 | Tổng quan & KPI | GĐ | 1a/1b |
+| S23 | Trang xác thực phiếu (công khai) | Bên ngoài | 1a |
+| S24 | Thầu phụ: gửi/nhận | Tiếp nhận/TP | 1b |
+| S25 | Báo sự không phù hợp | Tất cả | 1a |
 
-**Quy trình kiểm soát thay đổi** (bắt buộc với biểu mẫu, bảng tra, mức yêu cầu): Nháp → Chạy thử → Người thứ hai rà soát → GĐ duyệt phát hành → Hiệu lực. Mọi bước có nhật ký – đây cũng là bằng chứng "kiểm soát phương pháp" khi đánh giá ISO/IEC 17025.
+### 13.4. Phác thảo màn hình chính
+
+**S04 – Tạo phiếu yêu cầu**
+```
+┌ PHIẾU YÊU CẦU 18901.26/VLXD.ASIA-GREENCERT ─────────────────────────────── [Lưu nháp] [Xác nhận] ┐
+│ Khách: [GreenCert ▾] → tự điền: liên hệ Nguyễn A · Mục đích: Chứng nhận hợp quy                    │
+│        · Kết luận trên phiếu: KHÔNG · Email KQ: kq@greencert… · Ghi chú in: "Được đối chiếu ráp mã…" │
+│ Số tham chiếu khách: [16868.26/VLXD]  BB giao mẫu: [39224.GC/BBGM-GS1]  📎 email.pdf 📎 bbgm.jpg     │
+│ Loại sản phẩm: [Gạch đất sét nung ▾]   Gói thử: [Chứng nhận hợp quy QCVN 16 ▾]                      │
+├────┬───────────────────────────────────┬──────┬────────────┬─────┬──────────────┬──────────┬────────┤
+│ #  │ Tên mẫu (nguyên văn khách khai)    │Số lỗ │ D×R×C (mm) │ Mác │ Viên nhận/cần │ Số tem   │ ⚠      │
+│ 1  │ Gạch đất sét nung, 6 lỗ: 200x75x115│  6   │ 200×75×115 │ M50 │ 20 / 20 ✅    │ 13962GC  │        │
+│ 2  │ Gạch đất sét nung, 6 lỗ: 200x90x130│  6   │ 200×90×130 │ M50 │ 15 / 20 🟡    │ 13964GC  │ thiếu dự phòng & lưu │
+│ 3  │ Gạch đặc 215x96x56 M75             │  0   │ 215×96×56  │ M50 │ 20 / 20 ✅    │ 15037GC  │ ⚠ tên M75 ≠ mác M50 │
+├────┴───────────────────────────────────┴──────┴────────────┴─────┴──────────────┴──────────┴────────┤
+│ CHỈ TIÊU & GIÁ          SL   Giá danh mục   Giá áp dụng    Thành tiền   Thuê ngoài                   │
+│ Cường độ nén            3    ...            [ ... ✎ ]       ...          ☐                            │
+│ Cường độ uốn            3    ...            [ ... ]         ...          ☐                            │
+│ Độ hút nước             3    ...            [ ... ]         ...          ☐                            │
+│ Hạn trả dự kiến: 22/04 (gồm 24 h sấy + 24 h ngâm)                 Tổng: ... đ                        │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+"Viên nhận/cần": 🟡 = đủ để thử nhưng thiếu dự phòng/lưu (vẫn nhận được, ghi chú); 🔴 = không đủ để thử.
+
+**S02 – Hôm nay (TNV)**
+```
+ HÔM NAY · Thứ Tư 15/04/2026 · Vũ Văn Công
+ ┌ ĐẾN NGÀY THỬ ─────────────────────────────────────────────────────────────────┐
+ │ Gạch đất sét – Nén .............. 12 mẫu   [Mở phiên thử] [In phiếu ghi giấy]  │
+ │ Gạch đất sét – Hút nước (đã ngâm đủ 24 h) 8 mẫu [Mở phiên thử]                 │
+ │ Đá – Nén dập ....................  4 mẫu   [Mở phiên thử]                      │
+ ├ CẦN THỬ LẠI ──────────────────────────────────────────────────────────────────┤
+ │ M26-004498 Nén: 2 viên lệch > 35 % → dùng viên dự phòng 16–17 + …              │
+ ├ CẦN CHUẨN BỊ ─────────────────────────────────────────────────────────────────┤
+ │ Hút nước: 6 mẫu sấy đạt khối lượng không đổi → đưa vào ngâm (xong 16/04 10:00)  │
+ ├ CẢNH BÁO ─────────────────────────────────────────────────────────────────────┤
+ │ 🔴 2 mẫu quá hạn · 🟡 Chưa ghi nhiệt độ – độ ẩm Lab 1 [Ghi ngay]                │
+ └───────────────────────────────────────────────────────────────────────────────┘
+```
+
+**S07 – Phiên thử (nhập theo mẻ)**
+```
+┌ PHIÊN THỬ PT26-00321 · Gạch đất sét – Cường độ nén (TCVN 6355-2:2009) · BM v2 ─────────────────────┐
+│ Cách nhập: (•) Trực tiếp  ( ) Từ phiếu giấy [📷 ảnh phiếu]                                         │
+│ Thiết bị: [Máy nén MN01 ✅ HC 12/2026] [Thước TK03 ✅]   Lab 1: 27,4 °C · 66 %                        │
+├──────────────┬──────┬───────────────┬───────────────┬──────────┬──────────┬───────────┬────────────┤
+│ Mẫu          │ Viên │ Mặt 1 a×b (mm)│ Mặt 2 a×b (mm)│ P (kN)   │ R (MPa)  │ TB        │ So yêu cầu │
+│ M26-004512   │  1   │ [105]×[95]    │ [104]×[95]    │ [78,96]  │  7,95    │           │            │
+│ Mác 7,5      │  2   │ [106]×[94]    │ [106]×[94]    │ [83,21]  │  8,35    │           │            │
+│              │  3   │ [103]×[94]    │ [103]×[93]    │ [74,02]  │  7,69    │  8,2 MPa  │ ✅ TB ≥ 7,5│
+│              │  4   │ [103]×[95]    │ [103]×[95]    │ [89,88]  │  9,19    │           │ ✅ min ≥ 5 │
+│              │  5   │ [105]×[93]    │ [105]×[93]    │ [74,81]  │  7,66    │           │            │
+│ M26-004513   │  1   │ …             │               │          │          │           │            │
+├──────────────┴──────┴───────────────┴───────────────┴──────────┴──────────┴───────────┴────────────┤
+│ Xong 1/12 · Tự lưu 10:42 ✓                                          [Xong mẻ ▶]                     │
+└────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+- Ô xám tự tính; viên lệch > 35 % hiện ~~gạch ngang~~ + "loại"; 2 viên lệch → dòng đỏ "**Phải thử lại**".
+- Máy tính bảng/điện thoại: từng mẫu dạng thẻ, bàn phím số, quét tem chuyển mẫu.
+
+**S09 – Soát xét theo ngoại lệ**
+```
+ Chờ soát xét: 46 mẫu
+ ┌ ✅ Toàn đạt, không cảnh báo (38) ─────────────── [Xem nhanh] [Chấp nhận tất cả] ┐
+ ├ ⚠ Có cảnh báo (6): viên bị loại, sai lệch PP, thiết bị sắp hết hạn ── [Xem từng mẫu] ┤
+ └ ❌ Có chỉ tiêu không đạt (2) ─────────────────────────────── [Xem từng mẫu] ┘
+```
+
+**S10 – Duyệt (điện thoại)**
+```
+┌──────────────────────────────┐
+│ Chờ duyệt: 15 phiếu          │
+│ ☑ Chỉ phiếu toàn đạt,        │
+│   không cảnh báo             │
+│ KQ26-004512 Gạch · ✅        │
+│ …                            │
+│ [ Duyệt & phát hành 13 ]     │
+│ 2 phiếu cần xem từng cái ›   │
+└──────────────────────────────┘
+```
+
+**S18 – Cấu hình**
+```
+┌ Cấu hình › Mức yêu cầu › QCVN 16:2023 (TT 41/2026) – Gạch đất sét · v1 (hiệu lực) ──────────────┐
+│ [Nhân bản thành v2] [Lịch sử] [Văn bản gốc 📎]                                                  │
+│ Mác │ Nén TB ≥ │ Nén min ≥ │ Uốn TB ≥ │ Uốn min ≥ │ Hút nước ≤                                   │
+│ 5   │ 5,0      │ 3,5       │ 1,6      │ 0,8       │ 16                                           │
+│ 7,5 │ 7,5      │ 5,0       │ 1,8      │ 0,9       │ 16                                           │
+│ v2 (nháp): đổi 2 ô · Ca kiểm tra 24/24 ✅ · Tác động: 31 mẫu đang thử (giữ v1)                    │
+│ [Gửi duyệt] → GĐ duyệt → hiệu lực từ [01/07/2026]                                               │
+└─────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 13.5. Phím tắt
+`Ctrl+K` tìm · `N` phiếu mới · `Tab/Enter` sang ô · `Ctrl+Enter` xong mẫu · `Alt+↓/↑` mẫu kế/trước · `?` danh sách phím tắt.
 
 ---
 
-## 14. YÊU CẦU PHI CHỨC NĂNG
+## 14. QUẢN LÝ THAY ĐỔI
+| Tình huống | Ai | Cách làm |
+|---|---|---|
+| Quy chuẩn đổi ngưỡng | QLKT | Nhân bản bộ mức YC → sửa bảng trên giao diện → ca kiểm tra → GĐ duyệt → ngày hiệu lực |
+| Tiêu chuẩn đổi phương pháp/quy tắc loại mẫu/làm tròn | QLKT + Claude | Mô tả bằng lời → AI sửa biểu mẫu + ca kiểm tra → duyệt |
+| Thêm chỉ tiêu | QLKT + Claude | Thêm chỉ tiêu (mã, giá, thời gian) → AI tạo biểu mẫu → duyệt → gắn gói |
+| Thêm nhóm vật liệu | QLKT + Claude | Đưa Excel/phiếu cũ → AI dựng loại sản phẩm, số mẫu, biểu mẫu, mức YC, mẫu in, ca kiểm tra → duyệt |
+| Đổi số mẫu, thời gian sấy/ngâm/dưỡng hộ | QLKT | Sửa bảng |
+| Đổi đơn giá danh mục | Kế toán/GĐ | Danh mục + ngày áp dụng |
+| Điều chỉnh giá cho 1 đơn hàng | Tiếp nhận/Kinh doanh | Sửa giá áp dụng trên phiếu (trong giới hạn) |
+| Bật/tắt thuê ngoài 1 chỉ tiêu | TP/GĐ/QLKT | Danh mục (mặc định) hoặc trên phiếu (từng lần) |
+| Đổi mẫu phiếu/tem | QLKT + Claude | Phiên bản mẫu in mới |
+| Đổi cài đặt khách | Tiếp nhận/GĐ | Cài đặt khách |
+**Kiểm soát thay đổi**: Nháp → Ca kiểm tra → Người thứ hai rà → GĐ duyệt → Hiệu lực; Git + nhật ký = bằng chứng kiểm soát phương pháp (ISO/IEC 17025).
+
+---
+
+## 15. YÊU CẦU PHI CHỨC NĂNG & THIẾT BỊ NGOẠI VI
+
+### 15.1. Phi chức năng
 | Hạng mục | Yêu cầu |
 |---|---|
-| Người dùng đồng thời | 20 (thiết kế chịu được 100) |
-| Tốc độ | Mở màn hình < 1 giây; tính lại công thức < 100 ms; sinh 1 PDF < 5 giây; duyệt hàng loạt 50 phiếu chạy nền |
-| Khả dụng | Giờ làm việc ≥ 99,5 %; bảo trì ngoài giờ |
-| Bảo mật | HTTPS; mật khẩu mạnh + **xác thực 2 lớp** cho GĐ, Trưởng phòng, Quản trị; tự khóa khi đăng nhập sai nhiều lần; phiên tự hết hạn; phân quyền kiểm tra ở máy chủ (không chỉ ẩn nút); nhật ký đăng nhập |
-| Sao lưu | Cơ sở dữ liệu: sao lưu liên tục + bản đầy đủ hằng ngày; tệp PDF/ảnh: hằng ngày; **bản sao ra nơi khác ngoài VPS**; giữ 30 ngày + bản hằng tháng 12 tháng; **diễn tập khôi phục mỗi quý** |
-| Lưu trữ hồ sơ | Thời hạn lưu hồ sơ thử nghiệm theo quy định nội bộ ASIA (ASIA xác nhận, gợi ý ≥ 5 năm); dung lượng ~5 GB/năm cho PDF → VPS ≥ 100 GB hoặc kho tệp riêng |
-| Môi trường | 3 môi trường: **Phát triển** (máy lập trình) → **Thử nghiệm** (VPS, dữ liệu giả) → **Chính thức** |
-| Trình duyệt | Chrome, Edge, Safari, Firefox bản hiện hành; điện thoại Android/iOS |
-| Dữ liệu cá nhân | Tối thiểu hóa; chính sách bảo vệ dữ liệu; phân quyền; nhật ký truy cập (Luật 91/2025, NĐ 356/2025) |
-| Theo dõi lỗi | Ghi lỗi tập trung; cảnh báo khi máy chủ có sự cố; báo cáo dung lượng |
+| Người dùng | 20 (chịu 100) |
+| Tốc độ | Màn hình < 1 s; tính lại < 100 ms; phiên thử 20 mẫu mượt; PDF < 5 s |
+| Khả dụng | ≥ 99,5 % giờ làm việc |
+| Bảo mật | HTTPS; 2 lớp cho GĐ, TP, Quản trị; khóa khi sai nhiều lần; quyền ở máy chủ; nhật ký đăng nhập |
+| Không mất dữ liệu | Tự lưu + nháp cục bộ khi mất mạng |
+| Sao lưu | CSDL liên tục + bản ngày; tệp hằng ngày; **bản sao ngoài VPS**; 30 ngày + bản tháng 12 tháng; diễn tập khôi phục mỗi quý; **dựng lại < 4 giờ** |
+| Tài liệu vận hành | Đủ để người khác tiếp quản |
+| Lưu trữ | Theo quy định nội bộ (gợi ý ≥ 5 năm); ~5 GB/năm |
+| Môi trường | Phát triển → Thử nghiệm (tập dượt) → Chính thức |
+| Trình duyệt | Chrome, Edge, Safari, Firefox; Android/iOS; máy tính bảng cho TNV |
+| Dữ liệu cá nhân | Tối thiểu hóa; chính sách; nhật ký (Luật 91/2025, NĐ 356/2025) |
+
+### 15.2. Máy in tem nhãn – phương án
+**Lưu ý thực tế phòng thí nghiệm**: viên gạch/mẫu đá sẽ **sấy 105–110 °C và ngâm nước 24 h** → tem giấy dán trực tiếp lên viên sẽ bong/mờ. Thiết kế:
+- **Tem QR dán lên túi/khay/thùng đựng mẫu** và lên phiếu đi kèm mẫu.
+- **Số viên viết trực tiếp lên viên** bằng bút sơn/bút chịu nhiệt (ví dụ "18901-3/V5"); hệ thống in sẵn **mã ngắn** để TNV chép.
+- Tem chuẩn: **50 × 30 mm**, gồm QR + mã mẫu + tên loại ngắn + số viên + ngày nhận (không in tên khách nếu không cần).
+
+| Phương án | Máy (tham khảo) | Giá tham khảo* | Ưu | Nhược | Hợp với |
+|---|---|---|---|---|---|
+| **A – Rẻ, nhanh** | Xprinter XP-365B (in nhiệt trực tiếp, USB/LAN) | ~1,35–1,6 triệu đ | Rẻ, phổ biến, dễ thay | Chỉ in decal giấy nhiệt: **phai khi gặp nhiệt/nước** | Tem túi/khay ở khu khô, phiếu đi kèm |
+| **B – Bền, khuyến nghị** | Zebra ZD421 bản **in truyền nhiệt** (dùng ribbon), 300 dpi | ~7,3 triệu đ | In **decal nhựa PP/PET + ribbon resin**: chịu nước, chịu nhiệt, không phai; bền, hỗ trợ lâu dài | Đắt hơn; cần chọn đúng ribbon/tem | Tem dán túi/khay đi qua bể ngâm, tủ sấy; mẫu lưu dài ngày |
+| **C – Không dây, linh hoạt** | Dòng máy in nhãn có Wi-Fi/Bluetooth (ví dụ Brother QL-820NWB) | Cần báo giá | In từ điện thoại/máy tính bảng ngay tại phòng thí nghiệm | Khổ nhãn hẹp, vật tư theo hãng | In tem bổ sung tại chỗ |
+\*Giá tham khảo từ nhà bán lẻ trong nước, cần hỏi báo giá khi mua; **phải chọn đúng bản "thermal transfer"** nếu dùng decal nhựa.
+
+**Khuyến nghị**: **1 máy phương án B** ở bàn tiếp nhận + **bút sơn chịu nhiệt** cho viên; thêm phương án A nếu muốn máy rẻ dự phòng. Phần mềm in theo khổ tem cấu hình được, không phụ thuộc hãng (máy dạng máy in thường của hệ điều hành).
 
 ---
 
-## 15. KẾ HOẠCH KIỂM THỬ
-1. **Kiểm thử công thức (quan trọng nhất)**: mỗi biểu mẫu có ca kiểm tra lấy từ Excel ASIA (Phụ lục 03b mục cuối). Chạy tự động mỗi khi sửa phần mềm; sai 1 ca → không cho đưa lên chính thức.
-2. **Kiểm thử bộ mức yêu cầu**: mỗi quy tắc có ca "đạt", "không đạt", "đúng ngưỡng" (ví dụ đúng 5,0 khi yêu cầu ≥ 5,0).
-3. **Kiểm thử quy trình**: đi hết vòng đời 1 mẫu cho từng vai trò; kiểm tra người không có quyền bị chặn.
-4. **Kiểm thử mẫu in**: so PDF sinh ra với phiếu thật của ASIA (bố cục, dấu tiếng Việt, ngắt trang).
-5. **Kiểm thử khả dụng**: 2–3 người thật của ASIA (1 tiếp nhận, 1 TNV, 1 trưởng phòng) làm thử trên bản demo, đo thời gian nhập 1 mẫu so với Excel.
-6. **Chạy song song** 2–4 tuần: cùng một mẫu làm trên Excel và phần mềm, đối chiếu kết quả.
+## 16. KPI
+Đo 2 tuần trên Excel làm mốc, sau đó phần mềm tự đo:
+| KPI | Mục tiêu 3 tháng (đề xuất) |
+|---|---|
+| Thời gian trả kết quả TB | Giảm 20 % |
+| % mẫu trễ hạn | < 5 % |
+| Số phiếu phát hành lại | Giảm 50 % |
+| Thời gian nhập 1 mẫu gạch (3 chỉ tiêu) | ≤ Excel |
+| Mẫu/TNV/ngày | Tăng |
+| % mẫu nhận thiếu số lượng | Theo dõi |
+| Công nợ > 30 ngày | Theo dõi |
 
 ---
 
-## 16. KẾ HOẠCH TRIỂN KHAI & NGHIỆM THU
-
-### 16.1. Các bước (làm với Claude Code, mỗi bước lưu mốc Git + bản chạy thử để xem)
-| Bước | Nội dung | Có gì để ASIA xem |
-|---|---|---|
-| B0 | **Demo giao diện bấm thử** (dữ liệu giả) các màn hình S04, S06, S08, S10, S11, S18 | Góp ý trải nghiệm trước khi làm thật |
-| B1 | Nền móng: dự án, cơ sở dữ liệu, đăng nhập, phân quyền, nhật ký, triển khai môi trường thử nghiệm trên VPS | Đăng nhập được, quản lý người dùng/vai trò |
-| B2 | Danh mục (khách hàng, nhân viên, thiết bị, phòng, tiêu chuẩn, đơn vị) + nhập danh mục chỉ tiêu từ bảng đơn giá | Danh mục đầy đủ |
-| B3 | **Bộ máy công thức + Studio** (biểu mẫu, bảng tra, mức yêu cầu, chạy thử, phiên bản) | Tự cấu hình 1 phép thử và chạy thử |
-| B4 | Cấu hình **Gạch xây + Cốt liệu lớn** đầy đủ, ca kiểm tra khớp Excel | Bảng đối chiếu khớp 100 % |
-| B5 | Tiếp nhận – phân công – nhập số liệu – điều kiện môi trường | Đi được từ nhận mẫu tới nhập xong |
-| B6 | Soát xét – duyệt – mẫu in PDF – QR xác thực – trả kết quả – mẫu lưu | Phiếu PDF đúng mẫu ASIA |
-| B7 | Tra cứu, tổng quan, thông báo, xuất Excel | Bảng điều khiển |
-| B8 | Cấu hình 5 nhóm còn lại (Cốt liệu mịn, Gạch BT, Vữa keo, Ống HDPE/PVC) | Đủ 7 nhóm |
-| B9 | Kiểm thử tổng thể, bảo mật, sao lưu – khôi phục, đào tạo, **chạy song song** | Sẵn sàng chạy thật |
-| B10 | Đưa lên chính thức | — |
-
-### 16.2. Tiêu chí nghiệm thu GĐ 0–1
-- [ ] 100 % ca kiểm tra công thức của 7 nhóm khớp Excel (hoặc khác biệt đã được ASIA xác nhận là sửa lỗi).
-- [ ] Đi hết vòng đời mẫu cho cả 7 nhóm, PDF đúng mẫu ASIA.
-- [ ] QL kỹ thuật **tự thêm được** 1 chỉ tiêu mới và **tự cập nhật** 1 bộ mức yêu cầu mà không cần lập trình viên (thử thực tế).
-- [ ] Phân quyền: người không có quyền không xem/sửa được; không tự duyệt phiếu của mình.
-- [ ] Sửa số liệu sau duyệt chỉ qua phát hành bản thay thế; nhật ký đầy đủ.
-- [ ] Nhập 1 mẫu gạch (3 chỉ tiêu) nhanh hơn hoặc bằng Excel.
-- [ ] Khôi phục được toàn bộ hệ thống từ bản sao lưu.
-- [ ] Kiểm tra bảo mật cơ bản đạt (nên có chuyên gia hạ tầng/bảo mật rà soát).
+## 17. KẾ HOẠCH KIỂM THỬ
+1. **Công thức**: ca kiểm tra từ Excel (kết quả đúng chuẩn với L1, L5, L16, L17), so theo độ chính xác báo cáo.
+2. **Loại mẫu lệch**: ca 0 viên lệch / 1 viên lệch (loại) / 2 viên lệch (thử lại) cho gạch; ca ±20 % còn ≥ 5 / < 5 cho keo.
+3. **Mức yêu cầu**: ca đạt / không đạt / đúng ngưỡng.
+4. **Số mẫu & phân viên**: đủ / thiếu dự phòng / thiếu để thử; dùng lại nửa viên.
+5. **Quy trình**: hết vòng đời gồm sấy/ngâm, thử lại, bản thay thế; từng vai trò.
+6. **Phân quyền**: người nhập không tự duyệt; giới hạn % sửa giá.
+7. **Lịch công đoạn**: hạn trả & ngày thử đúng, có ngày nghỉ.
+8. **Mẫu in & tem**: so PDF với phiếu thật; in tem trên máy đã chọn.
+9. **Khả dụng**: 3 người thật làm thử demo; đo thời gian so Excel.
+10. **Chạy song song** 2–4 tuần với 2 nhóm 1a.
 
 ---
 
-## 17. CÁC ĐIỂM CẦN ASIA XÁC NHẬN
-1. Các lỗi L1–L16 (mục 3.3) – đặc biệt **độ hút nước gạch đất sét (L1)**, **hệ số hình dạng gạch bê tông (L14)**, **mác ghi cứng (L13)** và **quy tắc tính vữa keo (L4, L5, L16)**.
-2. Quy tắc ra quyết định đạt/không đạt: so trên giá trị đã làm tròn hay đầy đủ; số chữ số thập phân công bố từng chỉ tiêu.
-3. Thời gian thực hiện chuẩn (ngày) của từng chỉ tiêu để tính hạn trả; lịch ngày nghỉ.
-4. Khuôn đánh số hiện dùng (phiếu YC, mã mẫu, số phiếu KQ, hợp đồng).
-5. Một bộ **phiếu thật đã ký** của mỗi nhóm (7 nhóm) + logo + điều khoản cuối trang chính thức.
-6. Danh sách thiết bị (mã, tên, hạn hiệu chuẩn), danh sách phòng thử.
-7. Danh sách 20 người dùng & vai trò; ai là QL kỹ thuật (người cấu hình Studio).
-8. Thời hạn lưu mẫu và lưu hồ sơ.
-9. Phiếu còn in mã LAS-XD không / đã tự công bố năng lực theo NĐ 14/2026 chưa.
+## 18. KẾ HOẠCH TRIỂN KHAI & NGHIỆM THU
+
+### 18.1. Các bước (Claude Code; mỗi bước lưu mốc Git + bản chạy thử)
+| Bước | Nội dung | GĐ | ASIA xem gì |
+|---|---|---|---|
+| B0 | **Demo giao diện bấm thử** (dữ liệu giả): S02, S04, S07, S09, S10, S18 + mẫu tem | — | Góp ý, chốt mẫu phiếu & tem |
+| B1 | Nền móng: dự án, CSDL, đăng nhập, phân quyền, nhật ký, môi trường thử nghiệm trên VPS | 0 | Đăng nhập, vai trò |
+| B2 | Danh mục + nhập chỉ tiêu & giá từ bảng đơn giá + cài đặt khách | 0 | Danh mục |
+| B3 | Bộ máy công thức (gồm loại mẫu lệch, làm tròn) + kho cấu hình + màn hình Cấu hình | 0 | Sửa 1 bảng, chạy thử |
+| B4 | Cấu hình **Gạch đất sét + Cốt liệu lớn** (số mẫu, công đoạn, biểu mẫu, mức YC, mẫu in), ca kiểm tra | 1a | Bảng đối chiếu |
+| B5 | Tiếp nhận hàng loạt + giá áp dụng, kiểm đủ số lượng, phân viên, tem, công đoạn & "Hôm nay", phiên thử (giấy/trực tiếp), môi trường | 1a | Nhận mẫu → nhập xong |
+| B6 | Soát xét theo ngoại lệ, duyệt (cả điện thoại), PDF, QR, trả KQ, mẫu lưu, bản thay thế, thử lại | 1a | Phiếu đúng mẫu |
+| B7 | Tiền tối thiểu, tra cứu, KPI cơ bản, thông báo, báo không phù hợp | 1a | Công nợ, KPI |
+| B8 | Kiểm thử, bảo mật, sao lưu – khôi phục, đào tạo, chạy song song → **chạy chính thức GĐ 1a** | 1a | **Dùng thật** |
+| B9 | Lần lượt Cốt liệu mịn → Gạch BT → Vữa keo → Ống nhựa | 1b | Từng nhóm |
+| B10 | Xem xét năng lực khi nhận, thầu phụ đầy đủ, môi trường theo thiết bị, dữ liệu máy, giao nhận mẫu, tổng quan đầy đủ | 1b | Hoàn thiện |
+
+### 18.2. Tiêu chí nghiệm thu
+**GĐ 1a**
+- [ ] 100 % ca kiểm tra Gạch đất sét + Cốt liệu lớn đạt (kể cả quy tắc loại mẫu lệch 35 %, hút nước chia khối lượng khô).
+- [ ] Phiên thử 20 mẫu gạch; thời gian nhập ≤ Excel; nhập được từ phiếu giấy và trực tiếp.
+- [ ] Hạn trả & "Hôm nay" đúng với sấy/ngâm; thử lại tự tạo khi 2 viên lệch.
+- [ ] Tính số mẫu cần nhận, báo thiếu; phân viên tự động; tem in đúng.
+- [ ] Tên mẫu in nguyên văn; cảnh báo mâu thuẫn thuộc tính.
+- [ ] PDF đúng mẫu ASIA, **không in kết luận** cho tổ chức chứng nhận; QR tối giản.
+- [ ] Sửa giá áp dụng trên phiếu có nhật ký & giới hạn; công nợ xuất Excel.
+- [ ] Sửa sau duyệt chỉ qua bản thay thế; người nhập không tự duyệt.
+- [ ] QLKT tự sửa 1 bảng mức yêu cầu & 1 bảng số mẫu, chạy thử, gửi duyệt – không cần lập trình viên.
+- [ ] Khôi phục toàn hệ thống < 4 giờ.
+- [ ] Chạy song song 2–4 tuần không có sai lệch chưa giải thích.
+
+**GĐ 1b**
+- [ ] Đủ 7 nhóm; thêm 1 chỉ tiêu bằng quy trình "AI soạn – người duyệt" thành công.
+
+---
+
+## 19. CÁC ĐIỂM CÒN CẦN ASIA XÁC NHẬN
+*(Đã chốt: không mã hóa; không in kết luận; giấy + trực tiếp; số mẫu/làm tròn theo tiêu chuẩn do thiết kế đề xuất; thuê ngoài ASIA tự quyết; giá theo chỉ tiêu sửa được trên phiếu; hút nước chia khối lượng khô.)*
+1. **L13** – mẫu gạch "67" (mác 10, kết quả 8,15 MPa) – kiểm tra lại phiếu đã phát hành.
+2. **L14** – hệ số hình dạng gạch BT: đồng ý nội suy cả 2 chiều theo TCVN 6477 Phụ lục A?
+3. Rà nhanh **bảng số mẫu** (mục 4.3) và **thời hạn lưu mẫu** mặc định 30 ngày.
+4. **Giới hạn % được sửa giá** theo vai trò (ví dụ tiếp nhận ±10 %, GĐ không giới hạn).
+5. Khuôn đánh số đang dùng.
+6. Phiếu thật đã ký mỗi nhóm + logo + điều khoản; phiếu còn in mã LAS-XD không, đã tự công bố năng lực theo NĐ 14/2026 chưa.
+7. Danh sách thiết bị, phòng, tủ sấy, bể ngâm (mã, hạn hiệu chuẩn).
+8. Danh sách 20 người dùng & vai trò; ai là QL kỹ thuật.
+9. Chọn phương án máy in nhãn (khuyến nghị B).
+10. Đồng ý đo KPI 2 tuần trên Excel làm mốc.
+
+---
+
+## 20. NGUỒN TRA CỨU (26/11/2026)
+- [TCVN 6355-4:2009 – Độ hút nước (caselaw.vn)](https://caselaw.vn/van-ban-phap-luat/253569-tieu-chuan-quoc-gia-tcvn-6355-4-2009-ve-gach-xay-phuong-phap-thu-phan-4-xac-dinh-do-hut-nuoc-nam-2009) – mục 2, 4, 5, 6
+- [TCVN 6355-2:2009 – Cường độ nén (thuvienphapluat.vn)](https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-6355-2-2009-Gach-xay-Phuong-phap-thu-Xac-dinh-cuong-do-nen-905147.aspx) · [vanbanphapluat.co](https://vanbanphapluat.co/tcvn-6355-2-2009-gach-xay-phuong-phap-thu-xac-dinh-cuong-do-nen)
+- [TCVN 6477:2016 – Gạch bê tông (caselaw.vn)](https://caselaw.vn/van-ban-phap-luat/345230-tieu-chuan-quoc-gia-tcvn-6477-2016-ve-gach-be-tong-nam-2016)
+- [TCVN 7572-1:2006 – Lấy mẫu cốt liệu (caselaw.vn)](https://caselaw.vn/van-ban-phap-luat/255496-tieu-chuan-viet-nam-tcvn-7572-1-2006-ve-cot-lieu-cho-be-tong-va-vua-phuong-phap-thu-phan-1-lay-mau-nam-2006) – Bảng 2, Bảng 3
+- [TCVN 7899-2:2008 – Phương pháp thử vữa, keo dán gạch (caselaw.vn)](https://caselaw.vn/van-ban-phap-luat/254217-tieu-chuan-quoc-gia-tcvn-7899-2-2008-iso-13007-2-2005-ve-gach-gom-op-lat-vua-keo-chit-mach-va-dan-gach-phan-2-phuong-phap-thu-vua-keo-dan-gach-nam-2008)
+- Máy in nhãn: [Xprinter XP-365B – Hacom](https://hacom.vn/may-in-tem-nhan-ma-vach-xprinter-xp-365b) · [An Phát](https://www.anphatpc.com.vn/may-in-tem-nhan-ma-vach-xprinter-xp-365b-usb-lan.html) · [Máy in mã vạch – Phong Vũ](https://phongvu.vn/c/may-in-ma-vach-tem-nhan) · [Meta.vn](https://meta.vn/may-in-ma-vach-c698?brands=953)
+*Lưu ý: các trang trên là cơ sở dữ liệu văn bản/nhà bán lẻ; khi cấu hình chính thức, QLKT đối chiếu bản tiêu chuẩn gốc ASIA đang lưu.*
