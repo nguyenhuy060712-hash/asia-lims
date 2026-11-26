@@ -1,0 +1,42 @@
+import Link from "next/link";
+import type { QueueRow } from "@/lib/queue-data";
+import { fmtDate } from "@/lib/catalog-core";
+
+/** Thẻ một mẫu trong hàng đợi soát xét/duyệt: kết quả cạnh mức yêu cầu, vấn đề cần xem */
+export function SampleResultCard({ r, check, children }: { r: QueueRow; check?: { name: string; disabled?: boolean; defaultChecked?: boolean }; children?: React.ReactNode }) {
+  const tone = r.bucket === "khong_dat" ? "bad" : r.bucket === "canh_bao" ? "warn" : "ok";
+  return (
+    <div className="card" style={{ borderLeft: `4px solid var(--${tone})` }}>
+      <div className="card-h">
+        {check && <input type="checkbox" name={check.name} value={r.s.id} disabled={check.disabled} defaultChecked={check.defaultChecked} aria-label={`Chọn ${r.s.code}`} style={{ width: 18, height: 18 }} />}
+        <Link href={`/mau/${r.s.id}`} className="mono" style={{ fontWeight: 600 }}>{r.s.code}</Link>
+        <span className="sm muted wrap">{r.cust} · {r.group} · hạn {fmtDate(r.due)}</span>
+        <span className="r">{r.bucket === "dat" ? <span className="badge ok">✓ Toàn đạt</span> : r.bucket === "khong_dat" ? <span className="badge bad">✗ Có chỉ tiêu không đạt</span> : <span className="badge warn">⚠ Có cảnh báo</span>}</span>
+      </div>
+      <div className="card-b sm" style={{ paddingBottom: 6 }}>{r.s.nameRaw}</div>
+      <div className="tbl-wrap"><table>
+        <tbody>
+          {r.items.map((it) => (
+            <tr key={it.id}>
+              <td className="wrap sm" style={{ minWidth: 180 }}>{it.name}{it.attempt > 1 ? ` (thử lại lần ${it.attempt})` : ""}</td>
+              <td className="wrap sm">
+                {it.result?.results.map((x) => {
+                  const ch = it.result!.checks.filter((c) => c.result === x.key);
+                  const bad = ch.some((c) => c.pass === false);
+                  return <div key={x.key}><span className="muted">{x.label}:</span> <b style={{ color: bad ? "var(--bad)" : undefined }}>{x.published}</b> {x.unit} {ch.map((c) => <span key={c.key} className="muted"> · YC {c.print}{c.pass === false ? " ✗" : c.pass ? " ✓" : ""}</span>)}</div>;
+                }) ?? <span className="muted">Chưa có kết quả</span>}
+              </td>
+              <td className="sm muted">{it.enteredName}{it.sessionId && <> · <Link href={`/phien-thu/${it.sessionId}`}>phiên</Link></>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table></div>
+      {r.issues.length > 0 && (
+        <div className="card-b" style={{ display: "grid", gap: 4, borderTop: "1px solid var(--line)" }}>
+          {r.issues.map((i, k) => <div key={k} className="sm" style={{ color: i.level === "chan" ? "var(--bad)" : i.level === "canh_bao" ? "var(--warn)" : "var(--fg-2)" }}>{i.level === "chan" ? "⛔" : i.level === "canh_bao" ? "⚠" : "ℹ"} {i.code}: {i.text}</div>)}
+        </div>
+      )}
+      {children}
+    </div>
+  );
+}

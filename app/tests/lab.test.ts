@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { createDb, type Db } from "../src/db/create";
 import { migrateDb } from "../src/db/migrate";
 import { assignment, customer, request, requestLine, sample, testParameter, user } from "../src/db/schema";
@@ -102,5 +102,80 @@ describe("Luồng tiếp nhận → công đoạn → nhập số liệu", () =>
     expect(ok.stored.pass).toBe(true);
     const s2 = await db.query.sample.findFirst({ where: eq(sample.id, s!.id) });
     expect(s2?.status).toBe("dang_thuc_hien"); // hút nước chưa làm
+  });
+});
+
+describe("Soát xét → duyệt → phát hành phiếu PDF", () => {
+  let db: Db;
+  let sid = "";
+  beforeAll(async () => {
+    db = createDb("pglite:memory");
+    await migrateDb(db, "pglite:memory");
+    await bootstrapData(db);
+    const now = new Date();
+    await db.insert(user).values(["tnv", "tp", "gd"].map((id) => ({ id, name: id.toUpperCase(), email: `${id}@x.vn`, emailVerified: true, createdAt: now, updatedAt: now })));
+    // Duyệt cấu hình nén gạch + mức yêu cầu (bản nháp → đang dùng)
+    const { submitConfig, approveConfig } = await import("../src/lib/config-core");
+    const { configVersion } = await import("../src/db/schema");
+    for (const code of ["YC-GACH-DAT-SET", "BM-GACH-NEN"]) {
+      const c = await db.query.configVersion.findFirst({ where: eq(configVersion.code, code) });
+      await submitConfig(db, c!.id, "tnv");
+      await approveConfig(db, c!.id, "gd", null);
+    }
+    const [c] = await db.insert(customer).values({ code: "ICB", name: "Công ty Chứng nhận ICB", address: "Hà Nội" }).returning();
+    const [r] = await db.insert(request).values({ customerId: c.id, groupNo: 7, receivedOn: "2026-11-26", purpose: "Chứng nhận hợp quy", printNote: "Được đối chiếu ráp mã sau khi có kết quả thử nghiệm" }).returning();
+    const nen = (await db.select().from(testParameter)).find((p) => p.code === "CT-07-02")!;
+    await db.insert(requestLine).values({ requestId: r.id, parameterId: nen.id });
+    const [s] = await db.insert(sample).values({ requestId: r.id, seq: 1, nameRaw: "Gạch đất sét nung 6 lỗ M75", attrs: { mac: 7.5 }, receivedQty: 20 }).returning();
+    sid = s.id;
+    await confirmRequest(db, r.id, "tnv");
+    const a = (await db.select().from(assignment).where(eq(assignment.sampleId, s.id)))[0];
+    await db.update(assignment).set({ status: "den_han" }).where(eq(assignment.id, a.id));
+    const faces = { a1: [105, 106, 103, 103, 105], b1: [95, 94, 94, 95, 93], a2: [105, 106, 103, 103, 105], b2: [95, 94, 94, 95, 93] };
+    await saveAssignmentData(db, a.id, "tnv", { ...faces, P: [78.96, 83.21, 74.02, 89.88, 74.81] }, { final: true });
+  }, 60_000);
+
+  it("người nhập không tự soát xét; V03 🔴 chặn phát hành", async () => {
+    const { acceptReview, sampleIssues } = await import("../src/lib/report-core");
+    expect((await db.query.sample.findFirst({ where: eq(sample.id, sid) }))?.status).toBe("cho_soat_xet");
+    await expect(acceptReview(db, sid, "tnv", true)).rejects.toThrow(/bốn mắt/);
+    const iss = await sampleIssues(db, sid);
+    expect(iss.blocking.some((b) => b.code === "CAU_HINH")).toBe(true);
+    await acceptReview(db, sid, "tp", true);
+    expect((await db.query.sample.findFirst({ where: eq(sample.id, sid) }))?.status).toBe("cho_duyet");
+  });
+
+  it("đủ xác minh → GĐ duyệt: số KQ, PDF có mã băm, bản thay thế -R1", async () => {
+    const { issueReport, reopenForReplacement, acceptReview } = await import("../src/lib/report-core");
+    const { renderReportPdf } = await import("../src/lib/pdf/report-pdf");
+    const { verificationItem, report } = await import("../src/db/schema");
+    const stored: Buffer[] = [];
+    const deps = {
+      render: renderReportPdf,
+      store: async (_: string[], __: string, b: Buffer) => {
+        stored.push(b);
+        // Đặt PDF_OUT=<thư mục> để xem phiếu mẫu bằng mắt
+        if (process.env.PDF_OUT) (await import("node:fs")).writeFileSync(`${process.env.PDF_OUT}/phieu-${stored.length}.pdf`, b);
+        return { path: "/tmp/x.pdf", sha256: "h" + stored.length };
+      },
+      baseUrl: "https://lims.example",
+    };
+    await expect(issueReport(db, sid, { id: "gd", name: "GĐ", title: "GIÁM ĐỐC" }, deps)).rejects.toThrow(/chưa xác minh/);
+    await db.update(verificationItem).set({ level: "g", verifiedOn: "2026-11-26" }).where(inArray(verificationItem.code, ["V02", "V03", "V05"]));
+    await expect(issueReport(db, sid, { id: "tp", name: "TP", title: "GIÁM ĐỐC" }, deps)).rejects.toThrow(/bốn mắt/);
+    const r1 = await issueReport(db, sid, { id: "gd", name: "GĐ", title: "GIÁM ĐỐC" }, deps);
+    expect(r1.no).toMatch(/^KQ26-\d{6}$/);
+    expect(stored[0].subarray(0, 5).toString()).toBe("%PDF-");
+    expect(stored[0].length).toBeGreaterThan(5000);
+    const s = await db.query.sample.findFirst({ where: eq(sample.id, sid) });
+    expect(s?.status).toBe("da_phat_hanh");
+    expect(s?.retainUntil).toBe("2026-12-26");
+    // Bản thay thế (sửa thông tin, không thử lại)
+    await reopenForReplacement(db, sid, "Sửa tên mẫu theo yêu cầu khách", []);
+    await acceptReview(db, sid, "tp", true);
+    const r2 = await issueReport(db, sid, { id: "gd", name: "GĐ", title: "GIÁM ĐỐC" }, deps);
+    expect(r2.no).toBe(`${r1.no}-R1`);
+    const old = await db.query.report.findFirst({ where: eq(report.no, r1.no) });
+    expect(old?.status).toBe("bi_thay_the");
   });
 });

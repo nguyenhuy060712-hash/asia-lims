@@ -60,8 +60,9 @@ async function UserNav() {
         { href: "/hom-nay", label: "Hôm nay" },
         ...(has("tiep_nhan.tao") ? [{ href: "/tiep-nhan", label: "Tiếp nhận" }] : []),
         ...(has("thu_nghiem.nhap") ? [{ href: "/phien-thu", label: "Phiên thử" }] : []),
-        ...(has("ket_qua.soat_xet") ? [{ href: "/soat-xet", label: "Soát xét", soon: "B6" }] : []),
-        ...(has("ket_qua.duyet") ? [{ href: "/duyet", label: "Duyệt", soon: "B6" }] : []),
+        ...(has("ket_qua.soat_xet") ? [{ href: "/soat-xet", label: "Soát xét" }] : []),
+        ...(has("ket_qua.duyet") ? [{ href: "/duyet", label: "Duyệt" }] : []),
+        ...(has("tiep_nhan.tao") ? [{ href: "/mau-luu", label: "Mẫu lưu" }] : []),
       ],
     },
     ...(has("danh_muc.khach_hang.xem") || has("danh_muc.chi_tieu.xem") || has("danh_muc.thiet_bi.xem")

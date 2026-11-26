@@ -77,6 +77,10 @@ export const sample = pgTable(
     condition: text("condition"),
     status: text("status").notNull().default("nhap"), // nhap | da_tiep_nhan | dang_thuc_hien | cho_soat_xet | … | huy
     retainUntil: date("retain_until", { mode: "string" }),
+    retainLocation: text("retain_location"),
+    reopenReason: text("reopen_reason"), // lý do mở lại để phát hành bản thay thế
+    disposedAt: timestamp("disposed_at"),
+    disposedBy: text("disposed_by").references(() => user.id),
     createdAt: created(),
   },
   (t) => [uniqueIndex("sample_code_uq").on(t.code), index("sample_request_idx").on(t.requestId), index("sample_status_idx").on(t.status)],
@@ -105,6 +109,9 @@ export const assignment = pgTable(
     sessionId: text("session_id"),
     enteredBy: text("entered_by").references(() => user.id),
     enteredAt: timestamp("entered_at"),
+    reviewedBy: text("reviewed_by").references(() => user.id),
+    reviewedAt: timestamp("reviewed_at"),
+    reviewNote: text("review_note"),
     createdAt: created(),
   },
   (t) => [index("asg_sample_idx").on(t.sampleId), index("asg_status_idx").on(t.status), index("asg_form_idx").on(t.formCode)],
@@ -183,4 +190,34 @@ export const assignmentRelations = relations(assignment, ({ one }) => ({
 export const testSessionRelations = relations(testSession, ({ one }) => ({
   technician: one(user, { fields: [testSession.technicianId], references: [user.id] }),
   room: one(room, { fields: [testSession.roomId], references: [room.id] }),
+}));
+
+/* ===== PHIẾU KẾT QUẢ (Tài liệu 03 mục 10, 11) ===== */
+export const report = pgTable(
+  "report",
+  {
+    id: id(),
+    no: text("no").notNull(), // KQ26-004512, bản thay thế KQ26-004512-R1
+    sampleId: text("sample_id").notNull().references(() => sample.id),
+    revision: integer("revision").notNull().default(0),
+    replacesId: text("replaces_id"),
+    replaceReason: text("replace_reason"),
+    status: text("status").notNull().default("hieu_luc"), // hieu_luc | bi_thay_the
+    replacedById: text("replaced_by_id"),
+    approvedBy: text("approved_by").notNull().references(() => user.id),
+    approverTitle: text("approver_title").notNull(), // "GIÁM ĐỐC" hoặc "KT. GIÁM ĐỐC"
+    issuedAt: timestamp("issued_at").defaultNow().notNull(),
+    snapshot: jsonb("snapshot").notNull(), // toàn bộ dữ liệu in – phiếu không đổi dù dữ liệu gốc đổi
+    pdfPath: text("pdf_path").notNull(),
+    sha256: text("sha256").notNull(),
+    verifyToken: text("verify_token").notNull(),
+    sentAt: timestamp("sent_at"),
+    sentVia: text("sent_via"),
+    sentBy: text("sent_by").references(() => user.id),
+  },
+  (t) => [uniqueIndex("report_no_uq").on(t.no), uniqueIndex("report_token_uq").on(t.verifyToken), index("report_sample_idx").on(t.sampleId)],
+);
+export const reportRelations = relations(report, ({ one }) => ({
+  sample: one(sample, { fields: [report.sampleId], references: [sample.id] }),
+  approver: one(user, { fields: [report.approvedBy], references: [user.id] }),
 }));

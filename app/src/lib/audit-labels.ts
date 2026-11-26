@@ -63,6 +63,14 @@ const LABELS: Record<string, string> = {
   ghi_moi_truong: "Ghi điều kiện môi trường",
   phan_cong: "Phân công thử nghiệm viên",
   tai_tep: "Tải tệp đính kèm",
+  soat_xet: "Soát xét – chấp nhận",
+  tra_lai_tnv: "Soát xét – trả lại thử nghiệm viên",
+  duyet_phat_hanh: "Duyệt & phát hành phiếu",
+  tra_ket_qua: "Trả kết quả cho khách",
+  mo_lai_ban_thay_the: "Mở lại để phát hành bản thay thế",
+  huy_mau_luu: "Hủy mẫu lưu",
+  vi_tri_mau_luu: "Cập nhật vị trí mẫu lưu",
+  tai_phieu: "Tải phiếu kết quả PDF",
 };
 
 export function actionLabel(code: string) {

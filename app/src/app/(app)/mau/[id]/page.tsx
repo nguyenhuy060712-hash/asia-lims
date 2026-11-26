@@ -4,8 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, asc, desc, eq, inArray, or } from "drizzle-orm";
 import { db } from "@/db/client";
-import { assignment, auditLog, sample, testSession } from "@/db/schema";
+import { assignment, auditLog, report, sample, testSession } from "@/db/schema";
 import { requireUser } from "@/lib/dal";
+import { ActionForm } from "@/components/action-form";
+import { markSentAction, reopenAction } from "../../ket-qua/actions";
 import { fmtDate } from "@/lib/catalog-core";
 import { ASG_STATUS, SAMPLE_STATUS, groupSetup, stageStatus, type StoredResult } from "@/lib/lab-core";
 import { actionLabel } from "@/lib/audit-labels";
@@ -19,7 +21,7 @@ const dt = (d: Date | string) => new Date(d).toLocaleString("vi-VN", { timeZone:
 
 /** S11 – Chi tiết mẫu: thông tin, chỉ tiêu, kết quả, công đoạn, dòng thời gian (quét QR trên tem tới đây) */
 async function Content({ params }: { params: Promise<{ id: string }> }) {
-  await requireUser();
+  const u = await requireUser();
   const { id } = await params;
   const s = await db.query.sample.findFirst({ where: eq(sample.id, id), with: { request: { with: { customer: { columns: { name: true } } } } } });
   if (!s) notFound();
@@ -28,6 +30,9 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const sessions = sessIds.length ? await db.select().from(testSession).where(inArray(testSession.id, sessIds)) : [];
   const logs = await db.select().from(auditLog).where(or(and(eq(auditLog.entity, "mau"), eq(auditLog.entityId, id)), and(eq(auditLog.entity, "phieu_yc"), eq(auditLog.entityId, s.requestId)), ...(asg.length ? [and(eq(auditLog.entity, "chi_dinh_thu"), inArray(auditLog.entityId, asg.map((a) => a.id)))] : []))).orderBy(desc(auditLog.at)).limit(60);
   const setup = await groupSetup(db, s.request.groupNo);
+  const reports = await db.select().from(report).where(eq(report.sampleId, id)).orderBy(desc(report.revision));
+  const can = (p: "tiep_nhan.tao" | "ket_qua.ban_thay_the") => u.access.permissions.has(p);
+  const VIA: Record<string, string> = { email: "Email", tai_ve: "Khách tải về", ban_in: "Bản in", zalo: "Zalo" };
   const attrs = s.attrs as Record<string, unknown>;
 
   return (
@@ -59,6 +64,33 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               })}</tbody>
             </table></div>
           </section>
+          {reports.length > 0 && (
+            <section className="card">
+              <div className="card-h"><h2>Phiếu kết quả</h2></div>
+              <div className="tbl-wrap"><table><tbody>{reports.map((r) => (
+                <tr key={r.id}>
+                  <td className="mono"><a href={`/api/phieu/${r.id}`} target="_blank" rel="noopener">{r.no}.pdf</a></td>
+                  <td className="sm">{r.status === "hieu_luc" ? <span className="badge ok">Hiệu lực</span> : <span className="badge">Đã bị thay thế</span>} · {r.approverTitle} · {dt(r.issuedAt)}</td>
+                  <td className="sm">{r.sentAt ? <>Đã trả: {VIA[r.sentVia ?? ""] ?? r.sentVia} · {dt(r.sentAt)}</> : r.status === "hieu_luc" && can("tiep_nhan.tao") ? (
+                    <ActionForm action={markSentAction} className="acts"><input type="hidden" name="reportId" value={r.id} /><select name="via" aria-label="Cách trả kết quả" className="inp" style={{ width: 130, height: 32 }} defaultValue="email">{Object.entries(VIA).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select><button className="btn sm">Ghi nhận đã trả</button></ActionForm>
+                  ) : "Chưa trả"}</td>
+                </tr>
+              ))}</tbody></table></div>
+              {can("ket_qua.ban_thay_the") && ["da_phat_hanh", "da_tra"].includes(s.status) && (
+                <details className="card-b" style={{ borderTop: "1px solid var(--line)" }}>
+                  <summary style={{ cursor: "pointer" }}>Phát hành bản thay thế…</summary>
+                  <ActionForm action={reopenAction}>
+                    <input type="hidden" name="sampleId" value={s.id} />
+                    <div className="field"><label htmlFor="reason">Lý do (in trên bản thay thế)</label><input id="reason" name="reason" className="inp" required placeholder="Sửa tên mẫu theo đề nghị của khách hàng" /></div>
+                    <span className="sm muted">Chỉ tiêu cần thử/nhập lại (để trống nếu chỉ sửa thông tin):</span>
+                    <div className="perm-grid" style={{ gap: 6 }}>{asg.filter((a) => a.status === "da_soat_xet").map((a) => <label key={a.id} className="check sm"><input type="checkbox" name="assignmentId" value={a.id} /> {a.parameter.name}</label>)}</div>
+                    <button type="submit" className="btn sm">Mở lại để phát hành bản thay thế</button>
+                    <span className="hint">Phiếu hiện tại vẫn hiệu lực đến khi bản thay thế (-R1, -R2…) được duyệt; trang xác thực QR sẽ báo phiếu cũ “đã bị thay thế”.</span>
+                  </ActionForm>
+                </details>
+              )}
+            </section>
+          )}
           <section className="card">
             <div className="card-h"><h2>Dòng thời gian</h2></div>
             <div className="card-b"><div className="tl">
