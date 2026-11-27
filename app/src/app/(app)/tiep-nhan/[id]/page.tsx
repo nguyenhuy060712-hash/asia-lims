@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { asc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
 import { assignment, contact, materialGroup, payment, request, sample, testParameter, testPrice } from "@/db/schema";
-import { PAY_STATUS, requestMoney } from "@/lib/money-core";
+import { PAY_STATUS, billedSamples, requestMoney } from "@/lib/money-core";
 import { capabilityReview } from "@/lib/b13-core";
 import { addPaymentAction } from "../../cong-no/actions";
 import { requirePermission } from "@/lib/dal";
@@ -14,7 +14,7 @@ import { ASG_STATUS, SAMPLE_STATUS, checkSufficiency, groupSetup, nameConflicts 
 import { PageLoading } from "@/components/page-loading";
 import { ActionForm } from "@/components/action-form";
 import { Crumb } from "@/components/catalog-ui";
-import { addSamplesAction, cancelRequestAction, confirmRequestAction, removeSampleAction, savePriceAction, saveRequestHeaderAction, saveSampleAction, setLinesAction, toggleOutsourceAction } from "../actions";
+import { addExtraSampleAction, addParameterAction, addSamplesAction, cancelAssignmentsAction, cancelSampleAction, cancelRequestAction, confirmRequestAction, removeSampleAction, savePriceAction, saveRequestHeaderAction, saveSampleAction, setLinesAction, toggleOutsourceAction } from "../actions";
 
 export const metadata: Metadata = { title: "Phiếu yêu cầu" };
 const CH: Record<string, string> = { email: "Email", phan_mem: "Phần mềm", truc_tiep: "Trực tiếp", grab: "Grab / giao nhận" };
@@ -35,7 +35,8 @@ async function Content({ params: routeParams }: { params: Promise<{ id: string }
   const can = (p: "tiep_nhan.sua_gia" | "thu_nghiem.thue_ngoai") => u.access.permissions.has(p);
   const lineCodes = r.lines.map((l) => l.parameter.code);
   const asg = samples.length && !draft ? await db.query.assignment.findMany({ where: inArray(assignment.sampleId, samples.map((s) => s.id)), with: { parameter: { columns: { code: true, name: true } } } }) : [];
-  const total = r.lines.reduce((t, l) => t + (l.appliedPrice ?? 0) * l.qty * Math.max(samples.length, 1), 0);
+  const nOf = (l: { parameterId: string }) => (samples.length ? billedSamples(l, samples, asg) : 1);
+  const total = r.lines.reduce((t, l) => t + (l.appliedPrice ?? 0) * l.qty * nOf(l), 0);
   const today = todayVN();
   const capIssues = draft && r.lines.length ? await capabilityReview(db, r.id, today) : [];
   const canMoney = u.access.permissions.has("tai_chinh.cong_no");
@@ -161,8 +162,8 @@ async function Content({ params: routeParams }: { params: Promise<{ id: string }
                           ) : <>{l.appliedPrice == null ? "—" : fmtMoney(l.appliedPrice)}</>}
                           {l.priceReason && <div className="sm muted wrap" style={{ minWidth: 0 }}>{l.priceReason}</div>}
                         </td>
-                        <td className="num">{l.qty * Math.max(samples.length, 1)}</td>
-                        <td className="num">{fmtMoney((l.appliedPrice ?? 0) * l.qty * Math.max(samples.length, 1))}</td>
+                        <td className="num">{l.qty * nOf(l)}</td>
+                        <td className="num">{fmtMoney((l.appliedPrice ?? 0) * l.qty * nOf(l))}</td>
                         <td>{draft && can("thu_nghiem.thue_ngoai") ? <ActionForm action={toggleOutsourceAction} className=""><input type="hidden" name="lineId" value={l.id} /><button type="submit" className={`btn sm ${l.outsourced ? "" : "ghost"}`}>{l.outsourced ? "☑ Thuê ngoài" : "☐"}</button></ActionForm> : l.outsourced ? <span className="badge info">Thuê ngoài</span> : ""}</td>
                       </tr>
                     );
@@ -199,11 +200,70 @@ async function Content({ params: routeParams }: { params: Promise<{ id: string }
               <div className="tbl-wrap"><table>
                 <thead><tr><th>Mẫu</th><th>Chỉ tiêu</th><th>Phân viên</th><th>Lần</th><th>Trạng thái</th></tr></thead>
                 <tbody>{asg.sort((a, b) => (a.sampleId + a.parameter.code).localeCompare(b.sampleId + b.parameter.code)).map((a) => (
-                  <tr key={a.id}><td className="mono sm">{samples.find((s) => s.id === a.sampleId)?.code}</td><td className="wrap sm">{a.parameter.name}</td><td className="sm">{a.allocation ?? "—"}</td><td className="sm">{a.attempt}</td><td className="sm">{ASG_STATUS[a.status] ?? a.status}</td></tr>
+                  <tr key={a.id}><td className="mono sm">{samples.find((s) => s.id === a.sampleId)?.code}</td><td className="wrap sm">{a.parameter.name}</td><td className="sm">{a.allocation ?? "—"}</td><td className="sm">{a.attempt}</td><td className="sm">{ASG_STATUS[a.status] ?? a.status}{a.cancelReason && <div className="muted wrap">Lý do hủy: {a.cancelReason}</div>}{a.addedNote && <div className="muted wrap">Bổ sung: {a.addedNote}</div>}</td></tr>
                 ))}</tbody>
               </table></div>
             </section>
           )}
+
+          {r.status === "da_tiep_nhan" && u.access.permissions.has("tiep_nhan.tao") && (() => {
+            const live = samples.filter((x) => x.code && !["huy", "da_phat_hanh", "da_tra"].includes(x.status));
+            const cancellable = asg.filter((a) => a.status !== "huy" && live.some((x) => x.id === a.sampleId));
+            return (
+              <section className="card">
+                <div className="card-h"><h2>Thay đổi sau tiếp nhận</h2><span className="r sm muted">Mọi thay đổi bắt buộc lý do · không xóa · tiền phiếu tự tính lại</span></div>
+                <div className="card-b" style={{ display: "grid", gap: 10 }}>
+                  <details>
+                    <summary style={{ cursor: "pointer", fontWeight: 500 }}>＋ Thêm chỉ tiêu</summary>
+                    <ActionForm action={addParameterAction} resetOnOk>
+                      <input type="hidden" name="requestId" value={r.id} />
+                      <div className="field"><label htmlFor="add-p">Chỉ tiêu</label><select id="add-p" name="parameterId" className="inp" required defaultValue=""><option value="" disabled>— chọn —</option>{params.filter((p) => p.active).map((p) => <option key={p.id} value={p.id}>{p.name}{setup.forms.has(p.code) ? "" : " (chưa có biểu mẫu tính)"}</option>)}</select></div>
+                      <span className="sm muted">Cho mẫu (không chọn = mọi mẫu còn hiệu lực):</span>
+                      <div className="perm-grid" style={{ gap: 6 }}>{live.map((x) => <label key={x.id} className="check sm"><input type="checkbox" name="sampleId" value={x.id} /> <span className="mono">{x.code}</span></label>)}</div>
+                      <div className="field"><label htmlFor="add-r">Lý do / theo yêu cầu của ai</label><input id="add-r" name="reason" className="inp" required minLength={5} placeholder="Khách bổ sung yêu cầu qua email ngày …" /></div>
+                      <button type="submit" className="btn sm pri">Thêm chỉ tiêu</button>
+                    </ActionForm>
+                  </details>
+                  <details>
+                    <summary style={{ cursor: "pointer", fontWeight: 500 }}>✕ Hủy chỉ tiêu</summary>
+                    <ActionForm action={cancelAssignmentsAction}>
+                      <div className="perm-grid" style={{ gap: 6 }}>{cancellable.map((a) => <label key={a.id} className="check sm"><input type="checkbox" name="assignmentId" value={a.id} /> <span><span className="mono">{samples.find((x) => x.id === a.sampleId)?.code}</span> · {a.parameter.name}{a.attempt > 1 ? ` (lần ${a.attempt})` : ""}</span></label>)}</div>
+                      <div className="field"><label htmlFor="cx-r">Lý do hủy</label><input id="cx-r" name="reason" className="inp" required minLength={5} placeholder="Khách rút yêu cầu / mẫu không đủ cho chỉ tiêu này" /></div>
+                      <button type="submit" className="btn sm danger">Hủy chỉ tiêu đã chọn</button>
+                    </ActionForm>
+                  </details>
+                  <details>
+                    <summary style={{ cursor: "pointer", fontWeight: 500 }}>＋ Thêm mẫu bổ sung</summary>
+                    <ActionForm action={addExtraSampleAction} resetOnOk>
+                      <input type="hidden" name="requestId" value={r.id} />
+                      <div className="field"><label htmlFor="xs-n">Tên mẫu (nguyên văn khách khai)</label><input id="xs-n" name="nameRaw" className="inp" required /></div>
+                      <div className="grid g-2" style={{ gap: 8 }}>
+                        {setup.attrs.map((a) => (
+                          <div className="field" key={a.key}><label htmlFor={`xs-${a.key}`}>{a.label}{a.unit ? ` (${a.unit})` : ""}</label>
+                            {a.options ? <select id={`xs-${a.key}`} name={`attr_${a.key}`} className="inp" defaultValue=""><option value="">—</option>{a.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
+                              : <input id={`xs-${a.key}`} name={`attr_${a.key}`} className="inp" />}</div>
+                        ))}
+                        <div className="field"><label htmlFor="xs-q">Số lượng nhận{setup.sampling ? ` (${setup.sampling.unit})` : ""}</label><input id="xs-q" name="receivedQty" className="inp num" inputMode="decimal" /></div>
+                        <div className="field"><label htmlFor="xs-s">Số tem niêm phong</label><input id="xs-s" name="sealNo" className="inp" /></div>
+                      </div>
+                      <div className="field"><label htmlFor="xs-r">Lý do bổ sung</label><input id="xs-r" name="reason" className="inp" required minLength={5} placeholder="Khách gửi thêm mẫu ngày …" /></div>
+                      <button type="submit" className="btn sm pri">Thêm mẫu &amp; cấp mã</button>
+                      <span className="hint">Mẫu mới được thử tất cả chỉ tiêu của phiếu (hủy bớt nếu không cần).</span>
+                    </ActionForm>
+                  </details>
+                  <details>
+                    <summary style={{ cursor: "pointer", fontWeight: 500 }}>✕ Hủy mẫu</summary>
+                    <ActionForm action={cancelSampleAction}>
+                      <div className="field"><label htmlFor="cs-s">Mẫu</label><select id="cs-s" name="sampleId" className="inp" required defaultValue=""><option value="" disabled>— chọn —</option>{live.map((x) => <option key={x.id} value={x.id}>{x.code} · {x.nameRaw.slice(0, 60)}</option>)}</select></div>
+                      <div className="field"><label htmlFor="cs-r">Lý do hủy</label><input id="cs-r" name="reason" className="inp" required minLength={5} /></div>
+                      <button type="submit" className="btn sm danger">Hủy mẫu</button>
+                      <span className="hint">Giữ nguyên mã mẫu và lịch sử; mẫu không tính tiền.</span>
+                    </ActionForm>
+                  </details>
+                </div>
+              </section>
+            );
+          })()}
         </div>
 
         {/* ===== CỘT PHẢI ===== */}

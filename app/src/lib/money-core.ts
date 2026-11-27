@@ -1,20 +1,32 @@
 import { and, eq, inArray, ne } from "drizzle-orm";
 import type { Db } from "@/db/create";
-import { customer, payment, request, requestLine, sample } from "@/db/schema";
+import { assignment, customer, payment, request, requestLine, sample } from "@/db/schema";
 
 export type RequestMoney = { requestId: string; billed: number; paid: number; due: number; status: "chua_thu" | "mot_phan" | "da_thu" | "khong_tinh" };
 export const PAY_STATUS: Record<RequestMoney["status"], string> = { chua_thu: "Chưa thu", mot_phan: "Thu một phần", da_thu: "Đã thu đủ", khong_tinh: "Không tính tiền" };
 
-/** Thành tiền phiếu = Σ (giá áp dụng × số lần/mẫu × số mẫu không hủy); đã thu = Σ phiếu thu */
+/**
+ * Số mẫu tính tiền cho một dòng chỉ tiêu: phiếu nháp → mọi mẫu; đã tiếp nhận → số mẫu (không hủy) còn chỉ định thử
+ * chỉ tiêu đó chưa hủy (hủy/thêm chỉ tiêu sau tiếp nhận tự cập nhật tiền).
+ */
+export function billedSamples(line: { parameterId: string }, samples: { id: string; status: string }[], asgs: { sampleId: string; parameterId: string; status: string }[] | null) {
+  const live = samples.filter((s) => s.status !== "huy");
+  if (!asgs || !asgs.length) return live.length;
+  return live.filter((s) => asgs.some((a) => a.sampleId === s.id && a.parameterId === line.parameterId && a.status !== "huy")).length;
+}
+
+/** Thành tiền phiếu = Σ (giá áp dụng × số lần/mẫu × số mẫu tính tiền); đã thu = Σ phiếu thu */
 export async function requestMoney(db: Db, requestIds: string[]): Promise<Map<string, RequestMoney>> {
   const out = new Map<string, RequestMoney>();
   if (!requestIds.length) return out;
   const lines = await db.select().from(requestLine).where(inArray(requestLine.requestId, requestIds));
-  const samples = await db.select({ requestId: sample.requestId, status: sample.status }).from(sample).where(inArray(sample.requestId, requestIds));
+  const samples = await db.select({ id: sample.id, requestId: sample.requestId, status: sample.status }).from(sample).where(inArray(sample.requestId, requestIds));
+  const asgs = samples.length ? await db.select({ sampleId: assignment.sampleId, parameterId: assignment.parameterId, status: assignment.status }).from(assignment).where(inArray(assignment.sampleId, samples.map((s) => s.id))) : [];
   const pays = await db.select().from(payment).where(inArray(payment.requestId, requestIds));
   for (const id of requestIds) {
-    const n = samples.filter((s) => s.requestId === id && s.status !== "huy").length;
-    const billed = lines.filter((l) => l.requestId === id).reduce((t, l) => t + (l.appliedPrice ?? 0) * l.qty * n, 0);
+    const ss = samples.filter((s) => s.requestId === id);
+    const aa = asgs.filter((a) => ss.some((s) => s.id === a.sampleId));
+    const billed = lines.filter((l) => l.requestId === id).reduce((t, l) => t + (l.appliedPrice ?? 0) * l.qty * billedSamples(l, ss, aa), 0);
     const paid = pays.filter((p) => p.requestId === id).reduce((t, p) => t + p.amount, 0);
     const due = billed - paid;
     out.set(id, { requestId: id, billed, paid, due, status: billed === 0 ? "khong_tinh" : due <= 0 ? "da_thu" : paid > 0 ? "mot_phan" : "chua_thu" });

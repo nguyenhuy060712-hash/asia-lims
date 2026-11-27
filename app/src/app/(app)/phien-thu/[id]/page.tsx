@@ -34,7 +34,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const items: EntryItem[] = rows.map((r) => ({
     id: r.a.id, code: r.s.code ?? "", name: r.s.nameRaw, attrs: r.s.attrs as Record<string, string | number>, attrText: attrText(r.s.attrs as Record<string, unknown>),
     allocation: r.a.allocation, attempt: r.a.attempt, status: r.a.status, formConfigId: r.a.formConfigId, reqConfigId: r.a.requirementConfigId,
-    inputs: r.a.inputs as Record<string, unknown> | null, result: r.a.result as StoredResult | null, paramName: r.p.name, paramUnit: r.p.unit, decisionRule: r.rule,
+    inputs: r.a.inputs as Record<string, unknown> | null, result: r.a.result as StoredResult | null, paramName: r.p.name, paramUnit: r.p.unit, decisionRule: r.rule, reviewNote: r.a.status === "den_han" ? r.a.reviewNote : null,
   }));
   const open = ss.status === "mo" && (ss.technicianId === u.id || u.access.permissions.has("thu_nghiem.phan_cong"));
   const spec0 = rows[0]?.a.formConfigId ? forms[rows[0].a.formConfigId] : null;

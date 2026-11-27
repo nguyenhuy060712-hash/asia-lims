@@ -1,6 +1,7 @@
 "use server";
 
 import { and, desc, eq, gte, inArray } from "drizzle-orm";
+import { usersWithPermission } from "@/lib/admin-core";
 import { parseVN } from "@/lib/vn-number";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
@@ -63,7 +64,8 @@ export async function assignAction(_: ActionResult, fd: FormData): Promise<Actio
   const ids = fd.getAll("assignmentId").map(String);
   const tech = s(fd, "technicianId") || null;
   if (!ids.length) return { error: "Chọn mẫu." };
-  await db.update(assignment).set({ technicianId: tech }).where(inArray(assignment.id, ids));
+  if (tech && !(await usersWithPermission(db, "thu_nghiem.nhap")).some((x) => x.id === tech)) return { error: "Người được giao không có quyền nhập số liệu thử nghiệm." };
+  await db.update(assignment).set({ technicianId: tech }).where(and(inArray(assignment.id, ids), inArray(assignment.status, ["cho_chuan_bi", "dang_chuan_bi", "den_han", "da_nhap"])));
   await audit(c.user, { action: "phan_cong", entity: "chi_dinh_thu", entityId: ids[0], after: { ids, technicianId: tech } });
   refresh();
   return { ok: `Đã phân công ${ids.length} mẫu.` };
@@ -139,7 +141,7 @@ export async function saveDataAction(input: { assignmentId: string; sessionId: s
     const r = await saveAssignmentData(db, a.id, c.user.id, input.inputs, { final: input.final, sessionId: ss.id, directResult: input.direct ?? null, reason: input.reason ?? null });
     if (r.revised) await audit(c.user, { action: "sua_so_lieu", entity: "chi_dinh_thu", entityId: a.id, before: { soDo: a.inputs }, after: { soDo: input.inputs }, reason: input.reason ?? "" });
     if (input.final) await audit(c.user, { action: "xong_mau", entity: "chi_dinh_thu", entityId: a.id, after: { status: r.status, ketQua: r.stored.results.map((x) => `${x.label}: ${x.published}`) } });
-    return { ok: true as const, status: r.status, stored: r.stored, retestCreated: r.retestCreated };
+    return { ok: true as const, status: r.status, stored: r.stored, retestCreated: r.retestCreated, spareShort: r.spareShort };
   } catch (e) {
     if (e instanceof LabError) return { error: e.message };
     throw e;

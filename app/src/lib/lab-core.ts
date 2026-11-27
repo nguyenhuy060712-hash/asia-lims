@@ -181,41 +181,52 @@ export async function confirmRequest(db: Db, requestId: string, userId: string, 
   const holidays = ((await db.query.appMeta.findFirst({ where: eq(appMeta.key, "ngay_nghi") }))?.value ?? "").split(/\s+/).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x));
   const due = dueDate(req.receivedOn, req.lines.map((l) => ({ turnaroundDays: l.parameter.turnaroundDays, stages: setup.forms.get(l.parameter.code)?.spec.stages ?? [] })), holidays);
 
-  for (const s of [...req.samples].sort((a, b) => a.seq - b.seq)) {
-    const code = formatNumber("mau", await nextNumber(db, "mau", year), year);
-    const attrs = s.attrs as Record<string, string | boolean>;
-    let alloc = new Map<string, string>();
-    let required: number | null = null;
-    if (setup.sampling) {
-      const sel = samplingSelect(setup.sampling, paramCodes, attrs);
-      const out = computeSampling(setup.sampling, sel, attrs);
-      required = out.total;
-      alloc = new Map(out.allocation.map((a) => [a.key, a.range ? `${setup.sampling!.mode === "dem" ? "viên " : ""}${a.range}` : `${String(a.amount).replace(".", ",")} ${setup.sampling!.unit}`]));
-      // ánh xạ khóa bảng số mẫu → mã chỉ tiêu
-      for (const it of setup.sampling.items) if (it.parameter && alloc.has(it.key) && !alloc.has(it.parameter)) alloc.set(it.parameter, alloc.get(it.key)!);
-    }
-    await db.update(sample).set({ code, status: "da_tiep_nhan", requiredQty: required }).where(eq(sample.id, s.id));
-    for (const l of req.lines) {
-      const f = setup.forms.get(l.parameter.code);
-      const req2 = f?.spec.requirementSet ? await resolveConfig(db, "muc_yeu_cau", f.spec.requirementSet, req.receivedOn ?? todayVN()) : null;
-      const stages: StageState[] = (f?.spec.stages ?? []).map((x) => ({ ...x, startedAt: null, doneAt: null }));
-      const prep = stages.slice(0, -1);
-      const outsourced = l.outsourced;
-      await db.insert(assignment).values({
-        sampleId: s.id,
-        parameterId: l.parameterId,
-        formConfigId: f?.row.id ?? null,
-        requirementConfigId: req2?.id ?? null,
-        formCode: f?.row.code ?? null,
-        allocation: alloc.get(l.parameter.code) ?? null,
-        outsourced,
-        status: outsourced ? "cho_gui" : prep.length ? "cho_chuan_bi" : "den_han",
-        stages,
-      });
-    }
-  }
+  for (const s of [...req.samples].sort((a, b) => a.seq - b.seq)) await issueSample(db, { setup, receivedOn: req.receivedOn, lines: req.lines }, s);
   await db.update(request).set({ no: reqNo, status: "da_tiep_nhan", dueOn: due, confirmedBy: userId, confirmedAt: new Date() }).where(eq(request.id, requestId));
   return { no: reqNo, due };
+}
+
+type IssueLine = { parameterId: string; outsourced: boolean; parameter: { code: string } };
+/** Cấp mã mẫu + tạo chỉ định thử cho một mẫu (dùng khi xác nhận tiếp nhận và khi thêm mẫu bổ sung) */
+export async function issueSample(db: Db, ctx: { setup: GroupSetup; receivedOn: string; lines: IssueLine[] }, s: { id: string; attrs: unknown }) {
+  const { setup } = ctx;
+  const year = Number(ctx.receivedOn.slice(0, 4));
+  const paramCodes = ctx.lines.map((l) => l.parameter.code);
+  const code = formatNumber("mau", await nextNumber(db, "mau", year), year);
+  const attrs = s.attrs as Record<string, string | boolean>;
+  let alloc = new Map<string, string>();
+  let required: number | null = null;
+  if (setup.sampling) {
+    const sel = samplingSelect(setup.sampling, paramCodes, attrs);
+    const out = computeSampling(setup.sampling, sel, attrs);
+    required = out.total;
+    alloc = new Map(out.allocation.map((a) => [a.key, a.range ? `${setup.sampling!.mode === "dem" ? "viên " : ""}${a.range}` : `${String(a.amount).replace(".", ",")} ${setup.sampling!.unit}`]));
+    // ánh xạ khóa bảng số mẫu → mã chỉ tiêu
+    for (const it of setup.sampling.items) if (it.parameter && alloc.has(it.key) && !alloc.has(it.parameter)) alloc.set(it.parameter, alloc.get(it.key)!);
+  }
+  await db.update(sample).set({ code, status: "da_tiep_nhan", requiredQty: required }).where(eq(sample.id, s.id));
+  for (const l of ctx.lines) await createAssignment(db, ctx, s.id, l, alloc.get(l.parameter.code) ?? null);
+  return code;
+}
+
+/** Tạo một chỉ định thử (chốt phiên bản biểu mẫu & mức yêu cầu theo ngày nhận mẫu) */
+export async function createAssignment(db: Db, ctx: { setup: GroupSetup; receivedOn: string }, sampleId: string, l: IssueLine, allocation: string | null) {
+  const f = ctx.setup.forms.get(l.parameter.code);
+  const req2 = f?.spec.requirementSet ? await resolveConfig(db, "muc_yeu_cau", f.spec.requirementSet, ctx.receivedOn) : null;
+  const stages: StageState[] = (f?.spec.stages ?? []).map((x) => ({ ...x, startedAt: null, doneAt: null }));
+  const prep = stages.slice(0, -1);
+  const [row] = await db.insert(assignment).values({
+    sampleId,
+    parameterId: l.parameterId,
+    formConfigId: f?.row.id ?? null,
+    requirementConfigId: req2?.id ?? null,
+    formCode: f?.row.code ?? null,
+    allocation,
+    outsourced: l.outsourced,
+    status: l.outsourced ? "cho_gui" : prep.length ? "cho_chuan_bi" : "den_han",
+    stages,
+  }).returning({ id: assignment.id });
+  return row.id;
 }
 
 
@@ -308,7 +319,7 @@ export async function saveAssignmentData(db: Db, assignmentId: string, userId: s
   const blocking = stored.flags.some((f) => f.level === "chan" && f.code !== "THU_LAI");
   // K10 – sửa số liệu đã chốt: bắt buộc lý do, giữ lại bản trước (không ghi đè mất số gốc)
   const changed = !sameData(a.inputs, inputs) || (!a.formConfigId && directText(a.result) !== (opts.directResult?.value?.trim() ?? ""));
-  if (a.status === "da_nhap" && !changed && !opts.final) return { stored: a.result as StoredResult, status: a.status, retestCreated: false, revised: false };
+  if (a.status === "da_nhap" && !changed && !opts.final) return { stored: a.result as StoredResult, status: a.status, retestCreated: false, spareShort: false, revised: false };
   if (a.status === "da_nhap" && changed) {
     const reason = opts.reason?.trim() ?? "";
     if (reason.length < 5) throw new LabError("Mẫu đã “Xong” – muốn sửa số liệu phải ghi lý do (ít nhất 5 ký tự).");
@@ -316,6 +327,7 @@ export async function saveAssignmentData(db: Db, assignmentId: string, userId: s
   }
   let status = a.status === "da_nhap" && !opts.final ? "den_han" : a.status;
   let retestCreated = false;
+  let spareShort = false;
   if (opts.final) {
     if (!stored.complete) throw new LabError("Chưa đủ số liệu.");
     if (blocking) throw new LabError(stored.flags.find((f) => f.level === "chan")!.message);
@@ -324,7 +336,11 @@ export async function saveAssignmentData(db: Db, assignmentId: string, userId: s
       status = "thu_lai";
       const exists = await db.query.assignment.findFirst({ where: and(eq(assignment.sampleId, a.sampleId), eq(assignment.parameterId, a.parameterId), eq(assignment.attempt, a.attempt + 1)) });
       if (!exists) {
-        await db.insert(assignment).values({ sampleId: a.sampleId, parameterId: a.parameterId, formConfigId: a.formConfigId, requirementConfigId: a.requirementConfigId, formCode: a.formCode, attempt: a.attempt + 1, allocation: "viên dự phòng", status: "den_han", stages: (a.stages as StageState[]).map((s) => ({ ...s, startedAt: null, doneAt: null })).slice(-1) });
+        // B04: thử lại cần mẫu dự phòng – nhận ít hơn số cần (thiếu phần dự phòng) hoặc đã dùng dự phòng → cảnh báo
+        const rq = a.sample.requiredQty, rv = a.sample.receivedQty;
+        spareShort = (rq != null && rv != null && rv < rq) || a.attempt >= 2;
+        const allocation = spareShort ? (a.attempt >= 2 ? "⚠ Đã dùng mẫu dự phòng ở lần trước – kiểm tra còn mẫu, thiếu thì báo khách gửi bổ sung" : "⚠ Thiếu mẫu dự phòng – báo khách gửi bổ sung") : "mẫu dự phòng";
+        await db.insert(assignment).values({ sampleId: a.sampleId, parameterId: a.parameterId, formConfigId: a.formConfigId, requirementConfigId: a.requirementConfigId, formCode: a.formCode, attempt: a.attempt + 1, allocation, status: "den_han", stages: (a.stages as StageState[]).map((s) => ({ ...s, startedAt: null, doneAt: null })).slice(-1) });
         retestCreated = true;
       }
     } else status = "da_nhap";
@@ -332,7 +348,7 @@ export async function saveAssignmentData(db: Db, assignmentId: string, userId: s
   await db.update(assignment).set({ inputs, result: stored, status, enteredBy: userId, enteredAt: new Date(), sessionId: opts.sessionId ?? a.sessionId }).where(eq(assignment.id, assignmentId));
   if (opts.final) await db.insert(dataRevision).values({ assignmentId: a.id, kind: "hoan_tat", inputs, results: briefResults(stored), reason: status === "thu_lai" ? "Lệch quá giới hạn – phải thử lại" : null, userId });
   await refreshSampleStatus(db, a.sampleId);
-  return { stored, status, retestCreated, revised: a.status === "da_nhap" && changed };
+  return { stored, status, retestCreated, spareShort, revised: a.status === "da_nhap" && changed };
 }
 
 /** So hai bộ số đo (bỏ qua thứ tự khóa) */

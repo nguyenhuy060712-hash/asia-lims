@@ -48,3 +48,11 @@ export async function getRole(db: Db, id: string) {
   const r = await db.query.role.findFirst({ where: eq(role.id, id), with: { permissions: true } });
   return r ?? null;
 }
+
+/** Người dùng đang hoạt động có một quyền (ví dụ danh sách thử nghiệm viên để giao việc) */
+export async function usersWithPermission(db: Db, p: Permission) {
+  const roles = await db.select({ id: rolePermission.roleId }).from(rolePermission).where(eq(rolePermission.permission, p));
+  if (!roles.length) return [];
+  return db.selectDistinct({ id: user.id, name: user.name }).from(userRole).innerJoin(user, eq(user.id, userRole.userId))
+    .where(and(inArray(userRole.roleId, roles.map((r) => r.id)), eq(user.active, true))).orderBy(user.name);
+}

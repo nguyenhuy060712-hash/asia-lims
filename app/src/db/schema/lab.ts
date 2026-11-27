@@ -80,6 +80,7 @@ export const sample = pgTable(
     retainUntil: date("retain_until", { mode: "string" }),
     retainLocation: text("retain_location"),
     reopenReason: text("reopen_reason"), // lý do mở lại để phát hành bản thay thế
+    cancelReason: text("cancel_reason"), // hủy mẫu sau tiếp nhận (A5)
     disposedAt: timestamp("disposed_at"),
     disposedBy: text("disposed_by").references(() => user.id),
     createdAt: created(),
@@ -113,6 +114,8 @@ export const assignment = pgTable(
     reviewedBy: text("reviewed_by").references(() => user.id),
     reviewedAt: timestamp("reviewed_at"),
     reviewNote: text("review_note"),
+    cancelReason: text("cancel_reason"), // hủy chỉ tiêu sau tiếp nhận (A5)
+    addedNote: text("added_note"), // chỉ tiêu bổ sung sau tiếp nhận: lý do / theo yêu cầu ai
     createdAt: created(),
   },
   (t) => [index("asg_sample_idx").on(t.sampleId), index("asg_status_idx").on(t.status), index("asg_form_idx").on(t.formCode)],

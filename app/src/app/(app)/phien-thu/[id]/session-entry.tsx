@@ -24,6 +24,7 @@ export type EntryItem = {
   paramName: string;
   paramUnit: string;
   decisionRule: string;
+  reviewNote: string | null; // soát xét trả lại: lý do để TNV sửa
 };
 type Props = { sessionId: string; open: boolean; items: EntryItem[]; forms: Record<string, FormSpec>; reqs: Record<string, RequirementSet>; tables: Record<string, LookupTable> };
 
@@ -101,7 +102,7 @@ function Card({ it, sessionId, open, forms, reqs, tables }: Props & { it: EntryI
       setServer(r.stored);
       setStatus(r.status);
       if (final) { setEditReason(null); router.refresh(); }
-      setMsg({ ok: final ? (r.status === "thu_lai" ? "Phải thử lại – đã tạo lần thử mới với viên dự phòng (xem Hôm nay)." : "Đã xong mẫu – chờ soát xét.") : "Đã lưu nháp." });
+      setMsg({ ok: final ? (r.status === "thu_lai" ? (r.spareShort ? "Phải thử lại – ⚠ KHÔNG ĐỦ mẫu dự phòng: báo tiếp nhận/khách gửi bổ sung (đã tạo lần thử mới)." : "Phải thử lại – đã tạo lần thử mới với mẫu dự phòng (xem Hôm nay).") : "Đã xong mẫu – chờ soát xét.") : "Đã lưu nháp." });
     });
   }
   const blur = () => { if (dirty.current && !locked) save(false); };
@@ -143,6 +144,7 @@ function Card({ it, sessionId, open, forms, reqs, tables }: Props & { it: EntryI
         <span className="sm muted">{it.attrText}{it.allocation ? ` · ${it.allocation}` : ""}{it.attempt > 1 ? ` · thử lại lần ${it.attempt}` : ""}</span>
         <span className="r">{isDone ? <span className="badge ok">✓ Đã nhập</span> : status === "thu_lai" ? <span className="badge warn">Phải thử lại</span> : <span className="badge">Đang nhập</span>}</span>
       </div>
+      {it.reviewNote && <div className="banner bad" style={{ margin: "10px 16px 0" }}><b>Soát xét trả lại:</b><span>{it.reviewNote}</span></div>}
       <div className="card-b sm muted" style={{ paddingBottom: 0 }}>{it.name}</div>
       {!spec ? (
         <div className="card-b acts" style={{ alignItems: "flex-end" }}>

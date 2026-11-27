@@ -10,6 +10,7 @@ import { audit, checkPermission } from "@/lib/dal";
 import { priceOn, todayVN } from "@/lib/catalog-core";
 import { LabError, confirmRequest, groupSetup, refreshSampleStatus } from "@/lib/lab-core";
 import { capabilityReview } from "@/lib/b13-core";
+import { addParameter, addSampleAfterConfirm, cancelAssignments, cancelSample } from "@/lib/change-core";
 import type { ActionResult } from "@/components/action-form";
 
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -255,4 +256,70 @@ export async function cancelRequestAction(_: ActionResult, fd: FormData): Promis
   await audit(c.user, { action: "huy_phieu_yc", entity: "phieu_yc", entityId: id, reason });
   refresh();
   return { ok: "Đã hủy phiếu (số phiếu giữ nguyên, không cấp lại)." };
+}
+
+/* ===== Thay đổi sau tiếp nhận (A5): có lý do, không xóa cứng ===== */
+function changeErr(e: unknown): ActionResult {
+  if (e instanceof LabError) return { error: e.message };
+  throw e;
+}
+
+export async function addParameterAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const c = await checkPermission("tiep_nhan.tao");
+  if ("error" in c) return c;
+  const requestId = s(fd, "requestId");
+  const sampleIds = fd.getAll("sampleId").map(String);
+  try {
+    const r = await addParameter(db, requestId, s(fd, "parameterId"), sampleIds.length ? sampleIds : null, s(fd, "reason"));
+    await audit(c.user, { action: "them_chi_tieu_sau_tn", entity: "phieu_yc", entityId: requestId, after: { chiTieu: r.parameter.code, mau: r.samples.map((x) => x.code) }, reason: s(fd, "reason") });
+    refresh();
+    return { ok: `Đã thêm “${r.parameter.name}” cho ${r.samples.length} mẫu${r.hasForm ? "" : " (chưa có biểu mẫu tính – nhập kết quả trực tiếp)"}; tiền phiếu tự cập nhật.` };
+  } catch (e) { return changeErr(e); }
+}
+
+export async function cancelAssignmentsAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const c = await checkPermission("tiep_nhan.tao");
+  if ("error" in c) return c;
+  const ids = fd.getAll("assignmentId").map(String);
+  try {
+    const r = await cancelAssignments(db, ids, s(fd, "reason"));
+    for (const a of r.list) await audit(c.user, { action: "huy_chi_tieu", entity: "chi_dinh_thu", entityId: a.id, before: { status: a.status }, after: { status: "huy" }, reason: s(fd, "reason") });
+    refresh();
+    return { ok: `Đã hủy ${ids.length} chỉ tiêu; tiền phiếu tự cập nhật.` };
+  } catch (e) { return changeErr(e); }
+}
+
+export async function cancelSampleAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const c = await checkPermission("tiep_nhan.tao");
+  if ("error" in c) return c;
+  try {
+    const sm = await cancelSample(db, s(fd, "sampleId"), s(fd, "reason"));
+    await audit(c.user, { action: "huy_mau", entity: "mau", entityId: sm.id, before: { status: sm.status }, after: { status: "huy" }, reason: s(fd, "reason") });
+    refresh();
+    return { ok: `Đã hủy mẫu ${sm.code} (giữ mã và lịch sử).` };
+  } catch (e) { return changeErr(e); }
+}
+
+export async function addExtraSampleAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const c = await checkPermission("tiep_nhan.tao");
+  if ("error" in c) return c;
+  const requestId = s(fd, "requestId");
+  const r = await db.query.request.findFirst({ where: eq(request.id, requestId) });
+  if (!r) return { error: "Không tìm thấy phiếu." };
+  const setup = await groupSetup(db, r.groupNo, r.receivedOn);
+  const attrs: Record<string, string | number> = {};
+  for (const col of setup.attrs) {
+    const v = s(fd, `attr_${col.key}`);
+    if (!v) continue;
+    if (col.options) { if (col.options.some((o) => o.value === v)) attrs[col.key] = v; }
+    else { const n = numVN(v); attrs[col.key] = n != null && !Number.isNaN(n) ? n : v; }
+  }
+  const qty = numVN(s(fd, "receivedQty"));
+  if (Number.isNaN(qty)) return { error: "Số lượng nhận không hợp lệ." };
+  try {
+    const x = await addSampleAfterConfirm(db, requestId, { nameRaw: s(fd, "nameRaw"), attrs, receivedQty: qty, sealNo: opt(fd, "sealNo") }, s(fd, "reason"));
+    await audit(c.user, { action: "them_mau_sau_tn", entity: "mau", entityId: x.id, after: { ma: x.code, ten: s(fd, "nameRaw") }, reason: s(fd, "reason") });
+    refresh();
+    return { ok: `Đã thêm mẫu ${x.code} – in tem ở mục Tem mẫu.` };
+  } catch (e) { return changeErr(e); }
 }

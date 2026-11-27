@@ -87,6 +87,16 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
             </section>
           )}
 
+          {due.some((r) => r.a.reviewNote || r.a.allocation?.startsWith("⚠")) && (
+            <section className="card" style={{ borderLeft: "4px solid var(--bad)" }}>
+              <div className="card-h"><h2>Cần chú ý trước khi thử</h2></div>
+              <div className="card-b" style={{ display: "grid", gap: 8 }}>
+                {due.filter((r) => r.a.reviewNote).map((r) => <div key={r.a.id} className="sm"><span className="badge bad">Soát xét trả lại</span> <Link href={`/mau/${r.s.id}`} className="mono">{r.s.code}</Link> · {r.p.name}: <b style={{ fontWeight: 500 }}>{r.a.reviewNote}</b></div>)}
+                {due.filter((r) => r.a.allocation?.startsWith("⚠")).map((r) => <div key={r.a.id + "s"} className="sm"><span className="badge warn">Thử lại lần {r.a.attempt}</span> <Link href={`/mau/${r.s.id}`} className="mono">{r.s.code}</Link> · {r.p.name}: {r.a.allocation}</div>)}
+              </div>
+            </section>
+          )}
+
           <section className="card">
             <div className="card-h"><h2>Đến ngày thử</h2><span className="r sm muted">nhóm theo phép thử</span></div>
             {byForm.size === 0 ? <Empty>Không có mẫu đến hạn thử.</Empty> : (
