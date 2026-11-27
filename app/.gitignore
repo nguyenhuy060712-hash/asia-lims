@@ -44,3 +44,6 @@ next-env.d.ts
 !.env.example
 /.data/
 /backups/
+
+# Dữ liệu trên VPS (sao lưu, tệp đính kèm)
+/vps-data/

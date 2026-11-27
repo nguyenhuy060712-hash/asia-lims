@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { and, eq, inArray } from "drizzle-orm";
-import { createDb, type Db } from "../src/db/create";
-import { migrateDb } from "../src/db/migrate";
+import type { Db } from "../src/db/create";
+import { freshDb } from "./test-db";
 import { assignment, customer, request, requestLine, sample, testParameter, user } from "../src/db/schema";
 import { bootstrapData } from "../src/lib/bootstrap";
 import { LabError, addWorkingDays, checkSufficiency, confirmRequest, finishStage, formatNumber, groupSetup, nameConflicts, nextNumber, revisionsOf, saveAssignmentData, startStage } from "../src/lib/lab-core";
@@ -29,8 +29,7 @@ describe("Luồng tiếp nhận → công đoạn → nhập số liệu", () =>
   let db: Db;
   let reqId = "";
   beforeAll(async () => {
-    db = createDb("pglite:memory");
-    await migrateDb(db, "pglite:memory");
+    db = await freshDb();
     await bootstrapData(db);
     const now = new Date();
     await db.insert(user).values({ id: "tn", name: "Tiếp nhận", email: "tn@x.vn", emailVerified: true, createdAt: now, updatedAt: now });
@@ -129,8 +128,7 @@ describe("Soát xét → duyệt → phát hành phiếu PDF", () => {
   let db: Db;
   let sid = "";
   beforeAll(async () => {
-    db = createDb("pglite:memory");
-    await migrateDb(db, "pglite:memory");
+    db = await freshDb();
     await bootstrapData(db);
     const now = new Date();
     await db.insert(user).values(["tnv", "tp", "gd"].map((id) => ({ id, name: id.toUpperCase(), email: `${id}@x.vn`, emailVerified: true, createdAt: now, updatedAt: now })));

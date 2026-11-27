@@ -28,11 +28,19 @@ services:
       BETTER_AUTH_URL: ${PUBLIC_URL:?Thiếu PUBLIC_URL}
       BACKUP_DIR: /backups
       FILES_DIR: /files
+      HEALTH_TOKEN: ${HEALTH_TOKEN:-}
+      TZ: Asia/Ho_Chi_Minh
     volumes:
-      - backups:/backups
-      - files:/files # ảnh phiếu giấy, PDF phiếu kết quả – chép ra ngoài VPS cùng bản sao lưu
+      # Thư mục trên VPS (không dùng volume ẩn) để docker/offsite-backup.sh chép ra ngoài được
+      - ${BACKUP_HOST_DIR:-./vps-data/backups}:/backups
+      - ${FILES_HOST_DIR:-./vps-data/files}:/files # ảnh phiếu giấy, PDF phiếu kết quả
     ports:
       - "127.0.0.1:3000:3000" # chỉ mở cho reverse proxy HTTPS trên cùng VPS
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/suc-khoe').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
 
   backup:
     build: .
@@ -41,14 +49,13 @@ services:
     environment:
       DATABASE_URL: postgres://asia:${POSTGRES_PASSWORD}@db:5432/asia_lims
       BACKUP_DIR: /backups
+      FILES_DIR: /files # sửa lỗi: trước đây thiếu → bản sao lưu không có ảnh phiếu giấy/PDF
       TZ: Asia/Ho_Chi_Minh
     volumes:
-      - backups:/backups
-      - files:/files:ro
+      - ${BACKUP_HOST_DIR:-./vps-data/backups}:/backups
+      - ${FILES_HOST_DIR:-./vps-data/files}:/files:ro
     # Sao lưu lúc 01:00 mỗi đêm; chép thư mục /backups ra nơi lưu trữ ngoài VPS (xem docker/README.md)
     command: ["sh", "-c", "while true; do now=$$(date +%H%M); if [ \"$$now\" = \"0100\" ]; then npx tsx scripts/backup.ts; sleep 61; fi; sleep 30; done"]
 
 volumes:
   dbdata:
-  backups:
-  files:

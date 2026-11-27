@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
-import { createDb, type Db } from "../src/db/create";
-import { migrateDb } from "../src/db/migrate";
+import type { Db } from "../src/db/create";
+import { freshDb } from "./test-db";
 import { configVersion, user, verificationItem } from "../src/db/schema";
 import { bootstrapData } from "../src/lib/bootstrap";
 import { ConfigFlowError, activateDueConfigs, approveConfig, checkConfig, draftFrom, pickVersionAt, resolveConfig, returnConfig, submitConfig, usageOf } from "../src/lib/config-core";
@@ -13,8 +13,7 @@ describe("Cấu hình có phiên bản – trình, duyệt, sửa", () => {
   let db: Db;
   const find = (code: string) => db.query.configVersion.findFirst({ where: eq(configVersion.code, code), orderBy: (t, { desc }) => [desc(t.version)] });
   beforeAll(async () => {
-    db = createDb("pglite:memory");
-    await migrateDb(db, "pglite:memory");
+    db = await freshDb();
     await bootstrapData(db);
     const now = new Date();
     await db.insert(user).values([

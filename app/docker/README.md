@@ -20,7 +20,22 @@ Tài khoản quản trị đầu tiên: đặt `SEED_ADMIN_EMAIL`, `SEED_ADMIN_P
 
 ## 3. Sao lưu
 - Dịch vụ `backup` tự chạy `pg_dump` lúc 01:00 mỗi đêm vào volume `backups`, giữ 30 bản.
-- **Bắt buộc** chép thêm ra nơi lưu trữ ngoài VPS (kho lưu trữ đám mây khác nhà cung cấp hoặc NAS văn phòng) bằng một tác vụ cron của VPS.
+- **Bắt buộc** chép thêm ra nơi lưu trữ ngoài VPS (kho lưu trữ đám mây khác nhà cung cấp hoặc NAS văn phòng):
+  1. Cài rclone trên VPS, chạy `rclone config` tạo một remote (thông tin đăng nhập nằm trên VPS, không gửi qua chat).
+  2. Ghi `OFFSITE_REMOTE=<tên-remote>:asia-lims-backup` vào `.env`.
+  3. `chmod +x docker/offsite-backup.sh` rồi thêm cron: `0 3 * * * /đường-dẫn/app/docker/offsite-backup.sh >> /var/log/asia-lims-offsite.log 2>&1`.
+- Bản sao lưu và tệp đính kèm nằm ở `./vps-data/backups`, `./vps-data/files` (đổi bằng `BACKUP_HOST_DIR`, `FILES_HOST_DIR`).
+
+## 3b. Giám sát
+- `https://<tên-miền>/api/suc-khoe` → `{"trang_thai":"tot"}` (200) hoặc `"loi"` (503) – gắn vào UptimeRobot/Uptime Kuma để nhắn khi sập.
+- Chi tiết (CSDL, kho tệp, tuổi bản sao lưu trên VPS và bên ngoài): gửi tiêu đề `x-health-token: <HEALTH_TOKEN>` hoặc mở khi đăng nhập quản trị.
+- Docker tự kiểm tra mỗi phút (healthcheck trong docker-compose.yml).
+
+## 3c. Chạy kiểm thử trên PostgreSQL thật (trước khi đưa vào dùng)
+```bash
+TEST_DATABASE_URL=postgres://asia:<mật-khẩu>@127.0.0.1:5432/postgres npm test
+```
+Mỗi nhóm kiểm thử tạo CSDL tạm `lims_test_…` rồi tự xóa khi xong; toàn bộ phải đạt.
 - Diễn tập khôi phục mỗi quý: `pg_restore --clean -d <url> <tệp .dump>` trên môi trường thử nghiệm.
 
 ## 4. Cập nhật phiên bản

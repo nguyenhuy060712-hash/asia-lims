@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
-import { createDb, type Db } from "../src/db/create";
-import { migrateDb } from "../src/db/migrate";
+import type { Db } from "../src/db/create";
+import { freshDb } from "./test-db";
 import { assignment, customer, request, requestLine, sample, testParameter, user } from "../src/db/schema";
 import { bootstrapData } from "../src/lib/bootstrap";
 import { confirmRequest, saveAssignmentData, LabError } from "../src/lib/lab-core";
@@ -13,8 +13,7 @@ describe("Thay đổi sau tiếp nhận (A5) + mẫu dự phòng khi thử lại
   let reqId = "";
   const pid = async (code: string) => (await db.query.testParameter.findFirst({ where: eq(testParameter.code, code) }))!.id;
   beforeAll(async () => {
-    db = createDb("pglite:memory");
-    await migrateDb(db, "pglite:memory");
+    db = await freshDb();
     await bootstrapData(db);
     const now = new Date();
     await db.insert(user).values({ id: "tn", name: "Tiếp nhận", email: "tn@x.vn", emailVerified: true, createdAt: now, updatedAt: now });

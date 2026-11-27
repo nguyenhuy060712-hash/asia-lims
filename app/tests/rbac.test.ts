@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { betterAuth } from "better-auth";
 import { eq } from "drizzle-orm";
-import { createDb, type Db } from "../src/db/create";
-import { migrateDb } from "../src/db/migrate";
+import type { Db } from "../src/db/create";
+import { freshDb } from "./test-db";
 import { delegation, role, user } from "../src/db/schema";
 import { authOptions } from "../src/lib/auth-options";
 import { ensureDefaultRoles } from "../src/lib/seed-core";
@@ -18,8 +18,7 @@ const roleId: Record<string, string> = {};
 let admin = "", gd = "", tnv = "";
 
 beforeAll(async () => {
-  db = createDb("pglite:memory");
-  await migrateDb(db, "pglite:memory");
+  db = await freshDb();
   await ensureDefaultRoles(db);
   for (const r of await db.query.role.findMany()) roleId[r.code] = r.id;
   auth = makeAuth(db);

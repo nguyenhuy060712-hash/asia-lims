@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { createDb, type Db } from "../src/db/create";
-import { migrateDb } from "../src/db/migrate";
+import type { Db } from "../src/db/create";
+import { freshDb } from "./test-db";
 import { appMeta, marketPrice, materialGroup, role, rolePermission, testParameter, testPrice } from "../src/db/schema";
 import { bootstrapData } from "../src/lib/bootstrap";
 import { addMonths, calibrationState, nextPrice, priceOn, syncNewPermissions, todayVN, usable } from "../src/lib/catalog-core";
@@ -64,8 +64,7 @@ describe("Trạng thái hiệu chuẩn thiết bị", () => {
 describe("Nạp danh mục chỉ tiêu từ bảng đơn giá Excel", () => {
   let db: Db;
   beforeAll(async () => {
-    db = createDb("pglite:memory");
-    await migrateDb(db, "pglite:memory");
+    db = await freshDb();
   }, 60_000);
 
   it("nạp đủ 17 nhóm, 204 chỉ tiêu (+21 bổ sung), giá và giá tham khảo", async () => {
@@ -97,8 +96,7 @@ describe("Nạp danh mục chỉ tiêu từ bảng đơn giá Excel", () => {
 describe("Quyền mới được tự gán đúng một lần", () => {
   let db: Db;
   beforeAll(async () => {
-    db = createDb("pglite:memory");
-    await migrateDb(db, "pglite:memory");
+    db = await freshDb();
     await bootstrapData(db);
   }, 60_000);
 
@@ -119,8 +117,7 @@ describe("Quyền mới được tự gán đúng một lần", () => {
     expect(await db.query.appMeta.findFirst({ where: eq(appMeta.key, "known_permissions") })).toBeTruthy();
   });
   it("CSDL cũ (từ B1) được bổ sung quyền mới", async () => {
-    const db2 = createDb("pglite:memory");
-    await migrateDb(db2, "pglite:memory");
+    const db2 = await freshDb();
     const { ensureDefaultRoles } = await import("../src/lib/seed-core");
     await ensureDefaultRoles(db2);
     // Giả lập CSDL tạo ở B1: vai trò giám đốc chưa có quyền mới
