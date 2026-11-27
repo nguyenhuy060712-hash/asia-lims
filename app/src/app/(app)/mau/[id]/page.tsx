@@ -4,13 +4,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, asc, desc, eq, inArray, or } from "drizzle-orm";
 import { db } from "@/db/client";
-import { assignment, auditLog, report, sample, sampleTransfer, testSession } from "@/db/schema";
+import { assignment, auditLog, configVersion, report, sample, sampleTransfer, testSession } from "@/db/schema";
 import { requireUser } from "@/lib/dal";
 import { ActionForm } from "@/components/action-form";
 import { markSentAction, reopenAction } from "../../ket-qua/actions";
 import { transferAction } from "../../thau-phu/actions";
 import { fmtDate } from "@/lib/catalog-core";
-import { ASG_STATUS, SAMPLE_STATUS, groupSetup, stageStatus, type StoredResult } from "@/lib/lab-core";
+import { ASG_STATUS, SAMPLE_STATUS, groupSetup, revisionsOf, stageStatus, type StoredResult } from "@/lib/lab-core";
+import type { FormSpec } from "@/engine/types";
 import { actionLabel } from "@/lib/audit-labels";
 import { PageLoading } from "@/components/page-loading";
 import { Crumb } from "@/components/catalog-ui";
@@ -18,6 +19,9 @@ import { Crumb } from "@/components/catalog-ui";
 export const metadata: Metadata = { title: "Mẫu" };
 type St = { name: string; hours?: number; days?: number; startedAt?: string | null; doneAt?: string | null };
 type Dev = { text: string; by: string; at: string };
+const REV: Record<string, { label: string; cls: string }> = { hoan_tat: { label: "Chốt số liệu", cls: "ok" }, sua: { label: "Mở sửa (số trước khi sửa)", cls: "warn" }, tra_lai: { label: "Soát xét trả lại", cls: "bad" } };
+const vn = (v: unknown) => (v == null || v === "" ? "–" : typeof v === "number" ? v.toLocaleString("vi-VN", { maximumFractionDigits: 6 }) : String(v));
+const cell = (v: unknown) => (Array.isArray(v) ? v.map(vn).join(" · ") : vn(v));
 const dt = (d: Date | string) => new Date(d).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" });
 
 /** S11 – Chi tiết mẫu: thông tin, chỉ tiêu, kết quả, công đoạn, dòng thời gian (quét QR trên tem tới đây) */
@@ -33,6 +37,19 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const setup = await groupSetup(db, s.request.groupNo);
   const reports = await db.select().from(report).where(eq(report.sampleId, id)).orderBy(desc(report.revision));
   const transfers = await db.select().from(sampleTransfer).where(eq(sampleTransfer.sampleId, id)).orderBy(desc(sampleTransfer.at));
+  const revs = await revisionsOf(db, asg.map((a) => a.id));
+  const formIds = [...new Set(asg.map((a) => a.formConfigId).filter((x): x is string => !!x))];
+  const forms = formIds.length ? await db.select({ id: configVersion.id, content: configVersion.content }).from(configVersion).where(inArray(configVersion.id, formIds)) : [];
+  const specOf = (asgId: string) => forms.find((x) => x.id === asg.find((a) => a.id === asgId)?.formConfigId)?.content as FormSpec | undefined;
+  const labelOf = (asgId: string, key: string) => {
+    const i = specOf(asgId)?.inputs.find((x) => x.key === key);
+    return i ? `${i.label}${i.unit ? ` (${i.unit})` : ""}` : key;
+  };
+  /** Khóa số đo theo thứ tự cột của biểu mẫu */
+  const keysOf = (asgId: string, inp: Record<string, unknown>) => {
+    const order = specOf(asgId)?.inputs.map((x) => x.key) ?? [];
+    return Object.keys(inp).filter((k) => inp[k] != null).sort((a, b) => (order.indexOf(a) + 1 || 999) - (order.indexOf(b) + 1 || 999));
+  };
   const can = (p: "tiep_nhan.tao" | "ket_qua.ban_thay_the") => u.access.permissions.has(p);
   const VIA: Record<string, string> = { email: "Email", tai_ve: "Khách tải về", ban_in: "Bản in", zalo: "Zalo" };
   const attrs = s.attrs as Record<string, unknown>;
@@ -66,6 +83,34 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               })}</tbody>
             </table></div>
           </section>
+          {revs.length > 0 && (
+            <section className="card">
+              <div className="card-h"><h2>Lịch sử số liệu gốc</h2><span className="r sm muted">Mọi lần chốt/sửa đều giữ lại – không ghi đè (ISO/IEC 17025 mục 7.5)</span></div>
+              <div className="card-b" style={{ display: "grid", gap: 12 }}>
+                {revs.map((r, idx) => {
+                  const prev = revs.slice(0, idx).reverse().find((x) => x.assignmentId === r.assignmentId);
+                  const a = asg.find((x) => x.id === r.assignmentId);
+                  const inp = (r.inputs ?? {}) as Record<string, unknown>;
+                  const before = (prev?.inputs ?? null) as Record<string, unknown> | null;
+                  const res = (r.results ?? []) as { label: string; published: string; unit: string | null }[];
+                  return (
+                    <div key={r.id} style={{ borderLeft: `3px solid var(--${REV[r.kind]?.cls === "ok" ? "ok" : REV[r.kind]?.cls === "bad" ? "bad" : "warn"})`, paddingLeft: 10 }}>
+                      <div className="sm"><span className={`badge ${REV[r.kind]?.cls ?? ""}`}>{REV[r.kind]?.label ?? r.kind}</span> <b style={{ fontWeight: 500 }}>{a?.parameter.name}</b>{a && a.attempt > 1 ? ` (lần ${a.attempt})` : ""} <span className="muted">· {r.userName ?? "—"} · {dt(r.at)}</span></div>
+                      {r.reason && <div className="sm">Lý do: {r.reason}</div>}
+                      <div className="sm" style={{ display: "grid", gridTemplateColumns: "minmax(120px,auto) 1fr", gap: "2px 10px", marginTop: 4 }}>
+                        {keysOf(r.assignmentId, inp).filter((k) => before == null || JSON.stringify(before[k] ?? null) !== JSON.stringify(inp[k])).map((k) => {
+                          const diff = before != null;
+                          return <Fragment key={k}><span className="muted">{labelOf(r.assignmentId, k)}</span><span className="mono" style={diff ? { color: "var(--warn)", fontWeight: 600 } : undefined}>{cell(inp[k])}{diff && <span className="muted" style={{ fontWeight: 400 }}> (trước: {cell(before![k])})</span>}</span></Fragment>;
+                        })}
+                      </div>
+                      {before != null && r.kind !== "sua" && keysOf(r.assignmentId, inp).every((k) => JSON.stringify(before[k] ?? null) === JSON.stringify(inp[k])) && <div className="sm muted">Số đo như lần trước.</div>}
+                      {res.length > 0 && <div className="sm muted" style={{ marginTop: 2 }}>Kết quả lúc đó: {res.map((x) => `${x.label} ${x.published}${x.unit ? ` ${x.unit}` : ""}`).join(" · ")}</div>}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
           {reports.length > 0 && (
             <section className="card">
               <div className="card-h"><h2>Phiếu kết quả</h2></div>

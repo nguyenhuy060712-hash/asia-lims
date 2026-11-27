@@ -59,6 +59,7 @@ const LABELS: Record<string, string> = {
   mo_phien_thu: "Mở phiên thử",
   luu_so_lieu: "Lưu số liệu thử",
   xong_mau: "Xong mẫu (nộp soát xét)",
+  sua_so_lieu: "Sửa số liệu đã chốt (có lý do)",
   xong_phien_thu: "Kết thúc phiên thử",
   ghi_moi_truong: "Ghi điều kiện môi trường",
   phan_cong: "Phân công thử nghiệm viên",

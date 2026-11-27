@@ -45,7 +45,7 @@ export async function returnAction(_: ActionResult, fd: FormData): Promise<Actio
   const ids = fd.getAll("assignmentId").map(String);
   if (!ids.length) return { error: "Chọn chỉ tiêu cần trả lại." };
   try {
-    await returnForRework(db, ids, s(fd, "note"));
+    await returnForRework(db, ids, s(fd, "note"), c.user.id);
     await audit(c.user, { action: "tra_lai_tnv", entity: "chi_dinh_thu", entityId: ids[0], after: { ids }, reason: s(fd, "note") });
   } catch (e) { return lab(e); }
   refresh();

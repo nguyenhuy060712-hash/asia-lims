@@ -125,7 +125,7 @@ export async function openSessionAction(_: ActionResult, fd: FormData): Promise<
 }
 
 /** Lưu số liệu một mẫu (tự lưu khi gõ, hoặc "Xong mẫu"). Máy chủ tính lại toàn bộ. */
-export async function saveDataAction(input: { assignmentId: string; sessionId: string; inputs: RunInputs; final: boolean; direct?: { value: string; unit?: string } | null }) {
+export async function saveDataAction(input: { assignmentId: string; sessionId: string; inputs: RunInputs; final: boolean; direct?: { value: string; unit?: string } | null; reason?: string | null }) {
   const c = await checkPermission("thu_nghiem.nhap");
   if ("error" in c) return c;
   const ss = await db.query.testSession.findFirst({ where: eq(testSession.id, input.sessionId) });
@@ -136,7 +136,8 @@ export async function saveDataAction(input: { assignmentId: string; sessionId: s
   // Giới hạn kích thước dữ liệu gửi lên
   if (JSON.stringify(input.inputs).length > 20_000) return { error: "Dữ liệu quá lớn." };
   try {
-    const r = await saveAssignmentData(db, a.id, c.user.id, input.inputs, { final: input.final, sessionId: ss.id, directResult: input.direct ?? null });
+    const r = await saveAssignmentData(db, a.id, c.user.id, input.inputs, { final: input.final, sessionId: ss.id, directResult: input.direct ?? null, reason: input.reason ?? null });
+    if (r.revised) await audit(c.user, { action: "sua_so_lieu", entity: "chi_dinh_thu", entityId: a.id, before: { soDo: a.inputs }, after: { soDo: input.inputs }, reason: input.reason ?? "" });
     if (input.final) await audit(c.user, { action: "xong_mau", entity: "chi_dinh_thu", entityId: a.id, after: { status: r.status, ketQua: r.stored.results.map((x) => `${x.label}: ${x.published}`) } });
     return { ok: true as const, status: r.status, stored: r.stored, retestCreated: r.retestCreated };
   } catch (e) {

@@ -1,11 +1,11 @@
 import { randomBytes } from "node:crypto";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/db/create";
-import { appMeta, assignment, configVersion, customer, request, report, sample, testParameter, testSession, user, verificationItem } from "@/db/schema";
+import { appMeta, assignment, configVersion, dataRevision, customer, request, report, sample, testParameter, testSession, user, verificationItem } from "@/db/schema";
 import type { FormSpec, RequirementSet } from "@/engine/types";
 import { addDays, todayVN } from "./catalog-core";
 import { usageOf } from "./config-core";
-import { LabError, formatNumber, groupSetup, nextNumber, refreshSampleStatus, type StoredResult } from "./lab-core";
+import { LabError, briefResults, formatNumber, groupSetup, nextNumber, refreshSampleStatus, type StoredResult } from "./lab-core";
 
 type Asg = typeof assignment.$inferSelect;
 export type ReviewIssue = { level: "chan" | "canh_bao" | "thong_tin"; code: string; text: string; needsAck?: boolean };
@@ -70,7 +70,7 @@ export async function acceptReview(db: Db, sampleId: string, reviewerId: string,
 }
 
 /** Trả lại thử nghiệm viên nhập/thử lại (có lý do) */
-export async function returnForRework(db: Db, assignmentIds: string[], note: string) {
+export async function returnForRework(db: Db, assignmentIds: string[], note: string, byUserId?: string) {
   if (!note.trim()) throw new LabError("Ghi lý do trả lại.");
   const list = await db.select().from(assignment).where(inArray(assignment.id, assignmentIds));
   const bad = list.filter((a) => !["da_nhap", "da_soat_xet"].includes(a.status));
@@ -79,6 +79,7 @@ export async function returnForRework(db: Db, assignmentIds: string[], note: str
   const ss = await db.select().from(sample).where(inArray(sample.id, samples));
   if (ss.some((s) => s.status === "da_phat_hanh" || s.status === "da_tra")) throw new LabError("Mẫu đã phát hành – dùng “Phát hành bản thay thế”.");
   await db.update(assignment).set({ status: "den_han", reviewNote: note.trim(), reviewedBy: null, reviewedAt: null }).where(inArray(assignment.id, assignmentIds));
+  if (list.length) await db.insert(dataRevision).values(list.map((a) => ({ assignmentId: a.id, kind: "tra_lai", inputs: a.inputs, results: briefResults(a.result), reason: note.trim(), userId: byUserId ?? null })));
   // Mẫu đang chờ duyệt → quay về đang thực hiện
   await db.update(sample).set({ status: "dang_thuc_hien" }).where(inArray(sample.id, samples));
   for (const s of samples) await refreshSampleStatus(db, s);

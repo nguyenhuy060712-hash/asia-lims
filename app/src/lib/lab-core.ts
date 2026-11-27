@@ -1,6 +1,6 @@
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/db/create";
-import { appMeta, assignment, configVersion, counter, materialGroup, request, sample, testParameter } from "@/db/schema";
+import { appMeta, assignment, configVersion, counter, dataRevision, user, materialGroup, request, sample, testParameter } from "@/db/schema";
 import { runForm, type RunOut } from "@/engine/run";
 import { computeSampling, type SamplingSpec } from "@/engine/sampling";
 import type { FormSpec, RequirementSet } from "@/engine/types";
@@ -284,7 +284,7 @@ export type RunInputs = Record<string, number | string | (number | null)[] | nul
  * Lưu số đo một chỉ định thử (máy chủ tính lại – không tin kết quả từ trình duyệt).
  * final = true khi "Xong mẫu": đủ số liệu, không cờ chặn → "Đã nhập" (chờ soát xét); phải thử lại → tạo lần thử 2.
  */
-export async function saveAssignmentData(db: Db, assignmentId: string, userId: string, inputs: RunInputs, opts: { final?: boolean; sessionId?: string | null; directResult?: { value: string; unit?: string } | null } = {}) {
+export async function saveAssignmentData(db: Db, assignmentId: string, userId: string, inputs: RunInputs, opts: { final?: boolean; sessionId?: string | null; directResult?: { value: string; unit?: string } | null; reason?: string | null } = {}) {
   const a = await db.query.assignment.findFirst({ where: eq(assignment.id, assignmentId), with: { sample: { with: { request: true } } } });
   if (!a) throw new LabError("Không tìm thấy chỉ định thử.");
   if (a.status === "cho_chuan_bi" || a.status === "dang_chuan_bi") throw new LabError("Chưa xong công đoạn chuẩn bị – chưa đến lúc thử.");
@@ -303,6 +303,14 @@ export async function saveAssignmentData(db: Db, assignmentId: string, userId: s
     stored = { complete: !!v, retest: false, rowLabels: [], rows: {}, rejected: [], results: v ? [{ key: "kq", label: "Kết quả", unit: opts.directResult?.unit, full: v, published: v, step: 0 }] : [], checks: [], pass: null, flags: [{ level: "canh_bao", code: "KHONG_BM", message: "Chỉ tiêu chưa có biểu mẫu tính – kết quả nhập trực tiếp, soát xét kỹ" }], errors: [], direct: true };
   }
   const blocking = stored.flags.some((f) => f.level === "chan" && f.code !== "THU_LAI");
+  // K10 – sửa số liệu đã chốt: bắt buộc lý do, giữ lại bản trước (không ghi đè mất số gốc)
+  const changed = !sameData(a.inputs, inputs) || (!a.formConfigId && directText(a.result) !== (opts.directResult?.value?.trim() ?? ""));
+  if (a.status === "da_nhap" && !changed && !opts.final) return { stored: a.result as StoredResult, status: a.status, retestCreated: false, revised: false };
+  if (a.status === "da_nhap" && changed) {
+    const reason = opts.reason?.trim() ?? "";
+    if (reason.length < 5) throw new LabError("Mẫu đã “Xong” – muốn sửa số liệu phải ghi lý do (ít nhất 5 ký tự).");
+    await db.insert(dataRevision).values({ assignmentId: a.id, kind: "sua", inputs: a.inputs, results: briefResults(a.result), reason, userId });
+  }
   let status = a.status === "da_nhap" && !opts.final ? "den_han" : a.status;
   let retestCreated = false;
   if (opts.final) {
@@ -319,8 +327,27 @@ export async function saveAssignmentData(db: Db, assignmentId: string, userId: s
     } else status = "da_nhap";
   }
   await db.update(assignment).set({ inputs, result: stored, status, enteredBy: userId, enteredAt: new Date(), sessionId: opts.sessionId ?? a.sessionId }).where(eq(assignment.id, assignmentId));
+  if (opts.final) await db.insert(dataRevision).values({ assignmentId: a.id, kind: "hoan_tat", inputs, results: briefResults(stored), reason: status === "thu_lai" ? "Lệch quá giới hạn – phải thử lại" : null, userId });
   await refreshSampleStatus(db, a.sampleId);
-  return { stored, status, retestCreated };
+  return { stored, status, retestCreated, revised: a.status === "da_nhap" && changed };
+}
+
+/** So hai bộ số đo (bỏ qua thứ tự khóa) */
+export function sameData(a: unknown, b: unknown): boolean {
+  const norm = (v: unknown): unknown => (v == null ? null : Array.isArray(v) ? v.map(norm) : typeof v === "object" ? Object.fromEntries(Object.entries(v as Record<string, unknown>).filter(([, x]) => x != null && !(Array.isArray(x) && x.every((y) => y == null))).sort(([x], [y]) => x.localeCompare(y)).map(([k, x]) => [k, norm(x)])) : v);
+  return JSON.stringify(norm(a)) === JSON.stringify(norm(b));
+}
+const directText = (r: unknown) => ((r as StoredResult | null)?.direct ? (r as StoredResult).results[0]?.published ?? "" : "");
+export function briefResults(r: unknown) {
+  const x = r as StoredResult | null;
+  return x?.results?.map((y) => ({ label: y.label, published: y.values ? y.values.join(" · ") : y.published, unit: y.unit ?? null })) ?? [];
+}
+
+/** Lịch sử số liệu của các chỉ định thử (mới nhất cuối) */
+export async function revisionsOf(db: Db, assignmentIds: string[]) {
+  if (!assignmentIds.length) return [];
+  return db.select({ id: dataRevision.id, assignmentId: dataRevision.assignmentId, kind: dataRevision.kind, inputs: dataRevision.inputs, results: dataRevision.results, reason: dataRevision.reason, at: dataRevision.at, userName: user.name })
+    .from(dataRevision).leftJoin(user, eq(user.id, dataRevision.userId)).where(inArray(dataRevision.assignmentId, assignmentIds)).orderBy(asc(dataRevision.at));
 }
 
 /** Trạng thái mẫu tự chuyển theo chỉ định thử (Tài liệu 03 mục 7.1) */

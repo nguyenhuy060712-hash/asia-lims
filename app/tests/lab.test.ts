@@ -4,7 +4,7 @@ import { createDb, type Db } from "../src/db/create";
 import { migrateDb } from "../src/db/migrate";
 import { assignment, customer, request, requestLine, sample, testParameter, user } from "../src/db/schema";
 import { bootstrapData } from "../src/lib/bootstrap";
-import { LabError, addWorkingDays, checkSufficiency, confirmRequest, finishStage, formatNumber, groupSetup, nameConflicts, nextNumber, saveAssignmentData, startStage } from "../src/lib/lab-core";
+import { LabError, addWorkingDays, checkSufficiency, confirmRequest, finishStage, formatNumber, groupSetup, nameConflicts, nextNumber, revisionsOf, saveAssignmentData, startStage } from "../src/lib/lab-core";
 import { addDays, todayVN } from "../src/lib/catalog-core";
 
 describe("Đánh số & ngày làm việc", () => {
@@ -103,6 +103,25 @@ describe("Luồng tiếp nhận → công đoạn → nhập số liệu", () =>
     expect(ok.stored.pass).toBe(true);
     const s2 = await db.query.sample.findFirst({ where: eq(sample.id, s!.id) });
     expect(s2?.status).toBe("dang_thuc_hien"); // hút nước chưa làm
+  });
+
+  it("K10: sửa số liệu đã chốt phải có lý do, số cũ vẫn giữ trong lịch sử", async () => {
+    const s = await db.query.sample.findFirst({ where: eq(sample.requestId, reqId) });
+    const retry = (await db.select().from(assignment).where(and(eq(assignment.sampleId, s!.id), eq(assignment.attempt, 2))))[0];
+    const faces = { a1: [105, 106, 103, 103, 105], b1: [95, 94, 94, 95, 93], a2: [105, 106, 103, 103, 105], b2: [95, 94, 94, 95, 93] };
+    // Lưu lại y nguyên → không đổi gì, không cần lý do
+    const same = await saveAssignmentData(db, retry.id, "tn", { ...faces, P: [78.96, 83.21, 74.02, 89.88, 74.81] });
+    expect(same.status).toBe("da_nhap");
+    const changed = { ...faces, P: [78.96, 83.21, 74.02, 89.88, 75.5] };
+    await expect(saveAssignmentData(db, retry.id, "tn", changed)).rejects.toThrow(/lý do/);
+    const r = await saveAssignmentData(db, retry.id, "tn", changed, { final: true, reason: "Chép nhầm viên 5 từ phiếu giấy" });
+    expect(r.revised).toBe(true);
+    expect(r.status).toBe("da_nhap");
+    const hist = await revisionsOf(db, [retry.id]);
+    expect(hist.map((h) => h.kind)).toEqual(["hoan_tat", "sua", "hoan_tat"]);
+    expect((hist[1].inputs as { P: number[] }).P[4]).toBe(74.81); // số gốc còn nguyên
+    expect(hist[1].reason).toMatch(/Chép nhầm/);
+    expect((hist[2].inputs as { P: number[] }).P[4]).toBe(75.5);
   });
 });
 

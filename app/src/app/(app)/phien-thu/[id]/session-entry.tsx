@@ -60,7 +60,10 @@ function Card({ it, sessionId, open, forms, reqs, tables }: Props & { it: EntryI
   const [pending, start] = useTransition();
   const router = useRouter();
   const dirty = useRef(false);
-  const locked = !open || status === "thu_lai";
+  // K10: mẫu đã "Xong" thì khóa; muốn sửa phải ghi lý do (máy chủ lưu lại bản trước)
+  const [editReason, setEditReason] = useState<string | null>(null);
+  const [reasonDraft, setReasonDraft] = useState<string | null>(null);
+  const locked = !open || status === "thu_lai" || (status === "da_nhap" && editReason == null);
 
   const payload = () => {
     const out: Record<string, (number | null)[] | number | string | null> = {};
@@ -92,12 +95,12 @@ function Card({ it, sessionId, open, forms, reqs, tables }: Props & { it: EntryI
   function save(final: boolean) {
     if (bad.length) { setMsg({ error: bad[0] }); return; }
     start(async () => {
-      const r = await saveDataAction({ assignmentId: it.id, sessionId, inputs: payload(), final, direct: spec ? null : { value: direct, unit: it.paramUnit } });
+      const r = await saveDataAction({ assignmentId: it.id, sessionId, inputs: payload(), final, direct: spec ? null : { value: direct, unit: it.paramUnit }, reason: editReason });
       if ("error" in r) { setMsg({ error: r.error }); return; }
       dirty.current = false;
       setServer(r.stored);
       setStatus(r.status);
-      if (final) router.refresh();
+      if (final) { setEditReason(null); router.refresh(); }
       setMsg({ ok: final ? (r.status === "thu_lai" ? "Phải thử lại – đã tạo lần thử mới với viên dự phòng (xem Hôm nay)." : "Đã xong mẫu – chờ soát xét.") : "Đã lưu nháp." });
     });
   }
@@ -204,8 +207,20 @@ function Card({ it, sessionId, open, forms, reqs, tables }: Props & { it: EntryI
           {msg?.error && <span className="err" role="alert">{msg.error}</span>}
           {msg?.ok && <span className="okmsg" role="status">{msg.ok}</span>}
           {pending && <span className="sm muted">Đang lưu…</span>}
-          {!locked && <button type="button" className={`btn ${isDone ? "" : "pri"}`} style={{ marginLeft: "auto" }} disabled={pending} onClick={() => save(true)}>{isDone ? "Lưu lại" : "Xong mẫu ✓"}</button>}
+          {!locked && <button type="button" className="btn pri" style={{ marginLeft: "auto" }} disabled={pending} onClick={() => save(true)}>{editReason != null ? "Lưu sửa & xong ✓" : "Xong mẫu ✓"}</button>}
+          {open && isDone && editReason == null && reasonDraft == null && <button type="button" className="btn" style={{ marginLeft: "auto" }} onClick={() => setReasonDraft("")}>Sửa số liệu…</button>}
         </div>
+        {open && isDone && editReason == null && reasonDraft != null && (
+          <div className="acts" style={{ alignItems: "flex-end" }}>
+            <div className="field" style={{ flex: 1, minWidth: 240 }}>
+              <label htmlFor={`rs-${it.id}`}>Lý do sửa số liệu đã chốt (bắt buộc – lưu vào lịch sử, số cũ vẫn giữ)</label>
+              <input id={`rs-${it.id}`} className="inp" autoFocus value={reasonDraft} onChange={(e) => setReasonDraft(e.target.value)} placeholder="Ví dụ: chép nhầm số từ phiếu giấy dòng viên 3" />
+            </div>
+            <button type="button" className="btn pri" disabled={reasonDraft.trim().length < 5} onClick={() => { setEditReason(reasonDraft.trim()); setReasonDraft(null); setMsg({ ok: "Đã mở sửa – sửa xong bấm “Lưu sửa & xong”." }); }}>Mở sửa</button>
+            <button type="button" className="btn" onClick={() => setReasonDraft(null)}>Thôi</button>
+          </div>
+        )}
+        {editReason != null && <div className="sm muted">Đang sửa – lý do: {editReason}</div>}
         {server && isDone && server.results.length > 0 && <div className="sm muted">Máy chủ đã tính: {server.results.map((r) => `${r.label} ${r.published}`).join(" · ")}{server.configVersion ? ` (biểu mẫu phiên bản ${server.configVersion})` : ""}</div>}
       </div>
     </section>

@@ -257,3 +257,20 @@ export const sampleTransfer = pgTable(
   },
   (t) => [index("transfer_sample_idx").on(t.sampleId)],
 );
+
+/* ===== LỊCH SỬ SỐ LIỆU GỐC (ISO 17025 mục 7.5.2 – sửa phải truy được bản gốc, người sửa, lý do) ===== */
+export const dataRevision = pgTable(
+  "data_revision",
+  {
+    id: id(),
+    assignmentId: text("assignment_id").notNull().references(() => assignment.id),
+    // hoan_tat: chốt "Xong mẫu" · sua: mở sửa sau khi đã chốt (K10, bắt buộc lý do) · tra_lai: soát xét trả lại
+    kind: text("kind").notNull(),
+    inputs: jsonb("inputs"), // số đo tại thời điểm ghi (với "sua"/"tra_lai": số TRƯỚC khi sửa)
+    results: jsonb("results"), // [{label, published, unit}] rút gọn
+    reason: text("reason"),
+    userId: text("user_id").references(() => user.id),
+    at: timestamp("at").defaultNow().notNull(),
+  },
+  (t) => [index("revision_asg_idx").on(t.assignmentId)],
+);
