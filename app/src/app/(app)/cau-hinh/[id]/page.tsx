@@ -1,4 +1,5 @@
 import { Fragment, Suspense } from "react";
+import { fmtDate, todayVN } from "@/lib/catalog-core";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -55,6 +56,9 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         <div className="acts"><StatusBadge status={row.status} />{row.status === "phat_hanh" && <UsageBadge usage={usage.usage} blocking={usage.blocking} />}</div>
       </div>
 
+      {row.status === "cho_hieu_luc" && row.effectiveFrom && (
+        <div className="banner info"><b>Đã duyệt – chờ hiệu lực</b><span>Tự chuyển sang “Đang dùng” từ ngày {fmtDate(row.effectiveFrom)}. Mẫu nhận trước ngày đó vẫn dùng phiên bản đang dùng hiện tại.</span></div>
+      )}
       {row.status === "cho_duyet" && (
         <div className="banner warn"><b>Chờ Giám đốc duyệt</b><span>Trình bởi {who(row.submittedBy)} lúc {dt(row.submittedAt)} · ca kiểm tra {(row.caseReport as { passed: number; total: number } | null)?.passed}/{(row.caseReport as { total: number } | null)?.total} khớp.</span></div>
       )}
@@ -124,8 +128,10 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                 <>
                   <ActionForm action={approveConfigAction}>
                     <input type="hidden" name="id" value={row.id} />
+                    <div className="field"><label htmlFor="eff">Hiệu lực từ ngày</label><input id="eff" name="effectiveFrom" type="date" className="inp" defaultValue={todayVN()} min={todayVN()} required />
+                      <span className="hint">Mẫu nhận TRƯỚC ngày này vẫn tính theo phiên bản cũ; chọn ngày sau hôm nay nếu tiêu chuẩn mới chưa có hiệu lực.</span></div>
                     <div className="field"><label htmlFor="note-ok">Ý kiến (không bắt buộc)</label><input id="note-ok" name="note" className="inp" /></div>
-                    <button type="submit" className="btn pri">Duyệt – đưa vào sử dụng</button>
+                    <button type="submit" className="btn pri">Duyệt</button>
                   </ActionForm>
                   <ActionForm action={returnConfigAction}>
                     <input type="hidden" name="id" value={row.id} />
@@ -170,7 +176,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                 <tr key={v.id} style={v.id === row.id ? { background: "var(--brand-soft)" } : undefined}>
                   <td><Link href={`/cau-hinh/${v.id}`}>Phiên bản {v.version}</Link></td>
                   <td><StatusBadge status={v.status} /></td>
-                  <td className="sm muted">{dt(v.approvedAt ?? v.submittedAt ?? v.createdAt)}</td>
+                  <td className="sm muted">{dt(v.approvedAt ?? v.submittedAt ?? v.createdAt)}{v.effectiveFrom && <div>Hiệu lực từ {fmtDate(v.effectiveFrom)}</div>}</td>
                 </tr>
               ))}
             </tbody></table></div>

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { parseVN } from "./vn-number";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { todayVN } from "./catalog-core";
+import { and, desc, eq, inArray, lte } from "drizzle-orm";
 import type { Db } from "@/db/create";
 import { configVersion, verificationItem } from "@/db/schema";
 import { lintForm, runCases } from "@/engine/run";
@@ -10,7 +11,38 @@ import type { FormSpec, LookupTable, RequirementSet, VerifyLevel } from "@/engin
 export type ConfigKind = "bieu_mau" | "muc_yeu_cau" | "bang_tra" | "so_mau";
 export const KIND_LABEL: Record<ConfigKind, string> = { bieu_mau: "Biểu mẫu tính", muc_yeu_cau: "Mức yêu cầu", bang_tra: "Bảng tra", so_mau: "Số mẫu cần nhận" };
 export const KIND_DIR: Record<ConfigKind, string> = { bieu_mau: "bieu-mau", muc_yeu_cau: "muc-yeu-cau", bang_tra: "bang-tra", so_mau: "so-mau" };
-export const STATUS_LABEL: Record<string, string> = { nhap: "Bản nháp", cho_duyet: "Chờ duyệt", phat_hanh: "Đang dùng", ngung: "Đã thay thế" };
+export const STATUS_LABEL: Record<string, string> = { nhap: "Bản nháp", cho_duyet: "Chờ duyệt", cho_hieu_luc: "Đã duyệt – chờ hiệu lực", phat_hanh: "Đang dùng", ngung: "Đã thay thế" };
+
+/* ===================== NGÀY HIỆU LỰC (A3) ===================== */
+const APPROVED = new Set(["phat_hanh", "ngung", "cho_hieu_luc"]);
+/** Ngày hiệu lực của một phiên bản đã duyệt (bản cũ chưa ghi ngày → ngày duyệt) */
+export function effectiveOf(r: { effectiveFrom: string | null; approvedAt: Date | null }): string | null {
+  if (r.effectiveFrom) return r.effectiveFrom;
+  return r.approvedAt ? new Date(r.approvedAt.getTime() + 7 * 3600_000).toISOString().slice(0, 10) : null;
+}
+/**
+ * Chọn phiên bản dùng cho mẫu nhận ngày `onDate`: bản đã duyệt mới nhất có hiệu lực ≤ ngày đó.
+ * Chưa có bản duyệt nào → bản mới nhất chưa thay thế (để chạy thử, phiếu bị chặn bởi nhãn 🔴).
+ */
+export function pickVersionAt<T extends { status: string; version: number; effectiveFrom: string | null; approvedAt: Date | null }>(rows: T[], onDate: string): T | null {
+  const approved = rows.filter((r) => APPROVED.has(r.status));
+  const ok = approved.filter((r) => (effectiveOf(r) ?? "9999") <= onDate).sort((a, b) => b.version - a.version);
+  if (ok.length) return ok[0];
+  // Có bản duyệt nhưng chưa bản nào hiệu lực tại ngày đó (ngày nhận rất cũ) → bản duyệt sớm nhất
+  if (approved.length) return [...approved].sort((a, b) => a.version - b.version)[0];
+  return rows.filter((r) => r.status !== "ngung").sort((a, b) => b.version - a.version)[0] ?? null;
+}
+/** Đến ngày hiệu lực: bản "chờ hiệu lực" → đang dùng, bản cũ → đã thay thế. Gọi khi đọc cấu hình (thường không có gì). */
+export async function activateDueConfigs(db: Db, today = todayVN()) {
+  const due = await db.select().from(configVersion).where(and(eq(configVersion.status, "cho_hieu_luc"), lte(configVersion.effectiveFrom, today)));
+  for (const r of due.sort((a, b) => a.version - b.version)) {
+    await db.transaction(async (tx) => {
+      await tx.update(configVersion).set({ status: "ngung" }).where(and(eq(configVersion.kind, r.kind), eq(configVersion.code, r.code), eq(configVersion.status, "phat_hanh")));
+      await tx.update(configVersion).set({ status: "phat_hanh" }).where(eq(configVersion.id, r.id));
+    });
+  }
+  return due.length;
+}
 export const LEVEL_LABEL: Record<VerifyLevel, string> = { g: "Đã xác minh bản gốc", y: "Nguồn thứ cấp", r: "Chưa xác minh", k: "Quyết định nội bộ" };
 
 /** Mức được phép dùng của một cấu hình, suy ra từ sổ xác minh (Tài liệu 03 mục 22) */
@@ -63,17 +95,21 @@ export function contentHash(v: unknown): string {
 export type ConfigRow = typeof configVersion.$inferSelect;
 
 /** Bản dùng để tính: bản đang dùng; nếu chưa có thì bản mới nhất (để chạy thử) */
-export async function resolveConfig(db: Db, kind: ConfigKind, code: string): Promise<ConfigRow | null> {
+export async function resolveConfig(db: Db, kind: ConfigKind, code: string, onDate?: string): Promise<ConfigRow | null> {
   const rows = await db.select().from(configVersion).where(and(eq(configVersion.kind, kind), eq(configVersion.code, code))).orderBy(desc(configVersion.version));
+  if (onDate) return pickVersionAt(rows, onDate) ?? rows[0] ?? null;
   return rows.find((r) => r.status === "phat_hanh") ?? rows[0] ?? null;
 }
 
 /** Tập hợp bộ mức yêu cầu + bảng tra mà một biểu mẫu cần */
-export async function contextFor(db: Db, spec: FormSpec) {
-  const req = spec.requirementSet ? await resolveConfig(db, "muc_yeu_cau", spec.requirementSet) : null;
+export async function contextFor(db: Db, spec: FormSpec, onDate?: string) {
+  const req = spec.requirementSet ? await resolveConfig(db, "muc_yeu_cau", spec.requirementSet, onDate) : null;
   const tableRows = await db.select().from(configVersion).where(eq(configVersion.kind, "bang_tra"));
   const tables: Record<string, LookupTable> = {};
-  for (const t of tableRows.sort((a, b) => a.version - b.version)) if (t.status === "phat_hanh" || !tables[t.code]) tables[t.code] = t.content as LookupTable;
+  if (onDate) {
+    // Bảng tra theo ngày nhận mẫu (mẫu cũ không bị đổi bảng khi bản mới hiệu lực)
+    for (const code of new Set(tableRows.map((t) => t.code))) { const r = pickVersionAt(tableRows.filter((t) => t.code === code), onDate); if (r) tables[code] = r.content as LookupTable; }
+  } else for (const t of tableRows.sort((a, b) => a.version - b.version)) if (t.status === "phat_hanh" || !tables[t.code]) tables[t.code] = t.content as LookupTable;
   return { requirements: (req?.content as RequirementSet | undefined) ?? null, requirementRow: req, tables };
 }
 
@@ -159,19 +195,27 @@ export async function submitConfig(db: Db, id: string, userId: string) {
 }
 
 /** Duyệt phát hành: người duyệt khác người trình (bốn mắt); bản đang dùng cũ chuyển "Đã thay thế" */
-export async function approveConfig(db: Db, id: string, userId: string, note: string | null) {
+export async function approveConfig(db: Db, id: string, userId: string, note: string | null, effectiveFrom?: string | null) {
   const row = await db.query.configVersion.findFirst({ where: eq(configVersion.id, id) });
   if (!row) throw new ConfigFlowError("Không tìm thấy phiên bản cấu hình.");
   if (row.status !== "cho_duyet") throw new ConfigFlowError("Phiên bản này không ở trạng thái chờ duyệt.");
   if (row.submittedBy === userId || row.createdBy === userId) throw new ConfigFlowError("Người duyệt phải khác người soạn/trình (nguyên tắc bốn mắt).");
   const chk = await checkConfig(db, row);
   if (!chk.ok) throw new ConfigFlowError("Ca kiểm tra không còn khớp (cấu hình liên quan vừa đổi) – trả về để kiểm tra lại.");
-  const old = await db.select({ id: configVersion.id, version: configVersion.version }).from(configVersion).where(and(eq(configVersion.kind, row.kind), eq(configVersion.code, row.code), eq(configVersion.status, "phat_hanh")));
+  const today = todayVN();
+  const eff = effectiveFrom && /^\d{4}-\d{2}-\d{2}$/.test(effectiveFrom) ? effectiveFrom : today;
+  if (eff < today) throw new ConfigFlowError("Ngày hiệu lực không được trước hôm nay (mẫu đã nhận giữ nguyên phiên bản cũ).");
+  if (eff > today) {
+    // Duyệt trước, hiệu lực sau: bản đang dùng giữ nguyên tới ngày đó
+    await db.update(configVersion).set({ status: "cho_hieu_luc", approvedBy: userId, approvedAt: new Date(), reviewNote: note, effectiveFrom: eff }).where(eq(configVersion.id, id));
+    return { before: row, replaced: [] as number[], effectiveFrom: eff, pending: true };
+  }
+  const old = await db.select({ id: configVersion.id, version: configVersion.version }).from(configVersion).where(and(eq(configVersion.kind, row.kind), eq(configVersion.code, row.code), inArray(configVersion.status, ["phat_hanh", "cho_hieu_luc"])));
   await db.transaction(async (tx) => {
     if (old.length) await tx.update(configVersion).set({ status: "ngung" }).where(inArray(configVersion.id, old.map((o) => o.id)));
-    await tx.update(configVersion).set({ status: "phat_hanh", approvedBy: userId, approvedAt: new Date(), reviewNote: note }).where(eq(configVersion.id, id));
+    await tx.update(configVersion).set({ status: "phat_hanh", approvedBy: userId, approvedAt: new Date(), reviewNote: note, effectiveFrom: eff }).where(eq(configVersion.id, id));
   });
-  return { before: row, replaced: old.map((o) => o.version) };
+  return { before: row, replaced: old.map((o) => o.version), effectiveFrom: eff, pending: false };
 }
 
 export async function returnConfig(db: Db, id: string, note: string) {

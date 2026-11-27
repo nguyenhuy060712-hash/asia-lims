@@ -4,7 +4,7 @@ import { appMeta, assignment, configVersion, counter, dataRevision, user, materi
 import { runForm, type RunOut } from "@/engine/run";
 import { computeSampling, type SamplingSpec } from "@/engine/sampling";
 import type { FormSpec, RequirementSet } from "@/engine/types";
-import { contextFor } from "./config-core";
+import { activateDueConfigs, contextFor, pickVersionAt, resolveConfig } from "./config-core";
 import { addDays, todayVN } from "./catalog-core";
 
 /* ===================== ĐÁNH SỐ TỰ ĐỘNG (Tài liệu 03 mục 8) ===================== */
@@ -52,11 +52,17 @@ export type GroupSetup = {
 };
 
 /** Biểu mẫu (bản đang dùng, nếu chưa có thì bản mới nhất) + bảng số mẫu + thuộc tính mẫu cần khai cho một nhóm vật liệu */
-export async function groupSetup(db: Db, groupNo: number): Promise<GroupSetup> {
+export async function groupSetup(db: Db, groupNo: number, onDate?: string): Promise<GroupSetup> {
+  await activateDueConfigs(db);
   const rows = await db.select().from(configVersion).where(inArray(configVersion.kind, ["bieu_mau", "so_mau"])).orderBy(desc(configVersion.version));
   const params = await db.select({ code: testParameter.code }).from(testParameter).innerJoin(materialGroup, eq(materialGroup.id, testParameter.groupId)).where(eq(materialGroup.no, groupNo));
   const codes = new Set(params.map((p) => p.code));
   const pick = (list: typeof rows) => {
+    if (onDate) {
+      const out: typeof rows = [];
+      for (const code of new Set(list.map((r) => r.code))) { const r = pickVersionAt(list.filter((x) => x.code === code), onDate); if (r) out.push(r); }
+      return out;
+    }
     const byCode = new Map<string, typeof rows[number]>();
     for (const r of list) {
       if (r.status === "ngung") continue;
@@ -154,7 +160,8 @@ export async function confirmRequest(db: Db, requestId: string, userId: string, 
   if (req.status !== "nhap") throw new LabError("Phiếu đã được tiếp nhận hoặc đã hủy.");
   if (!req.samples.length) throw new LabError("Chưa khai mẫu nào.");
   if (!req.lines.length) throw new LabError("Chưa chọn chỉ tiêu nào.");
-  const setup = await groupSetup(db, req.groupNo);
+  // Phiên bản cấu hình theo NGÀY NHẬN MẪU (A3): bản mới hiệu lực sau ngày nhận không áp cho mẫu này
+  const setup = await groupSetup(db, req.groupNo, req.receivedOn ?? todayVN());
   const paramCodes = req.lines.map((l) => l.parameter.code);
   const problems: string[] = [];
   for (const s of req.samples) {
@@ -190,7 +197,7 @@ export async function confirmRequest(db: Db, requestId: string, userId: string, 
     await db.update(sample).set({ code, status: "da_tiep_nhan", requiredQty: required }).where(eq(sample.id, s.id));
     for (const l of req.lines) {
       const f = setup.forms.get(l.parameter.code);
-      const req2 = f?.spec.requirementSet ? await resolvePublished(db, "muc_yeu_cau", f.spec.requirementSet) : null;
+      const req2 = f?.spec.requirementSet ? await resolveConfig(db, "muc_yeu_cau", f.spec.requirementSet, req.receivedOn ?? todayVN()) : null;
       const stages: StageState[] = (f?.spec.stages ?? []).map((x) => ({ ...x, startedAt: null, doneAt: null }));
       const prep = stages.slice(0, -1);
       const outsourced = l.outsourced;
@@ -211,10 +218,6 @@ export async function confirmRequest(db: Db, requestId: string, userId: string, 
   return { no: reqNo, due };
 }
 
-async function resolvePublished(db: Db, kind: string, code: string) {
-  const rows = await db.select().from(configVersion).where(and(eq(configVersion.kind, kind), eq(configVersion.code, code))).orderBy(desc(configVersion.version));
-  return rows.find((r) => r.status === "phat_hanh") ?? rows.find((r) => r.status !== "ngung") ?? null;
-}
 
 /* ===================== CÔNG ĐOẠN ===================== */
 /** Bắt đầu công đoạn chuẩn bị kế tiếp (sấy, ngâm…) */
@@ -268,13 +271,13 @@ export function stageStatus(stages: StageState[], now = new Date()) {
 export type StoredResult = Pick<RunOut, "complete" | "retest" | "rowLabels" | "rows" | "rejected" | "results" | "checks" | "pass" | "flags" | "errors"> & { configVersion?: number; direct?: boolean };
 
 /** Tính bằng đúng phiên bản biểu mẫu + mức yêu cầu đã chốt khi tiếp nhận */
-export async function computeAssignment(db: Db, a: typeof assignment.$inferSelect, inputs: RunInputs, attrs: Record<string, unknown>, decisionRule: string) {
+export async function computeAssignment(db: Db, a: typeof assignment.$inferSelect, inputs: RunInputs, attrs: Record<string, unknown>, decisionRule: string, receivedOn?: string | null) {
   if (!a.formConfigId) return null;
   const f = await db.query.configVersion.findFirst({ where: eq(configVersion.id, a.formConfigId) });
   if (!f) return null;
   const spec = f.content as FormSpec;
   const reqRow = a.requirementConfigId ? await db.query.configVersion.findFirst({ where: eq(configVersion.id, a.requirementConfigId) }) : null;
-  const ctx = await contextFor(db, spec);
+  const ctx = await contextFor(db, spec, receivedOn ?? undefined);
   const out = runForm(spec, { sample: attrs as Record<string, string | number>, inputs }, { requirements: (reqRow?.content as RequirementSet) ?? ctx.requirements, tables: ctx.tables, decisionRule: decisionRule === "gia_tri_day_du" ? "gia_tri_day_du" : "gia_tri_cong_bo" });
   return { out, spec, version: f.version };
 }
@@ -293,7 +296,7 @@ export async function saveAssignmentData(db: Db, assignmentId: string, userId: s
   if (a.status === "cho_gui" || a.status === "da_gui" || a.status === "huy") throw new LabError("Chỉ tiêu thuê ngoài/đã hủy – không nhập ở đây.");
   let stored: StoredResult;
   if (a.formConfigId) {
-    const c = await computeAssignment(db, a, inputs, a.sample.attrs as Record<string, unknown>, a.sample.request.decisionRule);
+    const c = await computeAssignment(db, a, inputs, a.sample.attrs as Record<string, unknown>, a.sample.request.decisionRule, a.sample.request.receivedOn);
     if (!c) throw new LabError("Không đọc được biểu mẫu tính.");
     const { out } = c;
     stored = { complete: out.complete, retest: out.retest, rowLabels: out.rowLabels, rows: out.rows, rejected: out.rejected, results: out.results, checks: out.checks, pass: out.pass, flags: out.flags, errors: out.errors, configVersion: c.version };

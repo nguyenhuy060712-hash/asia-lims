@@ -1,7 +1,7 @@
 import { LEVEL_LABEL, STATUS_LABEL, USAGE_LABEL, type Usage } from "@/lib/config-core";
 import type { VerifyLevel } from "@/engine/types";
 
-const STATUS_CLASS: Record<string, string> = { nhap: "", cho_duyet: "warn", phat_hanh: "ok", ngung: "" };
+const STATUS_CLASS: Record<string, string> = { nhap: "", cho_duyet: "warn", phat_hanh: "ok", ngung: "", cho_hieu_luc: "info" };
 export function StatusBadge({ status }: { status: string }) {
   return <span className={`badge ${STATUS_CLASS[status] ?? ""}`}>{STATUS_LABEL[status] ?? status}</span>;
 }

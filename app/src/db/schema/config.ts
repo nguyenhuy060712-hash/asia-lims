@@ -30,6 +30,8 @@ export const configVersion = pgTable(
     approvedBy: text("approved_by").references(() => user.id),
     approvedAt: timestamp("approved_at"),
     reviewNote: text("review_note"),
+    /** Hiệu lực từ ngày (A3): mẫu nhận TRƯỚC ngày này vẫn dùng phiên bản cũ */
+    effectiveFrom: date("effective_from", { mode: "string" }),
   },
   (t) => [uniqueIndex("cfg_kind_code_ver_uq").on(t.kind, t.code, t.version), index("cfg_status_idx").on(t.status)],
 );

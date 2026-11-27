@@ -57,6 +57,13 @@
       "when": 1795751674083,
       "tag": "0007_lich_su_so_lieu",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795752437466,
+      "tag": "0008_hieu_luc_cau_hinh",
+      "breakpoints": true
     }
   ]
 }

@@ -1,11 +1,12 @@
 import { Suspense } from "react";
+import { fmtDate } from "@/lib/catalog-core";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { asc, desc } from "drizzle-orm";
 import { db } from "@/db/client";
 import { configVersion, verificationItem } from "@/db/schema";
 import { requirePermission } from "@/lib/dal";
-import { KIND_LABEL, usageOf, type ConfigKind, type ConfigRow } from "@/lib/config-core";
+import { KIND_LABEL, activateDueConfigs, usageOf, type ConfigKind, type ConfigRow } from "@/lib/config-core";
 import type { FormSpec, RequirementSet } from "@/engine/types";
 import { PageLoading } from "@/components/page-loading";
 import { Crumb, Empty } from "@/components/catalog-ui";
@@ -15,6 +16,7 @@ export const metadata: Metadata = { title: "Cấu hình kỹ thuật" };
 
 async function Content() {
   await requirePermission("cau_hinh.xem");
+  await activateDueConfigs(db);
   const rows = await db.select().from(configVersion).orderBy(asc(configVersion.code), desc(configVersion.version));
   const register = await db.select().from(verificationItem);
   // Mỗi mã: bản đang dùng + bản nháp/chờ duyệt (nếu có)
@@ -22,12 +24,13 @@ async function Content() {
   for (const r of rows) byCode.set(`${r.kind}|${r.code}`, [...(byCode.get(`${r.kind}|${r.code}`) ?? []), r]);
   const items = [...byCode.values()].map((vs) => ({
     live: vs.find((v) => v.status === "phat_hanh") ?? null,
-    pending: vs.find((v) => v.status === "nhap" || v.status === "cho_duyet") ?? null,
+    pending: vs.find((v) => v.status === "nhap" || v.status === "cho_duyet" || v.status === "cho_hieu_luc") ?? null,
     latest: vs[0],
     count: vs.length,
   }));
   const waiting = rows.filter((r) => r.status === "cho_duyet").length;
   const red = register.filter((r) => r.level === "r").length;
+  const upcoming = rows.filter((r) => r.status === "cho_hieu_luc").sort((a, b) => (a.effectiveFrom ?? "").localeCompare(b.effectiveFrom ?? ""));
   const kinds: ConfigKind[] = ["bieu_mau", "muc_yeu_cau", "bang_tra", "so_mau"];
 
   return (
@@ -43,6 +46,9 @@ async function Content() {
         <div className="card kpi"><div className="l">Chờ duyệt</div><div className="v" style={waiting ? { color: "var(--warn)" } : undefined}>{waiting}</div></div>
         <div className="card kpi"><div className="l">Căn cứ chưa xác minh 🔴</div><div className="v" style={red ? { color: "var(--bad)" } : undefined}>{red}</div></div>
       </div>
+      {upcoming.length > 0 && (
+        <div className="banner info" style={{ marginBottom: 16 }}><b>Sắp có hiệu lực</b><span>{upcoming.map((r) => `${r.code} phiên bản ${r.version} – từ ${fmtDate(r.effectiveFrom)}`).join(" · ")}. Đến ngày đó tự chuyển sang đang dùng; mẫu nhận trước vẫn theo bản cũ.</span></div>
+      )}
       {kinds.map((k) => {
         const list = items.filter((i) => i.latest.kind === k);
         return (

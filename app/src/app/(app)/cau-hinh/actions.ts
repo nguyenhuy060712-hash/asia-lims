@@ -70,11 +70,11 @@ export async function approveConfigAction(_: ActionResult, fd: FormData): Promis
   if ("error" in c) return c;
   const id = s(fd, "id");
   try {
-    const r = await approveConfig(db, id, c.user.id, s(fd, "note") || null);
-    await audit(c.user, { action: "duyet_cau_hinh", entity: "cau_hinh", entityId: id, before: { status: r.before.status }, after: { status: "phat_hanh", thayThe: r.replaced }, reason: s(fd, "note") || null });
+    const r = await approveConfig(db, id, c.user.id, s(fd, "note") || null, s(fd, "effectiveFrom") || null);
+    await audit(c.user, { action: "duyet_cau_hinh", entity: "cau_hinh", entityId: id, before: { status: r.before.status }, after: { status: r.pending ? "cho_hieu_luc" : "phat_hanh", hieuLucTu: r.effectiveFrom, thayThe: r.replaced }, reason: s(fd, "note") || null });
+    refresh();
+    return { ok: r.pending ? `Đã duyệt – hiệu lực từ ${r.effectiveFrom.split("-").reverse().join("/")}; đến ngày đó phiên bản đang dùng vẫn giữ nguyên.` : "Đã duyệt – phiên bản này bắt đầu được dùng từ hôm nay." };
   } catch (e) { return flowErr(e); }
-  refresh();
-  return { ok: "Đã duyệt – phiên bản này bắt đầu được dùng." };
 }
 
 export async function returnConfigAction(_: ActionResult, fd: FormData): Promise<ActionResult> {

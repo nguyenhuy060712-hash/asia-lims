@@ -4,7 +4,8 @@ import { createDb, type Db } from "../src/db/create";
 import { migrateDb } from "../src/db/migrate";
 import { configVersion, user, verificationItem } from "../src/db/schema";
 import { bootstrapData } from "../src/lib/bootstrap";
-import { ConfigFlowError, approveConfig, checkConfig, draftFrom, returnConfig, submitConfig, usageOf } from "../src/lib/config-core";
+import { ConfigFlowError, activateDueConfigs, approveConfig, checkConfig, draftFrom, pickVersionAt, resolveConfig, returnConfig, submitConfig, usageOf } from "../src/lib/config-core";
+import { addDays, todayVN } from "../src/lib/catalog-core";
 import { importConfigFiles } from "../src/lib/config-import";
 import type { RequirementSet } from "../src/engine/types";
 
@@ -73,6 +74,32 @@ describe("Cấu hình có phiên bản – trình, duyệt, sửa", () => {
     expect(r.replaced).toEqual([1]);
     const all = await db.select().from(configVersion).where(and(eq(configVersion.code, "YC-GACH-DAT-SET")));
     expect(all.map((x) => [x.version, x.status]).sort()).toEqual([[1, "ngung"], [2, "phat_hanh"]]);
+  });
+
+  it("A3: duyệt với ngày hiệu lực tương lai → bản cũ vẫn dùng; mẫu nhận trước ngày đó theo bản cũ", async () => {
+    const v2 = (await find("YC-GACH-DAT-SET"))!;
+    const c = structuredClone(v2.content) as RequirementSet;
+    c.rules.find((r) => r.key === "hut_nuoc")!.value = 15;
+    const d = await draftFrom(db, v2.id, "qlkt", c, "Tiêu chuẩn mới");
+    await submitConfig(db, d.id, "qlkt");
+    const today = todayVN(), eff = addDays(today, 10);
+    await expect(approveConfig(db, d.id, "gd", null, addDays(today, -1))).rejects.toThrow(/trước hôm nay/);
+    const r = await approveConfig(db, d.id, "gd", null, eff);
+    expect(r.pending).toBe(true);
+    expect((await resolveConfig(db, "muc_yeu_cau", "YC-GACH-DAT-SET"))!.version).toBe(2); // vẫn bản 2
+    expect((await resolveConfig(db, "muc_yeu_cau", "YC-GACH-DAT-SET", addDays(eff, -1)))!.version).toBe(2);
+    expect((await resolveConfig(db, "muc_yeu_cau", "YC-GACH-DAT-SET", eff))!.version).toBe(3);
+    expect(await activateDueConfigs(db, addDays(eff, -1))).toBe(0);
+    expect(await activateDueConfigs(db, eff)).toBe(1);
+    const all = await db.select().from(configVersion).where(eq(configVersion.code, "YC-GACH-DAT-SET"));
+    expect(all.map((x) => [x.version, x.status]).sort()).toEqual([[1, "ngung"], [2, "ngung"], [3, "phat_hanh"]]);
+    // Mẫu nhận hôm nay (trước ngày hiệu lực) vẫn chọn bản 2 dù bản 2 đã bị thay thế
+    expect((await resolveConfig(db, "muc_yeu_cau", "YC-GACH-DAT-SET", today))!.version).toBe(2);
+  });
+
+  it("pickVersionAt: chưa duyệt bản nào → bản nháp mới nhất để chạy thử", () => {
+    const rows = [{ status: "nhap", version: 2, effectiveFrom: null, approvedAt: null }, { status: "nhap", version: 1, effectiveFrom: null, approvedAt: null }];
+    expect(pickVersionAt(rows, "2026-01-01")?.version).toBe(2);
   });
 
   it("mức dùng theo sổ xác minh", () => {
