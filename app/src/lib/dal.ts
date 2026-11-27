@@ -59,6 +59,18 @@ export async function checkPermission(p: Permission): Promise<{ user: CurrentUse
   return { user: u };
 }
 
+/** Server Action dùng chung cho nhiều vai (ví dụ ghi chú trên phiếu): cần ít nhất một trong các quyền */
+export async function checkAnyPermission(ps: Permission[]): Promise<{ user: CurrentUser } | { error: string }> {
+  const u = await getCurrentUser();
+  if (!u) return { error: "Phiên đăng nhập đã hết. Hãy đăng nhập lại." };
+  if (u.access.requires2fa && !u.twoFactorEnabled) return { error: "Bạn cần bật xác thực 2 lớp trước." };
+  if (!ps.some((p) => u.access.permissions.has(p))) return { error: "Bạn chưa có quyền thực hiện thao tác này." };
+  return { user: u };
+}
+
+/** Quyền xem bàn làm việc phiếu / mẫu (phần thí nghiệm) */
+export const LAB_VIEW: Permission[] = ["tiep_nhan.tao", "thu_nghiem.nhap", "thu_nghiem.phan_cong", "ket_qua.soat_xet", "ket_qua.duyet", "tai_chinh.cong_no"];
+
 export async function audit(user: CurrentUser | null, a: Omit<AuditInput, "actorId" | "actorName" | "ip">) {
   const h = await headers();
   const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? h.get("x-real-ip") ?? null;

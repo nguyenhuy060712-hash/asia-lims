@@ -15,6 +15,8 @@ import { LAB_SETTING_DEFAULTS, LabError, PAUSE_REASONS, markNotTestable, request
 import { approverTitle, checkAssignments, issuePlan, issueReport, uncheckAssignments } from "@/lib/report-core";
 import { SELF_TICKS, grantFullProcess, pauseAssignments, recordPostReview, resumeAssignments, revokeFullProcess } from "@/lib/workflow-core";
 import type { ActionResult } from "@/components/action-form";
+import { saveUpload } from "@/lib/upload";
+import { addNote } from "@/lib/activity-core";
 
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const ids = (fd: FormData, k = "assignmentId") => [...new Set(fd.getAll(k).map(String).filter(Boolean))].slice(0, 300);
@@ -125,6 +127,13 @@ export async function pauseAction(_: ActionResult, fd: FormData): Promise<Action
   try {
     const r = await pauseAssignments(db, ids(fd), { code, note: s(fd, "note") || null, watcherId: s(fd, "watcherId") || null, reviewOn: s(fd, "reviewOn") || null }, c.user.id);
     for (const id of r.paused) await audit(c.user, { action: "tam_dung", entity: "chi_dinh_thu", entityId: id, after: { lyDo: PAUSE_REASONS[code].label, nguoiTheoDoi: s(fd, "watcherId"), henXemLai: s(fd, "reviewOn") || null }, reason: s(fd, "note") || null });
+    // M9 – đính kèm (email khách, ảnh): lưu vào mẫu của việc đầu tiên, hiện trong nhật ký
+    const f = fd.get("file");
+    if (f instanceof File && f.size && r.paused[0]) {
+      const a = await db.query.assignment.findFirst({ where: eq(assignment.id, r.paused[0]) });
+      const fileId = await saveUpload(fd, "sample", a!.sampleId, c.user);
+      if (fileId) await addNote(db, { entity: "sample", entityId: a!.sampleId, body: `Tạm dừng ${r.paused.length} việc – ${PAUSE_REASONS[code].label}${s(fd, "note") ? `: ${s(fd, "note")}` : ""}`, attachmentId: fileId, userId: c.user.id });
+    }
     refresh();
     return { ok: `Đã tạm dừng ${r.paused.length} việc${r.skipped ? ` (${r.skipped} việc không dừng được: đã có kết quả hoặc đang dừng)` : ""}. Đồng hồ trễ hạn dừng lại.` };
   } catch (e) { return lab(e); }

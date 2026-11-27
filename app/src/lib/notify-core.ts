@@ -3,6 +3,7 @@ import type { Db } from "@/db/create";
 import { assignment, calibration, configVersion, equipment, fullProcessGrant, nonconformity, report, request, sample, verificationItem } from "@/db/schema";
 import type { PauseInfo } from "./lab-core";
 import { grantActive, longPaused } from "./workflow-core";
+import { unreadMentions } from "./activity-core";
 import type { Permission } from "./permissions";
 import { addDays, calibrationState } from "./catalog-core";
 
@@ -17,10 +18,13 @@ export async function noticesFor(db: Db, userId: string, perms: Set<Permission>,
   const add = (n: Notice) => { if (n.count > 0) out.push(n); };
   if (perms.has("thu_nghiem.nhap")) {
     const back = await db.select({ id: assignment.id }).from(assignment).where(and(eq(assignment.status, "den_han"), isNotNull(assignment.reviewNote), or(eq(assignment.technicianId, userId), eq(assignment.enteredBy, userId))));
-    add({ level: "bad", text: "chỉ tiêu bị trả lại cần nhập/thử lại", href: "/hom-nay", count: back.length });
+    add({ level: "bad", text: "chỉ tiêu bị trả lại cần nhập/thử lại", href: "/viec", count: back.length });
     const due = await db.select({ id: assignment.id }).from(assignment).where(and(eq(assignment.status, "den_han"), eq(assignment.outsourced, false), or(eq(assignment.technicianId, userId), isNull(assignment.technicianId))));
-    add({ level: "info", text: "chỉ tiêu đến hạn thử", href: "/hom-nay", count: due.length });
+    add({ level: "info", text: "chỉ tiêu đến hạn thử", href: "/viec", count: due.length });
   }
+  // Được nhắc tên trong nhật ký phiếu/mẫu (mục 13) – bấm vào mở đúng hồ sơ
+  const men = await unreadMentions(db, userId);
+  if (men.length) add({ level: "warn", text: `tin nhắn nhắc tên bạn (mới nhất: ${men[0].who})`, href: men[0].href, count: men.length });
   // Kiểm theo việc; không tự báo cho mình việc chính mình vừa thử (O09)
   if (perms.has("ket_qua.soat_xet")) add({ level: "warn", text: "việc chờ kiểm", href: "/soat-xet", count: (await db.select({ id: assignment.id }).from(assignment).where(and(eq(assignment.status, "da_nhap"), isNull(assignment.pause), or(isNull(assignment.enteredBy), ne(assignment.enteredBy, userId))))).length });
   if (perms.has("ket_qua.duyet")) {

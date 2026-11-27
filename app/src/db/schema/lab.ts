@@ -254,6 +254,7 @@ export const report = pgTable(
     sentAt: timestamp("sent_at"),
     sentVia: text("sent_via"),
     sentBy: text("sent_by").references(() => user.id),
+    sentTo: text("sent_to"), // người nhận khi trả kết quả (M10)
   },
   (t) => [uniqueIndex("report_no_uq").on(t.no), uniqueIndex("report_token_uq").on(t.verifyToken), index("report_sample_idx").on(t.sampleId)],
 );
@@ -261,6 +262,34 @@ export const reportRelations = relations(report, ({ one }) => ({
   sample: one(sample, { fields: [report.sampleId], references: [sample.id] }),
   approver: one(user, { fields: [report.approvedBy], references: [user.id] }),
 }));
+
+/* ===== NHẬT KÝ VÀ TRAO ĐỔI trên phiếu yêu cầu / mẫu (Tài liệu 09 mục 11.3) – chỉ thêm, không sửa/xóa ===== */
+export const activityNote = pgTable(
+  "activity_note",
+  {
+    id: id(),
+    entity: text("entity").notNull(), // request | sample
+    entityId: text("entity_id").notNull(),
+    kind: text("kind").notNull().default("ghi_chu"), // ghi_chu (nội bộ) | nhan (nhắc tên người – họ nhận trong chuông)
+    body: text("body").notNull(),
+    mentions: jsonb("mentions").notNull().default([]), // [userId]
+    attachmentId: text("attachment_id"),
+    userId: text("user_id").notNull().references(() => user.id),
+    createdAt: created(),
+  },
+  (t) => [index("note_entity_idx").on(t.entity, t.entityId)],
+);
+/** Người được nhắc tên – đã xem lúc nào (chuông đếm các dòng chưa xem) */
+export const noteMention = pgTable(
+  "note_mention",
+  {
+    id: id(),
+    noteId: text("note_id").notNull().references(() => activityNote.id),
+    userId: text("user_id").notNull().references(() => user.id),
+    readAt: timestamp("read_at"),
+  },
+  (t) => [index("mention_user_idx").on(t.userId)],
+);
 
 /* ===== QUYỀN "LÀM TRỌN QUY TRÌNH" (Tài liệu 09 mục 6.9.3) – Giám đốc cấp cho từng người ===== */
 export const fullProcessGrant = pgTable(
