@@ -13,6 +13,7 @@ import { fmtDate, fmtMoney, priceOn, todayVN } from "@/lib/catalog-core";
 import { ASG_STATUS, SAMPLE_STATUS, checkSufficiency, groupSetup, nameConflicts } from "@/lib/lab-core";
 import { PageLoading } from "@/components/page-loading";
 import { ActionForm } from "@/components/action-form";
+import { SampleGrid } from "./sample-grid";
 import { Crumb } from "@/components/catalog-ui";
 import { addExtraSampleAction, addParameterAction, addSamplesAction, cancelAssignmentsAction, cancelSampleAction, cancelRequestAction, confirmRequestAction, removeSampleAction, savePriceAction, saveRequestHeaderAction, saveSampleAction, setLinesAction, toggleOutsourceAction } from "../actions";
 
@@ -122,12 +123,7 @@ async function Content({ params: routeParams }: { params: Promise<{ id: string }
               <div className="card-b" style={{ borderTop: "1px solid var(--line)" }}>
                 <ActionForm action={addSamplesAction} resetOnOk>
                   <input type="hidden" name="requestId" value={r.id} />
-                  <div className="field">
-                    <label htmlFor="paste">Dán danh sách mẫu (từ Excel/email) – mỗi dòng một mẫu, các cột cách nhau bằng Tab hoặc dấu ;</label>
-                    <textarea id="paste" name="paste" className="inp mono" rows={4} placeholder={["Tên mẫu", ...setup.attrs.map((a) => a.label), "Số lượng nhận", "Số tem"].join(" ; ") + "\n" + (r.groupNo === 7 ? "Gạch đất sét nung 6 lỗ 200x75x115 M75 ; 7,5 ; 20 ; 13962GC" : r.groupNo === 3 ? "Đá dăm 1x2 (5-20 mm) ; 5-20 ; B15 đến B25 ; Đá dăm ; Trầm tích ; ; 35 ; 15069GC" : r.groupNo === 2 ? "Cát nghiền dùng cho bê tông và vữa ; Cát nghiền – thô ; Bê tông cấp ≤ B30 ; ; ; 20 ; 15063GC" : r.groupNo === 9 ? "Gạch bê tông rỗng 6 lỗ 200x135x95 M5 ; 5 ; 95 ; 135 ; Có trát ; 13 ; 14211GC" : "")} />
-                    <span className="hint">Thứ tự cột: {["Tên mẫu", ...setup.attrs.map((a) => a.label + (a.options ? ` (${a.options.map((o) => o.label).join("/")})` : "")), `Số lượng nhận (${setup.sampling?.unit ?? "…"})`, "Số tem"].join(" · ")}. Mác gạch ghi 7,5 hoặc M75 đều được.</span>
-                  </div>
-                  <div className="acts"><button type="submit" className="btn">Thêm mẫu</button></div>
+                  <SampleGrid attrs={setup.attrs} unit={setup.sampling?.unit ?? "…"} example={r.groupNo === 7 ? "Gạch đất sét nung 6 lỗ 200x75x115 M75" : r.groupNo === 3 ? "Đá dăm 1x2 (5-20 mm)" : r.groupNo === 2 ? "Cát nghiền dùng cho bê tông và vữa" : r.groupNo === 9 ? "Gạch bê tông rỗng 6 lỗ 200x135x95 M5" : "Tên mẫu"} />
                 </ActionForm>
               </div>
             )}

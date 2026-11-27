@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { parseVN, vnNumberProblem } from "@/lib/vn-number";
 import { useRouter } from "next/navigation";
 import { rowLabelsOf, runForm, type RunOut } from "@/engine/run";
@@ -30,6 +30,11 @@ type Props = { sessionId: string; open: boolean; items: EntryItem[]; forms: Reco
 
 const parse = (v: string) => parseVN(v);
 const show = (v: string | null | undefined) => (v == null ? "—" : Number(v).toLocaleString("vi-VN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+/* Nháp tạm trên máy (A10): mất mạng không mất số – lưu trong trình duyệt tới khi máy chủ nhận */
+const draftKey = (id: string) => `lims-nhap-tam-${id}`;
+const readDraft = (id: string) => { try { return localStorage.getItem(draftKey(id)); } catch { return null; } };
+const writeDraft = (id: string, v: unknown) => { try { localStorage.setItem(draftKey(id), JSON.stringify({ v, at: Date.now() })); } catch { /* bộ nhớ đầy/chặn */ } };
+const clearDraft = (id: string) => { try { localStorage.removeItem(draftKey(id)); } catch { /* bỏ qua */ } };
 const toStr = (v: unknown) => (v == null ? "" : typeof v === "number" ? String(v).replace(".", ",") : String(v));
 
 export function SessionEntry(p: Props) {
@@ -54,6 +59,20 @@ function Card({ it, sessionId, open, forms, reqs, tables }: Props & { it: EntryI
     return v;
   };
   const [vals, setVals] = useState(init);
+  // Bản nháp còn trên máy từ lần trước (chưa gửi được) – hỏi người dùng có khôi phục không
+  const [draftHandled, setDraftHandled] = useState(false);
+  const [stored, setStored] = useState<{ v: Record<string, string | string[]>; at: number } | null>(null);
+  useEffect(() => {
+    // Chỉ đọc được bộ nhớ trình duyệt sau khi trang đã chạy trên máy người dùng
+    const raw = readDraft(it.id);
+    if (!raw) return;
+    try {
+      const d = JSON.parse(raw) as { v: Record<string, string | string[]>; at: number };
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (JSON.stringify(d.v) !== JSON.stringify(init())) setStored(d);
+    } catch { /* hỏng thì bỏ qua */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [it.id]);
   const [direct, setDirect] = useState(String((it.result?.direct && it.result.results[0]?.published) || ""));
   const [status, setStatus] = useState(it.status);
   const [server, setServer] = useState<StoredResult | null>(it.result);
@@ -93,12 +112,26 @@ function Card({ it, sessionId, open, forms, reqs, tables }: Props & { it: EntryI
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vals, spec]);
 
+  // Có mạng trở lại → tự gửi phần chưa lưu
+  useEffect(() => {
+    const on = () => { if (dirty.current && !locked) save(false); };
+    window.addEventListener("online", on);
+    return () => window.removeEventListener("online", on);
+  });
+
   function save(final: boolean) {
     if (bad.length) { setMsg({ error: bad[0] }); return; }
     start(async () => {
-      const r = await saveDataAction({ assignmentId: it.id, sessionId, inputs: payload(), final, direct: spec ? null : { value: direct, unit: it.paramUnit }, reason: editReason });
+      let r: Awaited<ReturnType<typeof saveDataAction>>;
+      try {
+        r = await saveDataAction({ assignmentId: it.id, sessionId, inputs: payload(), final, direct: spec ? null : { value: direct, unit: it.paramUnit }, reason: editReason });
+      } catch {
+        setMsg({ error: "Không gửi được lên máy chủ (mất mạng?). Số liệu vẫn giữ tạm trên máy này – có mạng sẽ tự gửi, hoặc bấm lại." });
+        return;
+      }
       if ("error" in r) { setMsg({ error: r.error }); return; }
       dirty.current = false;
+      clearDraft(it.id);
       setServer(r.stored);
       setStatus(r.status);
       if (final) { setEditReason(null); router.refresh(); }
@@ -108,7 +141,7 @@ function Card({ it, sessionId, open, forms, reqs, tables }: Props & { it: EntryI
   const blur = () => { if (dirty.current && !locked) save(false); };
   const set = (k: string, i: number | null, x: string) => {
     dirty.current = true;
-    setVals((v) => ({ ...v, [k]: i == null ? x : (v[k] as string[]).map((y, j) => (j === i ? x : y)) }));
+    setVals((v) => { const nv = { ...v, [k]: i == null ? x : (v[k] as string[]).map((y, j) => (j === i ? x : y)) }; writeDraft(it.id, nv); return nv; });
   };
   // Dán khối từ máy thử / Excel: nhiều dòng → điền xuống; nhiều cột (Tab) → điền sang phải
   const pasteBlock = (e: React.ClipboardEvent<HTMLInputElement>, fi: number, i: number) => {
@@ -127,6 +160,7 @@ function Card({ it, sessionId, open, forms, reqs, tables }: Props & { it: EntryI
         arr[i + r] = cell.trim();
         nv[f.key] = arr;
       }));
+      writeDraft(it.id, nv);
       return nv;
     });
     setMsg({ ok: `Đã dán ${grid.length} dòng × ${grid[0].length} cột – kiểm tra rồi bấm Xong mẫu.` });
@@ -144,6 +178,14 @@ function Card({ it, sessionId, open, forms, reqs, tables }: Props & { it: EntryI
         <span className="sm muted">{it.attrText}{it.allocation ? ` · ${it.allocation}` : ""}{it.attempt > 1 ? ` · thử lại lần ${it.attempt}` : ""}</span>
         <span className="r">{isDone ? <span className="badge ok">✓ Đã nhập</span> : status === "thu_lai" ? <span className="badge warn">Phải thử lại</span> : <span className="badge">Đang nhập</span>}</span>
       </div>
+      {stored && !draftHandled && !locked && (
+        <div className="banner warn" style={{ margin: "10px 16px 0" }}>
+          <b>Còn số liệu chưa gửi trên máy này</b>
+          <span>(ghi lúc {new Date(stored.at).toLocaleString("vi-VN")}).</span>
+          <button type="button" className="btn sm pri" onClick={() => { setVals(stored.v); dirty.current = true; setDraftHandled(true); setMsg({ ok: "Đã khôi phục – kiểm tra rồi bấm Xong mẫu (hoặc rời ô để lưu nháp)." }); }}>Khôi phục</button>
+          <button type="button" className="btn sm" onClick={() => { clearDraft(it.id); setDraftHandled(true); }}>Bỏ</button>
+        </div>
+      )}
       {it.reviewNote && <div className="banner bad" style={{ margin: "10px 16px 0" }}><b>Soát xét trả lại:</b><span>{it.reviewNote}</span></div>}
       <div className="card-b sm muted" style={{ paddingBottom: 0 }}>{it.name}</div>
       {!spec ? (
