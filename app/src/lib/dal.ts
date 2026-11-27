@@ -50,6 +50,13 @@ export async function requirePermission(p: Permission): Promise<CurrentUser> {
   return u;
 }
 
+/** Trang dùng chung cho nhiều vai: cần ít nhất một trong các quyền */
+export async function requireAnyPermission(ps: Permission[]): Promise<CurrentUser> {
+  const u = await requireUser();
+  if (!ps.some((p) => u.access.permissions.has(p))) redirect("/khong-co-quyen");
+  return u;
+}
+
 /** Dùng trong Server Action: trả lỗi thay vì chuyển trang */
 export async function checkPermission(p: Permission): Promise<{ user: CurrentUser } | { error: string }> {
   const u = await getCurrentUser();

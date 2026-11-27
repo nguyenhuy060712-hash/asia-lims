@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { db } from "@/db/client";
 import { requirePermission } from "@/lib/dal";
 import { queue, type QueueRow } from "@/lib/queue-data";
@@ -37,9 +38,11 @@ function SelfIssueForm({ r, waitMin, canPartial }: { r: QueueRow; waitMin: numbe
 }
 
 /** Kiểm theo VIỆC (gỡ T1, T2): việc nào xong là kiểm được; người kiểm ≠ người thử chính việc đó */
-async function Content() {
+async function Content({ searchParams }: { searchParams: Promise<{ chi?: string }> }) {
   const u = await requirePermission("ket_qua.soat_xet");
-  const rows = await queue("kiem");
+  // ?chi=<mã mẫu,…>: chỉ các mẫu vừa xong ở mẻ thử (đi thẳng từ M5 sang Tự kiểm – M14)
+  const only = ((await searchParams).chi ?? "").split(",").filter(Boolean);
+  const rows = (await queue("kiem")).filter((r) => !only.length || only.includes(r.s.id));
   const today = todayVN();
   const hasGrant = (await grantsOf(db, u.id)).some((g) => grantActive(g, today)) && u.access.permissions.has("ket_qua.duyet");
   const { selfCheckWaitMin } = await labSettings(db);
@@ -54,6 +57,7 @@ async function Content() {
   return (
     <div className="page">
       <Crumb items={[["Kiểm"]]} />
+      {only.length > 0 && <div className="banner info"><span>Đang xem {rows.length} mẫu vừa xong ở mẻ thử. <Link href="/soat-xet">Xem tất cả việc chờ kiểm</Link></span></div>}
       <div className="phead"><div className="t"><h1>Kiểm · {rows.length} mẫu có việc chờ kiểm</h1><p>Kiểm từng việc ngay khi việc đó có kết quả – không chờ cả mẫu. Người kiểm phải khác người thử chính việc đó (bốn mắt theo việc).</p></div></div>
       {mineRows.length > 0 && (
         <section style={{ marginBottom: 24 }}>
@@ -115,6 +119,6 @@ async function Content() {
   );
 }
 
-export default function Page() {
-  return <Suspense fallback={<PageLoading />}><Content /></Suspense>;
+export default function Page(props: { searchParams: Promise<{ chi?: string }> }) {
+  return <Suspense fallback={<PageLoading />}><Content {...props} /></Suspense>;
 }

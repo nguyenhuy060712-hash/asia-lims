@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { appMeta } from "@/db/schema";
@@ -21,9 +22,11 @@ export const metadata: Metadata = { title: "Duyệt & phát hành" };
  * Duyệt phát hành theo việc: phiếu ĐỦ / BỔ SUNG (-B1) duyệt hàng loạt; còn việc chưa xong → PHÁT HÀNH TỪNG PHẦN (lý do, quyền riêng).
  * Bốn mắt cách A: người duyệt ≠ người thử các việc trên phiếu (được là người kiểm). Cách B thêm ≠ người kiểm.
  */
-async function Content() {
+async function Content({ searchParams }: { searchParams: Promise<{ phieu?: string }> }) {
   const u = await requirePermission("ket_qua.duyet");
-  const rows = await queue("phat_hanh");
+  // ?phieu=<id phiếu yêu cầu>: vào từ nút chính của bàn làm việc phiếu – chỉ các mẫu của phiếu đó
+  const only = (await searchParams).phieu ?? "";
+  const rows = (await queue("phat_hanh")).filter((r) => !only || r.s.requestId === only);
   const { reviewMode } = await labSettings(db);
   const delegated = u.access.roles.some((r) => r.via === "uy_quyen");
   const canPartial = u.access.permissions.has("ket_qua.phat_hanh_tung_phan");
@@ -41,6 +44,7 @@ async function Content() {
       <div className="phead">
         <div className="t"><h1>Chờ phát hành · {rows.length} mẫu</h1><p>Duyệt xong phần mềm khóa số liệu, tạo PDF có mã QR xác thực và mã băm. Cách kiểm đang dùng: <b>{reviewMode}</b>. {delegated ? "Bạn đang duyệt theo ủy quyền – phiếu in “KT. GIÁM ĐỐC”." : ""}</p></div>
       </div>
+      {only && <div className="banner info"><span>Đang xem các mẫu của phiếu {rows[0]?.reqNo ?? ""}. <Link href={`/tiep-nhan/${only}`}>Về bàn làm việc phiếu</Link> · <Link href="/duyet">Xem tất cả</Link></span></div>}
       {pg && pg.done < pg.total && <div className="banner info"><b>Đang tạo {pg.done}/{pg.total} phiếu</b><span>Tạo PDF chạy nền – tải lại trang để xem tiến độ.</span></div>}
       {pg && pg.done === pg.total && pg.total > 0 && <div className={`banner ${pg.errors.length ? "warn" : "ok"}`}><b>Lần duyệt gần nhất: {pg.ok.length}/{pg.total} phiếu đã phát hành</b>{pg.errors.length > 0 && <span>{pg.errors.length} phiếu lỗi (vẫn chờ duyệt, làm lại được): {pg.errors[0]}</span>}</div>}
       {rows.length === 0 ? <section className="card"><Empty>Không có mẫu chờ phát hành.</Empty></section> : (
@@ -104,6 +108,6 @@ async function Content() {
   );
 }
 
-export default function Page() {
-  return <Suspense fallback={<PageLoading />}><Content /></Suspense>;
+export default function Page(props: { searchParams: Promise<{ phieu?: string }> }) {
+  return <Suspense fallback={<PageLoading />}><Content {...props} /></Suspense>;
 }

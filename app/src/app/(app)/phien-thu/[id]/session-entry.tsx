@@ -26,7 +26,14 @@ export type EntryItem = {
   decisionRule: string;
   reviewNote: string | null; // soát xét trả lại: lý do để TNV sửa
 };
-type Props = { sessionId: string; open: boolean; items: EntryItem[]; forms: Record<string, FormSpec>; reqs: Record<string, RequirementSet>; tables: Record<string, LookupTable> };
+type Props = {
+  sessionId: string; open: boolean; items: EntryItem[]; forms: Record<string, FormSpec>; reqs: Record<string, RequirementSet>; tables: Record<string, LookupTable>;
+  /** Thao tác phụ theo từng việc do máy chủ dựng sẵn (Không thử được, Bỏ ra khỏi mẻ) */
+  extras?: Record<string, React.ReactNode>;
+  /** Người có quyền "Làm trọn quy trình": mẻ xong thì đi thẳng sang Tự kiểm (M14) */
+  nextHref?: string | null;
+};
+const ALL_DONE = "lims-xong-tat-ca";
 
 const parse = (v: string) => parseVN(v);
 const show = (v: string | null | undefined) => (v == null ? "—" : Number(v).toLocaleString("vi-VN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
@@ -41,13 +48,20 @@ export function SessionEntry(p: Props) {
   const done = p.items.filter((i) => i.status === "da_nhap" || i.status === "thu_lai").length;
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <div className="sm muted">Xong {done}/{p.items.length} mẫu · Tab/Enter để sang ô · số kiểu 78,96 hoặc 78.96 đều được · dán cả cột/khối số từ máy thử hoặc Excel vào ô đầu · tự lưu khi rời ô</div>
+      <div className="sm muted">Tab/Enter để sang ô · số kiểu 78,96 hoặc 78.96 đều được · dán cả cột/khối số từ máy thử hoặc Excel vào ô đầu · tự lưu khi rời ô</div>
       {p.items.map((it) => <Card key={it.id} it={it} {...p} />)}
+      {p.open && p.items.length > 0 && (
+        <section className="card card-b acts" style={{ alignItems: "center", position: "sticky", bottom: 8, zIndex: 5, boxShadow: "var(--shadow)" }}>
+          <b>Xong {done}/{p.items.length}</b>
+          <span className="sm muted">Mẻ tự đóng khi mọi việc đã Xong hoặc bị bỏ ra.</span>
+          {done < p.items.length && <button type="button" className="btn pri" data-primary style={{ marginLeft: "auto" }} onClick={() => window.dispatchEvent(new Event(ALL_DONE))}>Xong tất cả mẫu đủ số ✓</button>}
+        </section>
+      )}
     </div>
   );
 }
 
-function Card({ it, sessionId, open, forms, reqs, tables }: Props & { it: EntryItem }) {
+function Card({ it, sessionId, open, forms, reqs, tables, extras, nextHref }: Props & { it: EntryItem }) {
   const spec = it.formConfigId ? forms[it.formConfigId] : null;
   const labels = spec ? rowLabelsOf(spec, it.attrs) ?? [] : [];
   const init = () => {
@@ -134,11 +148,21 @@ function Card({ it, sessionId, open, forms, reqs, tables }: Props & { it: EntryI
       clearDraft(it.id);
       setServer(r.stored);
       setStatus(r.status);
-      if (final) { setEditReason(null); router.refresh(); }
-      setMsg({ ok: final ? (r.status === "thu_lai" ? (r.spareShort ? "Phải thử lại – ⚠ KHÔNG ĐỦ mẫu dự phòng: báo tiếp nhận/khách gửi bổ sung (đã tạo lần thử mới)." : "Phải thử lại – đã tạo lần thử mới với mẫu dự phòng (xem Hôm nay).") : "Đã xong mẫu – chờ soát xét.") : "Đã lưu nháp." });
+      if (final) { setEditReason(null); if (r.closed && nextHref) router.push(nextHref); else router.refresh(); }
+      setMsg({ ok: final ? (r.status === "thu_lai" ? (r.spareShort ? "Phải thử lại – ⚠ KHÔNG ĐỦ mẫu dự phòng: báo tiếp nhận/khách gửi bổ sung (đã tạo lần thử mới)." : "Phải thử lại – đã tạo lần thử mới với mẫu dự phòng (xem Việc của tôi).") : r.closed ? "Đã xong – mẻ đã đủ, tự đóng." : "Đã xong – chờ kiểm.") : "Đã lưu nháp." });
     });
   }
   const blur = () => { if (dirty.current && !locked) save(false); };
+  // "Xong tất cả mẫu đủ số": chỉ mẫu đủ số liệu, không lỗi, không cờ chặn
+  useEffect(() => {
+    const on = () => {
+      if (locked || pending || bad.length) return;
+      const ready = spec ? !!local?.complete && !local.errors.length && !local.flags.some((f) => f.level === "chan" && f.code !== "THU_LAI") : direct.trim() !== "";
+      if (ready) save(true);
+    };
+    window.addEventListener(ALL_DONE, on);
+    return () => window.removeEventListener(ALL_DONE, on);
+  });
   const set = (k: string, i: number | null, x: string) => {
     dirty.current = true;
     setVals((v) => { const nv = { ...v, [k]: i == null ? x : (v[k] as string[]).map((y, j) => (j === i ? x : y)) }; writeDraft(it.id, nv); return nv; });
@@ -163,7 +187,7 @@ function Card({ it, sessionId, open, forms, reqs, tables }: Props & { it: EntryI
       writeDraft(it.id, nv);
       return nv;
     });
-    setMsg({ ok: `Đã dán ${grid.length} dòng × ${grid[0].length} cột – kiểm tra rồi bấm Xong mẫu.` });
+    setMsg({ ok: `Đã dán ${grid.length} dòng × ${grid[0].length} cột – kiểm tra rồi bấm Xong.` });
   };
   const out = local ?? null;
   const rowFields = spec?.inputs.filter((f) => f.perRow) ?? [];
@@ -175,18 +199,19 @@ function Card({ it, sessionId, open, forms, reqs, tables }: Props & { it: EntryI
     <section className="card" style={isDone ? { borderColor: "color-mix(in srgb, var(--ok) 50%, var(--line))" } : status === "thu_lai" ? { borderColor: "var(--warn)" } : undefined}>
       <div className="card-h">
         <h2 className="mono" style={{ fontSize: 15 }}>{it.code}</h2>
-        <span className="sm muted">{it.attrText}{it.allocation ? ` · ${it.allocation}` : ""}{it.attempt > 1 ? ` · thử lại lần ${it.attempt}` : ""}</span>
-        <span className="r">{isDone ? <span className="badge ok">✓ Đã nhập</span> : status === "thu_lai" ? <span className="badge warn">Phải thử lại</span> : <span className="badge">Đang nhập</span>}</span>
+        <span className="sm muted">{it.attrText}{it.allocation ? ` · ${it.allocation}` : ""}</span>
+        {it.attempt > 1 && <span className="st t-red"><b aria-hidden="true">⚠</b>Thử lại lần {it.attempt}</span>}
+        <span className="r">{isDone ? <span className="st t-yellow"><b aria-hidden="true">◆</b>Xong – chờ kiểm</span> : status === "thu_lai" ? <span className="st t-red"><b aria-hidden="true">⚠</b>Phải thử lại</span> : <span className="st t-blue"><b aria-hidden="true">▲</b>Đang nhập</span>}</span>
       </div>
       {stored && !draftHandled && !locked && (
         <div className="banner warn" style={{ margin: "10px 16px 0" }}>
           <b>Còn số liệu chưa gửi trên máy này</b>
           <span>(ghi lúc {new Date(stored.at).toLocaleString("vi-VN")}).</span>
-          <button type="button" className="btn sm pri" onClick={() => { setVals(stored.v); dirty.current = true; setDraftHandled(true); setMsg({ ok: "Đã khôi phục – kiểm tra rồi bấm Xong mẫu (hoặc rời ô để lưu nháp)." }); }}>Khôi phục</button>
+          <button type="button" className="btn sm pri" onClick={() => { setVals(stored.v); dirty.current = true; setDraftHandled(true); setMsg({ ok: "Đã khôi phục – kiểm tra rồi bấm Xong (hoặc rời ô để lưu nháp)." }); }}>Khôi phục</button>
           <button type="button" className="btn sm" onClick={() => { clearDraft(it.id); setDraftHandled(true); }}>Bỏ</button>
         </div>
       )}
-      {it.reviewNote && <div className="banner bad" style={{ margin: "10px 16px 0" }}><b>Soát xét trả lại:</b><span>{it.reviewNote}</span></div>}
+      {it.reviewNote && <div className="banner bad" style={{ margin: "10px 16px 0" }}><b>Người kiểm trả lại:</b><span>{it.reviewNote}</span></div>}
       <div className="card-b sm muted" style={{ paddingBottom: 0 }}>{it.name}</div>
       {!spec ? (
         <div className="card-b acts" style={{ alignItems: "flex-end" }}>
@@ -251,7 +276,7 @@ function Card({ it, sessionId, open, forms, reqs, tables }: Props & { it: EntryI
           {msg?.error && <span className="err" role="alert">{msg.error}</span>}
           {msg?.ok && <span className="okmsg" role="status">{msg.ok}</span>}
           {pending && <span className="sm muted">Đang lưu…</span>}
-          {!locked && <button type="button" className="btn pri" style={{ marginLeft: "auto" }} disabled={pending} onClick={() => save(true)}>{editReason != null ? "Lưu sửa & xong ✓" : "Xong mẫu ✓"}</button>}
+          {!locked && <button type="button" className="btn pri" style={{ marginLeft: "auto" }} disabled={pending} onClick={() => save(true)}>{editReason != null ? "Lưu sửa & xong ✓" : "Xong ✓"}</button>}
           {open && isDone && editReason == null && reasonDraft == null && <button type="button" className="btn" style={{ marginLeft: "auto" }} onClick={() => setReasonDraft("")}>Sửa số liệu…</button>}
         </div>
         {open && isDone && editReason == null && reasonDraft != null && (
@@ -265,6 +290,7 @@ function Card({ it, sessionId, open, forms, reqs, tables }: Props & { it: EntryI
           </div>
         )}
         {editReason != null && <div className="sm muted">Đang sửa – lý do: {editReason}</div>}
+        {open && !isDone && status !== "thu_lai" && extras?.[it.id]}
         {server && isDone && server.results.length > 0 && <div className="sm muted">Máy chủ đã tính: {server.results.map((r) => `${r.label} ${r.published}`).join(" · ")}{server.configVersion ? ` (biểu mẫu phiên bản ${server.configVersion})` : ""}</div>}
       </div>
     </section>

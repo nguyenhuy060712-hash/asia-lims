@@ -1,18 +1,17 @@
 "use server";
 
-import { and, desc, eq, gte, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { usersWithPermission } from "@/lib/admin-core";
 import { parseVN } from "@/lib/vn-number";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db/client";
-import { assignment, attachment, calibration, configVersion, envLog, equipment, request, room, sample, testSession } from "@/db/schema";
+import { assignment, attachment, envLog, request, room, sample, testSession } from "@/db/schema";
 import { reviewerWarning } from "@/lib/workflow-core";
-import type { FormSpec } from "@/engine/types";
 import { audit, checkPermission } from "@/lib/dal";
 import { storeFile } from "@/lib/files";
-import { calibrationState, todayVN, usable } from "@/lib/catalog-core";
-import { LabError, finishStage, formatNumber, nextNumber, saveAssignmentData, startStage, type RunInputs } from "@/lib/lab-core";
+import { LabError, finishStage, startStage, type RunInputs } from "@/lib/lab-core";
+import { NeedSetup, changeBatchEquipment, openBatch, removeFromBatch, saveInBatch } from "@/lib/batch-core";
 import type { ActionResult } from "@/components/action-form";
 
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -78,77 +77,109 @@ export async function assignAction(_: ActionResult, fd: FormData): Promise<Actio
   return { ok: `Đã phân công ${ids.length} mẫu.${warn ? ` ⚠ ${warn}` : ""}` };
 }
 
-/* ===== Mở phiên thử (mẻ): kiểm thiết bị (K06) + môi trường (K07) ===== */
+/* ===== Mẻ thử (Tài liệu 09 mục 6.4): tự tạo, tự điền thiết bị/môi trường; chỉ bắt chọn khi cần ===== */
+const idsOf = (fd: FormData) => [...new Set(fd.getAll("assignmentId").map(String).filter(Boolean))].slice(0, 60);
+const batchErr = (e: unknown): ActionResult => {
+  if (e instanceof LabError) return { error: e.message };
+  throw e;
+};
+async function auditBatch(u: Parameters<typeof audit>[0], r: Awaited<ReturnType<typeof openBatch>>, n: number) {
+  if (r.reused) return;
+  await audit(u, { action: "mo_phien_thu", entity: "phien_thu", entityId: r.id, after: { code: r.code, soViec: n, tuDien: r.auto || undefined } });
+  for (const t of r.takenOver) await audit(u, { action: "tiep_quan", entity: "chi_dinh_thu", entityId: t.id, before: { me: t.fromSession, nguoiNhap: t.fromUserId }, after: { me: r.id } });
+}
+
+/** "Nhập kết quả / Thử cùng lúc": tạo mẻ ngay nếu tự điền được; nếu không → trang chọn thiết bị, môi trường (một lần trong ngày) */
+export async function startBatchAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const c = await checkPermission("thu_nghiem.nhap");
+  if ("error" in c) return c;
+  const ids = idsOf(fd);
+  let target: string;
+  try {
+    const r = await openBatch(db, { ids, userId: c.user.id, userName: c.user.name, takeover: fd.get("takeover") === "1" });
+    await auditBatch(c.user, r, ids.length);
+    target = `/phien-thu/${r.id}`;
+  } catch (e) {
+    if (e instanceof NeedSetup) target = `/phien-thu/moi?viec=${ids.join(",")}&vi-sao=${encodeURIComponent(e.message)}`;
+    else return batchErr(e);
+  }
+  redirect(target);
+}
+
+/** Trang chọn thiết bị + môi trường (khi chưa tự điền được): kiểm thiết bị (K06) + môi trường (K07) */
 export async function openSessionAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
   const c = await checkPermission("thu_nghiem.nhap");
   if ("error" in c) return c;
-  const ids = fd.getAll("assignmentId").map(String).slice(0, 60);
-  if (!ids.length) return { error: "Chọn mẫu đưa vào phiên thử." };
-  const list = await db.select().from(assignment).where(inArray(assignment.id, ids));
-  const forms = new Set(list.map((a) => a.formCode ?? `p:${a.parameterId}`));
-  if (forms.size > 1) return { error: "Một phiên thử chỉ gồm các mẫu cùng một phép thử." };
-  const notReady = list.filter((a) => a.status !== "den_han" && a.status !== "da_nhap");
-  if (notReady.length) return { error: `${notReady.length} mẫu chưa đến hạn thử (chưa xong chuẩn bị hoặc đã nộp).` };
+  const ids = idsOf(fd);
+  if (!ids.length) return { error: "Chọn việc đưa vào mẻ thử." };
   const eqIds = fd.getAll("equipmentId").map(String);
-  if (!eqIds.length) return { error: "Chọn thiết bị dùng trong phiên (K06)." };
-  const eqs = await db.select().from(equipment).where(inArray(equipment.id, eqIds));
-  const cals = await db.select().from(calibration).where(inArray(calibration.equipmentId, eqIds));
-  const today = todayVN();
-  const snap = [];
-  for (const e of eqs) {
-    const st = calibrationState(cals.filter((x) => x.equipmentId === e.id), today);
-    if (!usable(st.state)) return { error: `Thiết bị ${e.code} – ${e.name}: hiệu chuẩn/kiểm định không còn hiệu lực – không được dùng (K06).` };
-    snap.push({ id: e.id, code: e.code, name: e.name, dueOn: st.dueOn, state: st.state });
-  }
+  if (!eqIds.length) return { error: "Chọn thiết bị dùng trong mẻ (K06)." };
   const roomId = s(fd, "roomId") || null;
-  let t = numVN(s(fd, "temperature")), h = numVN(s(fd, "humidity"));
-  if (roomId && (t == null || Number.isNaN(t))) {
-    // Dùng lần ghi gần nhất trong ngày của phòng
-    const since = new Date(`${today}T00:00:00+07:00`);
-    const last = (await db.select().from(envLog).where(and(eq(envLog.roomId, roomId), gte(envLog.at, since))).orderBy(desc(envLog.at)).limit(1))[0];
-    if (last) { t = last.temperature; h = last.humidity; }
-  }
-  if (t == null || Number.isNaN(t)) return { error: "Ghi nhiệt độ – độ ẩm nơi thử (K07) hoặc chọn phòng đã ghi hôm nay." };
-  if (roomId && s(fd, "temperature")) await db.insert(envLog).values({ roomId, temperature: t, humidity: h == null || Number.isNaN(h) ? null : h, userId: c.user.id });
-  // Giới hạn môi trường của phép thử (ví dụ keo dán gạch 23 ± 2 °C; 50 ± 5 %)
-  const form = list[0].formConfigId ? await db.query.configVersion.findFirst({ where: eq(configVersion.id, list[0].formConfigId) }) : null;
-  const env = (form?.content as FormSpec | undefined)?.env;
-  const hh = h == null || Number.isNaN(h) ? null : h;
-  const outEnv = env ? [env.tMin != null && t < env.tMin, env.tMax != null && t > env.tMax, env.hMin != null && hh != null && hh < env.hMin, env.hMax != null && hh != null && hh > env.hMax].some(Boolean) || ((env.hMin != null || env.hMax != null) && hh == null) : false;
-  const envReason = s(fd, "envReason");
-  if (outEnv && !envReason) return { error: `Điều kiện môi trường ${String(t).replace(".", ",")} °C${hh != null ? ` / ${String(hh).replace(".", ",")} %` : " (chưa ghi độ ẩm)"} ngoài yêu cầu của phép thử (${env!.tMin ?? "…"}–${env!.tMax ?? "…"} °C; ${env!.hMin ?? "…"}–${env!.hMax ?? "…"} %) – ghi lý do vẫn thử (in là sai lệch phương pháp) hoặc chờ điều chỉnh phòng.` };
-  const year = Number(today.slice(0, 4));
-  const code = formatNumber("phien_thu", await nextNumber(db, "phien_thu", year), year);
-  if (outEnv) for (const a of list) {
-    const devs = (a.deviations as { text: string; by: string; at: string; print: boolean }[]) ?? [];
-    devs.push({ text: `Điều kiện môi trường khi thử ${String(t).replace(".", ",")} °C${hh != null ? ` / ${String(hh).replace(".", ",")} %` : ""} ngoài yêu cầu – ${envReason}`, by: c.user.name, at: new Date().toISOString(), print: true });
-    await db.update(assignment).set({ deviations: devs }).where(eq(assignment.id, a.id));
-  }
-  const [ss] = await db.insert(testSession).values({
-    code, formCode: list[0].formCode, parameterId: list[0].parameterId, technicianId: c.user.id,
-    mode: s(fd, "mode") === "giay" ? "giay" : "truc_tiep", equipment: snap, roomId, temperature: t, humidity: h == null || Number.isNaN(h) ? null : h,
-  }).returning({ id: testSession.id });
-  await db.update(assignment).set({ sessionId: ss.id, technicianId: c.user.id }).where(inArray(assignment.id, ids));
-  await audit(c.user, { action: "mo_phien_thu", entity: "phien_thu", entityId: ss.id, after: { code, soMau: ids.length, thietBi: snap.map((x) => x.code) } });
-  redirect(`/phien-thu/${ss.id}`);
+  const t = numVN(s(fd, "temperature")), h = numVN(s(fd, "humidity"));
+  if (t != null && (Number.isNaN(t) || t < -10 || t > 60)) return { error: "Nhiệt độ không hợp lệ (°C)." };
+  if (h != null && (Number.isNaN(h) || h < 0 || h > 100)) return { error: "Độ ẩm không hợp lệ (%)." };
+  if (roomId && t != null) await db.insert(envLog).values({ roomId, temperature: t, humidity: h, userId: c.user.id });
+  let id: string;
+  try {
+    const r = await openBatch(db, { ids, userId: c.user.id, userName: c.user.name, equipmentIds: eqIds, roomId, temperature: t, humidity: h, mode: s(fd, "mode") === "giay" ? "giay" : "truc_tiep", envReason: s(fd, "envReason") || null, takeover: fd.get("takeover") === "1" });
+    await auditBatch(c.user, r, ids.length);
+    id = r.id;
+  } catch (e) { return batchErr(e); }
+  redirect(`/phien-thu/${id}`);
 }
 
-/** Lưu số liệu một mẫu (tự lưu khi gõ, hoặc "Xong mẫu"). Máy chủ tính lại toàn bộ. */
+/** E07 – Tiếp quản việc đang được người khác nhập (ghi nhật ký) */
+export async function takeoverAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  fd.set("takeover", "1");
+  return startBatchAction(_, fd);
+}
+
+/** E09 – Đổi thiết bị của mẻ đang mở */
+export async function changeEquipmentAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const c = await checkPermission("thu_nghiem.nhap");
+  if ("error" in c) return c;
+  const sid = s(fd, "sessionId");
+  try {
+    const r = await changeBatchEquipment(db, sid, fd.getAll("equipmentId").map(String));
+    await audit(c.user, { action: "doi_thiet_bi_me", entity: "phien_thu", entityId: sid, before: { thietBi: r.before }, after: { thietBi: r.after } });
+  } catch (e) { return batchErr(e); }
+  refresh();
+  return { ok: "Đã đổi thiết bị của mẻ." };
+}
+
+/** Bỏ một việc ra khỏi mẻ (việc về Tới hạn thử) */
+export async function removeFromBatchAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const c = await checkPermission("thu_nghiem.nhap");
+  if ("error" in c) return c;
+  const sid = s(fd, "sessionId");
+  const ss = await db.query.testSession.findFirst({ where: eq(testSession.id, sid) });
+  if (!ss) return { error: "Không tìm thấy mẻ." };
+  if (ss.technicianId !== c.user.id && !c.user.access.permissions.has("thu_nghiem.phan_cong")) return { error: "Mẻ thử của người khác." };
+  try {
+    const closed = await removeFromBatch(db, sid, s(fd, "assignmentId"));
+    await audit(c.user, { action: "bo_khoi_me", entity: "chi_dinh_thu", entityId: s(fd, "assignmentId"), after: { me: ss.code, meDong: closed || undefined } });
+  } catch (e) { return batchErr(e); }
+  refresh();
+  return { ok: "Đã bỏ việc ra khỏi mẻ – việc về “Tới hạn thử”." };
+}
+
+/** Lưu số liệu một mẫu (tự lưu khi gõ, hoặc "Xong"). Máy chủ tính lại toàn bộ; Xong bị chặn khi thiết bị của mẻ hết hạn (E09). */
 export async function saveDataAction(input: { assignmentId: string; sessionId: string; inputs: RunInputs; final: boolean; direct?: { value: string; unit?: string } | null; reason?: string | null }) {
   const c = await checkPermission("thu_nghiem.nhap");
   if ("error" in c) return c;
   const ss = await db.query.testSession.findFirst({ where: eq(testSession.id, input.sessionId) });
-  if (!ss || ss.status !== "mo") return { error: "Phiên thử đã đóng." };
-  if (ss.technicianId !== c.user.id && !c.user.access.permissions.has("thu_nghiem.phan_cong")) return { error: "Phiên thử của người khác." };
+  if (!ss || ss.status !== "mo") return { error: "Mẻ thử đã đóng." };
+  if (ss.technicianId !== c.user.id && !c.user.access.permissions.has("thu_nghiem.phan_cong")) return { error: "Mẻ thử của người khác – bấm “Tiếp quản” nếu cần nhập thay." };
   const a = await db.query.assignment.findFirst({ where: eq(assignment.id, input.assignmentId) });
-  if (!a || a.sessionId !== ss.id) return { error: "Mẫu không thuộc phiên thử này." };
+  if (!a || a.sessionId !== ss.id) return { error: "Việc không còn thuộc mẻ này (có thể đã được người khác tiếp quản)." };
   // Giới hạn kích thước dữ liệu gửi lên
   if (JSON.stringify(input.inputs).length > 20_000) return { error: "Dữ liệu quá lớn." };
   try {
-    const r = await saveAssignmentData(db, a.id, c.user.id, input.inputs, { final: input.final, sessionId: ss.id, directResult: input.direct ?? null, reason: input.reason ?? null });
+    const r = await saveInBatch(db, { assignmentId: a.id, sessionId: ss.id, userId: c.user.id, inputs: input.inputs, final: input.final, direct: input.direct ?? null, reason: input.reason ?? null });
     if (r.revised) await audit(c.user, { action: "sua_so_lieu", entity: "chi_dinh_thu", entityId: a.id, before: { soDo: a.inputs }, after: { soDo: input.inputs }, reason: input.reason ?? "" });
     if (input.final) await audit(c.user, { action: "xong_mau", entity: "chi_dinh_thu", entityId: a.id, after: { status: r.status, ketQua: r.stored.results.map((x) => `${x.label}: ${x.published}`) } });
-    return { ok: true as const, status: r.status, stored: r.stored, retestCreated: r.retestCreated, spareShort: r.spareShort };
+    if (r.closed) await audit(c.user, { action: "xong_phien_thu", entity: "phien_thu", entityId: ss.id, after: { tuDong: true } });
+    return { ok: true as const, status: r.status, stored: r.stored, retestCreated: r.retestCreated, spareShort: r.spareShort, closed: r.closed };
   } catch (e) {
     if (e instanceof LabError) return { error: e.message };
     throw e;
@@ -162,12 +193,13 @@ export async function finishSessionAction(_: ActionResult, fd: FormData): Promis
   if (!ss || ss.status !== "mo") return { error: "Phiên thử không mở." };
   const list = await db.select().from(assignment).where(eq(assignment.sessionId, ss.id));
   const open = list.filter((a) => a.status === "den_han");
-  if (open.length && fd.get("force") !== "on") return { error: `Còn ${open.length} mẫu chưa “Xong mẫu”. Tick “Kết thúc dù còn mẫu chưa xong” nếu để mẫu đó sang phiên sau.` };
-  if (open.length) await db.update(assignment).set({ sessionId: null }).where(inArray(assignment.id, open.map((a) => a.id)));
+  if (open.length && fd.get("force") !== "on") return { error: `Còn ${open.length} mẫu chưa “Xong mẫu”. Tick ô xác nhận nếu để việc đó sang mẻ sau.` };
+  if (open.length) await db.update(assignment).set({ sessionId: null, lockedBy: null, lockedAt: null }).where(inArray(assignment.id, open.map((a) => a.id)));
+  await db.update(assignment).set({ lockedBy: null, lockedAt: null }).where(eq(assignment.sessionId, ss.id));
   await db.update(testSession).set({ status: "xong", finishedAt: new Date() }).where(eq(testSession.id, ss.id));
   await audit(c.user, { action: "xong_phien_thu", entity: "phien_thu", entityId: ss.id, after: { xong: list.length - open.length, chuyenSau: open.length } });
   refresh();
-  return { ok: "Đã kết thúc phiên thử – mẫu đã nhập chuyển sang chờ soát xét." };
+  return { ok: "Đã đóng mẻ – việc đã xong chờ kiểm; việc chưa xong về “Tới hạn thử”." };
 }
 
 /* ===== Ảnh phiếu ghi giấy (K13) ===== */
