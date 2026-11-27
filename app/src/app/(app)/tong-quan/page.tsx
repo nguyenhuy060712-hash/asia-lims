@@ -24,6 +24,7 @@ const STEPS = [
   ["B11", "Keo dán gạch: bám dính F1–F4 (quy tắc ±20 %, còn < 5 mẫu thì thử lại), thời gian mở (≥ mốc lớn nhất); bổ sung nhóm keo & ống nhựa vào danh mục", "done"],
   ["B12", "Ống nhựa HDPE: 12 chỉ tiêu (màu, ngoại quan, kích thước + dung sai theo DN, nén, Vicat, điện áp, hấp thụ nước, hồi phục, cháy, bền màu, hóa chất, thủy tĩnh, uốn) – khớp Excel sheet 25", "done"],
   ["B13", "Hoàn thiện GĐ 1b: xem xét năng lực khi nhận (ISO 17025 7.1), gửi/nhận thầu phụ + phiếu gốc, giới hạn môi trường theo phép thử (K07), dán khối số liệu từ máy/Excel, giao nhận mẫu", "done"],
+  ["Đợt A", "Sau phản biện: đọc số kiểu Việt Nam, lịch sử số liệu gốc + lý do sửa (K10), ngày hiệu lực cấu hình, Mẫu & giao việc, thêm/hủy mẫu–chỉ tiêu sau tiếp nhận, lưới khai mẫu kiểu Excel, nháp tạm khi mất mạng, phiếu có logo/chữ ký/hợp đồng/quy tắc quyết định, biên bản thử nghiệm, báo cáo năm Sở XD, phiếu đối chiếu căn cứ, kiểm tra sức khỏe & sao lưu ngoài (chưa làm: gửi email – A8)", "done"],
 ] as const;
 
 async function OverviewPageContent() {

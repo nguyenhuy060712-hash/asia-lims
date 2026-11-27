@@ -295,6 +295,10 @@
 | A13 | **VPS thử nghiệm, PostgreSQL thật, sao lưu tự động ra ngoài, kiểm tra sức khỏe** (T1, T2, T6) | Toàn bộ kiểm thử đạt trên PostgreSQL; diễn tập khôi phục trên VPS < 4 giờ | 2 |
 | A14 | K13 vào soát xét (B06) | Phiếu giấy chưa ảnh → cảnh báo bắt buộc tick | 0,2 |
 
+> **Kết quả thực hiện Đợt A (27/11/2026):** xong A1–A7, A9–A14 và sửa lỗi B01–B06, B10–B13; **A8 (email) tạm hoãn theo yêu cầu**.
+> Còn lại của A13: chưa chạy Docker/PostgreSQL thật (máy phát triển không có Docker) – đã chuẩn bị sẵn kiểm thử chạy trên PostgreSQL (`TEST_DATABASE_URL`), trang sức khỏe, script sao lưu ngoài; cần VPS thử nghiệm.
+> Phát hiện thêm khi làm: dịch vụ sao lưu trong Docker thiếu `FILES_DIR` (bản sao lưu sẽ không có ảnh phiếu giấy/PDF) – **đã sửa**. Chưa làm: B07–B09 (hiệu năng) chuyển sang Đợt B.
+
 ### Đợt B – tháng đầu chạy thật (≈ 15–18 ngày công)
 Báo giá → phiếu yêu cầu, hợp đồng khung (6.5) · Gói thử & màn hình loại sản phẩm/số mẫu (S17) · Nhiều nhóm vật liệu một phiếu · Ma trận năng lực Người × Phép thử (6.2) · Loại thiết bị bắt buộc theo phép thử, kiểm tra giữa kỳ, hệ số hiệu chính (6.4) · Ảnh mẫu khi nhận, biên bản hủy mẫu (7.4) · Độ không đảm bảo đo (7.6) · Xem trước PDF khi soát xét · Tạo PDF chạy nền, gộp truy vấn, chuông nhẹ (B07–B09) · Quét QR vào đúng mẫu · Chế độ thẻ trên điện thoại · Doanh thu & tải công việc · Thông báo email/Zalo cho GĐ · AI đọc email/biên bản giao mẫu để điền phiếu · Kiểm thử giao diện tự động, đo hiệu năng 24.000 mẫu, CSP, hồ sơ xác nhận phần mềm · Số mẫu cho cát/keo/ống; ống PVC-U; gạch tự chèn.
 
