@@ -2,9 +2,9 @@ import { Fragment, Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { and, asc, desc, eq, inArray, or } from "drizzle-orm";
+import { asc, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
-import { assignment, auditLog, configVersion, report, sample, sampleTransfer, testSession, user } from "@/db/schema";
+import { assignment, configVersion, report, sample, sampleTransfer, testSession, user } from "@/db/schema";
 import { requireUser } from "@/lib/dal";
 import { ActionForm } from "@/components/action-form";
 import { markSentAction, reopenAction } from "../../ket-qua/actions";
@@ -14,7 +14,9 @@ import { ASG_STATUS, PAUSABLE, PAUSE_REASONS, SAMPLE_STATUS, dueOf, groupSetup, 
 import { REPORT_KIND, type ReportKind } from "@/lib/report-core";
 import { dueAction, notTestableAction, pauseAction, priorityAction, resumeAction } from "../../ket-qua/workflow-actions";
 import type { FormSpec } from "@/engine/types";
-import { actionLabel } from "@/lib/audit-labels";
+import { markMentionsRead, timeline } from "@/lib/activity-core";
+import { ActivityPanel } from "@/components/activity-panel";
+import { SegBar } from "@/components/workbench-ui";
 import { PageLoading } from "@/components/page-loading";
 import { Crumb } from "@/components/catalog-ui";
 
@@ -36,7 +38,9 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const asg = await db.query.assignment.findMany({ where: eq(assignment.sampleId, id), with: { parameter: { columns: { code: true, name: true, unit: true } }, technician: { columns: { name: true } } }, orderBy: [asc(assignment.createdAt)] });
   const sessIds = asg.map((a) => a.sessionId).filter((x): x is string => !!x);
   const sessions = sessIds.length ? await db.select().from(testSession).where(inArray(testSession.id, sessIds)) : [];
-  const logs = await db.select().from(auditLog).where(or(and(eq(auditLog.entity, "mau"), eq(auditLog.entityId, id)), and(eq(auditLog.entity, "phieu_yc"), eq(auditLog.entityId, s.requestId)), ...(asg.length ? [and(eq(auditLog.entity, "chi_dinh_thu"), inArray(auditLog.entityId, asg.map((a) => a.id)))] : []))).orderBy(desc(auditLog.at)).limit(60);
+  await markMentionsRead(db, u.id, "sample", id);
+  const items = await timeline(db, "sample", id);
+  const allStaff = await db.select({ id: user.id, name: user.name }).from(user).where(eq(user.active, true)).orderBy(asc(user.name));
   const setup = await groupSetup(db, s.request.groupNo);
   const reports = await db.select().from(report).where(eq(report.sampleId, id)).orderBy(desc(report.revision));
   const transfers = await db.select().from(sampleTransfer).where(eq(sampleTransfer.sampleId, id)).orderBy(desc(sampleTransfer.at));
@@ -65,9 +69,9 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="page">
-      <Crumb items={[["Tiếp nhận", "/tiep-nhan"], [s.request.no ?? "Phiếu nháp", `/tiep-nhan/${s.requestId}`], [s.code ?? `Mẫu ${s.seq}`]]} />
+      <Crumb items={[["Phiếu yêu cầu", "/tiep-nhan"], [s.request.no ?? "Phiếu nháp", `/tiep-nhan/${s.requestId}?the=tien-do`], [s.code ?? `Mẫu ${s.seq}`]]} />
       <div className="phead">
-        <div className="t"><h1 className="mono">{s.code ?? `Mẫu ${s.seq} (nháp)`}</h1><p>{s.nameRaw}</p></div>
+        <div className="t"><h1 className="mono">{s.code ?? `Mẫu ${s.seq} (nháp)`}</h1><p>{s.nameRaw}</p>{asg.length > 0 && <div style={{ maxWidth: 420, marginTop: 8 }}><SegBar tasks={asg} /></div>}</div>
         <div className="acts"><span className="badge info">{SAMPLE_STATUS[s.status] ?? s.status}</span>{asg.some((a) => a.inputs || a.result) && <a className="btn" href={`/api/bien-ban/${s.id}`} target="_blank" rel="noopener">In biên bản thử nghiệm</a>}</div>
       </div>
       <div className="grid g-2-1" style={{ alignItems: "start" }}>
@@ -153,13 +157,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               )}
             </section>
           )}
-          <section className="card">
-            <div className="card-h"><h2>Dòng thời gian</h2></div>
-            <div className="card-b"><div className="tl">
-              {logs.map((l) => <div key={l.id}><b style={{ fontWeight: 500 }}>{actionLabel(l.action)}</b> <span className="sm muted">· {l.actorName ?? "Hệ thống"} · {dt(l.at)}</span>{l.reason && <div className="sm">Lý do: {l.reason}</div>}</div>)}
-              {logs.length === 0 && <span className="muted">Chưa có sự kiện.</span>}
-            </div></div>
-          </section>
+          <ActivityPanel entity="sample" entityId={s.id} items={items} staff={allStaff} me={u.id} labelOf={(e, eid) => (e === "chi_dinh_thu" ? asg.find((x) => x.id === eid)?.parameter.name ?? null : null)} />
         </div>
         <div className="grid" style={{ alignContent: "start" }}>
         {can("thu_nghiem.tam_dung") && (pausable.length > 0 || paused.length > 0) && (

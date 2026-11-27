@@ -1,6 +1,6 @@
-import { and, desc, eq, gte, ilike, inArray, lte, or, type SQL } from "drizzle-orm";
+import { and, desc, eq, gte, ilike, inArray, lte, or, sql, type SQL } from "drizzle-orm";
 import type { Db } from "@/db/create";
-import { assignment, customer, report, request, sample, testParameter } from "@/db/schema";
+import { assignment, contact, customer, report, request, sample, testParameter } from "@/db/schema";
 import type { StoredResult } from "./lab-core";
 
 export type SearchFilter = { q?: string; from?: string; to?: string; nhom?: string; tt?: string; kq?: string };
@@ -13,6 +13,18 @@ export async function searchSamples(db: Db, f: SearchFilter, limit = 300) {
   if (isDate(f.to)) conds.push(lte(request.receivedOn, f.to!));
   if (f.nhom && /^\d+$/.test(f.nhom)) conds.push(eq(request.groupNo, Number(f.nhom)));
   if (f.tt) conds.push(eq(sample.status, f.tt));
+  // S21 – khách gọi hỏi tiến độ: tìm theo số điện thoại của khách / người liên hệ (gõ liền, có dấu cách hay dấu chấm đều được)
+  const q0 = (f.q ?? "").trim();
+  const digits = q0.replace(/[\s.\-()+]/g, "");
+  if (/^\d{6,12}$/.test(digits)) {
+    const like = `%${digits}%`;
+    const digitsOf = (col: SQL | typeof customer.phone | typeof contact.phone) => sql`regexp_replace(coalesce(${col}, ''), '[^0-9]', '', 'g')`;
+    const custIds = new Set([
+      ...(await db.select({ id: customer.id }).from(customer).where(sql`${digitsOf(customer.phone)} like ${like}`)).map((x) => x.id),
+      ...(await db.select({ id: contact.customerId }).from(contact).where(sql`${digitsOf(contact.phone)} like ${like}`)).map((x) => x.id),
+    ]);
+    if (custIds.size) { conds.push(inArray(request.customerId, [...custIds])); f = { ...f, q: "" }; }
+  }
   for (const w of (f.q ?? "").trim().split(/\s+/).filter(Boolean).slice(0, 6)) {
     const like = `%${w}%`;
     const rIds = (await db.select({ s: report.sampleId }).from(report).where(ilike(report.no, like))).map((x) => x.s);

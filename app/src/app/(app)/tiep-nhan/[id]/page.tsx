@@ -4,360 +4,227 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
-import { assignment, contact, materialGroup, payment, request, sample, testParameter, testPrice } from "@/db/schema";
-import { PAY_STATUS, billedSamples, requestMoney } from "@/lib/money-core";
+import { assignment, contact, materialGroup, payment, report, request, sample, testParameter, testPrice, user } from "@/db/schema";
+import { billedSamples, requestMoney } from "@/lib/money-core";
 import { capabilityReview } from "@/lib/b13-core";
-import { addPaymentAction } from "../../cong-no/actions";
-import { requirePermission } from "@/lib/dal";
-import { fmtDate, fmtMoney, priceOn, todayVN } from "@/lib/catalog-core";
-import { ASG_STATUS, SAMPLE_STATUS, checkSufficiency, groupSetup, nameConflicts } from "@/lib/lab-core";
+import { usersWithPermission } from "@/lib/admin-core";
+import { LAB_VIEW, requireAnyPermission } from "@/lib/dal";
+import { fmtDate, fmtMoney, todayVN } from "@/lib/catalog-core";
+import { PAUSABLE, checkSufficiency, groupSetup, nameConflicts } from "@/lib/lab-core";
+import { REQUEST_STEPS, primaryFor, progressSummary, requestFlags, requestStep } from "@/lib/workbench-core";
+import { filesOf, markMentionsRead, timeline } from "@/lib/activity-core";
 import { PageLoading } from "@/components/page-loading";
 import { ActionForm } from "@/components/action-form";
-import { SampleGrid } from "./sample-grid";
 import { Crumb } from "@/components/catalog-ui";
-import { addExtraSampleAction, addParameterAction, addSamplesAction, cancelAssignmentsAction, cancelSampleAction, cancelRequestAction, confirmRequestAction, removeSampleAction, savePriceAction, saveRequestHeaderAction, saveSampleAction, setLinesAction, toggleOutsourceAction } from "../actions";
+import { ActivityPanel } from "@/components/activity-panel";
+import { Drawer, Legend, MoreMenu, SegBar, StatusTag, StepBar, Tabs, TaskTag } from "@/components/workbench-ui";
+import { PrimaryHotkey } from "@/components/wb-client";
+import { confirmRequestAction } from "../actions";
+import { CHANGE_TITLE, ChangeForm, FilesTab, LinesTab, MoneyTab, ReportsTab, SamplesTab, type SampleInfo } from "./tabs";
+import { TaskDrawer } from "./task-drawer";
 
 export const metadata: Metadata = { title: "Phiếu yêu cầu" };
-const CH: Record<string, string> = { email: "Email", phan_mem: "Phần mềm", truc_tiep: "Trực tiếp", grab: "Grab / giao nhận" };
-const SUF: Record<string, [string, string]> = { du: ["✓", "ok"], thieu_luu: ["◐", "warn"], khong_du: ["✗", "bad"], chua_ro: ["?", ""] };
+type SP = { the?: string; viec?: string; mo?: string; ct?: string };
+type St = { startedAt?: string | null };
 
-async function Content({ params: routeParams }: { params: Promise<{ id: string }> }) {
-  const u = await requirePermission("tiep_nhan.tao");
+/**
+ * M3 – BÀN LÀM VIỆC CỦA PHIẾU YÊU CẦU (Tài liệu 09 mục 11.3): thanh tiến trình 6 bước, một nút chính theo thứ tự ưu tiên,
+ * nút thông minh, ma trận mẫu × chỉ tiêu (bấm ô mở khung việc M4), thẻ, menu ⋯, nhật ký bên phải.
+ */
+async function Content({ params: routeParams, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<SP> }) {
+  const u = await requireAnyPermission(LAB_VIEW);
   const { id } = await routeParams;
+  const sp = await searchParams;
   const r = await db.query.request.findFirst({ where: eq(request.id, id), with: { customer: true, lines: { with: { parameter: true } } } });
   if (!r) notFound();
+  const has = (p: Parameters<typeof u.access.permissions.has>[0]) => u.access.permissions.has(p);
+  const draft = r.status === "nhap";
+  const today = todayVN();
   const samples = await db.select().from(sample).where(eq(sample.requestId, id)).orderBy(asc(sample.seq));
   const grp = await db.query.materialGroup.findFirst({ where: eq(materialGroup.no, r.groupNo) });
   const params = grp ? await db.select().from(testParameter).where(eq(testParameter.groupId, grp.id)).orderBy(asc(testParameter.code)) : [];
-  const prices = params.length ? await db.select().from(testPrice).where(inArray(testPrice.parameterId, params.map((p) => p.id))) : [];
+  const prices = params.length && draft ? await db.select().from(testPrice).where(inArray(testPrice.parameterId, params.map((p) => p.id))) : [];
   const contacts = await db.select().from(contact).where(eq(contact.customerId, r.customerId));
   const setup = await groupSetup(db, r.groupNo);
-  const draft = r.status === "nhap";
-  const can = (p: "tiep_nhan.sua_gia" | "thu_nghiem.thue_ngoai") => u.access.permissions.has(p);
   const lineCodes = r.lines.map((l) => l.parameter.code);
   const asg = samples.length && !draft ? await db.query.assignment.findMany({ where: inArray(assignment.sampleId, samples.map((s) => s.id)), with: { parameter: { columns: { code: true, name: true } } } }) : [];
+  const reports = samples.length && !draft ? await db.select().from(report).where(inArray(report.sampleId, samples.map((s) => s.id))).orderBy(asc(report.issuedAt)) : [];
   const nOf = (l: { parameterId: string }) => (samples.length ? billedSamples(l, samples, asg) : 1);
   const total = r.lines.reduce((t, l) => t + (l.appliedPrice ?? 0) * l.qty * nOf(l), 0);
-  const today = todayVN();
-  const capIssues = draft && r.lines.length ? await capabilityReview(db, r.id, today) : [];
-  const canMoney = u.access.permissions.has("tai_chinh.cong_no");
   const money = r.status === "da_tiep_nhan" ? (await requestMoney(db, [r.id])).get(r.id) : null;
-  const pays = canMoney && money ? await db.select().from(payment).where(eq(payment.requestId, r.id)) : [];
+  const canMoney = has("tai_chinh.cong_no");
+  const pays = money && (canMoney || has("tiep_nhan.tao")) ? await db.select().from(payment).where(eq(payment.requestId, r.id)) : [];
+  const files = await filesOf(db, "request", r.id);
+  await markMentionsRead(db, u.id, "request", r.id);
+  const items = await timeline(db, "request", r.id);
+  const staff = await db.select({ id: user.id, name: user.name }).from(user).where(eq(user.active, true)).orderBy(asc(user.name));
+  const capIssues = draft && r.lines.length && has("tiep_nhan.tao") ? await capabilityReview(db, r.id, today) : [];
 
-  const sampleInfo = samples.map((s) => {
+  // Kiểm khai mẫu (K04, K05) – như trang phiếu cũ
+  const info: SampleInfo[] = samples.map((s) => {
     const attrs = s.attrs as Record<string, unknown>;
-    const suf = checkSufficiency(setup.sampling, lineCodes, attrs, s.receivedQty);
     const missing = lineCodes.flatMap((c) => setup.forms.get(c)?.spec.sampleParams ?? []).filter((p) => attrs[p.key] == null || attrs[p.key] === "").map((p) => p.label);
-    return { s, attrs, suf, conflicts: nameConflicts(s.nameRaw, attrs), missing: [...new Set(missing)] };
+    return { s, attrs, suf: checkSufficiency(setup.sampling, lineCodes, attrs, s.receivedQty), conflicts: nameConflicts(s.nameRaw, attrs), missing: [...new Set(missing)] };
   });
-  const blocking = draft ? [
-    ...(samples.length ? [] : ["Chưa khai mẫu"]), ...(r.lines.length ? [] : ["Chưa chọn chỉ tiêu"]),
-    ...sampleInfo.filter((x) => x.missing.length).map((x) => `Mẫu ${x.s.seq}: chưa khai ${x.missing.join(", ").toLowerCase()}`),
-  ] : [];
-  const shorts = sampleInfo.filter((x) => x.suf.level === "khong_du");
-  const attrLabel = (key: string, v: unknown) => setup.attrs.find((a) => a.key === key)?.options?.find((o) => o.value === v)?.label ?? String(v).replace(".", ",");
+  const blocking = draft ? [...(samples.length ? [] : ["Chưa khai mẫu"]), ...(r.lines.length ? [] : ["Chưa chọn chỉ tiêu"]), ...info.filter((x) => x.missing.length).map((x) => `Mẫu ${x.s.seq}: chưa khai ${x.missing.join(", ").toLowerCase()}`)] : [];
+  const shorts = info.filter((x) => x.suf.level === "khong_du");
+
+  // Tiến độ, bước, nút chính
+  const live = asg.filter((a) => a.status !== "huy" && a.status !== "thu_lai");
+  const unsent = reports.filter((x) => x.status === "hieu_luc" && !x.sentAt).length;
+  const tasks = asg.map((a) => ({ ...a, started: !["cho_chuan_bi", "den_han", "cho_gui"].includes(a.status) || !!a.inputs || (a.stages as St[]).some((x) => x.startedAt) }));
+  const step = requestStep({ status: r.status, tasks, unsentReports: unsent, moneyDue: money?.due ?? null });
+  const flags = requestFlags({ priority: r.priority, tasks: asg });
+  const openOf = (sid: string) => live.filter((a) => a.sampleId === sid && a.status !== "da_phat_hanh");
+  const readySamples = samples.filter((s) => { const o = openOf(s.id); return o.length > 0 && o.every((a) => a.status === "da_soat_xet"); }).length;
+  const partialSamples = samples.filter((s) => { const o = openOf(s.id); return o.some((a) => a.status === "da_soat_xet") && o.some((a) => a.status !== "da_soat_xet"); }).length;
+  const primary = primaryFor({ requestId: r.id, step, can: { nhan: has("tiep_nhan.tao"), duyet: has("ket_qua.duyet"), tungPhan: has("ket_qua.phat_hanh_tung_phan"), tra: has("tiep_nhan.tao"), thu: canMoney }, readySamples, partialSamples, unsentReports: unsent, moneyDue: money?.due ?? null });
+
+  // Thẻ
+  const tabList = draft
+    ? [{ key: "mau", label: "Mẫu", count: samples.length }, { key: "chi-tieu", label: "Chỉ tiêu và giá", count: r.lines.length }, { key: "tep", label: "Tệp", count: files.length }]
+    : [{ key: "tien-do", label: "Tiến độ" }, { key: "mau", label: "Mẫu", count: samples.length }, { key: "chi-tieu", label: "Chỉ tiêu và giá", count: r.lines.length }, { key: "phieu", label: "Phiếu kết quả", count: reports.length }, { key: "tien", label: "Tiền" }, { key: "tep", label: "Tệp", count: files.length }];
+  const tab = tabList.some((t) => t.key === sp.the) ? sp.the! : tabList[0].key;
+  const base = `/tiep-nhan/${r.id}`;
+  const here = `${base}?the=${tab}${sp.ct ? `&ct=${sp.ct}` : ""}`;
+
+  // Ma trận mẫu × chỉ tiêu (D15: cuộn được, cố định cột mã mẫu, lọc theo chỉ tiêu)
+  const cols = [...r.lines].sort((a, b) => a.parameter.code.localeCompare(b.parameter.code)).filter((l) => !sp.ct || l.parameterId === sp.ct);
+  const rowsM = samples.filter((s) => s.code);
+  const cellOf = (sid: string, pid: string) => {
+    const list = asg.filter((a) => a.sampleId === sid && a.parameterId === pid).sort((a, b) => b.attempt - a.attempt);
+    return list.find((a) => a.status !== "thu_lai") ?? list[0] ?? null;
+  };
+  const codeOf = (sid: string) => samples.find((x) => x.id === sid)?.code ?? "";
+  const labelOf = (entity: string, eid: string | null) => {
+    if (entity === "mau") return codeOf(eid ?? "") || null;
+    if (entity === "chi_dinh_thu") { const a = asg.find((x) => x.id === eid); return a ? `${codeOf(a.sampleId)} · ${a.parameter.name}` : null; }
+    return null;
+  };
+  const dueTone = r.dueOn && step >= 1 && step < 4 ? (r.dueOn < today ? "t-red" : r.dueOn === today ? "t-orange" : "t-green") : null;
+
+  // Menu ⋯ (thao tác ít dùng) – chỉ hiện mục người dùng có quyền
+  const canRecv = has("tiep_nhan.tao") && r.status === "da_tiep_nhan";
+  const more = [
+    ...(canRecv ? [{ label: "＋ Thêm mẫu", href: `${here}&mo=them-mau` }, { label: "＋ Thêm chỉ tiêu", href: `${here}&mo=them-ct` }, { label: "✕ Hủy chỉ tiêu", href: `${here}&mo=huy-ct` }, { label: "✕ Hủy mẫu", href: `${here}&mo=huy-mau` }] : []),
+    ...(has("thu_nghiem.tam_dung") && r.status === "da_tiep_nhan" ? [{ label: "⏸ Tạm dừng cả phiếu", href: `${here}&mo=tam-dung` }] : []),
+    ...(canRecv ? [{ label: r.priority === "gap" ? "Bỏ nhãn Gấp" : "❗ Khách cần gấp – gắn nhãn Gấp", href: `${here}&mo=gap` }] : []),
+    ...(r.status === "da_tiep_nhan" ? ["sep" as const, { label: "🏷 In tem", href: `${base}/tem` }, { label: "Biên bản thử nghiệm (theo mẫu)", href: `${base}?the=mau` }] : []),
+    ...(has("tiep_nhan.tao") && r.status !== "huy" ? ["sep" as const, { label: "Hủy phiếu…", href: `${here}&mo=huy-phieu`, danger: true }] : []),
+  ];
+  const liveSamples = samples.filter((x) => x.code && !["huy", "da_phat_hanh", "da_tra"].includes(x.status));
+  const cancellable = asg.filter((a) => a.status !== "huy" && a.status !== "thu_lai" && a.status !== "da_phat_hanh" && liveSamples.some((x) => x.id === a.sampleId));
+  const pausableIds = live.filter((a) => PAUSABLE.includes(a.status) && !a.pause).map((a) => a.id);
+  const techs = sp.viec && has("thu_nghiem.phan_cong") ? await usersWithPermission(db, "thu_nghiem.nhap") : [];
 
   return (
-    <div className="page">
-      <Crumb items={[["Tiếp nhận", "/tiep-nhan"], [r.no ?? "Phiếu nháp"]]} />
-      <div className="phead">
-        <div className="t">
-          <h1>{r.no ?? "Phiếu yêu cầu (nháp)"}</h1>
-          <p>{r.customer.name} · {grp?.name} · nhận {fmtDate(r.receivedOn)}{r.dueOn ? ` · hạn trả ${fmtDate(r.dueOn)}` : ""} · {CH[r.channel]}</p>
-        </div>
-        <div className="acts">
-          {r.status === "nhap" && <span className="badge">Nháp</span>}
-          {r.status === "da_tiep_nhan" && <><span className="badge ok">Đã tiếp nhận</span><Link className="btn" href={`/tiep-nhan/${r.id}/tem`}>🏷 In tem</Link></>}
-          {r.status === "huy" && <span className="badge bad">Đã hủy: {r.cancelReason}</span>}
-        </div>
-      </div>
-
-      <div className="grid g-2-1" style={{ alignItems: "start" }}>
-        <div className="grid" style={{ alignContent: "start" }}>
-          {/* ===== MẪU ===== */}
-          <section className="card">
-            <div className="card-h"><h2>Mẫu ({samples.length})</h2><span className="r sm muted">{setup.sampling ? `Số lượng cần nhận tính theo ${setup.sampling.standard}` : "Nhóm chưa cấu hình số mẫu"}</span></div>
-            <div className="tbl-wrap"><table>
-              <thead><tr><th>#</th><th>Mã mẫu</th><th>Tên mẫu (nguyên văn khách khai)</th>{setup.attrs.map((a) => <th key={a.key}>{a.label}</th>)}<th className="num">Nhận / cần</th><th>Số tem</th><th>Trạng thái</th></tr></thead>
-              <tbody>
-                {sampleInfo.length === 0 && <tr><td colSpan={7 + setup.attrs.length} className="muted">Chưa có mẫu – dán danh sách bên dưới.</td></tr>}
-                {sampleInfo.map(({ s, attrs, suf, conflicts, missing }) => (
-                  <tr key={s.id}>
-                    <td className="sm">{s.seq}</td>
-                    <td className="mono sm">{s.code ? <Link href={`/mau/${s.id}`}>{s.code}</Link> : "—"}</td>
-                    <td className="wrap">
-                      <details>
-                        <summary style={{ cursor: "pointer" }}>{s.nameRaw}</summary>
-                        <ActionForm action={saveSampleAction} className="form" >
-                          <input type="hidden" name="sampleId" value={s.id} />
-                          <div className="field"><label htmlFor={`n-${s.id}`}>Tên mẫu nguyên văn</label><input id={`n-${s.id}`} name="nameRaw" className="inp" defaultValue={s.nameRaw} /></div>
-                          <div className="grid g-2" style={{ gap: 8 }}>
-                            {setup.attrs.map((a) => (
-                              <div className="field" key={a.key}><label htmlFor={`a-${s.id}-${a.key}`}>{a.label}{a.unit ? ` (${a.unit})` : ""}</label>
-                                {a.options ? <select id={`a-${s.id}-${a.key}`} name={`attr_${a.key}`} className="inp" defaultValue={String(attrs[a.key] ?? "")} disabled={!draft}><option value="">—</option>{a.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
-                                  : <input id={`a-${s.id}-${a.key}`} name={`attr_${a.key}`} className="inp num" defaultValue={attrs[a.key] == null ? "" : String(attrs[a.key]).replace(".", ",")} disabled={!draft} />}
-                              </div>
-                            ))}
-                            <div className="field"><label htmlFor={`q-${s.id}`}>Số lượng nhận ({setup.sampling?.unit ?? "đơn vị"})</label><input id={`q-${s.id}`} name="receivedQty" className="inp num" defaultValue={s.receivedQty == null ? "" : String(s.receivedQty).replace(".", ",")} disabled={!draft} /></div>
-                            <div className="field"><label htmlFor={`t-${s.id}`}>Số tem niêm phong</label><input id={`t-${s.id}`} name="sealNo" className="inp" defaultValue={s.sealNo ?? ""} /></div>
-                            <div className="field"><label htmlFor={`o-${s.id}`}>Nguồn gốc (nhà sản xuất)</label><input id={`o-${s.id}`} name="origin" className="inp" defaultValue={s.origin ?? ""} /></div>
-                            <div className="field"><label htmlFor={`p-${s.id}`}>Nơi lấy mẫu</label><input id={`p-${s.id}`} name="samplingPlace" className="inp" defaultValue={s.samplingPlace ?? ""} /></div>
-                          </div>
-                          <div className="field"><label htmlFor={`c-${s.id}`}>Tình trạng mẫu khi nhận</label><input id={`c-${s.id}`} name="condition" className="inp" defaultValue={s.condition ?? ""} placeholder="Nguyên vẹn, niêm phong tốt" /></div>
-                          <div className="acts"><button type="submit" className="btn sm pri">Lưu mẫu</button></div>
-                        </ActionForm>
-                        {draft && <ActionForm action={removeSampleAction} className=""><input type="hidden" name="sampleId" value={s.id} /><button type="submit" className="btn ghost sm" style={{ color: "var(--bad)" }}>Bỏ mẫu này</button></ActionForm>}
-                      </details>
-                      {conflicts.map((c, i) => <div key={i} className="sm" style={{ color: "var(--bad)" }}>⚠ K04: {c} – xác nhận với khách</div>)}
-                      {missing.length > 0 && <div className="sm" style={{ color: "var(--warn)" }}>Chưa khai: {missing.join(", ").toLowerCase()}</div>}
-                    </td>
-                    {setup.attrs.map((a) => <td key={a.key} className="sm">{attrs[a.key] == null || attrs[a.key] === "" ? <span className="muted">—</span> : attrLabel(a.key, attrs[a.key])}</td>)}
-                    <td className="num"><span className={`badge ${SUF[suf.level][1]}`} title={suf.message}>{SUF[suf.level][0]} {s.receivedQty == null ? "?" : String(s.receivedQty).replace(".", ",")} / {suf.required == null ? "?" : String(suf.required).replace(".", ",")}</span>{suf.level !== "du" && suf.level !== "chua_ro" && <div className="sm muted wrap" style={{ minWidth: 0 }}>{suf.message}</div>}</td>
-                    <td className="sm mono">{s.sealNo ?? "—"}</td>
-                    <td className="sm">{SAMPLE_STATUS[s.status] ?? s.status}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table></div>
-            {draft && (
-              <div className="card-b" style={{ borderTop: "1px solid var(--line)" }}>
-                <ActionForm action={addSamplesAction} resetOnOk>
-                  <input type="hidden" name="requestId" value={r.id} />
-                  <SampleGrid attrs={setup.attrs} unit={setup.sampling?.unit ?? "…"} example={r.groupNo === 7 ? "Gạch đất sét nung 6 lỗ 200x75x115 M75" : r.groupNo === 3 ? "Đá dăm 1x2 (5-20 mm)" : r.groupNo === 2 ? "Cát nghiền dùng cho bê tông và vữa" : r.groupNo === 9 ? "Gạch bê tông rỗng 6 lỗ 200x135x95 M5" : "Tên mẫu"} />
-                </ActionForm>
-              </div>
-            )}
-          </section>
-
-          {/* ===== CHỈ TIÊU & GIÁ ===== */}
-          <section className="card">
-            <div className="card-h"><h2>Chỉ tiêu &amp; giá</h2><span className="r"><b>{fmtMoney(total)} đ</b> <span className="sm muted">({samples.length} mẫu)</span></span></div>
-            {r.lines.length > 0 && (
-              <div className="tbl-wrap"><table>
-                <thead><tr><th>Chỉ tiêu</th><th className="num">Giá danh mục</th><th className="num">Giá áp dụng</th><th className="num">SL</th><th className="num">Thành tiền</th><th>Thuê ngoài</th></tr></thead>
-                <tbody>
-                  {r.lines.map((l) => {
-                    const f = setup.forms.get(l.parameter.code);
-                    return (
-                      <tr key={l.id}>
-                        <td className="wrap"><span className="mono sm">{l.parameter.code}</span> {l.parameter.name}{!f && <div className="sm" style={{ color: "var(--warn)" }}>Chưa có biểu mẫu tính – kết quả nhập trực tiếp</div>}</td>
-                        <td className="num sm">{l.catalogPrice == null ? "—" : fmtMoney(l.catalogPrice)}</td>
-                        <td className="num" style={{ minWidth: 220 }}>
-                          {draft && can("tiep_nhan.sua_gia") ? (
-                            <details><summary style={{ cursor: "pointer" }}>{l.appliedPrice == null ? "Chưa có giá" : fmtMoney(l.appliedPrice)} ✎</summary>
-                              <ActionForm action={savePriceAction}>
-                                <input type="hidden" name="lineId" value={l.id} />
-                                <div className="grid g-2" style={{ gap: 8 }}>
-                                  <div className="field"><label htmlFor={`pr-${l.id}`}>Giá áp dụng</label><input id={`pr-${l.id}`} name="appliedPrice" className="inp num" defaultValue={l.appliedPrice == null ? "" : fmtMoney(l.appliedPrice)} /></div>
-                                  <div className="field"><label htmlFor={`qt-${l.id}`}>Số lần / mẫu</label><input id={`qt-${l.id}`} name="qty" className="inp num" defaultValue={l.qty} /></div>
-                                </div>
-                                <div className="field"><label htmlFor={`rs-${l.id}`}>Lý do điều chỉnh</label><input id={`rs-${l.id}`} name="priceReason" className="inp" defaultValue={l.priceReason ?? ""} placeholder="Khách quen, hợp đồng khung…" /></div>
-                                <button type="submit" className="btn sm pri">Lưu giá</button>
-                              </ActionForm>
-                            </details>
-                          ) : <>{l.appliedPrice == null ? "—" : fmtMoney(l.appliedPrice)}</>}
-                          {l.priceReason && <div className="sm muted wrap" style={{ minWidth: 0 }}>{l.priceReason}</div>}
-                        </td>
-                        <td className="num">{l.qty * nOf(l)}</td>
-                        <td className="num">{fmtMoney((l.appliedPrice ?? 0) * l.qty * nOf(l))}</td>
-                        <td>{draft && can("thu_nghiem.thue_ngoai") ? <ActionForm action={toggleOutsourceAction} className=""><input type="hidden" name="lineId" value={l.id} /><button type="submit" className={`btn sm ${l.outsourced ? "" : "ghost"}`}>{l.outsourced ? "☑ Thuê ngoài" : "☐"}</button></ActionForm> : l.outsourced ? <span className="badge info">Thuê ngoài</span> : ""}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table></div>
-            )}
-            {draft && (
-              <div className="card-b" style={{ borderTop: r.lines.length ? "1px solid var(--line)" : 0 }}>
-                <details open={r.lines.length === 0}>
-                  <summary style={{ cursor: "pointer", fontWeight: 500 }}>Chọn chỉ tiêu ({params.length} chỉ tiêu của nhóm)</summary>
-                  <ActionForm action={setLinesAction}>
-                    <input type="hidden" name="requestId" value={r.id} />
-                    <div className="perm-grid" style={{ marginTop: 10 }}>
-                      {params.filter((p) => p.active).map((p) => {
-                        const pr = priceOn(prices.filter((x) => x.parameterId === p.id), today);
-                        return (
-                          <label key={p.id} className="check"><input type="checkbox" name="parameterId" value={p.id} defaultChecked={r.lines.some((l) => l.parameterId === p.id)} />
-                            <span>{p.name} <span className="sm muted">· {pr ? `${fmtMoney(pr.price)} đ` : "chưa có giá"}{setup.forms.has(p.code) ? " · có biểu mẫu tính" : ""}</span></span></label>
-                        );
-                      })}
-                    </div>
-                    <div className="acts"><button type="submit" className="btn pri">Cập nhật chỉ tiêu</button></div>
-                  </ActionForm>
-                </details>
-              </div>
-            )}
-          </section>
-
-          {!draft && asg.length > 0 && (
-            <section className="card">
-              <div className="card-h"><h2>Chỉ định thử</h2></div>
-              {r.capabilityNote && <div className="card-b sm" style={{ borderBottom: "1px solid var(--line)" }}><span className="muted">Xem xét năng lực:</span> {r.capabilityNote}</div>}
-              <div className="tbl-wrap"><table>
-                <thead><tr><th>Mẫu</th><th>Chỉ tiêu</th><th>Phân viên</th><th>Lần</th><th>Trạng thái</th></tr></thead>
-                <tbody>{asg.sort((a, b) => (a.sampleId + a.parameter.code).localeCompare(b.sampleId + b.parameter.code)).map((a) => (
-                  <tr key={a.id}><td className="mono sm">{samples.find((s) => s.id === a.sampleId)?.code}</td><td className="wrap sm">{a.parameter.name}</td><td className="sm">{a.allocation ?? "—"}</td><td className="sm">{a.attempt}</td><td className="sm">{ASG_STATUS[a.status] ?? a.status}{a.cancelReason && <div className="muted wrap">Lý do hủy: {a.cancelReason}</div>}{a.addedNote && <div className="muted wrap">Bổ sung: {a.addedNote}</div>}</td></tr>
-                ))}</tbody>
-              </table></div>
-            </section>
-          )}
-
-          {r.status === "da_tiep_nhan" && u.access.permissions.has("tiep_nhan.tao") && (() => {
-            const live = samples.filter((x) => x.code && !["huy", "da_phat_hanh", "da_tra"].includes(x.status));
-            const cancellable = asg.filter((a) => a.status !== "huy" && live.some((x) => x.id === a.sampleId));
-            return (
-              <section className="card">
-                <div className="card-h"><h2>Thay đổi sau tiếp nhận</h2><span className="r sm muted">Mọi thay đổi bắt buộc lý do · không xóa · tiền phiếu tự tính lại</span></div>
-                <div className="card-b" style={{ display: "grid", gap: 10 }}>
-                  <details>
-                    <summary style={{ cursor: "pointer", fontWeight: 500 }}>＋ Thêm chỉ tiêu</summary>
-                    <ActionForm action={addParameterAction} resetOnOk>
-                      <input type="hidden" name="requestId" value={r.id} />
-                      <div className="field"><label htmlFor="add-p">Chỉ tiêu</label><select id="add-p" name="parameterId" className="inp" required defaultValue=""><option value="" disabled>— chọn —</option>{params.filter((p) => p.active).map((p) => <option key={p.id} value={p.id}>{p.name}{setup.forms.has(p.code) ? "" : " (chưa có biểu mẫu tính)"}</option>)}</select></div>
-                      <span className="sm muted">Cho mẫu (không chọn = mọi mẫu còn hiệu lực):</span>
-                      <div className="perm-grid" style={{ gap: 6 }}>{live.map((x) => <label key={x.id} className="check sm"><input type="checkbox" name="sampleId" value={x.id} /> <span className="mono">{x.code}</span></label>)}</div>
-                      <div className="field"><label htmlFor="add-r">Lý do / theo yêu cầu của ai</label><input id="add-r" name="reason" className="inp" required minLength={5} placeholder="Khách bổ sung yêu cầu qua email ngày …" /></div>
-                      <button type="submit" className="btn sm pri">Thêm chỉ tiêu</button>
-                    </ActionForm>
-                  </details>
-                  <details>
-                    <summary style={{ cursor: "pointer", fontWeight: 500 }}>✕ Hủy chỉ tiêu</summary>
-                    <ActionForm action={cancelAssignmentsAction}>
-                      <div className="perm-grid" style={{ gap: 6 }}>{cancellable.map((a) => <label key={a.id} className="check sm"><input type="checkbox" name="assignmentId" value={a.id} /> <span><span className="mono">{samples.find((x) => x.id === a.sampleId)?.code}</span> · {a.parameter.name}{a.attempt > 1 ? ` (lần ${a.attempt})` : ""}</span></label>)}</div>
-                      <div className="field"><label htmlFor="cx-r">Lý do hủy</label><input id="cx-r" name="reason" className="inp" required minLength={5} placeholder="Khách rút yêu cầu / mẫu không đủ cho chỉ tiêu này" /></div>
-                      <button type="submit" className="btn sm danger">Hủy chỉ tiêu đã chọn</button>
-                    </ActionForm>
-                  </details>
-                  <details>
-                    <summary style={{ cursor: "pointer", fontWeight: 500 }}>＋ Thêm mẫu bổ sung</summary>
-                    <ActionForm action={addExtraSampleAction} resetOnOk>
-                      <input type="hidden" name="requestId" value={r.id} />
-                      <div className="field"><label htmlFor="xs-n">Tên mẫu (nguyên văn khách khai)</label><input id="xs-n" name="nameRaw" className="inp" required /></div>
-                      <div className="grid g-2" style={{ gap: 8 }}>
-                        {setup.attrs.map((a) => (
-                          <div className="field" key={a.key}><label htmlFor={`xs-${a.key}`}>{a.label}{a.unit ? ` (${a.unit})` : ""}</label>
-                            {a.options ? <select id={`xs-${a.key}`} name={`attr_${a.key}`} className="inp" defaultValue=""><option value="">—</option>{a.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
-                              : <input id={`xs-${a.key}`} name={`attr_${a.key}`} className="inp" />}</div>
-                        ))}
-                        <div className="field"><label htmlFor="xs-q">Số lượng nhận{setup.sampling ? ` (${setup.sampling.unit})` : ""}</label><input id="xs-q" name="receivedQty" className="inp num" inputMode="decimal" /></div>
-                        <div className="field"><label htmlFor="xs-s">Số tem niêm phong</label><input id="xs-s" name="sealNo" className="inp" /></div>
-                      </div>
-                      <div className="field"><label htmlFor="xs-r">Lý do bổ sung</label><input id="xs-r" name="reason" className="inp" required minLength={5} placeholder="Khách gửi thêm mẫu ngày …" /></div>
-                      <button type="submit" className="btn sm pri">Thêm mẫu &amp; cấp mã</button>
-                      <span className="hint">Mẫu mới được thử tất cả chỉ tiêu của phiếu (hủy bớt nếu không cần).</span>
-                    </ActionForm>
-                  </details>
-                  <details>
-                    <summary style={{ cursor: "pointer", fontWeight: 500 }}>✕ Hủy mẫu</summary>
-                    <ActionForm action={cancelSampleAction}>
-                      <div className="field"><label htmlFor="cs-s">Mẫu</label><select id="cs-s" name="sampleId" className="inp" required defaultValue=""><option value="" disabled>— chọn —</option>{live.map((x) => <option key={x.id} value={x.id}>{x.code} · {x.nameRaw.slice(0, 60)}</option>)}</select></div>
-                      <div className="field"><label htmlFor="cs-r">Lý do hủy</label><input id="cs-r" name="reason" className="inp" required minLength={5} /></div>
-                      <button type="submit" className="btn sm danger">Hủy mẫu</button>
-                      <span className="hint">Giữ nguyên mã mẫu và lịch sử; mẫu không tính tiền.</span>
-                    </ActionForm>
-                  </details>
-                </div>
-              </section>
-            );
-          })()}
-        </div>
-
-        {/* ===== CỘT PHẢI ===== */}
-        <div className="grid" style={{ alignContent: "start" }}>
-          {draft && (
-            <section className="card">
-              <div className="card-h"><h2>Xác nhận tiếp nhận</h2></div>
-              <div className="card-b" style={{ display: "grid", gap: 10 }}>
-                {blocking.map((b, i) => <div key={i} className="banner warn" style={{ margin: 0 }}><span>{b}</span></div>)}
-                {shorts.length > 0 && <div className="banner bad" style={{ margin: 0 }}><span>{shorts.length} mẫu không đủ số lượng để thử (K05).</span></div>}
-                {sampleInfo.some((x) => x.conflicts.length) && <div className="banner bad" style={{ margin: 0 }}><span>Có tên mẫu mâu thuẫn thuộc tính (K04) – xác nhận với khách trước khi nhận.</span></div>}
-                <ActionForm action={confirmRequestAction}>
-                  <input type="hidden" name="requestId" value={r.id} />
-                  {capIssues.length > 0 && (
-                    <div className="perm-grp" style={{ gap: 6 }}>
-                      <b style={{ fontWeight: 600 }}>Xem xét năng lực (ISO/IEC 17025 mục 7.1)</b>
-                      {capIssues.map((i, k) => <div key={k} className="sm" style={{ color: i.level === "canh_bao" ? "var(--warn)" : "var(--fg-2)" }}>{i.level === "canh_bao" ? "⚠" : "ℹ"} {i.text}</div>)}
-                      {capIssues.some((i) => i.level === "canh_bao") && <div className="field"><label htmlFor="capabilityNote">Cách xử lý đã thống nhất với khách</label><input id="capabilityNote" name="capabilityNote" className="inp" placeholder="Khách đồng ý thuê ngoài chỉ tiêu …" /></div>}
-                    </div>
-                  )}
-                  {shorts.length > 0 && <label className="check sm"><input type="checkbox" name="allowShort" /> Khách đồng ý nhận thiếu – ghi vào nhật ký</label>}
-                  <button type="submit" className="btn pri" disabled={blocking.length > 0}>Xác nhận tiếp nhận</button>
-                  <span className="hint">Cấp số phiếu, mã mẫu, chốt phiên bản biểu mẫu & mức yêu cầu, phân viên, lập công đoạn và hạn trả.</span>
-                </ActionForm>
-              </div>
-            </section>
-          )}
-
-          {money && (
-            <section className="card">
-              <div className="card-h"><h2>Thanh toán</h2><span className={`r badge ${money.status === "da_thu" ? "ok" : money.status === "mot_phan" ? "warn" : ""}`}>{PAY_STATUS[money.status]}</span></div>
-              <div className="card-b" style={{ display: "grid", gap: 10 }}>
-                <div className="sm">Thành tiền <b>{fmtMoney(money.billed)} đ</b> · đã thu <b>{fmtMoney(money.paid)} đ</b> · còn <b style={{ color: money.due > 0 ? "var(--bad)" : undefined }}>{fmtMoney(money.due)} đ</b></div>
-                {pays.map((p) => <div key={p.id} className="sm muted">{fmtDate(p.paidOn)} · {fmtMoney(p.amount)} đ · {p.method === "tien_mat" ? "tiền mặt" : p.method === "chuyen_khoan" ? "chuyển khoản" : "khác"}{p.note ? ` · ${p.note}` : ""}</div>)}
-                {canMoney && money.due !== 0 && (
-                  <ActionForm action={addPaymentAction} resetOnOk>
-                    <input type="hidden" name="requestId" value={r.id} />
-                    <div className="grid g-2" style={{ gap: 8 }}>
-                      <div className="field"><label htmlFor="amount">Số tiền thu (đ)</label><input id="amount" name="amount" className="inp num" defaultValue={money.due > 0 ? fmtMoney(money.due) : ""} required /></div>
-                      <div className="field"><label htmlFor="paidOn">Ngày thu</label><input id="paidOn" name="paidOn" type="date" className="inp" defaultValue={today} /></div>
-                    </div>
-                    <div className="grid g-2" style={{ gap: 8 }}>
-                      <div className="field"><label htmlFor="method">Hình thức</label><select id="method" name="method" className="inp" defaultValue="chuyen_khoan"><option value="chuyen_khoan">Chuyển khoản</option><option value="tien_mat">Tiền mặt</option><option value="khac">Khác</option></select></div>
-                      <div className="field"><label htmlFor="pnote">Ghi chú</label><input id="pnote" name="note" className="inp" placeholder="Số UNC, người nộp…" /></div>
-                    </div>
-                    <button type="submit" className="btn">Ghi thu</button>
-                  </ActionForm>
-                )}
-              </div>
-            </section>
-          )}
-
-          <section className="card">
-            <div className="card-h"><h2>Thông tin phiếu</h2></div>
-            <div className="card-b">
-              <ActionForm action={saveRequestHeaderAction}>
-                <input type="hidden" name="id" value={r.id} />
-                <fieldset disabled={r.status === "huy"} style={{ border: 0, padding: 0, margin: 0, display: "grid", gap: 12 }}>
-                  <div className="grid g-2" style={{ gap: 10 }}>
-                    <div className="field"><label htmlFor="receivedOn">Ngày nhận</label><input id="receivedOn" name="receivedOn" type="date" className="inp" defaultValue={r.receivedOn} readOnly={!draft} /></div>
-                    <div className="field"><label htmlFor="channel">Kênh nhận</label><select id="channel" name="channel" className="inp" defaultValue={r.channel}>{Object.entries(CH).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
-                  </div>
-                  <div className="field"><label htmlFor="contactId">Người liên hệ</label><select id="contactId" name="contactId" className="inp" defaultValue={r.contactId ?? ""}><option value="">—</option>{contacts.map((c) => <option key={c.id} value={c.id}>{c.name}{c.phone ? ` · ${c.phone}` : ""}</option>)}</select></div>
-                  <div className="field"><label htmlFor="customerRef">Số tham chiếu của khách</label><input id="customerRef" name="customerRef" className="inp" defaultValue={r.customerRef ?? ""} /></div>
-                  <div className="field"><label htmlFor="deliveryRecord">Biên bản giao mẫu</label><input id="deliveryRecord" name="deliveryRecord" className="inp" defaultValue={r.deliveryRecord ?? ""} /></div>
-                  <div className="field"><label htmlFor="purpose">Mục đích thử</label><input id="purpose" name="purpose" className="inp" defaultValue={r.purpose ?? ""} /></div>
-                  <div className="field"><label htmlFor="certNo">Số chứng nhận</label><input id="certNo" name="certNo" className="inp" defaultValue={r.certNo ?? ""} /></div>
-                  <div className="field"><label htmlFor="contractNo">Số hợp đồng / đơn đặt hàng</label><input id="contractNo" name="contractNo" className="inp" defaultValue={r.contractNo ?? ""} /></div>
-                  <div className="field"><label htmlFor="sampledBy">Người / đơn vị lấy mẫu</label><input id="sampledBy" name="sampledBy" className="inp" defaultValue={r.sampledBy ?? ""} placeholder="Để trống = Khách hàng lấy và gửi mẫu" /></div>
-                  <label className="check"><input type="checkbox" name="retainSample" defaultChecked={r.retainSample} /> Lưu mẫu sau thử (in trên phiếu; bỏ chọn nếu khách nhận lại / không lưu)</label>
-                  <div className="field"><label htmlFor="printNote">Dòng ghi chú in trên phiếu</label><input id="printNote" name="printNote" className="inp" defaultValue={r.printNote ?? ""} /></div>
-                  <label className="check"><input type="checkbox" name="printConclusion" defaultChecked={r.printConclusion} /> In câu kết luận trên phiếu</label>
-                  <div className="field"><label htmlFor="note">Ghi chú nội bộ</label><input id="note" name="note" className="inp" defaultValue={r.note ?? ""} /></div>
-                  <div className="acts"><button type="submit" className="btn">Lưu thông tin</button></div>
-                </fieldset>
-              </ActionForm>
+    <div className="page" style={{ maxWidth: 1440 }}>
+      <PrimaryHotkey />
+      <Crumb items={[["Phiếu yêu cầu", "/tiep-nhan"], [r.no ?? "Phiếu nháp"]]} />
+      <header className="rec-head">
+        <div className="row1">
+          <div className="t">
+            <div className="acts" style={{ gap: 8 }}>
+              <h1>{r.no ?? "Phiếu yêu cầu (nháp)"}</h1>
+              {flags.urgent && <StatusTag tone="red" sym="!" text="Gấp" />}
+              {flags.partial && <StatusTag tone="green" sym="◑" text="Phát hành một phần" />}
+              {flags.paused > 0 && <StatusTag tone="orange" sym="⏸" text={`${flags.paused} việc tạm dừng`} />}
+              {r.status === "huy" && <StatusTag tone="red" sym="✕" text={`Đã hủy: ${r.cancelReason ?? ""}`} />}
             </div>
-          </section>
-
-          {r.status !== "huy" && (
-            <section className="card">
-              <div className="card-h"><h2>Hủy phiếu</h2></div>
-              <div className="card-b">
-                <ActionForm action={cancelRequestAction}>
-                  <input type="hidden" name="requestId" value={r.id} />
-                  <div className="field"><label htmlFor="reason">Lý do hủy</label><input id="reason" name="reason" className="inp" required /></div>
-                  <button type="submit" className="btn danger sm">Hủy phiếu</button>
-                  <span className="hint">Không xóa – giữ nguyên số phiếu và nhật ký.</span>
-                </ActionForm>
-              </div>
-            </section>
-          )}
+            <p>{r.customer.name} · {grp?.name} · nhận {fmtDate(r.receivedOn)}{r.dueOn ? <> · hạn {dueTone ? <span className={`st ${dueTone}`}><b aria-hidden="true">{dueTone === "t-red" ? "!" : "◷"}</b>{fmtDate(r.dueOn)}{dueTone === "t-red" ? " – quá hạn" : dueTone === "t-orange" ? " – hôm nay" : ""}</span> : fmtDate(r.dueOn)}</> : null}</p>
+          </div>
+          <div className="primary-zone">
+            {primary?.key === "nhan" && (
+              <ActionForm action={confirmRequestAction} className="">
+                <input type="hidden" name="requestId" value={r.id} />
+                <div style={{ display: "grid", gap: 6, justifyItems: "end" }}>
+                  {capIssues.some((i) => i.level === "canh_bao") && <input name="capabilityNote" className="inp" style={{ width: 320 }} aria-label="Cách xử lý vấn đề năng lực đã thống nhất với khách" placeholder="Cách xử lý vấn đề năng lực đã thống nhất với khách" />}
+                  {shorts.length > 0 && <label className="check sm"><input type="checkbox" name="allowShort" /> {shorts.length} mẫu thiếu số lượng – khách đồng ý nhận thiếu</label>}
+                  <button type="submit" className="btn pri" data-primary disabled={blocking.length > 0} title={blocking.join(" · ") || "Cấp số phiếu, mã mẫu, chốt biểu mẫu, phân viên, hạn từng việc (Ctrl+Enter)"}>Nhận mẫu</button>
+                  {blocking.length > 0 && <span className="err" style={{ margin: 0, textAlign: "right" }}>Chưa nhận được: {blocking.join(" · ")}</span>}
+                </div>
+              </ActionForm>
+            )}
+            {primary && primary.key !== "nhan" && <Link className="btn pri" data-primary href={primary.href!} title={primary.title}>▶ {primary.label}</Link>}
+            <MoreMenu items={more} />
+          </div>
         </div>
+        {step >= 0 && <StepBar steps={REQUEST_STEPS} current={step} label="Bước của phiếu yêu cầu" />}
+        {!draft && <div className="sum">{progressSummary(asg) || "Chưa có việc."}</div>}
+        {draft && capIssues.length > 0 && (
+          <div className="sum" style={{ display: "grid", gap: 2 }}><b>Xem xét năng lực (ISO/IEC 17025 mục 7.1):</b>{capIssues.map((i, k) => <span key={k} style={{ color: i.level === "canh_bao" ? "var(--warn)" : undefined }}>{i.level === "canh_bao" ? "⚠" : "ℹ"} {i.text}</span>)}</div>
+        )}
+        {draft && info.some((x) => x.conflicts.length) && <div className="sum" style={{ color: "var(--bad)" }}>⚠ Có tên mẫu mâu thuẫn thuộc tính (K04) – xác nhận với khách trước khi nhận.</div>}
+        <div className="row2">
+          {!draft && <Link className="smart" href={`${base}?the=phieu`}><b>{reports.filter((x) => x.status === "hieu_luc").length}</b> phiếu KQ{unsent ? ` · ${unsent} chưa trả` : ""}</Link>}
+          {money && <Link className={`smart ${money.due > 0 ? "bad" : ""}`} href={`${base}?the=tien`}>{money.due > 0 ? <>Còn nợ <b>{fmtMoney(money.due)}</b> đ</> : money.billed > 0 ? <><b>✓</b> Đã thu đủ</> : "Không tính tiền"}</Link>}
+          <Link className="smart" href={`${base}?the=tep`}><b>{files.length}</b> tệp</Link>
+          <a className="smart" href="#nhat-ky">Nhật ký <b>{items.length}</b></a>
+          {flags.paused > 0 && <Link className="smart" href={`${base}?the=tien-do`}><b>{flags.paused}</b> việc đang chờ</Link>}
+          {draft && <span className="smart" style={{ border: 0 }}>Thành tiền dự kiến <b>{fmtMoney(total)}</b> đ</span>}
+        </div>
+      </header>
+
+      <div className="wb">
+        <div style={{ minWidth: 0 }}>
+          <Tabs base={base} current={tab} items={tabList} />
+          {tab === "tien-do" && (
+            rowsM.length === 0 ? <section className="card card-b muted">Chưa có mẫu đã cấp mã.</section> : (
+              <section className="card">
+                <div className="card-h">
+                  <h2>Tiến độ · {rowsM.length} mẫu × {r.lines.length} chỉ tiêu</h2>
+                  {r.lines.length > 1 && (
+                    <form className="r acts" action={base} method="get">
+                      <input type="hidden" name="the" value="tien-do" />
+                      <select name="ct" className="inp" style={{ width: 220, height: 32 }} defaultValue={sp.ct ?? ""} aria-label="Lọc theo chỉ tiêu"><option value="">Mọi chỉ tiêu</option>{r.lines.map((l) => <option key={l.parameterId} value={l.parameterId}>{l.parameter.name}</option>)}</select>
+                      <button className="btn sm">Lọc</button>
+                    </form>
+                  )}
+                </div>
+                <div className="matrix-wrap has-cards">
+                  <table className="matrix">
+                    <thead><tr><th className="stick">Mẫu</th><th>Tiến độ</th>{cols.map((l) => <th key={l.id}>{l.parameter.name}</th>)}</tr></thead>
+                    <tbody>{rowsM.map((s) => (
+                      <tr key={s.id}>
+                        <td className="stick mono sm"><Link href={`/mau/${s.id}`}>{s.code}</Link></td>
+                        <td style={{ minWidth: 120 }}><SegBar tasks={asg.filter((a) => a.sampleId === s.id)} legend={false} /></td>
+                        {cols.map((l) => { const a = cellOf(s.id, l.parameterId); return <td key={l.id}>{a ? <TaskTag a={a} today={today} short href={`${here}&viec=${a.id}`} /> : <span className="muted">—</span>}</td>; })}
+                      </tr>
+                    ))}</tbody>
+                  </table>
+                </div>
+                <div className="matrix-cards card-b">
+                  {rowsM.map((s) => (
+                    <div key={s.id} className="card card-b" style={{ display: "grid", gap: 8 }}>
+                      <div className="acts"><Link href={`/mau/${s.id}`} className="mono"><b>{s.code}</b></Link></div>
+                      <SegBar tasks={asg.filter((a) => a.sampleId === s.id)} />
+                      {cols.map((l) => { const a = cellOf(s.id, l.parameterId); return a ? <div key={l.id} className="acts" style={{ justifyContent: "space-between" }}><span className="sm">{l.parameter.name}</span><TaskTag a={a} today={today} short href={`${here}&viec=${a.id}`} /></div> : null; })}
+                    </div>
+                  ))}
+                </div>
+                <div className="card-b" style={{ borderTop: "1px solid var(--line)" }}><Legend /><div className="sm muted" style={{ marginTop: 4 }}>Bấm một ô để xem chi tiết việc và làm bước tiếp theo.</div></div>
+              </section>
+            )
+          )}
+          {tab === "mau" && <SamplesTab r={r} info={info} setup={setup} draft={draft} asg={asg} contacts={contacts} />}
+          {tab === "chi-tieu" && <LinesTab r={r} setup={setup} draft={draft} params={params} prices={prices} nOf={nOf} total={total} sampleCount={samples.length} canPrice={has("tiep_nhan.sua_gia")} canOutsource={has("thu_nghiem.thue_ngoai")} today={today} />}
+          {tab === "phieu" && <ReportsTab reports={reports} samples={samples} requestId={r.id} canSend={has("tiep_nhan.tao")} />}
+          {tab === "tien" && <MoneyTab requestId={r.id} money={money} pays={pays} canMoney={canMoney} today={today} />}
+          {tab === "tep" && <FilesTab requestId={r.id} files={files} samples={samples} />}
+        </div>
+        <ActivityPanel entity="request" entityId={r.id} items={items} staff={staff} me={u.id} labelOf={labelOf} />
       </div>
+
+      {sp.viec && <TaskDrawer id={sp.viec} u={u} closeHref={here} staff={staff} techs={techs} groupNo={r.groupNo} />}
+      {sp.mo && CHANGE_TITLE[sp.mo] && (
+        <Drawer closeHref={here} title={CHANGE_TITLE[sp.mo]} sub={<>Phiếu {r.no ?? "nháp"} · mọi thay đổi ghi nhật ký, có lý do, không xóa</>}>
+          <ChangeForm kind={sp.mo} r={r} live={liveSamples} cancellable={cancellable} params={params} setup={setup} staff={staff} me={u.id} pausableIds={pausableIds} />
+        </Drawer>
+      )}
     </div>
   );
 }
 
-export default function Page(props: { params: Promise<{ id: string }> }) {
+export default function Page(props: { params: Promise<{ id: string }>; searchParams: Promise<SP> }) {
   return <Suspense fallback={<PageLoading />}><Content {...props} /></Suspense>;
 }

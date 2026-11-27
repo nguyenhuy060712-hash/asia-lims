@@ -29,7 +29,7 @@ async function Content({ searchParams }: { searchParams: Promise<SearchFilter> }
         {searched && <div className="acts"><a className="btn" href={`/api/xuat/tra-cuu?${qs}`}>⬇ Xuất Excel ({rows.length})</a></div>}
       </div>
       <form className="card card-b" role="search" style={{ marginBottom: 16, display: "grid", gap: 12 }}>
-        <div className="field"><label htmlFor="q">Từ khóa</label><input id="q" name="q" className="inp" defaultValue={f.q} placeholder="M26-000123, KQ26-…, GreenCert, gạch 6 lỗ, 13962GC…" /></div>
+        <div className="field"><label htmlFor="q">Từ khóa</label><input id="q" name="q" className="inp" defaultValue={f.q} placeholder="M26-000123, KQ26-…, GreenCert, gạch 6 lỗ, số điện thoại khách…" /></div>
         <div className="grid g-4" style={{ gap: 10 }}>
           <div className="field"><label htmlFor="from">Nhận từ ngày</label><input id="from" name="from" type="date" className="inp" defaultValue={f.from} /></div>
           <div className="field"><label htmlFor="to">Đến ngày</label><input id="to" name="to" type="date" className="inp" defaultValue={f.to} /></div>
@@ -49,7 +49,7 @@ async function Content({ searchParams }: { searchParams: Promise<SearchFilter> }
               <thead><tr><th>Mã mẫu</th><th>Khách hàng · tên mẫu</th><th>Nhận</th><th>Kết quả</th><th>Phiếu KQ</th><th>Trạng thái</th></tr></thead>
               <tbody>{rows.map((r) => (
                 <tr key={r.s.id}>
-                  <td className="mono sm"><Link href={`/mau/${r.s.id}`}>{r.s.code}</Link><div className="muted">{r.reqNo}</div></td>
+                  <td className="mono sm"><Link href={`/mau/${r.s.id}`}>{r.s.code}</Link><div><Link className="muted" href={`/tiep-nhan/${r.reqId}?the=tien-do`}>{r.reqNo}</Link></div></td>
                   <td className="wrap sm"><b style={{ fontWeight: 500 }}>{r.cust}</b><div>{r.s.nameRaw}</div></td>
                   <td className="sm">{fmtDate(r.receivedOn)}</td>
                   <td className="wrap sm">{r.results.slice(0, 4).map((x, i) => <div key={i}>{x.label}: <b>{x.value}</b> {x.unit}</div>)}{r.results.length > 4 && <span className="muted">+{r.results.length - 4}</span>}{r.pass === false && <span className="badge bad">Không đạt</span>}</td>
