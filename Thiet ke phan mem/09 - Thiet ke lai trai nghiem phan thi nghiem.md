@@ -1,5 +1,5 @@
 # Tài liệu 09 – ĐẶC TẢ TRẢI NGHIỆM NGƯỜI DÙNG PHẦN THÍ NGHIỆM (bản 3 – bản để duyệt và làm)
-*27/11/2026 · Trạng thái: **đề xuất, chưa code** · Thay thế bản 1 và 2 · Phạm vi: từ lúc khách gửi yêu cầu đến lúc trả kết quả, thu tiền và lưu/hủy mẫu.*
+*27/11/2026 · Trạng thái: **đã duyệt khuyến nghị (mục 20)**, bổ sung chế độ một người làm trọn quy trình (mục 6.9) – chưa code · Thay thế bản 1 và 2 · Phạm vi: từ lúc khách gửi yêu cầu đến lúc trả kết quả, thu tiền và lưu/hủy mẫu.*
 
 Bản này viết để **duyệt một lần rồi làm đến khi đưa vào dùng**. Mỗi quy tắc đều có: ai làm, làm ở đâu, phần mềm kiểm điều kiện gì, sai thì báo gì, có lùi lại được không. Mục 15 đối chiếu từng màn hình và từng thao tác đang có để bảo đảm **không mất chức năng nào**. Mục 18 ghi rõ những gì **cố ý chưa làm**, để không bị hiểu là bỏ sót.
 
@@ -11,7 +11,7 @@ Bản này viết để **duyệt một lần rồi làm đến khi đưa vào d
 5. Mô hình khái niệm và từ ngữ thống nhất
 6. Vòng đời đầy đủ của từng đối tượng
 7. Quy tắc tính tiến độ, hạn, trễ, tiền
-8. Ma trận tình huống (90 tình huống)
+8. Ma trận tình huống (102 tình huống)
 9. Hành trình theo vai trò – trước và sau
 10. Điều hướng, menu, tìm nhanh, quét tem
 11. Đặc tả từng màn hình
@@ -34,14 +34,15 @@ Bản này viết để **duyệt một lần rồi làm đến khi đưa vào d
 **Giải pháp gồm 6 điểm chính:**
 1. **"Việc" là đơn vị tiến độ.** Việc = một chỉ tiêu của một mẫu. Mỗi việc có thanh tiến trình 6 bước riêng; mẫu và phiếu chỉ tổng hợp lại.
 2. **Kiểm từng việc ngay khi có kết quả.** Nguyên tắc người kiểm phải khác người thử chỉ áp vào chính việc người đó thử. Đây cũng là cách phần mềm chuyên nghiệp SENAITE đang làm.
+2b. **Làm theo vai trò hoặc một người làm trọn quy trình.** Công ty ít người: cùng một phần mềm, khi có đủ người thì chia vai (nhận – thử – kiểm – duyệt); khi chỉ có một người, người được Giám đốc cấp quyền **"Làm trọn quy trình"** đi liền một mạch từ nhận mẫu đến phát hành, có bước **tự kiểm bắt buộc** và **hậu kiểm** của Giám đốc/QLKT (mục 6.9).
 3. **Phát hành đủ, từng phần hoặc bổ sung**, có mã QR liên kết các phiếu với nhau, đúng ISO/IEC 17025 mục 7.8.
 4. **Trạng thái "Tạm dừng – chờ …"** có lý do và người theo dõi. Không còn việc nằm im không rõ vì sao.
 5. **Giao diện kiểu Odoo:** mỗi phiếu là một bàn làm việc có thanh tiến trình, một nút "bước tiếp theo", ma trận mẫu × chỉ tiêu, nhật ký và trao đổi. Thêm bảng công việc dạng thẻ, "Việc của tôi" gom theo phép thử, và thử nhiều mẫu cùng lúc mà không phải "mở phiên".
 6. **Menu còn 7 mục.** Thống nhất 8 từ ngữ cốt lõi, bỏ từ kỹ thuật khó hiểu.
 
-**Làm thế nào để tin là đủ.** Có 90 tình huống trong ma trận ở mục 8, mỗi tình huống thành một bài kiểm thử tự động. Bảng đối chiếu ở mục 15 đi qua toàn bộ 50 màn hình và 63 thao tác hiện có. 35 kịch bản nghiệm thu với người thật ở mục 17. Phần mềm chỉ đưa vào dùng khi đạt các tiêu chí ở mục 17.3.
+**Làm thế nào để tin là đủ.** Có 102 tình huống trong ma trận ở mục 8, mỗi tình huống thành một bài kiểm thử tự động. Bảng đối chiếu ở mục 15 đi qua toàn bộ 50 màn hình và 63 thao tác hiện có. 41 kịch bản nghiệm thu với người thật ở mục 17. Phần mềm chỉ đưa vào dùng khi đạt các tiêu chí ở mục 17.3.
 
-**Công sức.** Khoảng **18 ngày công** chia 7 giai đoạn (mục 19). Cần Giám đốc quyết **10 điểm** ở mục 20; điểm nào cũng có khuyến nghị sẵn.
+**Công sức.** Khoảng **19,5 ngày công** chia 7 giai đoạn (mục 19). Giám đốc đã duyệt các khuyến nghị (mục 20).
 
 ---
 
@@ -71,7 +72,7 @@ Bản này viết để **duyệt một lần rồi làm đến khi đưa vào d
 |---|---|---|
 | Mỗi **chỉ tiêu (analysis)** có trạng thái riêng: chưa giao → đã giao → chờ kiểm → đã kiểm → đã phát hành; ngoài ra có *bị từ chối* và *rút lại* | Đúng bài toán: đơn vị tiến độ là chỉ tiêu, không phải mẫu | ✅ Lấy làm nền ("việc") |
 | **Kiểm từng chỉ tiêu**; mẫu tự sang "đã kiểm" khi mọi chỉ tiêu đã kiểm | Không bắt kiểm cả mẫu một lần | ✅ |
-| Cài đặt **"cho tự kiểm"** (mặc định tắt) và **"số lần kiểm cần có"** (1, 2, 3…) | Phòng ít người cần linh hoạt, nhưng mặc định phải chặt | ✅ Thành 3 cách A/B/C (mục 6.9) |
+| Cài đặt **"cho tự kiểm"** (mặc định tắt) và **"số lần kiểm cần có"** (1, 2, 3…) | Phòng ít người cần linh hoạt, nhưng mặc định phải chặt | ✅ Thành chốt kiểm soát A/B + quyền "Làm trọn quy trình" cấp cho từng người (mục 6.9) |
 | **Rút lại** kết quả: bản cũ giữ nguyên, tạo bản mới để nhập lại | Giống "lần thử" và "lịch sử số liệu" ASIA đã có | ✅ Giữ |
 | **Worksheet**: gom chỉ tiêu của nhiều mẫu, nhiều phiếu vào một tờ để thử cùng lúc | Thử nghiệm viên làm theo máy/phép thử, không theo phiếu | ✅ Thành "Mẻ thử" (tự tạo) |
 | **Partition**: tách một mẫu thành mẫu con cho từng nhóm chỉ tiêu | ASIA đã có "phân viên" (viên 1–5 nén, 6–10 uốn) | ✅ Giữ dạng phân viên, không tách mẫu con |
@@ -130,7 +131,7 @@ Bản này viết để **duyệt một lần rồi làm đến khi đưa vào d
 ### 4.2. Ràng buộc bối cảnh → yêu cầu thiết kế
 | Bối cảnh | Yêu cầu |
 |---|---|
-| Ít người, kiêm nhiệm | Không ép chuyển người giữa các bước; ai có quyền thì làm tiếp được ngay trên cùng màn hình |
+| Ít người, kiêm nhiệm | Không ép chuyển người giữa các bước; ai có quyền thì làm tiếp được ngay trên cùng màn hình; **một người được phép làm trọn quy trình** khi không có người thứ hai (mục 6.9) |
 | Máy tính bảng, đeo găng | Nút cao ít nhất 44 px; ô nhập to; nhập bằng bàn phím số; dán khối từ máy thử; có kiểu thẻ cho màn hình hẹp |
 | Wifi xưởng chập chờn | Giữ nháp trên máy (đã có); báo rõ "chưa gửi được"; tự gửi lại |
 | Ghi giấy cạnh máy | In phiếu ghi giấy theo mẻ (đã có); chụp ảnh phiếu (K13, đã có) |
@@ -196,7 +197,7 @@ Ký hiệu cột: **Ai** = vai trò được làm (theo quyền, mục 14); **Đ
 | ② → ② (sang công đoạn sau) | Thử nghiệm viên | Công đoạn trước đủ giờ, hoặc ghi lý do kết thúc sớm (K08 – in là sai lệch phương pháp) | Ghi giờ | – |
 | ② → ③ | Thử nghiệm viên | Công đoạn cuối xong | Báo "Tới hạn thử" cho người được giao | – |
 | ③ → ④ | Thử nghiệm viên (Xong) | Đủ số đo; không có cờ chặn (K01); thiết bị đo còn hạn (K06); môi trường trong giới hạn hoặc đã ghi lý do (K07) | Máy chủ tính lại; lưu lịch sử số liệu; gắn mẻ thử; nếu lệch phải thử lại → tạo lần thử mới (mục 6.3) | Người thử "Sửa số liệu…" có lý do (K10) → về ③ |
-| ④ → ⑤ | Người kiểm (mục 6.9) | Người kiểm ≠ người thử việc này (trừ cách C); đã xem các cờ cần xác nhận (K09, K13) | Ghi người kiểm, giờ | Trả lại (lý do) → về ③ |
+| ④ → ⑤ | Người kiểm (mục 6.9) | Người kiểm ≠ người thử việc này, trừ người có quyền "Làm trọn quy trình" (tự kiểm, mục 6.9); đã xem các cờ cần xác nhận (K09, K13) | Ghi người kiểm, giờ | Trả lại (lý do) → về ③ |
 | ⑤ → ⑥ | Người duyệt (khi phát hành phiếu chứa việc này) | Xem mục 6.6 | Việc bị khóa | Chỉ qua bản thay thế (mục 6.6) |
 
 **Nhãn phụ trên việc** (không đổi bước chính): ⚠ Thử lại lần n · 🚚 Thuê ngoài · ⏸ Tạm dừng – chờ … · 🔴 Cấu hình chưa phát hành được · ⏰ Sắp/đã trễ · ✋ Đang có người nhập · 📝 Nhập trực tiếp.
@@ -287,16 +288,62 @@ Quy tắc phát hành:
 - Hủy phiếu: chỉ khi chưa phát hành phiếu kết quả nào; có lý do; giữ số phiếu (đã có).
 - Sau khi nhận: sửa thông tin in được, có nhật ký (đã có); **không** sửa ngày nhận hay khách sau khi đã có phiếu kết quả.
 
-### 6.9. CHỐT KIỂM SOÁT – cấu hình được (học từ SENAITE)
-| Cách | Kiểm từng việc | Duyệt phát hành | Hợp với |
-|---|---|---|---|
-| **A – khuyến nghị** | Người kiểm ≠ người thử việc đó | Người có quyền duyệt; được là người đã kiểm; ≠ người thử | ASIA hiện nay (3–8 người làm chuyên môn) |
-| B | Người kiểm ≠ người thử | Người duyệt ≠ người kiểm ≠ người thử | Phòng đông |
-| C | Bỏ bước kiểm (người thử tự kiểm) | Người duyệt ≠ người thử | Phòng 2 người – không khuyến nghị |
-- Đổi cách trong "Cấu hình chung" (chỉ Giám đốc), có ghi nhật ký; việc đã kiểm trước khi đổi giữ nguyên.
-- **Báo sớm thiếu người kiểm:** khi giao việc cho người X, nếu X là người duy nhất có quyền kiểm việc đó → cảnh báo "việc này sẽ cần Giám đốc kiểm" (gỡ T2).
+### 6.9. LÀM THEO VAI TRÒ HOẶC MỘT NGƯỜI LÀM TRỌN QUY TRÌNH
+Công ty ít người nên **phần mềm không gắn quy trình vào con người**. Ai được làm bước nào do **quyền** của người đó quyết định. Một người có nhiều quyền thì làm liền nhiều bước trên cùng một màn hình, không phải chuyển cho ai.
+
+#### 6.9.1. Ba cách tổ chức trong thực tế – phần mềm chạy được cả ba, đổi hằng ngày không cần cài đặt lại
+| Tình huống trong ngày | Ai làm gì | Phần mềm xử lý |
+|---|---|---|
+| **Đủ người** | Tiếp nhận nhận mẫu → thử nghiệm viên thử → Trưởng phòng kiểm → Giám đốc duyệt | Mỗi người thấy việc của mình trong "Việc của tôi"; chuyển bước tự báo người kế tiếp |
+| **Hai người** | Người 1 nhận mẫu và thử; người 2 kiểm và duyệt | Như trên; người 2 kiểm xong là duyệt luôn trên cùng màn hình (cách A) |
+| **Một người** (người khác nghỉ, đi công trình, phòng chỉ còn 1 người) | Một người nhận → thử → tự kiểm → phát hành → trả kết quả → thu tiền | Người đó cần quyền **"Làm trọn quy trình"** (6.9.3); đi liền một mạch, có bước tự kiểm bắt buộc và hậu kiểm sau (6.9.4) |
+
+#### 6.9.2. Quy tắc mặc định khi có người thứ hai (cách A – đã duyệt)
+| Bước | Quy tắc |
+|---|---|
+| Kiểm từng việc | Người kiểm ≠ người thử **việc đó** (không tính cả mẫu) |
+| Duyệt phát hành | Người có quyền duyệt; được là người đã kiểm; ≠ người thử các việc in trên phiếu |
+- **Cách B** (duyệt ≠ kiểm ≠ thử) giữ trong "Cấu hình chung" để dùng khi phòng đông người; chỉ Giám đốc đổi, có nhật ký; việc đã kiểm trước khi đổi giữ nguyên.
+- **Báo sớm thiếu người kiểm:** khi giao việc cho người X, nếu X là người duy nhất có quyền kiểm mà X không có quyền "Làm trọn quy trình" → cảnh báo "việc này sẽ cần Giám đốc kiểm" (gỡ T2).
 - **Ủy quyền** (đã có) dùng được cho kiểm và duyệt khi người chính vắng.
-- **Năng lực người thử** (ISO 6.2.5–6.2.6): khi giao việc, nếu người được giao chưa có chứng chỉ/ủy quyền cho lĩnh vực đó (danh mục chứng chỉ nhân viên) → cảnh báo; Trưởng phòng vẫn giao được, có ghi lý do. Đây là bước đầu, sau này có thể nâng lên chặn.
+- **Năng lực người thử** (ISO 6.2.5–6.2.6): giao việc cho người chưa có chứng chỉ hoặc ủy quyền ở lĩnh vực đó thì cảnh báo; Trưởng phòng vẫn giao được, có ghi lý do.
+
+#### 6.9.3. Quyền "Làm trọn quy trình" (tự kiểm, tự phát hành)
+- **Giám đốc cấp cho từng người** (không bật cho cả công ty). Ghi rõ **phạm vi**: tất cả nhóm vật liệu hoặc một số nhóm; **thời hạn** (ví dụ đến 31/12/2026 hoặc không thời hạn); **lý do**. Cấp, sửa, thu hồi đều ghi nhật ký.
+- Người được cấp **vẫn đi theo cách A khi có người thứ hai muốn kiểm**: phần mềm **không ép** tự kiểm, chỉ **cho phép** khi cần. Trên màn hình kiểm luôn có hai nút: **Tự kiểm và phát hành** · **Gửi người khác kiểm**.
+- Chỉ người có **đồng thời** quyền thử, quyền kiểm và quyền duyệt mới được cấp.
+- Quyền này **không** cho phép bỏ qua các chốt kỹ thuật: cờ chặn (K01), thiết bị quá hạn (K06), cấu hình chưa duyệt hoặc căn cứ 🔴, sự không phù hợp đang giữ phát hành. Các chốt này áp cho mọi người.
+
+#### 6.9.4. Luồng liền mạch khi một người làm hết
+```
+ Nhận mẫu → (chuẩn bị) → Nhập kết quả → Xong → TỰ KIỂM (bảng xem lại bắt buộc) → Phát hành → Trả kết quả → Thu tiền
+                                                  └─ tất cả trên Bàn làm việc của phiếu, không rời trang
+```
+**Bước tự kiểm bắt buộc** (màn hình M14) – thay cho "người thứ hai nhìn lại":
+1. Hiện **toàn bộ** việc sắp phát hành: kết quả cạnh mức yêu cầu, số đo gốc từng viên, cờ cảnh báo, sai lệch phương pháp, lịch sử sửa số.
+2. Người làm phải tick **3 ô**: ☐ Đã đối chiếu số đo với phiếu ghi/máy thử · ☐ Đã xem các cảnh báo · ☐ Thông tin mẫu và khách đúng.
+3. Bấm **Tự kiểm và phát hành** (Ctrl+Enter). Nếu ở ngay việc vừa nhập thì phần mềm bắt **chờ tối thiểu 10 phút** (cấu hình được: 0–60 phút) trước khi cho tự kiểm, để tránh "nhập xong bấm luôn"; trong lúc chờ vẫn làm việc khác.
+
+**Ghi nhận rõ ràng:**
+- Dữ liệu và nhật ký ghi "**tự kiểm**", "**tự phát hành**", kèm giờ, người, các ô đã tick.
+- Phiếu kết quả in tên **thật** ở các ô ký. Khi cùng một người: in **một ô ký "Thử nghiệm và phê duyệt"** thay cho ba ô trùng tên, đúng sự thật, không giả chữ ký người khác.
+
+#### 6.9.5. Hậu kiểm (bù cho việc không có người thứ hai lúc phát hành)
+- Mọi phiếu tự phát hành vào danh sách **Chờ hậu kiểm** của Giám đốc/QLKT (mục "Chờ tôi").
+- **Bắt buộc hậu kiểm 100 %** các phiếu có một trong các điểm: kết quả **không đạt** · có **thử lại** · có **sai lệch phương pháp** · số liệu **sửa sau khi Xong** · việc **nhập trực tiếp** (không biểu mẫu tính) · cấu hình **dùng có điều kiện** (K09).
+- Các phiếu còn lại: hậu kiểm **ngẫu nhiên 10 %** (cấu hình được), tối thiểu 1 phiếu mỗi người mỗi tuần.
+- Hạn hậu kiểm **3 ngày làm việc**; quá hạn thì nhắc đỏ.
+- Kết quả hậu kiểm: **Đạt** (ghi người, giờ) · **Có vấn đề** → mở sự không phù hợp, có thể phát hành bản thay thế (đã có).
+- Chỉ số cho Giám đốc: tỷ lệ phiếu tự phát hành, số phiếu hậu kiểm quá hạn, số phát hiện có vấn đề, tính theo người và theo tháng.
+
+#### 6.9.6. Một người kiêm nhiều vai (ví dụ tiếp nhận kiêm thử, kiêm thu tiền)
+- Nút trên mọi màn hình tính theo **tổng quyền** của người đó; "Việc của tôi" gộp đủ các khối (cần nhận, cần thử, chờ tôi kiểm, cần trả, cần thu).
+- **Không gửi thông báo cho chính mình** khi người làm bước sau là chính người vừa làm bước trước; màn hình **chuyển thẳng** sang bước tiếp theo, không bắt quay về danh sách.
+- Thanh tiến trình và nhật ký vẫn ghi đủ từng bước, ai làm, lúc nào – để sau này tra lại không khác gì nhiều người làm.
+
+#### 6.9.7. Tiêu chuẩn và rủi ro
+- ISO/IEC 17025 mục 7.8.1.1 yêu cầu kết quả được **xem xét và phê duyệt trước khi phát hành**, **không bắt buộc** hai người khác nhau. Tự kiểm có màn hình xem lại bắt buộc, cộng với hậu kiểm, là cách đáp ứng hợp lý cho phòng ít người. Đánh giá viên có thể hỏi về phân công, nên phải ghi trong sổ tay chất lượng của ASIA: ai được cấp quyền, phạm vi, cách hậu kiểm.
+- Rủi ro: phiếu tự phát hành ít được kiểm chéo hơn. Khuyến nghị chỉ dùng khi không có người thứ hai trong ngày, và Giám đốc theo dõi chỉ số ở 6.9.5.
 
 ### 6.10. GIAO VIỆC
 - Mặc định **không bắt buộc giao**: việc chưa giao hiện trong "Việc của tôi" của mọi người có quyền thử phép thử đó; ai nhận làm thì thành người làm.
@@ -334,7 +381,7 @@ Quy tắc phát hành:
 
 ---
 
-## 8. MA TRẬN TÌNH HUỐNG (90 tình huống)
+## 8. MA TRẬN TÌNH HUỐNG (102 tình huống)
 *Mỗi dòng sẽ thành một bài kiểm thử tự động. Cột "Có" ghi tình trạng hiện nay: ✓ đã có và giữ · ◐ có một phần, sửa · ✚ làm mới.*
 
 ### 8.1. Nhận mẫu và xem xét yêu cầu (ISO 7.1, 7.4)
@@ -433,7 +480,7 @@ Quy tắc phát hành:
 | X08 | Khiếu nại của khách (ISO 7.9) | Ghi khiếu nại từ phiếu kết quả → sự không phù hợp | ◐ |
 | X09 | Sửa thời gian công đoạn trong cấu hình khi mẫu đang ngâm | Việc đang chạy giữ thời gian đã chốt | ✓ |
 | X10 | Người dùng bị khóa tài khoản khi còn việc | Việc chuyển thành "chưa giao"; báo Trưởng phòng | ✚ |
-| X11 | Đổi cách kiểm (A/B/C) khi đang có việc | Áp cho việc chưa kiểm; ghi nhật ký | ✚ |
+| X11 | Đổi cách kiểm (A/B) hoặc cấp, thu hồi quyền làm trọn khi đang có việc | Áp cho việc chưa kiểm; ghi nhật ký | ✚ |
 | X12 | Sao lưu/khôi phục | Như Tài liệu 07 | ✓ |
 
 ### 8.7. Đồng thời, quyền, dữ liệu
@@ -458,6 +505,22 @@ Quy tắc phát hành:
 
 ---
 
+### 8.8. Một người làm trọn quy trình, kiêm nhiều vai
+| # | Tình huống | Xử lý | Có |
+|---|---|---|---|
+| O01 | Cả ngày chỉ một người ở phòng | Người có quyền "Làm trọn quy trình" đi liền từ nhận đến phát hành; tự kiểm bắt buộc; hậu kiểm sau | ✚ |
+| O02 | Người không có quyền làm trọn mà không còn ai kiểm | Việc ở "Có kết quả"; phần mềm báo "cần Giám đốc kiểm hoặc cấp quyền làm trọn"; Giám đốc kiểm được từ điện thoại | ✚ |
+| O03 | Người làm trọn vừa nhập xong bấm phát hành ngay | Bắt chờ tối thiểu 10 phút (cấu hình được) | ✚ |
+| O04 | Người làm trọn nhưng có người thứ hai muốn kiểm | Bấm "Gửi người khác kiểm" → đi theo cách A | ✚ |
+| O05 | Kết quả không đạt khi tự phát hành | Phát hành được; tự vào hậu kiểm 100 % | ✚ |
+| O06 | Hậu kiểm phát hiện sai | Sự không phù hợp → bản thay thế (đã có), báo khách | ✓/✚ |
+| O07 | Quyền làm trọn hết thời hạn giữa chừng | Việc đang ở "Có kết quả" chờ người kiểm khác; báo Giám đốc | ✚ |
+| O08 | Thu hồi quyền làm trọn | Từ lúc thu hồi, tự kiểm bị chặn; phiếu đã phát hành giữ nguyên | ✚ |
+| O09 | Một người kiêm tiếp nhận, thử và thu tiền | Nút theo tổng quyền; không tự báo cho mình; chuyển thẳng bước sau | ✚ |
+| O10 | Phiếu chỉ một người làm hết | Phiếu in một ô ký "Thử nghiệm và phê duyệt" | ✚ |
+| O11 | Hậu kiểm quá 3 ngày | Nhắc đỏ Giám đốc/QLKT | ✚ |
+| O12 | Quyền làm trọn chỉ cho nhóm gạch, người đó thử cát | Không tự kiểm được việc cát; cần người khác | ✚ |
+
 ## 9. HÀNH TRÌNH THEO VAI TRÒ – TRƯỚC VÀ SAU
 
 | Vai | Việc tiêu biểu | Hiện nay | Sau thiết kế |
@@ -471,6 +534,8 @@ Quy tắc phát hành:
 | Giám đốc | Duyệt phát hành | Duyệt › chọn mẫu › Duyệt | Việc của tôi › "Chờ duyệt · 12 mẫu (3 có cảnh báo)" › Duyệt các mẫu bình thường một lần, mở 3 mẫu cảnh báo |
 | Tiếp nhận | Trả kết quả và thu tiền | Mẫu › ghi nhận trả; Phiếu › thu tiền | Phiếu yêu cầu › nút chính **Trả kết quả** › sau đó **Thu tiền** |
 | QLKT | Máy nén hỏng | Không có cách dừng việc | Thiết bị › **Báo hỏng** → tạm dừng 7 việc; sửa xong › **Tiếp tục 7 việc** |
+| **Một người làm trọn** | Nhận 1 phiếu gạch, thử, phát hành, trả, thu tiền trong ngày | Không làm được: bốn mắt chặn tự soát xét, tự duyệt | Một trang **Bàn làm việc**: Nhận mẫu → Nhập kết quả → Xong → (chờ 10 phút) → **Tự kiểm và phát hành** → Trả kết quả → Thu tiền |
+| Giám đốc | Hậu kiểm phiếu tự phát hành | – | Việc của tôi › "Chờ hậu kiểm · 4 (2 bắt buộc)" › xem › Đạt / Có vấn đề |
 
 ---
 
@@ -559,6 +624,8 @@ Thanh trên: đường dẫn (Phiếu yêu cầu › 00012…) · tiêu đề + 
 - Cuối trang: "Xong 4/6 · [Xong tất cả mẫu đủ số]".
 - Máy tính bảng: kiểu thẻ một cột; bàn phím số; ô 44 px.
 
+- **Khi người nhập có quyền "Làm trọn quy trình":** bấm Xong thì màn hình đi thẳng sang **Tự kiểm (M14)** cho các việc vừa xong; không phải quay về danh sách.
+
 ### 11.6. Bảng công việc (M6) – kanban theo việc
 - **Cột:** Chờ chuẩn bị · Đang chuẩn bị · Tới hạn thử · Có kết quả (chờ kiểm) · Đã kiểm (chờ phát hành) · Thuê ngoài · Tạm dừng. Phát hành rồi thì rời bảng.
 - **Thẻ:** mã mẫu · chỉ tiêu · khách · hạn (màu) · người làm (ảnh tắt) · nhãn. Các thẻ cùng mẫu nằm liền nhau, cùng viền màu; nút "Gom theo phiếu/mẫu" (chia hàng ngang).
@@ -595,6 +662,21 @@ Nút **Báo hỏng / Ngừng dùng** → tạm dừng các việc đang chờ th
 
 ---
 
+### 11.14. Tự kiểm và phát hành (M14)
+- Chỉ hiện với người có quyền "Làm trọn quy trình" trong phạm vi đã cấp.
+- Nội dung: các việc sắp phát hành (kết quả cạnh mức yêu cầu, số đo gốc, cờ, sai lệch, lịch sử sửa); 3 ô tick bắt buộc; đồng hồ chờ tối thiểu (nếu còn); xem trước PDF.
+- Nút chính **Tự kiểm và phát hành**; phụ **Gửi người khác kiểm**; tùy chọn **Phát hành từng phần** (giống M8).
+- Lỗi: chưa tick đủ → nút bị chặn, ghi rõ ô nào chưa tick; còn thời gian chờ → "Còn 6 phút – làm việc khác, phần mềm sẽ nhắc".
+
+### 11.15. Hậu kiểm (M15)
+- Danh sách phiếu tự phát hành chờ hậu kiểm: bắt buộc (lý do: không đạt, thử lại, sai lệch…) và ngẫu nhiên; hạn 3 ngày (màu).
+- Mở một phiếu: PDF, số đo gốc, nhật ký tự kiểm (ô đã tick, giờ).
+- Nút **Đạt** · **Có vấn đề** (mở sự không phù hợp, gợi ý bản thay thế).
+- Chỉ số: tỷ lệ tự phát hành, hậu kiểm quá hạn, số phát hiện, theo người và theo tháng.
+
+### 11.16. Cấp quyền "Làm trọn quy trình" (M16 – trong Quản trị › Người dùng)
+Người dùng › thẻ **Làm trọn quy trình**: bật/tắt · phạm vi nhóm vật liệu · thời hạn · lý do · lịch sử cấp/thu hồi. Chỉ Giám đốc thấy và sửa.
+
 ## 12. QUY TẮC GIAO DIỆN CHUNG
 | Chủ đề | Quy tắc |
 |---|---|
@@ -629,13 +711,17 @@ Nút **Báo hỏng / Ngừng dùng** → tạm dừng các việc đang chờ th
 | Cấu hình chặn phát hành (lúc nhận mẫu) | QLKT, Giám đốc | Chuông | cao |
 | Được nhắc tên trong nhật ký | Người được nhắc | Chuông | thường |
 | Phiếu cần báo khách lùi hạn | Tiếp nhận | Chờ tôi | cao |
+| Phiếu tự phát hành chờ hậu kiểm; quá 3 ngày | Giám đốc, QLKT | Chờ tôi (+ chuông khi quá hạn) | thường / cao |
+| Hết thời gian chờ tự kiểm | Người làm trọn | Chuông | thường |
+| Quyền làm trọn sắp hết hạn (7 ngày) | Giám đốc, người được cấp | Chuông | thường |
+- Không gửi thông báo cho chính người vừa làm bước trước (6.9.6).
 - Chuông gom theo loại, bấm vào là mở đúng chỗ làm. Đếm bằng một truy vấn, lưu đệm 30 giây (B09).
 - Gửi email hoặc Zalo cho khách: ngoài phạm vi lần này (A8 – mục 18).
 
 ---
 
 ## 14. PHÂN QUYỀN THEO THAO TÁC (máy chủ luôn kiểm)
-| Thao tác | Quyền (giữ hệ thống quyền hiện có, thêm 3 quyền mới) |
+| Thao tác | Quyền (giữ hệ thống quyền hiện có, thêm 5 quyền mới) |
 |---|---|
 | Tạo phiếu, nhận mẫu, thêm/hủy mẫu và chỉ tiêu, trả kết quả | tiếp nhận |
 | Bắt đầu/kết thúc chuẩn bị, nhập kết quả, mẻ thử, sửa số có lý do | thử nghiệm |
@@ -645,7 +731,9 @@ Nút **Báo hỏng / Ngừng dùng** → tạm dừng các việc đang chờ th
 | Duyệt phát hành (đủ) | duyệt |
 | **Phát hành từng phần** | ✚ mới: *phát hành từng phần* (mặc định: Giám đốc) |
 | Bản thay thế | bản thay thế |
-| **Đổi cách kiểm A/B/C** | ✚ mới: chỉ Giám đốc (thuộc cấu hình chung) |
+| **Đổi cách kiểm A/B** | ✚ mới: chỉ Giám đốc (thuộc cấu hình chung) |
+| **Làm trọn quy trình** (tự kiểm, tự phát hành) | ✚ mới: Giám đốc cấp cho **từng người**, có phạm vi và thời hạn (6.9.3) |
+| **Hậu kiểm** | ✚ mới: Giám đốc, QLKT (cấp thêm được) |
 | Thu tiền | công nợ |
 | Báo hỏng thiết bị | thiết bị |
 Bốn mắt và các điều kiện ở mục 6 kiểm thêm, độc lập với quyền.
@@ -693,7 +781,7 @@ Bốn mắt và các điều kiện ở mục 6 kiểm thêm, độc lập với
 | Chất lượng | reportNc, decideNc | giữ; thêm liên kết tạm dừng (X07) |
 | Cấu hình, xác minh | approveConfig, submitConfig, returnConfig, newDraft, saveRequirement, trialRun, saveVerification | giữ |
 | Danh mục | saveCustomer, saveContact, deleteContact, saveParameter, addPrice, saveEquipment, addCalibration, saveRoom, saveStandard, saveSubcontractor, addCertificate, deleteCertificate, setActive | giữ; thêm Báo hỏng thiết bị |
-| Quản trị | createUser, updateUser, resetPassword, saveRole, deleteRole, createDelegation, revokeDelegation, saveSettings, uploadLogo, uploadSignature | giữ; thêm cách kiểm A/B/C |
+| Quản trị | createUser, updateUser, resetPassword, saveRole, deleteRole, createDelegation, revokeDelegation, saveSettings, uploadLogo, uploadSignature | giữ; thêm cách kiểm A/B, cấp quyền làm trọn quy trình (M16) |
 Chín cờ đang dùng (K01, K04–K09, K11–K13) giữ nguyên và hiện ở M4, M5, M7. K10 đã có từ Đợt A. **K02** (viên lệch nhiều cho mọi phép thử) và **K03** (lệch xa lịch sử cùng nhà sản xuất) vẫn ngoài phạm vi (mục 18).
 
 ---
@@ -711,7 +799,9 @@ Chín cờ đang dùng (K01, K04–K09, K11–K13) giữ nguyên và hiện ở 
 | Nhật ký và trao đổi | bảng ghi chú, nhắc tên, tệp đính kèm theo hồ sơ (bên cạnh nhật ký kiểm toán đang có) |
 | Nhắc việc | bảng nhắc việc (người, hạn, loại, hồ sơ) – dùng cho tạm dừng, hẹn xem lại |
 | Thiết bị | trạng thái hỏng, ngừng dùng, kèm việc đang chờ |
-| Cấu hình chung | cách kiểm A/B/C; ngưỡng nhắc tạm dừng; giới hạn số lần thử lại |
+| Cấu hình chung | cách kiểm A/B; ngưỡng nhắc tạm dừng; giới hạn số lần thử lại; thời gian chờ tối thiểu trước khi tự kiểm; tỷ lệ hậu kiểm ngẫu nhiên; hạn hậu kiểm |
+| Quyền làm trọn quy trình | bảng mới: người, phạm vi nhóm vật liệu, từ ngày, đến ngày, lý do, người cấp, thu hồi |
+| Việc, phiếu kết quả | đánh dấu tự kiểm, tự phát hành, các ô đã tick; trạng thái hậu kiểm (chờ, đạt, có vấn đề), người và giờ hậu kiểm, lý do bắt buộc |
 
 ### 16.2. Chuyển đổi dữ liệu cũ (chạy một lần, có kiểm đếm)
 - Trạng thái việc cũ → mới: `cho_chuan_bi`→①, `dang_chuan_bi`→②, `den_han`→③, `da_nhap`→④, `da_soat_xet`→⑤ (hoặc ⑥ nếu đã nằm trên phiếu có hiệu lực), `thu_lai`→lần cũ, `cho_gui`/`da_gui`→Thuê ngoài, `huy`→Hủy.
@@ -765,14 +855,20 @@ Chín cờ đang dùng (K01, K04–K09, K11–K13) giữ nguyên và hiện ở 
 | S33 | Chuyển đổi dữ liệu cũ | Kiểm đếm khớp 100 %; mã băm PDF không đổi |
 | S34 | Phân quyền: thử nghiệm viên mở trang duyệt | Bị chặn ở máy chủ |
 | S35 | Xuất nhật ký cho đánh giá viên | Excel đủ cột: ai, gì, lúc nào, trước/sau, lý do |
+| S36 | Một người có quyền làm trọn: nhận → thử → tự kiểm → phát hành → trả → thu tiền | Không rời Bàn làm việc; phiếu in một ô ký "Thử nghiệm và phê duyệt"; nhật ký ghi tự kiểm |
+| S37 | Người không có quyền làm trọn tự kiểm | Bị chặn ở máy chủ, có hướng dẫn "cần người khác hoặc Giám đốc" |
+| S38 | Tự phát hành phiếu có kết quả không đạt | Vào hậu kiểm bắt buộc; Giám đốc nhận trong Chờ tôi |
+| S39 | Hậu kiểm phát hiện sai | Sự không phù hợp + bản thay thế; QR báo đúng |
+| S40 | Quyền làm trọn hết hạn giữa chừng | Việc chờ người khác kiểm; Giám đốc nhận chuông |
+| S41 | Cùng ngày: sáng đủ người (cách A), chiều còn một người (làm trọn) | Cả hai cách chạy đúng, không phải đổi cài đặt |
 
 ### 17.2. Kiểm thử tự động
 - Mỗi tình huống ở mục 8 có ít nhất một bài kiểm thử; chạy trên PGlite và PostgreSQL thật.
 - Kiểm thử giao diện trên trình duyệt cho S01–S30 trước mỗi lần giao.
 
 ### 17.3. Tiêu chí đưa vào dùng
-1. 100 % kiểm thử tự động đạt; 35/35 kịch bản đạt khi làm cùng người thật của ASIA (một tiếp nhận, một thử nghiệm viên, Trưởng phòng hoặc Giám đốc).
-2. Người mới tự làm được kịch bản S29 trong 15 phút.
+1. 100 % kiểm thử tự động đạt; 41/41 kịch bản đạt khi làm cùng người thật của ASIA (một tiếp nhận, một thử nghiệm viên, Trưởng phòng hoặc Giám đốc).
+2. Người mới tự làm được kịch bản S29 trong 15 phút; người làm trọn hoàn thành S36 trong 20 phút (không tính thời gian chờ công đoạn).
 3. Chạy **song song 2 tuần** với cách làm hiện tại (Excel/giấy), không phát sinh lỗi nghiêm trọng; lỗi nhỏ đã sửa.
 4. Đã chạy trên VPS với PostgreSQL thật; sao lưu ngoài và kiểm tra sức khỏe đã bật; đã diễn tập khôi phục.
 5. Các căn cứ 🔴 của nhóm vật liệu đưa vào dùng đã được QLKT xác minh.
@@ -796,14 +892,14 @@ Chín cờ đang dùng (K01, K04–K09, K11–K13) giữ nguyên và hiện ở 
 ## 19. LỘ TRÌNH, ĐÀO TẠO, CHẠY SONG SONG
 | GĐ | Nội dung | Gỡ | Ngày công |
 |---|---|---|---|
-| 1 | **Lõi theo việc**: trạng thái mới và chuyển đổi dữ liệu; kiểm theo việc; bốn mắt theo việc; cách A/B/C; tạm dừng và nhắc việc; hạn theo việc; người nhận thầu phụ ≠ người thử; cảnh báo sớm lúc nhận; năng lực người thử | T1, T2, T5–T8 | 4 |
+| 1 | **Lõi theo việc**: trạng thái mới và chuyển đổi dữ liệu; kiểm theo việc; bốn mắt theo việc; cách A/B; **quyền làm trọn quy trình, tự kiểm, hậu kiểm**; tạm dừng và nhắc việc; hạn theo việc; người nhận thầu phụ ≠ người thử; cảnh báo sớm lúc nhận; năng lực người thử | T1, T2, T5–T8 | 5 |
 | 2 | **Phát hành**: đủ, từng phần, bổ sung; QR chuỗi phiếu; PDF chạy nền; ghi chỉ tiêu hủy; kết luận theo phần | T3, T4, B07 | 3 |
 | 3 | **Bàn làm việc của phiếu (M3, M4)**: thanh tiến trình, nút chính, ma trận, khung việc, nhật ký và trao đổi, nút thông minh | – | 3 |
 | 4 | **Việc của tôi (M1) + Nhập kết quả không mở phiên (M5)**: gom theo phép thử, thử cùng lúc, tự điền thiết bị và môi trường, khóa mềm, không thử được | – | 2,5 |
-| 5 | **Bảng công việc (M6) + Kiểm và duyệt (M7, M8)** | – | 2,5 |
+| 5 | **Bảng công việc (M6) + Kiểm và duyệt (M7, M8) + Tự kiểm (M14), Hậu kiểm (M15), Cấp quyền làm trọn (M16)** | – | 3 |
 | 6 | **Đợt nhận, thiết bị báo hỏng, menu 7 mục, từ ngữ, Ctrl+K mở rộng, quét QR, hiệu năng, xuất nhật ký** | T9, B08, B09 | 2 |
-| 7 | **Nghiệm thu**: 35 kịch bản với người thật, sửa theo góp ý, viết lại Hướng dẫn, đào tạo | – | 1 |
-| | **Tổng** | | **18** |
+| 7 | **Nghiệm thu**: 41 kịch bản với người thật, sửa theo góp ý, viết lại Hướng dẫn, đào tạo | – | 1 |
+| | **Tổng** | | **19,5** |
 - Mỗi giai đoạn: kiểm thử tự động theo mục 8, xem trên trình duyệt, lưu mốc Git, cho người thật dùng thử phần đã xong.
 - **Đào tạo:** mỗi vai một buổi 45 phút, theo đúng hành trình ở mục 9; có trang Hướng dẫn và nút "?" trên mỗi màn hình.
 - **Chạy song song:** 2 tuần, vẫn giữ Excel/giấy làm chuẩn; mỗi ngày đối chiếu 5 phiếu.
@@ -811,16 +907,22 @@ Chín cờ đang dùng (K01, K04–K09, K11–K13) giữ nguyên và hiện ở 
 
 ---
 
-## 20. CÁC ĐIỂM GIÁM ĐỐC CẦN QUYẾT (đều có khuyến nghị)
-| # | Câu hỏi | Khuyến nghị |
+## 20. QUYẾT ĐỊNH ĐÃ DUYỆT (27/11/2026)
+Giám đốc đồng ý toàn bộ khuyến nghị, và yêu cầu thêm: **làm được theo vai trò từng người hoặc một người làm hết các công đoạn** (đã đưa vào mục 6.9).
+| # | Nội dung | Quyết định |
 |---|---|---|
-| 1 | Lấy "việc" làm đơn vị tiến độ, kiểm theo việc | Đồng ý |
-| 2 | Cách kiểm A / B / C | **A** |
-| 3 | Cho phát hành từng phần + bổ sung (-B1); ai được phát hành từng phần | Đồng ý; Giám đốc (có thể ủy quyền) |
-| 4 | Câu chữ in trên phiếu từng phần và bổ sung (mục 6.6) | Đồng ý, QLKT rà lại |
-| 5 | Đợt nhận thay cho một phiếu nhiều nhóm vật liệu | Đợt nhận |
-| 6 | Tạm dừng: nhắc khi quá 3 ngày làm việc; Tiếp nhận theo dõi việc chờ khách | Đồng ý |
-| 7 | Trả kết quả khi khách chưa thanh toán | Cảnh báo, không chặn |
-| 8 | Mức "Gấp" có tính thêm phí không | Có cờ Gấp, phí do Giám đốc quyết sau |
-| 9 | Giới hạn 3 lần thử lại, lần thứ 4 cần Trưởng phòng | Đồng ý |
-| 10 | Giao việc không bắt buộc (ai rảnh thì nhận) | Đồng ý |
+| 1 | Lấy "việc" làm đơn vị tiến độ, kiểm theo việc | ✅ Đồng ý |
+| 2 | Chốt kiểm soát khi có người thứ hai | ✅ **Cách A**; cách B để dự phòng trong Cấu hình chung |
+| 2b | Một người làm trọn quy trình | ✅ Có – quyền "Làm trọn quy trình" cấp cho từng người, tự kiểm bắt buộc, hậu kiểm (6.9) |
+| 3 | Phát hành từng phần + bổ sung (-B1) | ✅ Đồng ý; Giám đốc phát hành từng phần (ủy quyền được); người có quyền làm trọn cũng được trong phạm vi của mình |
+| 4 | Câu chữ in trên phiếu từng phần, bổ sung | ✅ Đồng ý; QLKT rà lại câu chữ trước khi dùng |
+| 5 | Khách gửi nhiều nhóm vật liệu | ✅ Đợt nhận |
+| 6 | Nhắc tạm dừng quá 3 ngày; Tiếp nhận theo dõi việc chờ khách | ✅ Đồng ý |
+| 7 | Trả kết quả khi chưa thanh toán | ✅ Cảnh báo, không chặn |
+| 8 | Mức "Gấp" | ✅ Có cờ Gấp; phí do Giám đốc quyết sau |
+| 9 | Thử lại tối đa 3 lần, lần thứ 4 cần Trưởng phòng | ✅ Đồng ý |
+| 10 | Giao việc không bắt buộc | ✅ Đồng ý |
+
+**Giá trị mặc định của phần làm trọn quy trình** (đổi được trong Cấu hình chung, chỉ Giám đốc): chờ tối thiểu **10 phút** trước khi tự kiểm · hậu kiểm ngẫu nhiên **10 %**, tối thiểu 1 phiếu mỗi người mỗi tuần · hạn hậu kiểm **3 ngày làm việc** · hậu kiểm **100 %** với phiếu không đạt, thử lại, sai lệch phương pháp, sửa số sau khi Xong, nhập trực tiếp, cấu hình có điều kiện.
+
+**Việc ASIA cần làm song song:** ghi vào sổ tay chất lượng ai được cấp quyền làm trọn, phạm vi và cách hậu kiểm (để trả lời đánh giá viên); QLKT rà câu chữ phiếu từng phần và bổ sung; QLKT khai thời gian thử thủy tĩnh ống HDPE.
