@@ -1,293 +1,826 @@
-# Tài liệu 09 – THIẾT KẾ LẠI TRẢI NGHIỆM PHẦN THÍ NGHIỆM (bản 2)
-*27/11/2026 – đề xuất để Giám đốc duyệt, **chưa code**. Bản 2 phân tích sâu bài toán “một phiếu – nhiều chỉ tiêu – mỗi chỉ tiêu một tiến độ” và mọi tình huống có thể làm tắc việc, dựa trên số liệu cấu hình thật và mã nguồn hiện tại.*
+# Tài liệu 09 – ĐẶC TẢ TRẢI NGHIỆM NGƯỜI DÙNG PHẦN THÍ NGHIỆM (bản 3 – bản để duyệt và làm)
+*27/11/2026 · Trạng thái: **đề xuất, chưa code** · Thay thế bản 1 và 2 · Phạm vi: từ lúc khách gửi yêu cầu đến lúc trả kết quả, thu tiền và lưu/hủy mẫu.*
+
+Bản này viết để **duyệt một lần rồi làm đến khi đưa vào dùng**. Mỗi quy tắc đều có: ai làm, làm ở đâu, phần mềm kiểm điều kiện gì, sai thì báo gì, có lùi lại được không. Mục 15 đối chiếu từng màn hình và từng thao tác đang có để bảo đảm **không mất chức năng nào**. Mục 18 ghi rõ những gì **cố ý chưa làm**, để không bị hiểu là bỏ sót.
+
+## Mục lục
+1. Tóm tắt cho Giám đốc
+2. Phương pháp và nguồn tham chiếu
+3. Bài học từ phần mềm chuyên nghiệp
+4. Người dùng và bối cảnh làm việc
+5. Mô hình khái niệm và từ ngữ thống nhất
+6. Vòng đời đầy đủ của từng đối tượng
+7. Quy tắc tính tiến độ, hạn, trễ, tiền
+8. Ma trận tình huống (90 tình huống)
+9. Hành trình theo vai trò – trước và sau
+10. Điều hướng, menu, tìm nhanh, quét tem
+11. Đặc tả từng màn hình
+12. Quy tắc giao diện chung
+13. Thông báo và nhắc việc
+14. Phân quyền theo thao tác
+15. Đối chiếu chức năng cũ → mới (không để mất)
+16. Thay đổi dữ liệu, chuyển đổi, hiệu năng
+17. Kịch bản nghiệm thu và tiêu chí đưa vào dùng
+18. Ngoài phạm vi (cố ý chưa làm)
+19. Lộ trình, đào tạo, chạy song song
+20. Các điểm Giám đốc cần quyết
 
 ---
 
-## 0. TÓM TẮT CHO GIÁM ĐỐC (đọc 2 phút)
+## 1. TÓM TẮT CHO GIÁM ĐỐC
 
-1. **Đơn vị công việc thật là “một chỉ tiêu của một mẫu”** (gọi tắt là **việc**), không phải phiếu, cũng không phải mẫu. Một phiếu keo dán gạch có việc xong trong 1 giờ (thời gian mở) và việc mất 28–30 ngày (bám dính F1–F4). Vì vậy: **mỗi việc có thanh tiến trình riêng**, mẫu và phiếu chỉ **tổng hợp** tiến độ (ví dụ “7/9 việc xong, dự kiến xong hết 26/12”).
-2. Phần mềm hiện tại **đang gộp theo mẫu ở hai chỗ quan trọng** – soát xét và phát hành phiếu – nên sẽ tắc: chỉ tiêu xong rồi phải chờ chỉ tiêu chậm nhất mới được kiểm, mới được phát hành. Tìm thấy **9 điểm tắc** trong mã hiện tại (mục 2).
-3. Đề xuất: **kiểm từng việc ngay khi xong**, **phát hành được từng phần** (phiếu từng phần + phiếu bổ sung, có QR liên kết), thêm trạng thái **“Tạm dừng – chờ …”** cho việc bị kẹt vì lý do bên ngoài (chờ khách gửi thêm mẫu, máy hỏng, chờ thầu phụ) để không bị tính trễ oan và luôn có người chịu trách nhiệm gỡ.
-4. Giao diện: **trang phiếu = bàn làm việc** (thanh tiến trình tổng + ma trận mẫu × chỉ tiêu), **bảng công việc kanban theo việc**, **“Việc của tôi” gom theo phép thử** để thử nhiều mẫu của nhiều phiếu cùng lúc.
-5. Cần Giám đốc quyết **8 điểm** (mục 12) trước khi code. Ước tính **≈ 14 ngày công**, chia 6 giai đoạn, giai đoạn nào xong dùng thử được ngay.
+**Vấn đề.** Phần mềm hiện đủ chức năng và đúng chuyên môn, nhưng sắp xếp theo kiểu *mỗi việc một màn hình* (khoảng 25 mục menu). Người dùng phải tự ghép quy trình trong đầu và không thấy hồ sơ đang ở bước nào. Thêm vào đó, việc **soát xét và phát hành đang gộp theo cả mẫu**, trong khi các chỉ tiêu của cùng một mẫu chạy nhanh chậm rất khác nhau: keo dán gạch có chỉ tiêu xong trong vài giờ và chỉ tiêu mất 27–30 ngày. Rà mã nguồn thấy **9 điểm sẽ làm tắc việc** khi chạy thật (mục 3.4).
 
----
+**Giải pháp gồm 6 điểm chính:**
+1. **"Việc" là đơn vị tiến độ.** Việc = một chỉ tiêu của một mẫu. Mỗi việc có thanh tiến trình 6 bước riêng; mẫu và phiếu chỉ tổng hợp lại.
+2. **Kiểm từng việc ngay khi có kết quả.** Nguyên tắc người kiểm phải khác người thử chỉ áp vào chính việc người đó thử. Đây cũng là cách phần mềm chuyên nghiệp SENAITE đang làm.
+3. **Phát hành đủ, từng phần hoặc bổ sung**, có mã QR liên kết các phiếu với nhau, đúng ISO/IEC 17025 mục 7.8.
+4. **Trạng thái "Tạm dừng – chờ …"** có lý do và người theo dõi. Không còn việc nằm im không rõ vì sao.
+5. **Giao diện kiểu Odoo:** mỗi phiếu là một bàn làm việc có thanh tiến trình, một nút "bước tiếp theo", ma trận mẫu × chỉ tiêu, nhật ký và trao đổi. Thêm bảng công việc dạng thẻ, "Việc của tôi" gom theo phép thử, và thử nhiều mẫu cùng lúc mà không phải "mở phiên".
+6. **Menu còn 7 mục.** Thống nhất 8 từ ngữ cốt lõi, bỏ từ kỹ thuật khó hiểu.
 
-## 1. HIỂU ĐÚNG BÀI TOÁN – SỐ LIỆU THẬT
+**Làm thế nào để tin là đủ.** Có 90 tình huống trong ma trận ở mục 8, mỗi tình huống thành một bài kiểm thử tự động. Bảng đối chiếu ở mục 15 đi qua toàn bộ 50 màn hình và 63 thao tác hiện có. 35 kịch bản nghiệm thu với người thật ở mục 17. Phần mềm chỉ đưa vào dùng khi đạt các tiêu chí ở mục 17.3.
 
-### 1.1. Ba tầng dữ liệu (đã có trong phần mềm, chỉ đổi cách hiện)
-```
-PHIẾU YÊU CẦU (khách, ngày nhận, hạn trả, tiền)
- └─ MẪU (mã M26-…, thuộc tính, số lượng nhận)          ← phiếu kết quả hiện in theo mẫu
-     └─ VIỆC = một chỉ tiêu của mẫu (nén, uốn, hút nước…) ← đơn vị tiến độ thật
-         ├─ Lần thử 1, 2 (thử lại dùng mẫu dự phòng)
-         └─ Công đoạn: chuẩn bị (sấy/ngâm/dưỡng hộ) → thử
-```
-
-### 1.2. Thời gian thực hiện từng việc (đọc từ cấu hình đang dùng)
-| Nhóm | Việc nhanh (≤ 1 ngày) | Việc chậm | Chênh lệch trong cùng một phiếu |
-|---|---|---|---|
-| Gạch đất sét nung | kích thước, khuyết tật | nén, uốn: 3 ngày (ngâm/dưỡng) · hút nước: 2 ngày (sấy + ngâm) | 0 → 3 ngày |
-| Gạch bê tông | kích thước, độ rỗng, thấm (3 giờ) | nén 1 ngày · hút nước 2 ngày | 0 → 2 ngày |
-| Cốt liệu lớn | nén dập, thoi dẹt, Cl⁻, kiềm | thành phần hạt 1 ngày · bùn bụi sét 2 ngày | 0 → 2 ngày |
-| Cốt liệu mịn | bùn, Cl⁻, kiềm | thành phần hạt 1 ngày · tạp chất hữu cơ 1 ngày | 0 → 1 ngày |
-| **Keo dán gạch** | **thời gian mở: vài giờ** | **bám dính F1 28 · F2 27 · F3 29 · F4 30 ngày** | **0 → 30 ngày** |
-| Ống HDPE | kích thước, màu, Vicat, cháy… | hồi phục 11 giờ · hấp thụ nước 5 giờ · **thủy tĩnh 100–165 giờ (cấu hình chưa khai công đoạn – cần QLKT bổ sung)** | 0 → 7 ngày |
-| Thuê thầu phụ (mọi nhóm) | – | phụ thuộc thầu phụ, thường 5–15 ngày | không kiểm soát được |
-
-**Hệ quả:** nếu chờ “cả mẫu xong mới kiểm, mới phát hành” thì phiếu keo dán gạch treo 1 tháng, khách không nhận được kết quả thời gian mở dù đã có từ ngày đầu; kết quả đã nhập 30 ngày mới có người kiểm – khi đó người thử đã quên chi tiết.
+**Công sức.** Khoảng **18 ngày công** chia 7 giai đoạn (mục 19). Cần Giám đốc quyết **10 điểm** ở mục 20; điểm nào cũng có khuyến nghị sẵn.
 
 ---
 
-## 2. CHÍN ĐIỂM TẮC TRONG PHẦN MỀM HIỆN TẠI (rà mã nguồn)
+## 2. PHƯƠNG PHÁP VÀ NGUỒN THAM CHIẾU
 
-| # | Chỗ tắc | Vị trí mã | Tình huống thật | Hậu quả |
-|---|---|---|---|---|
-| T1 | **Soát xét theo cả mẫu**: chỉ soát xét khi mẫu ở trạng thái “chờ soát xét” = mọi việc đã nhập | `report-core.ts` `acceptReview` dòng 58–60 | Keo: thời gian mở nhập ngày 1, F1 nhập ngày 28 | Kết quả ngày 1 chờ 27 ngày mới được kiểm |
-| T2 | **Bốn mắt tính theo cả mẫu**: người soát xét đã nhập **bất kỳ** việc nào của mẫu thì không được soát xét **cả mẫu** | `acceptReview` dòng 62–63 | Trưởng phòng tự thử 1 chỉ tiêu cho kịp, 4 chỉ tiêu kia do TNV làm | Không ai soát xét được mẫu đó nếu phòng chỉ có 1 người đủ quyền kiểm → **tắc hẳn** |
-| T3 | **Phát hành theo cả mẫu**: chỉ phát hành khi mọi việc đã soát xét | `issueReport` dòng 234–236; `refreshSampleStatus` | Khách cần gấp kết quả nén, hút nước còn đang ngâm | Không có cách trả trước phần đã xong |
-| T4 | **Việc thuê ngoài chưa có kết quả giữ mẫu ở “đang thực hiện”** | `refreshSampleStatus` dòng 380 | Thầu phụ trễ 2 tuần | Cả mẫu không phát hành được |
-| T5 | **Người nhận kết quả thầu phụ bị tính là “người nhập”** | `b13-core.ts` `receiveFromSubcontractor` dòng 61 | Trưởng phòng nhận phiếu thầu phụ rồi soát xét | Bị chặn bốn mắt dù không tự thử (cộng hưởng với T2) |
-| T6 | **Không có trạng thái “tạm dừng”**: việc phải thử lại mà hết mẫu, máy hỏng, chờ khách xác nhận… vẫn ở “tới hạn thử” | sơ đồ trạng thái `ASG_STATUS` | Chờ khách gửi thêm 5 viên | Bị tính trễ oan, nằm mãi trong danh sách “tới hạn”, không ai biết đang chờ ai |
-| T7 | **Cấu hình 🔴 chỉ bị phát hiện lúc duyệt** | `sampleIssues` dòng 41–44 | Nhận mẫu, thử xong 3 ngày mới biết biểu mẫu chưa được duyệt | Không phát hành được, khách đã được hẹn ngày |
-| T8 | **Hạn trả chỉ có một ngày cho cả phiếu** | `request.dueOn` | Phiếu keo: thời gian mở hứa 2 ngày, bám dính 30 ngày | Không cảnh báo đúng việc nào trễ; hoặc báo trễ oan, hoặc không báo |
-| T9 | **Một phiếu chỉ một nhóm vật liệu** | `request.groupNo` | Khách gửi cùng lúc gạch + cát + đá cho một công trình | Phải lập 3 phiếu, 3 số, 3 lần thu tiền |
-
-> Các điểm này **chưa gây lỗi** vì phần mềm chưa chạy thật, nhưng chắc chắn sẽ gặp trong tuần đầu với keo dán gạch, thầu phụ và phòng ít người.
-
----
-
-## 3. NGUYÊN TẮC THIẾT KẾ (bản 2)
-
-1. **Tiến độ đo theo việc, hiển thị theo phiếu.** Việc có thanh tiến trình riêng; mẫu/phiếu hiện “x/y việc xong” + ngày dự kiến xong hết.
-2. **Không để việc nhanh chờ việc chậm.** Kiểm ngay từng việc; phát hành được từng phần khi khách cần.
-3. **Mọi việc đang đứng phải có lý do và người gỡ.** Không có việc “nằm im không rõ vì sao” – hoặc đang chờ thời gian (sấy/ngâm, có giờ xong), hoặc đang chờ người (có tên), hoặc **tạm dừng – chờ cái gì** (có lý do, có người theo dõi).
-4. **Báo sớm, đừng báo muộn.** Cái gì sẽ chặn phát hành (cấu hình 🔴, thiếu người duyệt, thiếu mẫu dự phòng, thiết bị sắp hết hạn) phải cảnh báo **ngay lúc nhận mẫu**, không đợi đến lúc duyệt.
-5. **Quy trình mềm, chốt kiểm soát ít mà chắc.** Ai có quyền thì tự chuyển bước; chỉ giữ chốt “người duyệt ≠ người thử **chính việc đó**” (tính theo từng việc, không theo cả mẫu).
-6. **Một nút chính “bước tiếp theo”** ở mọi cấp (việc, mẫu, phiếu).
-7. **Không mất gì của chuẩn ISO đã có**: số liệu gốc, lịch sử sửa, nhật ký, phiên bản cấu hình, mã băm, bản thay thế.
-
----
-
-## 4. VÒNG ĐỜI CỦA MỘT VIỆC (đơn vị tiến độ)
-
-### 4.1. Sáu bước chính – hiện trên thanh tiến trình của việc
-```
- Chờ chuẩn bị ─▶ Chuẩn bị (sấy/ngâm/dưỡng, đếm giờ) ─▶ Tới hạn thử ─▶ Đã có kết quả ─▶ Đã kiểm ─▶ Đã phát hành
-```
-| Bước | Nghĩa | Nút “bước tiếp theo” | Ai | Tự chuyển khi |
-|---|---|---|---|---|
-| Chờ chuẩn bị | Mẫu đã nhận, chưa bắt đầu | **Bắt đầu chuẩn bị** (ghi giờ bắt đầu) | TNV | Việc không có công đoạn chuẩn bị → bỏ qua, vào thẳng “Tới hạn thử” |
-| Chuẩn bị | Đang sấy/ngâm/dưỡng hộ, hiện **giờ xong dự kiến** | **Kết thúc công đoạn** (sớm hơn quy định → bắt buộc lý do = sai lệch PP, như hiện nay) | TNV | Hết công đoạn cuối → Tới hạn thử |
-| Tới hạn thử | Đủ điều kiện thử | **Nhập kết quả** | TNV | – |
-| Đã có kết quả | Đã “Xong”, chờ kiểm | **Kiểm & chấp nhận** / **Trả lại** | Người kiểm ≠ người thử việc này | Cách C (mục 9) thì bỏ bước này |
-| Đã kiểm | Sẵn sàng in phiếu | (nằm chờ phát hành – theo mẫu hoặc từng phần) | – | – |
-| Đã phát hành | Đã có trên phiếu kết quả có hiệu lực | – | – | – |
-
-### 4.2. Nhánh phụ – hiện thành **nhãn** trên việc, không làm rối thanh tiến trình
-| Nhánh | Khi nào | Nhãn | Thoát ra bằng |
-|---|---|---|---|
-| **Phải thử lại** | Kết quả lệch quá giới hạn (máy tự phát hiện) | ⚠ Thử lại lần 2 | Lần thử mới tự tạo ở “Tới hạn thử”; nếu thiếu mẫu dự phòng → tự sang **Tạm dừng – chờ mẫu** |
-| **Thuê ngoài** | Chỉ tiêu ngoài năng lực | 🚚 Đã gửi thầu phụ · hẹn ngày … | Nhận kết quả → “Đã có kết quả” (người kiểm **được** là người nhận, vì không tự thử – sửa T5) |
-| **Tạm dừng – chờ …** (MỚI) | chờ khách gửi thêm mẫu · chờ khách xác nhận · thiết bị hỏng/hết hạn hiệu chuẩn · chờ hóa chất · khác | ⏸ Chờ khách gửi mẫu (từ 28/11, Hoa theo dõi) | **Tiếp tục** (quay lại đúng bước cũ) hoặc **Hủy việc** (lý do) hoặc **Chuyển thầu phụ** |
-| **Hủy** | Khách rút yêu cầu, mẫu không thử được | ✕ Hủy – lý do | – (giữ lịch sử, không tính tiền) |
-
-Quy tắc tạm dừng:
-- **Bắt buộc chọn lý do + người theo dõi**; đồng hồ “trễ hạn” **dừng** trong thời gian tạm dừng (hạn mới = hạn cũ + số ngày dừng), nhưng **vẫn hiện** trong mục “Đang tạm dừng” của Trưởng phòng – không giấu.
-- Tạm dừng quá **3 ngày làm việc** → nhắc người theo dõi và Trưởng phòng mỗi sáng.
-- Tạm dừng vì **thiết bị** → mọi việc dùng thiết bị đó tự hiện cảnh báo; gỡ khi ghi hiệu chuẩn/sửa xong.
-
-### 4.3. Đi lùi (luôn hỏi lý do, luôn ghi lịch sử)
-| Từ → về | Khi nào | Đã có |
+| Bước | Làm gì | Đầu ra trong tài liệu |
 |---|---|---|
-| Đã có kết quả → Tới hạn thử | Người thử tự phát hiện nhầm (“Sửa số liệu…”) | ✓ (Đợt A) |
-| Đã kiểm → Tới hạn thử | Người kiểm trả lại | ✓ (sửa lại để trả từng việc, không trả cả mẫu) |
-| Đã phát hành → Đã kiểm | Phát hiện sai sau phát hành → bản thay thế | ✓ |
-| Chuẩn bị → Chờ chuẩn bị | Bắt đầu sấy nhầm mẫu | MỚI: “Hủy bắt đầu” trong 30 phút, sau đó phải ghi lý do |
+| 1 | Đọc lại mã nguồn hiện tại: 50 màn hình, 63 thao tác, các hàm trạng thái | Mục 3.4 (điểm tắc), mục 15 (đối chiếu) |
+| 2 | Đo thời gian từng phép thử từ 35 biểu mẫu tính đang dùng | Mục 4.3 |
+| 3 | Tham chiếu phần mềm chuyên nghiệp: SENAITE LIMS (mã nguồn mở, chuyên cho phòng thí nghiệm) và Odoo (thanh trạng thái, nhật ký, nhắc việc, bảng thẻ) | Mục 3 |
+| 4 | Đối chiếu ISO/IEC 17025:2017 các mục 6.2, 6.4, 6.6, 7.1, 7.4, 7.5, 7.8, 7.9, 7.10 | Ghi tại từng quy tắc |
+| 5 | Xây chân dung người dùng, bối cảnh, thiết bị đang dùng | Mục 4 |
+| 6 | Vẽ vòng đời từng đối tượng: trạng thái, chuyển bước, điều kiện, ai làm, có lùi được không | Mục 6 |
+| 7 | Lập ma trận *sự kiện × đối tượng* để rà mọi tình huống, kể cả ngoại lệ, sửa sai và hai người cùng thao tác | Mục 8 |
+| 8 | Đặc tả màn hình theo khuôn cố định: mục đích, người dùng, nội dung, nút, trạng thái rỗng, lỗi, không có quyền, trên máy tính bảng | Mục 11 |
+| 9 | Kiểm thiết kế theo 10 nguyên tắc dễ dùng của Nielsen và quy tắc giao diện chung | Mục 12 |
+| 10 | Viết kịch bản nghiệm thu theo dạng *cho trước – khi – thì* và tiêu chí đo được | Mục 17 |
+
+**Nguồn:** tài liệu quy trình của SENAITE Core (senaitecore.readthedocs.io – trang kiểm thử quy trình, bản 2.x); tài liệu Odoo 18 về Nhắc việc (Activities) và Nhật ký (Chatter); ISO/IEC 17025:2017; Tài liệu 03, 05, 08 của dự án; tệp Excel thật của ASIA.
 
 ---
 
-## 5. TỔNG HỢP LÊN MẪU VÀ PHIẾU (không cứng, chỉ để nhìn)
+## 3. BÀI HỌC TỪ PHẦN MỀM CHUYÊN NGHIỆP
 
-### 5.1. Tiến độ mẫu / phiếu
-- Hiện bằng **thanh nhiều đoạn**: mỗi đoạn một việc, tô theo bước (xám chưa làm · tím đang chuẩn bị · xanh dương tới hạn · vàng chờ kiểm · xanh lá xong · cam tạm dừng · đỏ trễ).
-- Dòng chữ đi kèm: **“7/9 việc xong · 1 đang ngâm (xong 15:00 mai) · 1 tạm dừng chờ khách · dự kiến xong hết 26/12”**.
-- “Bước” của phiếu trên thanh tiến trình lớn = **bước của việc chậm nhất còn hiệu lực** (bỏ qua việc hủy), kèm nhãn “đã phát hành 1 phần” nếu có.
+### 3.1. SENAITE (phần mềm quản lý phòng thí nghiệm)
+| SENAITE làm | Ý nghĩa với ASIA | Áp dụng |
+|---|---|---|
+| Mỗi **chỉ tiêu (analysis)** có trạng thái riêng: chưa giao → đã giao → chờ kiểm → đã kiểm → đã phát hành; ngoài ra có *bị từ chối* và *rút lại* | Đúng bài toán: đơn vị tiến độ là chỉ tiêu, không phải mẫu | ✅ Lấy làm nền ("việc") |
+| **Kiểm từng chỉ tiêu**; mẫu tự sang "đã kiểm" khi mọi chỉ tiêu đã kiểm | Không bắt kiểm cả mẫu một lần | ✅ |
+| Cài đặt **"cho tự kiểm"** (mặc định tắt) và **"số lần kiểm cần có"** (1, 2, 3…) | Phòng ít người cần linh hoạt, nhưng mặc định phải chặt | ✅ Thành 3 cách A/B/C (mục 6.9) |
+| **Rút lại** kết quả: bản cũ giữ nguyên, tạo bản mới để nhập lại | Giống "lần thử" và "lịch sử số liệu" ASIA đã có | ✅ Giữ |
+| **Worksheet**: gom chỉ tiêu của nhiều mẫu, nhiều phiếu vào một tờ để thử cùng lúc | Thử nghiệm viên làm theo máy/phép thử, không theo phiếu | ✅ Thành "Mẻ thử" (tự tạo) |
+| **Partition**: tách một mẫu thành mẫu con cho từng nhóm chỉ tiêu | ASIA đã có "phân viên" (viên 1–5 nén, 6–10 uốn) | ✅ Giữ dạng phân viên, không tách mẫu con |
+| **Invalidate**: phiếu cũ thành "không hiệu lực", tạo bản -R01 | ASIA đã có bản thay thế -R1 | ✅ Giữ |
+| **Không cho phát hành từng chỉ tiêu riêng lẻ** | Không hợp với keo dán gạch 30 ngày và thầu phụ | ➕ ASIA cần thêm *phiếu từng phần + phiếu bổ sung* (ISO 7.8.8 cho phép phát hành tài liệu bổ sung) |
 
-### 5.2. Hạn trả theo từng việc (sửa T8)
-- Mỗi việc có **ngày dự kiến xong** = ngày nhận + thời gian chuẩn của chỉ tiêu (danh mục) hoặc tổng công đoạn + 1 ngày kiểm, theo ngày làm việc (đã có công thức, chỉ đổi từ “lấy lớn nhất cho cả phiếu” sang “tính riêng từng việc”).
-- Phiếu có **hạn hứa với khách** (như hiện nay, = lớn nhất) **và** cho phép tiếp nhận ghi **hạn từng phần** khi khách cần (ví dụ “thời gian mở: trả 29/11; bám dính: 26/12”).
-- Cảnh báo trễ tính **theo việc**: “M26-0012 · hút nước trễ 1 ngày”, không báo cả phiếu trễ oan.
-
-### 5.3. Phiếu nhiều nhóm vật liệu (T9) – cần Giám đốc chọn (mục 12)
-- **Cách 1 (khuyến nghị, ít sửa):** giữ “một phiếu một nhóm”, thêm nút **“Nhận cùng đợt”**: tạo nhiều phiếu một lúc cho cùng khách/công trình, gom chung **một mã đợt**, **một lần thu tiền**, **một email trả kết quả**. Số phiếu yêu cầu vẫn riêng từng nhóm (đúng mẫu ASIA đang dùng).
-- Cách 2: một phiếu nhiều nhóm – phải sửa sâu (đánh số, bảng giá, số mẫu cần nhận theo nhóm, mẫu in) → không khuyến nghị lúc này.
-
----
-
-## 6. KIỂM TRA THEO TỪNG VIỆC (sửa T1, T2, T5)
-
-- **Kiểm ngay khi việc có kết quả**, không chờ cả mẫu. Hàng đợi kiểm hiện từng việc, **gom theo mẫu** cho dễ nhìn (một thẻ mẫu, bên trong các việc đã có kết quả có ô chọn).
-- **Bốn mắt tính theo từng việc:** người kiểm chỉ bị chặn ở **việc chính mình thử**. Trưởng phòng tự thử nén vẫn kiểm được uốn, hút nước do người khác thử; việc nén thì Giám đốc (hoặc người khác) kiểm.
-- **Phát hiện sớm “không có ai kiểm được”**: khi giao việc cho một người, nếu người đó cũng là người duy nhất có quyền kiểm → cảnh báo ngay “việc này sẽ cần Giám đốc kiểm”.
-- **Nhận kết quả thầu phụ** ghi là “người nhận”, **không** phải “người thử” → không bị chặn bốn mắt (sửa T5).
-- Trả lại để sửa: **trả từng việc**, các việc khác của mẫu giữ nguyên “Đã kiểm”.
-
----
-
-## 7. PHÁT HÀNH PHIẾU KẾT QUẢ (sửa T3, T4)
-
-### 7.1. Ba cách phát hành – phần mềm hỗ trợ cả ba, Giám đốc chọn mặc định
-| Cách | Khi nào | Số phiếu | Ghi trên phiếu |
-|---|---|---|---|
-| **Đủ mẫu** (mặc định như hiện nay) | Mọi việc còn hiệu lực đã kiểm | `KQ26-004512` | – |
-| **Từng phần** | Khách cần gấp / có việc chậm (keo 28 ngày, thầu phụ) | `KQ26-004512` gồm các việc đã kiểm | “Phiếu từng phần – các chỉ tiêu: … sẽ được báo ở phiếu bổ sung” |
-| **Bổ sung** | Các việc còn lại xong sau | `KQ26-004512-B1` (B2…) | “Bổ sung cho phiếu KQ26-004512” – chỉ chứa việc mới |
-
-- **QR xác thực** của mỗi phiếu hiện danh sách phiếu liên quan (từng phần ↔ bổ sung ↔ bản thay thế).
-- Việc nào **đã nằm trên phiếu có hiệu lực** thì khóa; sửa → **bản thay thế** của đúng phiếu chứa việc đó (đã có cơ chế -R1).
-- Phát hành từng phần cần **người có quyền duyệt bấm chọn rõ** “phát hành từng phần” + ghi lý do (khách yêu cầu / chờ thầu phụ…) – không tự động, để tránh khách nhận phiếu thiếu mà không biết.
-- **Kết luận** (khi khách yêu cầu in kết luận): phiếu từng phần chỉ kết luận cho các chỉ tiêu có trên phiếu; ghi rõ “kết luận chung sẽ có khi đủ chỉ tiêu”.
-- Hủy việc thuê ngoài/không làm được → phiếu đủ mẫu ghi “Chỉ tiêu … không thực hiện được – lý do …” (ISO 7.8: báo rõ thay vì im lặng).
-
-> Cần QLKT/Giám đốc xác nhận cách đánh số “-B1” và câu chữ in (mục 12, câu 3).
-
-### 7.2. Trả kết quả & tiền
-- Trả theo **phiếu kết quả** (đã có “ghi nhận đã trả”); một phiếu yêu cầu có thể trả nhiều lần (từng phần + bổ sung).
-- Chính sách “chưa thu tiền thì chưa trả kết quả”: **cảnh báo, không chặn** (người trả bấm “vẫn trả” + lý do), vì khách quen thường trả sau.
-
----
-
-## 8. GIAO DIỆN – CÁC MÀN HÌNH
-
-### 8.1. Trang phiếu yêu cầu = bàn làm việc của tiếp nhận / người phụ trách phiếu
-```
-┌─────────────────────────────────────────────────────────────────────────────────────┐
-│ 00012.26/VLXD.ASIA-ICB · ICB · nhận 26/11 · hứa trả 03/12 (bám dính 26/12)          │
-│ [Nháp ✓]›[Đã nhận ✓]›[■ ĐANG THỬ ■]›[Kiểm]›[Phát hành · 1 phần]›[Đã trả]             │
-│ 7/9 việc xong · 1 đang dưỡng hộ (xong 24/12) · 1 tạm dừng: chờ khách gửi mẫu (Hoa)   │
-│                                [ ▶ Phát hành phần đã kiểm (5 việc) ]   [⋯]          │
-├────────────────────────────────────────────────────────┬────────────────────────────┤
-│ MA TRẬN  (bấm ô = mở chi tiết việc ở khung bên)         │ NHẬT KÝ & TRAO ĐỔI          │
-│          TG mở  F1      F2      F3     F4               │ 10:02 Lan nhập TG mở M1     │
-│ M26-0012  ●✓    ◐ 3/28  ◐ 3/27  ◐      ⏸ chờ máy        │ 09:40 Hoa: khách đồng ý trả │
-│ M26-0013  ●✓    ◐       ◐       ◐      ◐                │        từng phần (đính email)│
-│ ● đã kiểm ◐ đang (ngày/tổng) ▲ tới hạn ◆ chờ kiểm ⏸ dừng ⚠ thử lại ✕ hủy              │
-├────────────────────────────────────────────────────────┤ [Ghi chú…] [📎]            │
-│ Tab: Mẫu · Chỉ tiêu & giá · Kết quả · Phiếu đã phát hành · Tiền · Tệp                │
-└────────────────────────────────────────────────────────┴────────────────────────────┘
-```
-- Nút chính đổi theo tình hình, ưu tiên theo thứ tự: **Nhận mẫu** → **Phát hành** (có việc đã kiểm chưa phát hành) → **Gỡ tạm dừng** (có việc dừng do mình theo dõi) → **Trả kết quả** (có phiếu chưa trả) → **Thu tiền**.
-- Khung chi tiết việc (bấm một ô): thanh tiến trình 6 bước của việc, người làm, giờ xong công đoạn, nút đúng bước (Bắt đầu / Kết thúc công đoạn / Nhập số / Kiểm / Tạm dừng / Hủy), lịch sử số liệu.
-
-### 8.2. Bảng công việc (kanban) – **thẻ = việc**, gom theo mẫu
-- Vì mỗi việc đi một tốc độ, **thẻ phải là việc**; để khỏi rối, thẻ của cùng một mẫu **xếp liền nhau và cùng viền màu**, có thể bấm “gom theo mẫu/phiếu” (swimlane).
-- 6 cột theo vòng đời mục 4.1 + cột **Tạm dừng** (cột cam ở cuối).
-- **Kéo thẻ = bước tiếp theo**; phần mềm vẫn kiểm điều kiện (đủ số liệu, đủ thời gian công đoạn, bốn mắt) và **nói rõ thiếu gì** nếu không cho qua.
-- Chọn nhiều thẻ cùng phép thử → **“Thử cùng lúc”** (mở một bảng nhập cho nhiều mẫu, kể cả khác phiếu – thay “Mở phiên thử”).
-- Lọc: Của tôi · Theo phép thử · Theo phiếu/khách · Sắp trễ · Tạm dừng.
-
-### 8.3. Việc của tôi (trang đầu sau đăng nhập) – **gom theo phép thử**, không theo phiếu
-Người thử làm việc theo máy/phép thử (cả buổi nén gạch của 5 phiếu), nên:
-1. **Làm ngay** – theo phép thử: “Nén gạch · 6 mẫu của 3 phiếu [Thử cùng lúc]”, “Kết thúc sấy · 4 mẫu đủ giờ [Kết thúc]”, “Bị trả lại · 1 [Sửa]”.
-2. **Đang chạy** – sấy/ngâm/dưỡng, đếm ngược.
-3. **Chờ tôi** – việc tôi cần kiểm, phiếu tôi cần phát hành, tạm dừng tôi theo dõi.
-4. **Sắp tới** – ngày mai.
-
-### 8.4. Nhập kết quả – không còn bước “Mở phiên thử” riêng
-- Thiết bị + nhiệt độ – độ ẩm **tự điền theo lần gần nhất trong ngày** của phép thử đó; hiện một dòng “Máy nén 2000 kN · 27,5 °C/70 % – Đổi”. Chỉ bắt chọn khi chưa có hoặc thiết bị hết hạn (giữ K06, K07).
-- Ngầm vẫn tạo “phiên thử” để truy vết (thiết bị, môi trường, người, giờ) – người dùng không phải thao tác.
-
-### 8.5. Menu: còn 7 mục
-| Menu mới | Gồm |
+### 3.2. Odoo
+| Odoo làm | Áp dụng |
 |---|---|
-| Việc của tôi | Hôm nay, chuông |
-| Phiếu yêu cầu | Tiếp nhận, bàn làm việc của phiếu, nhận cùng đợt |
-| Bảng công việc | Mẫu & giao việc, phiên thử, soát xét, duyệt, thầu phụ, tạm dừng |
-| Tra cứu | Tra cứu, mẫu lưu, công nợ (theo quyền) |
-| Danh mục | Khách hàng, chỉ tiêu & giá, thiết bị, văn bản |
-| Chất lượng & kỹ thuật | Cấu hình, sổ xác minh, truy vết, không phù hợp, báo cáo năm |
-| Quản trị | Người dùng, vai trò, cấu hình chung, nhật ký |
+| **Thanh trạng thái** trên đầu mỗi hồ sơ, bấm để chuyển bước | ✅ Thanh tiến trình của phiếu và của việc |
+| **Nhật ký (Chatter)** bên phải: lịch sử thay đổi, tin nhắn, ghi chú nội bộ, tệp | ✅ Thay "Dòng thời gian" và "Giao nhận mẫu" đang nằm rải rác |
+| **Nhắc việc (Activities)**: việc cần làm có hạn và người nhận; xanh = còn hạn, cam = hôm nay, đỏ = quá hạn; có màn hình gom tất cả | ✅ Thành cơ chế "Tạm dừng – chờ …" và mục "Chờ tôi"; dùng đúng 3 màu này |
+| **Bảng thẻ (kanban)** theo giai đoạn, kéo thả, lọc "của tôi" | ✅ Bảng công việc |
+| **Nút thông minh** trên hồ sơ (ví dụ "3 phiếu kết quả", "Còn nợ 2,5 triệu") | ✅ Trên bàn làm việc của phiếu |
 
----
+### 3.3. Nguyên tắc dễ dùng áp dụng (Nielsen, rút gọn)
+1. Luôn cho biết đang ở đâu (thanh tiến trình, nhãn trạng thái).
+2. Nói ngôn ngữ người dùng (bảng từ ngữ ở mục 5).
+3. Cho lùi lại, làm lại (mục 6 – cột "lùi được").
+4. Thống nhất: một kiểu nút, một kiểu màu, cùng vị trí trên mọi màn hình.
+5. Chặn lỗi từ trước thay vì báo lỗi sau (cảnh báo sớm ngay lúc nhận mẫu).
+6. Nhìn là thấy thay vì phải nhớ: nút "bước tiếp theo", không phải đi tìm menu.
+7. Có lối tắt cho người quen việc: quét tem, phím tắt, thử cùng lúc.
+8. Gọn: mỗi màn hình chỉ một nút chính.
+9. Báo lỗi nói rõ sai gì và làm gì để sửa.
+10. Có hướng dẫn ngay trên màn hình (dòng gợi ý), không bắt đọc tài liệu.
 
-## 9. CHỐT KIỂM SOÁT – ÁP THEO TỪNG VIỆC
-ISO/IEC 17025 mục 7.8.1.1: kết quả phải được **xem xét và phê duyệt trước khi phát hành**; không bắt buộc số người.
-
-| Cách | Kiểm (từng việc) | Phát hành (phiếu) | Hợp với |
+### 3.4. Chín điểm tắc trong phần mềm hiện tại (từ rà mã)
+| # | Điểm tắc | Vị trí | Gỡ ở mục |
 |---|---|---|---|
-| **A (khuyến nghị)** | Người kiểm ≠ người thử việc đó | Người có quyền duyệt (có thể chính là người kiểm) | Phòng 3–8 người như ASIA |
-| B (như hiện nay) | Người kiểm ≠ người thử | Người duyệt ≠ người kiểm ≠ người thử | Phòng đông |
-| C | Bỏ bước kiểm riêng | Người duyệt ≠ người thử | Phòng 2 người – **ít người kiểm lại, không khuyến nghị** |
-
-Cấu hình trong “Cấu hình chung”, Giám đốc đổi được; đổi có ghi nhật ký.
-
----
-
-## 10. DANH SÁCH TÌNH HUỐNG KHÓ & CÁCH XỬ LÝ (để không tắc khi làm thật)
-
-| # | Tình huống | Xử lý theo thiết kế mới | Ai gỡ |
-|---|---|---|---|
-| 1 | Một chỉ tiêu 28 ngày, các chỉ tiêu khác xong ngày 2 | Kiểm từng việc; phát hành từng phần nếu khách cần; phần còn lại phiếu bổ sung | Người duyệt |
-| 2 | Thử lại nhưng hết mẫu dự phòng | Tự sang **Tạm dừng – chờ khách gửi mẫu**, báo tiếp nhận; khách không gửi → hủy việc + phiếu ghi “không đủ mẫu thử lại” | Tiếp nhận |
-| 3 | Thầu phụ trễ | Thẻ ở cột Thuê ngoài có ngày hẹn; quá hẹn → nhắc; phát hành từng phần | Người phụ trách thầu phụ |
-| 4 | Máy nén hỏng / hết hạn hiệu chuẩn giữa chừng | Mọi việc dùng máy → Tạm dừng – chờ thiết bị (một nút cho cả lô); hoặc chuyển thầu phụ | QLKT |
-| 5 | TNV nghỉ ốm, việc đã giao cho họ | Việc tới hạn mà người được giao vắng (không đăng nhập ≥ 1 ngày) → hiện “chưa ai làm” cho cả phòng; Trưởng phòng giao lại 1 thao tác | Trưởng phòng |
-| 6 | Trưởng phòng là người duy nhất kiểm được nhưng tự thử | Bốn mắt theo việc: chỉ việc đó cần Giám đốc kiểm; cảnh báo ngay lúc giao việc | Giám đốc |
-| 7 | Biểu mẫu tính chưa duyệt / căn cứ 🔴 | **Cảnh báo ngay lúc nhận mẫu** (“chỉ tiêu này chưa phát hành phiếu được – báo khách hạn có thể lùi”) và ở Việc của tôi của QLKT | QLKT, Giám đốc |
-| 8 | Khách thêm chỉ tiêu khi đã phát hành từng phần | Thêm việc (đã có); kết quả vào phiếu bổ sung | Tiếp nhận |
-| 9 | Khách hủy một chỉ tiêu đang dưỡng hộ | Hủy việc (đã có) – lý do; tiền tự giảm; nếu đã tốn vật tư → ghi chú tính phí | Tiếp nhận, Kế toán |
-| 10 | Phát hiện nhập sai sau khi đã kiểm, chưa phát hành | Trả lại đúng việc đó; việc khác giữ “Đã kiểm” | Người kiểm |
-| 11 | Phát hiện sai sau khi phát hành | Bản thay thế của đúng phiếu chứa việc đó (từng phần hay bổ sung) | Giám đốc |
-| 12 | Hai người cùng mở nhập một việc | Khóa mềm: người sau thấy “Lan đang nhập (từ 10:02)” – chỉ xem, hoặc “Tiếp quản” có ghi nhật ký | – |
-| 13 | Bắt đầu sấy nhầm mẫu | “Hủy bắt đầu” trong 30 phút; sau đó ghi lý do | TNV |
-| 14 | Kết thúc công đoạn sớm hơn quy định | Bắt buộc lý do → sai lệch PP in trên phiếu (đã có K08) | TNV |
-| 15 | Thử cùng lúc nhiều mẫu của nhiều phiếu, một mẫu bị lỗi | Mỗi mẫu “Xong” riêng; mẫu lỗi để lại, không chặn mẫu khác (đã có) | TNV |
-| 16 | Mất mạng khi nhập | Giữ tạm trên máy, tự gửi lại (đã có – Đợt A) | – |
-| 17 | Khách gửi gạch + cát + đá một lần | “Nhận cùng đợt” → nhiều phiếu, một mã đợt, thu tiền & trả kết quả gộp | Tiếp nhận |
-| 18 | Khách đòi kết quả khi chưa thanh toán | Cảnh báo, không chặn; trả có lý do | Tiếp nhận |
-| 19 | Hạn trả đã hứa không kịp (do tạm dừng) | Hạn tự lùi theo số ngày dừng; tiếp nhận thấy danh sách “cần báo khách lùi hạn” | Tiếp nhận |
-| 20 | Cấu hình mới có hiệu lực giữa chừng | Việc giữ phiên bản theo ngày nhận mẫu (đã có – Đợt A) | – |
-| 21 | Sửa thời gian công đoạn khi mẫu đang ngâm | Việc đang chạy giữ công đoạn đã chốt lúc nhận; chỉ mẫu mới áp dụng | – |
-| 22 | Việc không có biểu mẫu tính (nhập kết quả trực tiếp) | Vẫn đi đủ 6 bước; nhãn “nhập trực tiếp – kiểm kỹ” (đã có) | – |
+| T1 | Soát xét chỉ khi **mọi** chỉ tiêu của mẫu đã nhập | `report-core.ts` acceptReview | 6.1, 6.9 |
+| T2 | Bốn mắt tính theo **cả mẫu** → Trưởng phòng tự thử 1 chỉ tiêu thì không ai kiểm được cả mẫu (phòng có 1 người đủ quyền kiểm thì tắc hẳn) | acceptReview | 6.9 |
+| T3 | Phát hành chỉ khi **mọi** chỉ tiêu đã kiểm → không trả trước phần đã xong | issueReport, refreshSampleStatus | 6.6 |
+| T4 | Thầu phụ chưa trả kết quả → cả mẫu không phát hành được | refreshSampleStatus | 6.6, 6.7 |
+| T5 | Người nhận kết quả thầu phụ bị coi là "người thử" → bị chặn bốn mắt | b13-core receiveFromSubcontractor | 6.7 |
+| T6 | Không có "tạm dừng" → việc kẹt bị tính trễ oan, không biết đang chờ ai | ASG_STATUS | 6.2 |
+| T7 | Cấu hình chưa duyệt/căn cứ 🔴 chỉ lộ ra lúc duyệt phiếu | sampleIssues | 8 (C01–C03) |
+| T8 | Hạn trả chỉ một ngày cho cả phiếu | request.dueOn | 7.2 |
+| T9 | Một phiếu chỉ một nhóm vật liệu | request.groupNo | 6.12 (Đợt nhận) |
 
 ---
 
-## 11. THAY ĐỔI DỮ LIỆU & MÃ NGUỒN CẦN LÀM (để ước lượng đúng, không phát sinh)
-| Phần | Thay đổi | Ảnh hưởng dữ liệu cũ |
-|---|---|---|
-| Việc (assignment) | Thêm: tạm dừng (lý do, người theo dõi, từ lúc, bước trước khi dừng), ngày dự kiến xong, khóa đang nhập, phiếu kết quả đã chứa việc | Thêm cột, dữ liệu cũ tự điền giá trị trống |
-| Kiểm | Chuyển từ “theo mẫu” sang “theo việc”; bốn mắt theo việc; người nhận thầu phụ ≠ người thử | Trạng thái cũ giữ nguyên ý nghĩa |
-| Phiếu kết quả (report) | Thêm loại: đủ / từng phần / bổ sung; liên kết phiếu gốc; danh sách việc trên phiếu | Phiếu cũ = loại “đủ” |
-| Trạng thái mẫu, phiếu yêu cầu | **Tính ra** từ các việc (không lưu cứng nữa) → không bao giờ lệch | Hàm chuyển đổi một lần |
-| Đợt nhận | Bảng mới “đợt” gom nhiều phiếu yêu cầu | Không ảnh hưởng |
-| Phiên thử | Tạo ngầm; tự điền thiết bị/môi trường | Phiên cũ giữ nguyên |
-| Cấu hình | Bổ sung công đoạn thủy tĩnh ống HDPE (QLKT khai) | – |
-| Kiểm thử tự động | Mỗi tình huống ở mục 10 thành một bài kiểm thử trước khi giao | – |
+## 4. NGƯỜI DÙNG VÀ BỐI CẢNH
 
----
-
-## 12. CẦN GIÁM ĐỐC QUYẾT (trước khi code)
-1. Duyệt nguyên tắc **“việc là đơn vị tiến độ”**, kiểm theo từng việc?
-2. Chốt kiểm soát: **A**, B hay C (mục 9)?
-3. Cho phép **phát hành từng phần + phiếu bổ sung** (số `-B1`)? Câu chữ in trên phiếu từng phần chấp nhận như mục 7.1?
-4. Khách gửi nhiều nhóm vật liệu một lần: **“Nhận cùng đợt”** (khuyến nghị) hay một phiếu nhiều nhóm?
-5. Ngưỡng nhắc **tạm dừng quá 3 ngày** có hợp không? Ai mặc định theo dõi việc chờ khách (Tiếp nhận)?
-6. Trả kết quả khi khách chưa thanh toán: **cảnh báo** (khuyến nghị) hay **chặn**?
-7. Thẻ kanban theo **việc, gom theo mẫu** (khuyến nghị) – đồng ý?
-8. Thứ tự làm (mục 13): làm liền hay **GĐ 1 trước rồi dùng thử**?
-
----
-
-## 13. LỘ TRÌNH (sau khi được duyệt)
-| GĐ | Nội dung | Gỡ điểm tắc | Kết quả dùng thử được | Công |
+### 4.1. Chân dung (phòng khoảng 20 người, nhiều người kiêm nhiệm)
+| Vai | Việc chính trong ngày | Thiết bị, nơi làm | Điều họ cần nhất | Điều làm họ khó chịu |
 |---|---|---|---|---|
-| **1. Lõi theo việc** | Kiểm theo việc + bốn mắt theo việc; tạm dừng; hạn theo việc; trạng thái mẫu/phiếu tính từ việc; người nhận thầu phụ ≠ người thử; cảnh báo 🔴 lúc nhận | T1, T2, T5, T6, T7, T8 | Không còn tắc kiểm/bốn mắt; việc kẹt có lý do | 3,5 |
-| **2. Phát hành từng phần** | Phiếu từng phần / bổ sung, QR liên kết, câu chữ in | T3, T4 | Trả kết quả keo, thầu phụ đúng lúc | 2,5 |
-| **3. Bàn làm việc phiếu** | Thanh tiến trình, ma trận, khung chi tiết việc, nhật ký & trao đổi, nút bước tiếp theo | – | Mở phiếu là hiểu ngay | 3 |
-| **4. Việc của tôi + nhập không cần mở phiên** | Gom theo phép thử, thử cùng lúc, tự điền thiết bị/môi trường | – | Bớt 4–5 thao tác mỗi lần thử | 2 |
-| **5. Bảng công việc kanban** | Thẻ = việc, kéo thả, giao việc, lọc, cột tạm dừng | – | Thấy toàn phòng | 2 |
-| **6. Nhận cùng đợt + menu 7 mục + đổi từ ngữ + chạy thử với 3 người thật** | | T9 | Hoàn chỉnh | 1,5 |
-| | **Tổng** | | | **≈ 14,5 ngày công** |
+| **Tiếp nhận** (kiêm thu tiền, có khi kiêm thử nhanh) | 15–30 phiếu/ngày; nhận mẫu, báo giá, hẹn ngày, trả kết quả, trả lời điện thoại khách | Máy tính bàn, máy in tem | Khai nhanh, biết ngay "mẫu này bao giờ xong", trả lời khách trong 10 giây | Gõ lại thông tin, không biết mẫu đang ở đâu |
+| **Thử nghiệm viên** | Chuẩn bị (sấy, ngâm, dưỡng), thử theo máy, ghi số | **Máy tính bảng cạnh máy**, tay đeo găng, bụi, ồn; đôi khi ghi giấy | Biết hôm nay thử gì, ở máy nào; nhập nhanh; không mất số | Nhảy nhiều màn hình; chữ nhỏ; mất mạng |
+| **Trưởng phòng** (kiêm thử, kiêm kiểm) | Giao việc, kiểm kết quả, gỡ vướng | Máy tính + điện thoại | Thấy toàn phòng: ai ôm việc gì, việc nào kẹt, sắp trễ | Phải hỏi từng người |
+| **Giám đốc** | Duyệt phát hành, duyệt cấu hình, xem chỉ số, quyết ngoại lệ | Điện thoại, máy tính | Duyệt nhanh, chỉ nhìn chỗ bất thường | Phải mở từng mẫu bình thường |
+| **Quản lý kỹ thuật** | Cấu hình phép thử, xác minh căn cứ, thiết bị, sự không phù hợp | Máy tính | Biết cấu hình nào đang chặn phát hành; truy vết | Bị báo muộn |
+| **Kế toán** | Giá, thu tiền, công nợ | Máy tính | Tiền đúng theo chỉ tiêu thực làm | Tiền lệch khi thêm/hủy chỉ tiêu |
+| **Khách hàng** (không đăng nhập) | Gửi mẫu, hỏi tiến độ, nhận phiếu, quét QR xác thực | Điện thoại | Biết ngày trả, phiếu đúng, xác thực được | Phiếu thiếu mà không được báo |
 
-GĐ 1–2 là **phần lõi bắt buộc** (nếu không, vẫn tắc dù giao diện đẹp); GĐ 3–6 là trải nghiệm. Mỗi giai đoạn: kiểm thử tự động theo các tình huống mục 10, xem trên trình duyệt, lưu mốc Git.
+### 4.2. Ràng buộc bối cảnh → yêu cầu thiết kế
+| Bối cảnh | Yêu cầu |
+|---|---|
+| Ít người, kiêm nhiệm | Không ép chuyển người giữa các bước; ai có quyền thì làm tiếp được ngay trên cùng màn hình |
+| Máy tính bảng, đeo găng | Nút cao ít nhất 44 px; ô nhập to; nhập bằng bàn phím số; dán khối từ máy thử; có kiểu thẻ cho màn hình hẹp |
+| Wifi xưởng chập chờn | Giữ nháp trên máy (đã có); báo rõ "chưa gửi được"; tự gửi lại |
+| Ghi giấy cạnh máy | In phiếu ghi giấy theo mẻ (đã có); chụp ảnh phiếu (K13, đã có) |
+| Nhiều khách quen, hỏi điện thoại | Tìm nhanh theo mã mẫu, số phiếu, tên khách, số điện thoại (Ctrl+K); quét QR trên tem |
+| Phép thử dài (28–30 ngày) | Đếm ngược ngày, nhắc đến hạn, phát hành từng phần |
+
+### 4.3. Thời gian thật của các phép thử (đọc từ cấu hình)
+| Nhóm | Nhanh (≤ 1 ngày) | Chậm |
+|---|---|---|
+| Gạch đất sét nung | kích thước, khuyết tật | nén, uốn 3 ngày · hút nước 2 ngày |
+| Gạch bê tông | kích thước, độ rỗng, thấm (3 giờ) | nén 1 ngày · hút nước 2 ngày |
+| Cốt liệu lớn | nén dập, thoi dẹt, Cl⁻, kiềm | thành phần hạt 1 ngày · bùn bụi sét 2 ngày |
+| Cốt liệu mịn | bùn, Cl⁻, kiềm | thành phần hạt, hữu cơ 1 ngày |
+| Keo dán gạch | thời gian mở (vài giờ) | **bám dính F1 28 · F2 27 · F3 29 · F4 30 ngày** |
+| Ống HDPE | kích thước, màu, Vicat, cháy, điện áp… | hồi phục 11 giờ · hấp thụ 5 giờ · **thủy tĩnh 100–165 giờ – cấu hình chưa khai, QLKT phải bổ sung trước khi dùng** |
+| Thuê thầu phụ | – | 5–15 ngày, không kiểm soát được |
+
+---
+
+## 5. MÔ HÌNH KHÁI NIỆM VÀ TỪ NGỮ THỐNG NHẤT
+
+```
+ĐỢT NHẬN (tùy chọn, gom nhiều phiếu cùng khách, cùng lần gửi)
+ └─ PHIẾU YÊU CẦU (một nhóm vật liệu; khách, ngày nhận, hạn, giá, tiền)
+     ├─ MẪU (mã M26-…; thuộc tính; số lượng nhận; nơi lưu)
+     │   └─ VIỆC = một chỉ tiêu của một mẫu   ← đơn vị tiến độ, giao việc, kiểm
+     │       ├─ CÔNG ĐOẠN chuẩn bị (sấy, ngâm, dưỡng hộ…) có giờ bắt đầu/xong
+     │       └─ LẦN THỬ 1, 2… (thử lại dùng mẫu dự phòng; lần cũ giữ nguyên)
+     └─ PHIẾU KẾT QUẢ (đủ / từng phần / bổ sung / bản thay thế) – theo mẫu
+MẺ THỬ = các việc cùng phép thử được thử cùng lúc (tự tạo; ghi thiết bị, môi trường, người, giờ)
+```
+
+| Từ dùng trên màn hình | Thay cho từ cũ | Nghĩa ngắn |
+|---|---|---|
+| **Phiếu yêu cầu** | Phiếu tiếp nhận | Khách yêu cầu thử gì, cho mẫu nào |
+| **Mẫu** | (giữ) | Một mẫu vật liệu có mã riêng |
+| **Việc** | Chỉ định thử | Một chỉ tiêu cần thử của một mẫu |
+| **Chuẩn bị** | Công đoạn | Sấy, ngâm, dưỡng hộ trước khi thử |
+| **Mẻ thử** | Phiên thử | Lần thử nhiều mẫu cùng lúc ở một máy |
+| **Kiểm** | Soát xét | Người thứ hai xem lại kết quả |
+| **Duyệt phát hành** | Duyệt | Người có thẩm quyền ký phiếu |
+| **Tạm dừng – chờ …** | (mới) | Việc đứng vì lý do bên ngoài, có người theo dõi |
+| **Phiếu kết quả** | (giữ) | PDF có QR gửi khách |
+| **Phân viên** | (giữ) | Viên số mấy dùng cho chỉ tiêu nào |
+
+Quy ước chữ: viết hoa chữ đầu câu, không viết hoa cả chữ; nút bắt đầu bằng động từ ("Nhận mẫu", "Bắt đầu sấy", "Nhập kết quả", "Kiểm", "Duyệt phát hành"); số theo kiểu Việt Nam (78,96 · 1.466,25); ngày dd/mm/yyyy; giờ 24 giờ.
+
+---
+
+## 6. VÒNG ĐỜI ĐẦY ĐỦ CỦA TỪNG ĐỐI TƯỢNG
+
+Ký hiệu cột: **Ai** = vai trò được làm (theo quyền, mục 14); **Điều kiện** = phần mềm kiểm ở máy chủ; **Lùi** = có quay lại được không.
+
+### 6.1. VIỆC – 6 bước chính
+```
+ ① Chờ chuẩn bị → ② Đang chuẩn bị → ③ Tới hạn thử → ④ Có kết quả → ⑤ Đã kiểm → ⑥ Đã phát hành
+```
+| Chuyển | Ai | Điều kiện | Phần mềm tự làm | Lùi |
+|---|---|---|---|---|
+| (tạo) → ① | Tiếp nhận (Nhận mẫu / Thêm chỉ tiêu) | Mẫu đã nhận; có biểu mẫu tính hoặc ghi rõ "nhập trực tiếp" | Chốt phiên bản biểu mẫu + mức yêu cầu theo ngày nhận; tính ngày dự kiến xong; gợi ý người làm | Hủy việc (lý do) |
+| ① → ② | Thử nghiệm viên | Có công đoạn chuẩn bị; thiết bị chuẩn bị còn hạn (tủ sấy, bể ngâm) | Ghi giờ bắt đầu; hiện giờ xong dự kiến | Hủy bắt đầu trong 30 phút; sau đó ghi lý do |
+| ① → ③ | Tự động | Không có công đoạn chuẩn bị | – | – |
+| ② → ② (sang công đoạn sau) | Thử nghiệm viên | Công đoạn trước đủ giờ, hoặc ghi lý do kết thúc sớm (K08 – in là sai lệch phương pháp) | Ghi giờ | – |
+| ② → ③ | Thử nghiệm viên | Công đoạn cuối xong | Báo "Tới hạn thử" cho người được giao | – |
+| ③ → ④ | Thử nghiệm viên (Xong) | Đủ số đo; không có cờ chặn (K01); thiết bị đo còn hạn (K06); môi trường trong giới hạn hoặc đã ghi lý do (K07) | Máy chủ tính lại; lưu lịch sử số liệu; gắn mẻ thử; nếu lệch phải thử lại → tạo lần thử mới (mục 6.3) | Người thử "Sửa số liệu…" có lý do (K10) → về ③ |
+| ④ → ⑤ | Người kiểm (mục 6.9) | Người kiểm ≠ người thử việc này (trừ cách C); đã xem các cờ cần xác nhận (K09, K13) | Ghi người kiểm, giờ | Trả lại (lý do) → về ③ |
+| ⑤ → ⑥ | Người duyệt (khi phát hành phiếu chứa việc này) | Xem mục 6.6 | Việc bị khóa | Chỉ qua bản thay thế (mục 6.6) |
+
+**Nhãn phụ trên việc** (không đổi bước chính): ⚠ Thử lại lần n · 🚚 Thuê ngoài · ⏸ Tạm dừng – chờ … · 🔴 Cấu hình chưa phát hành được · ⏰ Sắp/đã trễ · ✋ Đang có người nhập · 📝 Nhập trực tiếp.
+
+### 6.2. TẠM DỪNG (áp cho việc ở bước ①, ②, ③, hoặc cả mẫu, cả phiếu)
+| Lý do (chọn 1) | Người theo dõi mặc định | Gỡ khi |
+|---|---|---|
+| Chờ khách gửi thêm mẫu | Tiếp nhận | Nhận thêm mẫu (ghi số lượng) |
+| Chờ khách xác nhận (mẫu khác mô tả, đổi chỉ tiêu…) | Tiếp nhận | Ghi nội dung khách trả lời (đính kèm email/ảnh Zalo) |
+| Thiết bị hỏng / hết hạn hiệu chuẩn | Quản lý kỹ thuật | Ghi sửa xong hoặc hiệu chuẩn mới; **hoặc** chuyển máy khác; **hoặc** thuê ngoài |
+| Thiếu hóa chất, vật tư | Trưởng phòng | Ghi đã có |
+| Sự không phù hợp đang xử lý (ISO 7.10) | Quản lý kỹ thuật | Quyết định của Giám đốc trên phiếu sự không phù hợp |
+| Khách yêu cầu tạm dừng / chưa thanh toán | Tiếp nhận | Khách đồng ý tiếp tục |
+| Khác (ghi rõ) | Người bấm dừng | Người theo dõi bấm tiếp tục |
+
+Quy tắc:
+- **Bắt buộc** chọn lý do và người theo dõi; có thể đặt **ngày hẹn xem lại**.
+- Trong thời gian dừng, **đồng hồ trễ hạn dừng lại**: hạn mới = hạn cũ + số ngày làm việc đã dừng. Tiếp nhận thấy danh sách "cần báo khách lùi hạn".
+- Việc đang **chuẩn bị** (đang ngâm) mà dừng thì ghi rõ "thời gian ngâm vẫn chạy"; khi tiếp tục, nếu quá thời gian cho phép của phương pháp thì hiện cảnh báo sai lệch phương pháp.
+- Dừng quá **3 ngày làm việc** → mỗi sáng nhắc người theo dõi và Trưởng phòng (màu đỏ như Odoo).
+- **Tiếp tục** đưa việc về đúng bước trước khi dừng. Dừng và tiếp tục đều ghi nhật ký.
+- Dừng do **thiết bị**: một thao tác dừng mọi việc đang chờ thiết bị đó; khi thiết bị dùng lại được, phần mềm hỏi "Tiếp tục 7 việc đang chờ máy nén?".
+
+### 6.3. LẦN THỬ (thử lại)
+- Phần mềm tự phát hiện "phải thử lại" theo quy tắc của biểu mẫu (ví dụ viên lệch quá giới hạn). Lần cũ **giữ nguyên** số liệu và lý do; lần mới ở bước ③ với **mẫu dự phòng**.
+- Không đủ mẫu dự phòng (nhận ít hơn số cần, hoặc đã dùng dự phòng rồi) → lần mới **tự tạm dừng – chờ khách gửi thêm mẫu** và báo Tiếp nhận.
+- Người kiểm cũng có thể **yêu cầu thử lại** khi kết quả bất thường (lý do bắt buộc) → tạo lần mới; lần cũ đánh dấu "không dùng – lý do".
+- Phiếu kết quả in kết quả của **lần cuối hợp lệ**; phụ lục ghi "thử lại lần 2 – lý do".
+- Giới hạn: tối đa 3 lần; lần thứ 4 phải có Trưởng phòng đồng ý (tránh thử đến khi "đạt").
+
+### 6.4. MẺ THỬ (thay "Phiên thử")
+- Tự tạo khi người thử chọn một hay nhiều việc cùng phép thử rồi bấm **Nhập kết quả / Thử cùng lúc**.
+- Thiết bị, phòng, nhiệt độ – độ ẩm **tự điền theo lần gần nhất trong ngày của phép thử đó**; hiện một dòng có nút "Đổi". Chỉ bắt chọn khi: chưa có trong ngày; thiết bị hết hạn hoặc tạm ngừng (chặn – K06); phép thử có giới hạn môi trường riêng mà số đo nằm ngoài (K07 – ghi lý do).
+- Cách ghi: "Nhập trực tiếp" hoặc "Ghi giấy rồi nhập" (bắt chụp ảnh phiếu – K13).
+- Mẻ tự đóng khi mọi việc trong mẻ đã "Xong" hoặc bị bỏ ra; việc bỏ ra quay về ③.
+- Một việc chỉ thuộc một mẻ tại một thời điểm; người khác mở cùng việc thì thấy "đang được Lan nhập trong mẻ PT26-00031".
+
+### 6.5. MẪU – trạng thái tính ra từ các việc (không nhập tay)
+| Trạng thái mẫu | Khi nào |
+|---|---|
+| Nháp | Phiếu chưa nhận |
+| Đang làm | Còn ít nhất một việc ở ①–④ (không tính việc hủy) |
+| Chờ phát hành | Mọi việc còn hiệu lực đã ⑤ mà chưa phát hành |
+| Phát hành một phần | Có việc đã ⑥, còn việc chưa ⑥ |
+| Đã phát hành đủ | Mọi việc còn hiệu lực đã ⑥ |
+| Đã trả | Mọi phiếu kết quả đã ghi nhận trả |
+| Tạm dừng | Mọi việc còn lại đều đang tạm dừng |
+| Đã hủy | Hủy mẫu (lý do) |
+Thêm **thanh nhiều đoạn**, mỗi đoạn một việc, kèm chữ: "7/9 việc xong · 1 đang ngâm (xong 15:00 mai) · 1 tạm dừng chờ khách · dự kiến xong hết 26/12".
+
+Lưu mẫu và hủy mẫu (ISO 7.4), đã có, giữ nguyên: hạn lưu, nơi lưu; đến hạn thì nhắc; hủy có người và ngày ghi rõ.
+
+### 6.6. PHIẾU KẾT QUẢ
+| Loại | Khi nào | Số | Nội dung bắt buộc thêm |
+|---|---|---|---|
+| **Đủ** | Mọi việc còn hiệu lực của mẫu đã ⑤ | KQ26-004512 | Việc hủy: "Chỉ tiêu … không thực hiện – lý do …" |
+| **Từng phần** | Người duyệt chủ động chọn (khách cần gấp, có việc chậm/thầu phụ); bắt buộc lý do | KQ26-004512 | Dòng in: "Phiếu kết quả từng phần. Các chỉ tiêu … sẽ được báo tại phiếu bổ sung." |
+| **Bổ sung** | Các việc còn lại đã ⑤ | KQ26-004512-B1 (B2…) | "Bổ sung cho phiếu KQ26-004512 ngày …"; chỉ chứa việc mới |
+| **Bản thay thế** | Sửa sai sau phát hành (ISO 7.8.8) | KQ26-004512-R1, hoặc -B1-R1 | "Thay thế phiếu … – lý do …" (đã có) |
+
+Quy tắc phát hành:
+- Người duyệt ≠ người thử **bất kỳ** việc nào in trên phiếu đó (theo cách đã chọn ở 6.9).
+- Không phát hành nếu: việc dùng cấu hình chưa duyệt hoặc căn cứ 🔴; việc còn cờ chặn; việc đang tạm dừng vì sự không phù hợp (ISO 7.10 – giữ phiếu).
+- **Kết luận** (khi khách yêu cầu): phiếu từng phần chỉ kết luận cho chỉ tiêu có trên phiếu và ghi "kết luận chung khi đủ chỉ tiêu"; phiếu cuối cùng của mẫu (đủ hoặc bổ sung cuối) có tùy chọn in kết luận chung. Câu quy tắc quyết định giữ như Đợt A.
+- **QR** của mỗi phiếu hiện chuỗi liên quan: từng phần ↔ bổ sung ↔ thay thế, và phiếu nào đang hiệu lực.
+- Tạo PDF **chạy nền** khi duyệt nhiều phiếu, có thanh "Đang tạo 13/40 phiếu" (sửa lỗi B07 ở Tài liệu 08); duyệt lỗi một phiếu không làm hỏng các phiếu khác.
+- Phát hành **gộp theo phiếu yêu cầu**: một nút duyệt tất cả các mẫu đã sẵn sàng của phiếu.
+
+### 6.7. VIỆC THUÊ NGOÀI (thầu phụ, ISO 6.6, 7.1.1)
+```
+ Chờ gửi → Đã gửi (ngày hẹn trả) → Có kết quả (đính phiếu của thầu phụ) → Đã kiểm → Đã phát hành
+```
+- Khi nhận mẫu phải **báo khách và được khách đồng ý thuê ngoài** (đã có ở bước xem xét năng lực khi nhận; ghi lại sự đồng ý).
+- Quá ngày hẹn trả → nhắc người phụ trách thầu phụ (đỏ).
+- "Có kết quả": người **nhận** được ghi là *người nhận*, **không phải người thử**, nên vẫn được kiểm (gỡ T5).
+- Phiếu kết quả đánh dấu (*) và ghi tên thầu phụ, số phiếu gốc (đã có).
+
+### 6.8. PHIẾU YÊU CẦU
+| Bước (thanh tiến trình của phiếu) | Khi nào | Nút chính |
+|---|---|---|
+| ① Nháp | Đang khai | **Nhận mẫu** |
+| ② Đã nhận mẫu | Đã cấp số, chưa việc nào bắt đầu | **In tem** / **Giao việc** |
+| ③ Đang thử | Có việc ở ①–④ | **Phát hành phần đã kiểm** (nếu có), nếu không thì **Xem việc đang chạy** |
+| ④ Chờ phát hành | Mọi việc đã ⑤ | **Duyệt phát hành** |
+| ⑤ Đã phát hành | Mọi mẫu đã phát hành đủ | **Trả kết quả** |
+| ⑥ Hoàn tất | Đã trả + đã thu đủ (hoặc không tính tiền) | – |
+- Bước của phiếu = bước của **mẫu chậm nhất**; kèm nhãn "phát hành một phần" và "tạm dừng" khi có.
+- Hủy phiếu: chỉ khi chưa phát hành phiếu kết quả nào; có lý do; giữ số phiếu (đã có).
+- Sau khi nhận: sửa thông tin in được, có nhật ký (đã có); **không** sửa ngày nhận hay khách sau khi đã có phiếu kết quả.
+
+### 6.9. CHỐT KIỂM SOÁT – cấu hình được (học từ SENAITE)
+| Cách | Kiểm từng việc | Duyệt phát hành | Hợp với |
+|---|---|---|---|
+| **A – khuyến nghị** | Người kiểm ≠ người thử việc đó | Người có quyền duyệt; được là người đã kiểm; ≠ người thử | ASIA hiện nay (3–8 người làm chuyên môn) |
+| B | Người kiểm ≠ người thử | Người duyệt ≠ người kiểm ≠ người thử | Phòng đông |
+| C | Bỏ bước kiểm (người thử tự kiểm) | Người duyệt ≠ người thử | Phòng 2 người – không khuyến nghị |
+- Đổi cách trong "Cấu hình chung" (chỉ Giám đốc), có ghi nhật ký; việc đã kiểm trước khi đổi giữ nguyên.
+- **Báo sớm thiếu người kiểm:** khi giao việc cho người X, nếu X là người duy nhất có quyền kiểm việc đó → cảnh báo "việc này sẽ cần Giám đốc kiểm" (gỡ T2).
+- **Ủy quyền** (đã có) dùng được cho kiểm và duyệt khi người chính vắng.
+- **Năng lực người thử** (ISO 6.2.5–6.2.6): khi giao việc, nếu người được giao chưa có chứng chỉ/ủy quyền cho lĩnh vực đó (danh mục chứng chỉ nhân viên) → cảnh báo; Trưởng phòng vẫn giao được, có ghi lý do. Đây là bước đầu, sau này có thể nâng lên chặn.
+
+### 6.10. GIAO VIỆC
+- Mặc định **không bắt buộc giao**: việc chưa giao hiện trong "Việc của tôi" của mọi người có quyền thử phép thử đó; ai nhận làm thì thành người làm.
+- Trưởng phòng giao trước được (từng việc, cả mẫu, cả phiếu, theo phép thử).
+- Người được giao **vắng** (không đăng nhập từ 1 ngày làm việc trở lên) mà việc đã tới hạn → việc hiện lại cho cả phòng với nhãn "người được giao vắng".
+
+### 6.11. TIỀN
+- Thành tiền theo **việc thực có** (đã làm ở Đợt A): hủy việc thì giảm, thêm việc thì tăng. Hủy khi đã tốn vật tư: tùy chọn "vẫn tính phí" kèm lý do.
+- Trả kết quả khi chưa thu đủ: **cảnh báo, không chặn** (khuyến nghị); người trả bấm "Vẫn trả" và ghi lý do.
+- Phát hành từng phần không làm đổi tiền.
+
+### 6.12. ĐỢT NHẬN (gỡ T9)
+- "Nhận cùng đợt": một lần khai cho cùng khách hoặc cùng công trình nhiều nhóm vật liệu → phần mềm tạo **nhiều phiếu yêu cầu** (mỗi nhóm một số phiếu, đúng mẫu đang dùng), gắn **một mã đợt**.
+- Theo mã đợt có: một màn hình tiến độ chung, **thu tiền gộp**, **trả kết quả gộp** (một lần ghi nhận, một gói PDF).
+
+---
+
+## 7. QUY TẮC TÍNH TIẾN ĐỘ, HẠN, TRỄ, ƯU TIÊN
+
+### 7.1. Ngày dự kiến xong của một việc
+`ngày nhận + max(thời gian chuẩn của chỉ tiêu trong danh mục, tổng công đoạn) + 1 ngày kiểm`, tính theo ngày làm việc (bỏ thứ Bảy, Chủ nhật và ngày nghỉ lễ trong Cấu hình chung). Khi công đoạn đã bắt đầu thì tính lại theo giờ thật. Khi có tạm dừng thì cộng thêm số ngày đã dừng.
+
+### 7.2. Hạn trả
+- **Hạn của việc** = ngày dự kiến xong, hoặc hạn riêng do Tiếp nhận hứa với khách (sửa được, có lý do).
+- **Hạn của phiếu** = hạn lớn nhất trong các việc còn hiệu lực. Phiếu in và màn hình hiện thêm "hạn từng phần" khi các hạn chênh nhau trên 3 ngày (ví dụ keo dán gạch).
+- **Trễ** tính theo từng việc. Màu theo Odoo: xanh còn hạn · cam hôm nay · đỏ quá hạn.
+
+### 7.3. Ưu tiên
+- Ba mức: Thường · **Gấp** (khách yêu cầu, có thể tính phí – Giám đốc quyết) · **Thử lại/bị trả lại** (tự gắn).
+- "Việc của tôi" và Bảng công việc xếp theo: quá hạn → gấp → hạn gần → còn lại.
+
+### 7.4. Tiến độ tổng hợp
+- Đếm theo việc còn hiệu lực (bỏ việc hủy; việc thử lại tính là một việc).
+- "Dự kiến xong hết" = ngày dự kiến muộn nhất của các việc chưa xong.
+
+---
+
+## 8. MA TRẬN TÌNH HUỐNG (90 tình huống)
+*Mỗi dòng sẽ thành một bài kiểm thử tự động. Cột "Có" ghi tình trạng hiện nay: ✓ đã có và giữ · ◐ có một phần, sửa · ✚ làm mới.*
+
+### 8.1. Nhận mẫu và xem xét yêu cầu (ISO 7.1, 7.4)
+| # | Tình huống | Thiết kế xử lý | Có |
+|---|---|---|---|
+| N01 | Khách gửi nhiều nhóm vật liệu một lần | Đợt nhận → nhiều phiếu, một mã đợt | ✚ |
+| N02 | Mẫu ít hơn số cần (K05) | Đỏ "không đủ để thử"; chỉ nhận khi khách đồng ý, có ghi | ✓ |
+| N03 | Đủ thử nhưng thiếu phần dự phòng | Vàng; nhận được; ghi "không thử lại được nếu lệch" | ✓ |
+| N04 | Tên mẫu mâu thuẫn thuộc tính (K04) | Cảnh báo; bắt xác nhận với khách | ✓ |
+| N05 | Mẫu không đúng điều kiện (vỡ, ẩm, niêm phong rách) – ISO 7.4.3 | Ghi tình trạng; chọn "nhận và ghi chú" hoặc tạm dừng – chờ khách xác nhận | ◐ |
+| N06 | Chỉ tiêu ngoài năng lực đã công bố | Gợi ý thuê ngoài; bắt ghi khách đồng ý | ✓ |
+| N07 | Chỉ tiêu có cấu hình chưa duyệt hoặc căn cứ 🔴 | **Cảnh báo ngay lúc nhận**: "chưa phát hành phiếu được – hẹn khách sau khi QLKT xác minh"; báo QLKT | ✚ (gỡ T7) |
+| N08 | Không có ai đủ năng lực cho phép thử | Cảnh báo lúc nhận (ISO 6.2) | ✚ |
+| N09 | Thiết bị cần cho phép thử đang hết hạn hoặc hỏng | Cảnh báo lúc nhận; gợi ý hạn trả lùi | ✚ |
+| N10 | Khách yêu cầu gấp | Nhãn Gấp; ưu tiên trên mọi danh sách | ✚ |
+| N11 | Khách hẹn hạn riêng cho từng chỉ tiêu | Sửa hạn từng việc (lý do) | ✚ |
+| N12 | Khách gửi thêm mẫu sau khi đã nhận | Thêm mẫu bổ sung (lý do) | ✓ |
+| N13 | Khách thêm chỉ tiêu | Thêm việc (lý do); tiền tăng | ✓ |
+| N14 | Khách bỏ chỉ tiêu | Hủy việc (lý do); tiền giảm; tùy chọn vẫn tính phí | ◐ |
+| N15 | Khách hủy cả phiếu | Hủy phiếu khi chưa phát hành phiếu kết quả nào | ✓ |
+| N16 | Nhập nhầm khách hoặc ngày nhận | Sửa được khi chưa phát hành phiếu kết quả; có nhật ký | ◐ |
+| N17 | Khách chưa có trong danh mục | Tạo nhanh ngay trong màn hình nhận | ✓ |
+| N18 | Giá lệch quá giới hạn (K11) | Cần Giám đốc | ✓ |
+| N19 | In lại tem, tem hỏng | In lại; nhật ký ghi số lần in | ◐ |
+
+### 8.2. Chuẩn bị (sấy, ngâm, dưỡng hộ)
+| # | Tình huống | Xử lý | Có |
+|---|---|---|---|
+| P01 | Bắt đầu sấy nhầm mẫu | Hủy bắt đầu trong 30 phút; sau đó có lý do | ✚ |
+| P02 | Kết thúc sớm hơn quy định (K08) | Bắt lý do → sai lệch phương pháp in trên phiếu | ✓ |
+| P03 | Để quá giờ (ngâm 3 ngày thành 5 ngày) | Nếu phương pháp có giới hạn trên → cảnh báo sai lệch; nếu không → ghi nhận | ✚ |
+| P04 | Tủ sấy/bể ngâm không ghi nhiệt độ trong ngày | Nhắc ghi; tủ sấy/bể ngâm có giới hạn riêng (105–110 °C, 27 ± 2 °C) | ◐ |
+| P05 | Cùng lúc 20 mẫu vào sấy | Chọn nhiều → một lần bấm | ✓ |
+| P06 | Đủ giờ lúc đêm/ngày nghỉ | Nhắc vào đầu ca làm việc kế tiếp | ✚ |
+| P07 | Mẫu keo dưỡng hộ 28 ngày | Đếm ngày "3/28"; nhắc trước 1 ngày | ✚ |
+
+### 8.3. Thử và nhập kết quả
+| # | Tình huống | Xử lý | Có |
+|---|---|---|---|
+| E01 | Thử nhiều mẫu của nhiều phiếu cùng máy | Chọn nhiều việc cùng phép thử → một bảng nhập | ◐ |
+| E02 | Gõ số kiểu Việt Nam hoặc dán từ Excel/máy | Đọc đúng; số mơ hồ (4.710) thì hỏi lại | ✓ |
+| E03 | Số ngoài dải hợp lý (K01) | Chặn "Xong", hiện ô đỏ | ✓ |
+| E04 | Viên lệch quá giới hạn → thử lại | Tự tạo lần mới; thiếu dự phòng → tự tạm dừng chờ mẫu | ✓/✚ |
+| E05 | Số liệu "quá đẹp" (K12) | Cảnh báo khi kiểm | ✓ |
+| E06 | Mất mạng giữa chừng | Giữ trên máy, tự gửi lại | ✓ |
+| E07 | Hai người cùng mở nhập một việc | Khóa mềm: người sau chỉ xem, hoặc "Tiếp quản" (nhật ký) | ✚ |
+| E08 | Ghi giấy rồi nhập lại | In phiếu ghi theo mẻ; chụp ảnh bắt buộc (K13) | ✓ |
+| E09 | Thiết bị đo hết hạn giữa mẻ | Chặn "Xong" với thiết bị đó; đổi thiết bị hoặc tạm dừng | ◐ |
+| E10 | Môi trường ngoài giới hạn phép thử (K07) | Ghi lý do → sai lệch phương pháp | ✓ |
+| E11 | Nhập xong phát hiện nhầm (chưa kiểm) | Sửa số liệu có lý do; giữ bản cũ (K10) | ✓ |
+| E12 | Chỉ tiêu không có biểu mẫu tính | Nhập kết quả trực tiếp; nhãn "kiểm kỹ" | ✓ |
+| E13 | Mẫu vỡ khi thử, không cho kết quả | "Không thử được" → thử lại bằng dự phòng hoặc hủy việc có lý do | ✚ |
+| E14 | Người thử chưa có chứng chỉ phép thử này | Cảnh báo (ISO 6.2); Trưởng phòng chấp nhận có lý do | ✚ |
+| E15 | Bỏ một mẫu ra khỏi mẻ để thử sau | Bỏ ra → việc về ③ | ✓ |
+| E16 | Kết thúc ngày còn mẻ chưa đóng | Nhắc người thử; mẻ không tự mất số | ✓ |
+| E17 | Thử lại quá 3 lần | Cần Trưởng phòng đồng ý | ✚ |
+
+### 8.4. Kiểm
+| # | Tình huống | Xử lý | Có |
+|---|---|---|---|
+| K-01 | Việc xong ngày 1, việc khác của mẫu còn 28 ngày | Kiểm ngay việc đã xong | ✚ (gỡ T1) |
+| K-02 | Trưởng phòng tự thử 1 trong 5 chỉ tiêu | Chỉ việc đó cần người khác kiểm | ✚ (gỡ T2) |
+| K-03 | Không có người kiểm hợp lệ (cùng người) | Báo sớm lúc giao; dùng ủy quyền hoặc Giám đốc | ✚ |
+| K-04 | Trả lại một việc | Chỉ việc đó về ③; việc khác giữ "Đã kiểm" | ◐ |
+| K-05 | Người kiểm muốn thử lại (kết quả bất thường) | Yêu cầu thử lại (lý do); lần cũ "không dùng" | ✚ |
+| K-06 | Cấu hình có điều kiện (K09) hoặc phiếu giấy chưa ảnh (K13) | Tick xác nhận đã xem | ✓ |
+| K-07 | Kiểm nhiều việc một lúc | Chọn nhiều; việc có cảnh báo phải mở xem | ◐ |
+| K-08 | Kiểm xong phát hiện sai trước khi phát hành | Bỏ kiểm (lý do) → về ④ hoặc ③ | ✚ |
+
+### 8.5. Phát hành và trả kết quả (ISO 7.8)
+| # | Tình huống | Xử lý | Có |
+|---|---|---|---|
+| R01 | Khách cần gấp phần đã xong | Phiếu từng phần (lý do) | ✚ (gỡ T3) |
+| R02 | Thầu phụ trễ | Phiếu từng phần; phần thầu phụ ở phiếu bổ sung | ✚ (gỡ T4) |
+| R03 | Việc bị hủy | Phiếu ghi "không thực hiện – lý do" | ✚ |
+| R04 | Duyệt 50 phiếu | Tạo PDF chạy nền, có tiến độ; phiếu lỗi không làm hỏng phiếu khác | ✚ (B07) |
+| R05 | Sai sau phát hành | Bản thay thế đúng phiếu chứa việc đó; QR báo phiếu cũ bị thay | ✓/◐ |
+| R06 | Khách yêu cầu sửa tên mẫu sau phát hành | Bản thay thế, không thử lại | ✓ |
+| R07 | Trả khi chưa thu đủ tiền | Cảnh báo, ghi lý do | ✚ |
+| R08 | Trả nhiều lần (từng phần, bổ sung) | Mỗi phiếu ghi nhận trả riêng | ✓ |
+| R09 | Khách quét QR phiếu cũ đã bị thay | Hiện "đã được thay bằng …" | ✓ |
+| R10 | Khách không đến nhận / không phản hồi | Nhắc sau 7 ngày; ghi "đã báo" | ✚ |
+| R11 | In kết luận khi chỉ có một phần | Chỉ kết luận phần có trên phiếu | ✚ |
+| R12 | Phiếu cần in ảnh chữ ký | Theo cấu hình của Giám đốc (đã có) | ✓ |
+
+### 8.6. Ngoại lệ về con người, thiết bị, cấu hình, chất lượng
+| # | Tình huống | Xử lý | Có |
+|---|---|---|---|
+| X01 | Thử nghiệm viên nghỉ ốm | Việc tới hạn hiện cho cả phòng; giao lại một thao tác | ✚ |
+| X02 | Trưởng phòng hoặc Giám đốc đi vắng | Ủy quyền có thời hạn | ✓ |
+| X03 | Máy hỏng | Tạm dừng hàng loạt theo thiết bị; tiếp tục hàng loạt | ✚ |
+| X04 | Thiết bị sắp hết hạn hiệu chuẩn | Nhắc trước 30 ngày; Việc của tôi của QLKT | ✓ |
+| X05 | Cấu hình mới có hiệu lực giữa chừng | Việc giữ phiên bản theo ngày nhận | ✓ |
+| X06 | Phát hiện cấu hình sai sau khi đã phát hành nhiều phiếu | Truy vết → sự không phù hợp → giữ phiếu đang chờ, bản thay thế | ✓/◐ |
+| X07 | Sự không phù hợp (ISO 7.10) | Tạm dừng các việc liên quan; giữ phát hành đến khi Giám đốc quyết | ✚ |
+| X08 | Khiếu nại của khách (ISO 7.9) | Ghi khiếu nại từ phiếu kết quả → sự không phù hợp | ◐ |
+| X09 | Sửa thời gian công đoạn trong cấu hình khi mẫu đang ngâm | Việc đang chạy giữ thời gian đã chốt | ✓ |
+| X10 | Người dùng bị khóa tài khoản khi còn việc | Việc chuyển thành "chưa giao"; báo Trưởng phòng | ✚ |
+| X11 | Đổi cách kiểm (A/B/C) khi đang có việc | Áp cho việc chưa kiểm; ghi nhật ký | ✚ |
+| X12 | Sao lưu/khôi phục | Như Tài liệu 07 | ✓ |
+
+### 8.7. Đồng thời, quyền, dữ liệu
+| # | Tình huống | Xử lý | Có |
+|---|---|---|---|
+| D01 | Hai người bấm "Duyệt" cùng lúc | Máy chủ chỉ nhận lần đầu; người sau thấy "đã được A duyệt lúc …" | ◐ |
+| D02 | Kéo thẻ khi không đủ điều kiện | Thẻ bật về chỗ cũ, hiện lý do cụ thể | ✚ |
+| D03 | Người không có quyền mở đường dẫn | Trang "không có quyền" có nói cần quyền gì | ✓ |
+| D04 | Trang đang mở thì dữ liệu đổi (người khác đã làm) | Thao tác bị từ chối kèm "đã có thay đổi, tải lại" | ✚ |
+| D05 | 2.000 mẫu/tháng (khoảng 10.000 việc) | Danh sách phân trang, bảng thẻ giới hạn theo bộ lọc, đếm bằng một truy vấn (B08, B09) | ✚ |
+| D06 | Tìm theo số điện thoại khách | Ctrl+K tìm cả liên hệ | ◐ |
+| D07 | Quét QR tem bằng máy tính bảng | Mở thẳng mẫu và hiện việc tới hạn của mẫu | ◐ |
+| D08 | Dữ liệu cũ trước khi đổi thiết kế | Chuyển đổi một lần, có kiểm đếm (mục 16) | ✚ |
+| D09 | Xuất nhật ký cho đánh giá viên | Xuất Excel theo khoảng ngày, đối tượng | ✚ |
+| D10 | Mã mẫu, số phiếu không được nhảy số | Bộ đếm như hiện nay; hủy không lấy lại số | ✓ |
+| D11 | Đổi giờ máy chủ, múi giờ | Mọi giờ lưu theo giờ chuẩn quốc tế, hiện giờ Việt Nam | ✓ |
+| D12 | Người dùng điện thoại, màn hình hẹp | Mọi màn hình chính có kiểu thẻ cho màn hình hẹp | ◐ |
+| D13 | Lặp thao tác do bấm 2 lần | Nút khóa khi đang gửi; máy chủ chống lặp | ◐ |
+| D14 | Hết phiên đăng nhập khi đang nhập | Giữ nháp trên máy; đăng nhập lại rồi gửi tiếp | ◐ |
+| D15 | Phiếu yêu cầu có 30 mẫu × 10 chỉ tiêu | Ma trận cuộn được, cố định cột mã mẫu, lọc theo chỉ tiêu | ✚ |
+
+
+---
+
+## 9. HÀNH TRÌNH THEO VAI TRÒ – TRƯỚC VÀ SAU
+
+| Vai | Việc tiêu biểu | Hiện nay | Sau thiết kế |
+|---|---|---|---|
+| Tiếp nhận | Nhận 2 mẫu gạch 3 chỉ tiêu | 6 màn hình, 3 menu | 1 màn hình: Phiếu yêu cầu › Tạo › lưới khai mẫu › **Nhận mẫu** (tem tự in, cảnh báo sớm hiện ngay) |
+| Tiếp nhận | Khách gọi hỏi "bao giờ xong?" | Tra cứu › mở mẫu › đọc các bảng | Ctrl+K gõ số điện thoại hoặc mã → thanh tiến trình + "dự kiến xong hết 03/12" |
+| Thử nghiệm viên | Buổi sáng thử nén cho 6 mẫu của 3 phiếu | Hôm nay › Mở phiên thử (thiết bị, nhiệt độ) › nhập › Xong từng mẫu › Kết thúc phiên | Việc của tôi › "Nén gạch · 6 mẫu" **[Thử cùng lúc]** › nhập › Xong |
+| Thử nghiệm viên | Kết thúc sấy 10 mẫu | Hôm nay › nhóm công đoạn › tick › kết thúc | Việc của tôi › "Sấy đủ giờ · 10" **[Kết thúc]** |
+| Trưởng phòng | Sáng xem tình hình | Hôm nay (tất cả) + Mẫu & giao việc + Soát xét | Bảng công việc: 7 cột, lọc sắp trễ, tạm dừng |
+| Trưởng phòng | Kiểm kết quả | Soát xét (chờ cả mẫu xong) | Việc của tôi › "Chờ tôi kiểm · 8" › xem cạnh mức yêu cầu › Kiểm |
+| Giám đốc | Duyệt phát hành | Duyệt › chọn mẫu › Duyệt | Việc của tôi › "Chờ duyệt · 12 mẫu (3 có cảnh báo)" › Duyệt các mẫu bình thường một lần, mở 3 mẫu cảnh báo |
+| Tiếp nhận | Trả kết quả và thu tiền | Mẫu › ghi nhận trả; Phiếu › thu tiền | Phiếu yêu cầu › nút chính **Trả kết quả** › sau đó **Thu tiền** |
+| QLKT | Máy nén hỏng | Không có cách dừng việc | Thiết bị › **Báo hỏng** → tạm dừng 7 việc; sửa xong › **Tiếp tục 7 việc** |
+
+---
+
+## 10. ĐIỀU HƯỚNG, MENU, TÌM NHANH, QUÉT TEM
+
+### 10.1. Menu: 7 mục (theo quyền, ai không có quyền thì không thấy)
+| Mục | Nội dung |
+|---|---|
+| **Việc của tôi** | Trang mở đầu; số trên menu = việc cần làm ngay |
+| **Phiếu yêu cầu** | Danh sách (lọc: đang làm, chờ phát hành, chờ trả, nợ, tạm dừng), Tạo phiếu, Nhận cùng đợt |
+| **Bảng công việc** | Kanban theo việc; cột Thuê ngoài, Tạm dừng |
+| **Tra cứu** | Mẫu, phiếu kết quả, mẫu lưu, công nợ (theo quyền), xuất Excel |
+| **Danh mục** | Khách hàng, chỉ tiêu và giá, thiết bị, phòng, thầu phụ, văn bản |
+| **Chất lượng và kỹ thuật** | Cấu hình phép thử, sổ xác minh, truy vết, sự không phù hợp, báo cáo năm |
+| **Quản trị** | Người dùng, vai trò, ủy quyền, cấu hình chung, nhật ký |
+Tổng quan và chỉ số chuyển vào đầu trang "Việc của tôi" của Giám đốc; Hướng dẫn chuyển thành nút "?" trên mỗi trang.
+
+### 10.2. Tìm nhanh (Ctrl+K) và quét tem
+- Tìm theo: mã mẫu, số phiếu yêu cầu, số phiếu kết quả, tên khách, số điện thoại liên hệ, số tem niêm phong, mã đợt.
+- Quét QR tem bằng camera máy tính bảng (nút 📷 trên thanh trên) → mở mẫu, khung bên hiện **việc tới hạn của mẫu** và nút đúng bước.
+
+### 10.3. Vị trí cố định trên mọi hồ sơ
+Thanh trên: đường dẫn (Phiếu yêu cầu › 00012…) · tiêu đề + nhãn · **thanh tiến trình** · bên phải là **một nút chính** và nút "⋯" (thao tác ít dùng). Thân: nội dung bên trái, nhật ký bên phải (màn hình hẹp thì nhật ký xuống dưới).
+
+---
+
+## 11. ĐẶC TẢ TỪNG MÀN HÌNH
+*Khuôn cho mỗi màn hình: Mục đích · Ai dùng · Vào từ · Nội dung · Nút chính/phụ · Trạng thái rỗng · Lỗi · Không có quyền · Màn hình hẹp.*
+
+### 11.1. Việc của tôi (M1)
+- **Mục đích:** mở ra là biết làm gì tiếp, không phải đi tìm.
+- **Nội dung, theo thứ tự:**
+  1. **Làm ngay**, gom theo phép thử: "Nén gạch đất sét · 6 mẫu · 3 phiếu" [Thử cùng lúc]; "Sấy đủ giờ · 10 mẫu" [Kết thúc]; "Bị trả lại · 1" [Sửa] (hiện lý do); "Thử lại · 2" (nhãn ⚠, hiện tình trạng mẫu dự phòng).
+  2. **Đang chạy:** sấy/ngâm/dưỡng, đếm ngược, sắp xếp theo giờ xong.
+  3. **Chờ tôi:** việc cần tôi kiểm, mẫu cần tôi duyệt (số mẫu có cảnh báo), việc tạm dừng tôi theo dõi (màu theo hạn), thiết bị tôi phụ trách sắp hết hạn, phiếu cần báo khách lùi hạn.
+  4. **Sắp tới:** việc tới hạn ngày mai.
+  5. Giám đốc và Trưởng phòng: thêm dải **chỉ số** (trễ hạn %, việc tạm dừng, chờ duyệt, nợ quá 30 ngày).
+- **Bộ lọc:** Của tôi / Cả phòng; theo phép thử.
+- **Rỗng:** "Không có việc nào cần làm ngay. Việc tới hạn tiếp theo: …".
+- **Hẹp:** các khối xếp dọc; nút ít nhất 44 px.
+
+### 11.2. Danh sách phiếu yêu cầu (M2)
+- Cột: số phiếu · khách · nhóm · ngày nhận · **thanh tiến độ nhỏ** · hạn (màu) · thành tiền/còn nợ · nhãn (gấp, tạm dừng, một phần).
+- Lọc nhanh: Đang làm · Chờ phát hành · Chờ trả · Còn nợ · Tạm dừng · Quá hạn · Của khách … ; tìm; phân trang 50 dòng.
+- Nút chính: **Tạo phiếu**; phụ: **Nhận cùng đợt**, Xuất Excel.
+
+### 11.3. Bàn làm việc của phiếu yêu cầu (M3) – màn hình trung tâm
+```
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ Phiếu yêu cầu › 00012.26/VLXD.ASIA-ICB   [Gấp] [Phát hành một phần]              │
+│ Công ty Chứng nhận ICB · Gạch đất sét · nhận 26/11 · hạn 03/12 · đợt Đ26-0007     │
+│ [Nháp✓]›[Đã nhận✓]›[■ Đang thử ■]›[Chờ phát hành]›[Đã phát hành]›[Hoàn tất]        │
+│ 7/9 việc xong · 1 đang ngâm (xong 15:00 28/11) · 1 tạm dừng: chờ khách gửi mẫu     │
+│ [3 phiếu KQ] [Còn nợ 1.200.000] [2 tệp] [Nhật ký 14]  [▶ Duyệt phát hành 2 mẫu] [⋯]│
+├───────────────────────────────────────────────────────┬──────────────────────────┤
+│ Thẻ: Tiến độ | Mẫu | Chỉ tiêu và giá | Phiếu kết quả | Tiền | Tệp │ NHẬT KÝ           │
+│ TIẾN ĐỘ (ma trận, bấm ô mở khung việc)                │ Ghi chú… | Nhắn | 📎     │
+│           Kích thước  Nén       Uốn       Hút nước    │ 10:02 Lan: Xong nén M12   │
+│ M26-0012  ● đã kiểm   ◆ chờ kiểm ◐ ngâm 2/3 ⏸ chờ mẫu  │ 09:40 Hoa: khách gửi thêm │
+│ M26-0013  ● phát hành ● phát hành ● phát hành ● phát hành│  mẫu thứ 2 ngày 29/11  │
+│ Chú giải: ○ chờ chuẩn bị ◐ đang chuẩn bị ▲ tới hạn ◆ có kết quả ● đã kiểm         │
+│           ✓ đã phát hành ⏸ tạm dừng ⚠ thử lại ✕ hủy (kèm chữ, không chỉ màu)       │
+└───────────────────────────────────────────────────────┴──────────────────────────┘
+```
+- **Nút chính** chọn theo thứ tự ưu tiên: Nhận mẫu → Duyệt phát hành (nếu người xem có quyền và có mẫu sẵn sàng) → Phát hành phần đã kiểm → Trả kết quả → Thu tiền → (không có nút).
+- **Nút thông minh:** số phiếu kết quả, còn nợ, số tệp, số nhắc việc đang mở.
+- **Thẻ Mẫu:** lưới mẫu (khai và sửa khi nháp; sau khi nhận chỉ sửa thông tin in); tem; phân viên; lưu mẫu.
+- **Thẻ Chỉ tiêu và giá:** dòng giá, sửa giá (K11), thuê ngoài.
+- **Thẻ Phiếu kết quả:** danh sách đủ/từng phần/bổ sung/thay thế, trạng thái trả.
+- **Thẻ Tiền:** thu tiền, lịch sử thu.
+- **Menu "⋯":** thêm mẫu, thêm/hủy chỉ tiêu, hủy mẫu, tạm dừng cả phiếu, in tem, biên bản thử nghiệm, hủy phiếu.
+- **Nhật ký (bên phải):** mọi thay đổi do phần mềm ghi; **Ghi chú** nội bộ; **Nhắn** (nhắc tên người – họ nhận trong chuông); đính tệp (email khách, ảnh Zalo, biên bản giao mẫu).
+- **Lỗi:** thao tác không đủ điều kiện thì hiện ngay cạnh nút: "Chưa duyệt được: M26-0012 còn việc 'Hút nước' tạm dừng. Phát hành từng phần?".
+- **Hẹp:** ma trận đổi thành danh sách theo mẫu, mỗi mẫu một thẻ có thanh nhiều đoạn.
+
+### 11.4. Khung chi tiết việc (M4) – mở bên phải khi bấm một ô
+- Tiêu đề: M26-0012 · Nén · thanh 6 bước của việc · nhãn.
+- Thông tin: phân viên · biểu mẫu (phiên bản) · hạn · người làm [đổi] · mẻ thử · thiết bị, môi trường.
+- **Một nút chính đúng bước:** Bắt đầu sấy / Kết thúc công đoạn / Nhập kết quả / Kiểm / Trả lại / Yêu cầu thử lại.
+- Phụ: Tạm dừng · Hủy việc · Giao cho … · Xem lịch sử số liệu · In phiếu ghi giấy.
+- Kết quả (khi có): kết quả cạnh mức yêu cầu, cờ, số đo gốc thu gọn.
+
+### 11.5. Nhập kết quả / Thử cùng lúc (M5) – thay màn hình phiên thử
+- Dòng đầu: phép thử · thiết bị [Đổi] · phòng, nhiệt độ – độ ẩm [Đổi] · cách ghi (trực tiếp/giấy).
+- Mỗi mẫu một thẻ như hiện nay (đã tốt: tính ngay khi gõ, dán khối, giữ nháp, sửa có lý do), thêm: nhãn thử lại, ghi chú phân viên, nút **Không thử được** (E13), khóa mềm (E07).
+- Cuối trang: "Xong 4/6 · [Xong tất cả mẫu đủ số]".
+- Máy tính bảng: kiểu thẻ một cột; bàn phím số; ô 44 px.
+
+### 11.6. Bảng công việc (M6) – kanban theo việc
+- **Cột:** Chờ chuẩn bị · Đang chuẩn bị · Tới hạn thử · Có kết quả (chờ kiểm) · Đã kiểm (chờ phát hành) · Thuê ngoài · Tạm dừng. Phát hành rồi thì rời bảng.
+- **Thẻ:** mã mẫu · chỉ tiêu · khách · hạn (màu) · người làm (ảnh tắt) · nhãn. Các thẻ cùng mẫu nằm liền nhau, cùng viền màu; nút "Gom theo phiếu/mẫu" (chia hàng ngang).
+- **Kéo thả** = bước tiếp theo, nhưng chỉ khi bước đó không cần nhập thêm. Kéo sang "Có kết quả" thì mở màn hình nhập; kéo không hợp lệ thì thẻ bật về và hiện lý do (D02).
+- **Chọn nhiều** → Giao cho … / Thử cùng lúc / Tạm dừng / Kiểm.
+- **Lọc:** Của tôi · Phép thử · Khách/phiếu · Gấp · Sắp trễ · Người được giao vắng.
+- Giới hạn: mỗi cột hiện 50 thẻ, có "xem thêm" (D05).
+
+### 11.7. Kiểm và duyệt phát hành (M7)
+- Danh sách **theo mẫu**; trong mẫu là các việc ở ④ (chờ kiểm) hoặc ⑤ (chờ phát hành). Mẫu không có cảnh báo xếp nhóm "bình thường – duyệt một lần".
+- Mỗi việc: kết quả cạnh mức yêu cầu, cờ, người thử, mẻ, nút xem số đo gốc, xem trước PDF.
+- Nút: **Kiểm** (từng việc hoặc nhiều việc) · **Trả lại** · **Yêu cầu thử lại** · **Duyệt phát hành** (theo mẫu: đủ / từng phần – hộp thoại M8).
+- Duyệt nhiều phiếu: tạo PDF chạy nền, hiện tiến độ, làm việc khác trong lúc chờ.
+
+### 11.8. Hộp thoại phát hành (M8)
+- Hiện: các việc sẽ in ✔, các việc chưa xong ✘ (lý do, dự kiến xong).
+- Nếu còn việc chưa xong → chọn **Phát hành từng phần** (bắt buộc lý do: khách yêu cầu / chờ thầu phụ / phép thử dài / khác) hoặc **Chờ đủ**.
+- In kết luận? (theo phiếu yêu cầu); xem trước PDF; nút **Duyệt phát hành**.
+
+### 11.9. Hộp thoại tạm dừng (M9)
+Áp cho: việc / mẫu / phiếu / theo thiết bị. Chọn lý do (danh sách 6.2) · người theo dõi · ngày hẹn xem lại · ghi chú · đính kèm.
+
+### 11.10. Trả kết quả (M10)
+Chọn phiếu kết quả chưa trả · cách trả (email/tải về/bản in/Zalo) · người nhận · cảnh báo còn nợ (R07) · nút **Ghi nhận đã trả**. Khi làm gửi email (A8), cũng dùng màn hình này.
+
+### 11.11. Nhận cùng đợt (M11)
+Chọn khách/công trình → thêm từng nhóm vật liệu (mỗi nhóm một lưới khai mẫu và chỉ tiêu) → **Nhận mẫu tất cả** → tạo các phiếu, một mã đợt, in tem tất cả.
+
+### 11.12. Trang mẫu (M12)
+Giữ như hiện nay (thông tin, lịch sử số liệu gốc, giao nhận, phiếu kết quả, biên bản thử nghiệm), thêm thanh nhiều đoạn và nhật ký bên phải giống M3.
+
+### 11.13. Thiết bị (M13 – bổ sung trên trang thiết bị đang có)
+Nút **Báo hỏng / Ngừng dùng** → tạm dừng các việc đang chờ thiết bị này (M9 điền sẵn); **Dùng lại** → hỏi tiếp tục các việc đang chờ.
+
+---
+
+## 12. QUY TẮC GIAO DIỆN CHUNG
+| Chủ đề | Quy tắc |
+|---|---|
+| Nút | Mỗi màn hình **một** nút chính (màu đậm) ở góc phải thanh trên; nút phụ viền mảnh; thao tác nguy hiểm (hủy) màu đỏ, nằm trong "⋯", luôn hỏi lại kèm lý do |
+| Màu trạng thái | Xám = chưa làm · tím = đang chuẩn bị · xanh dương = tới hạn · vàng = chờ kiểm/duyệt · xanh lá = xong · cam = tạm dừng · đỏ = trễ/lỗi. **Luôn kèm ký hiệu và chữ** (người mù màu vẫn đọc được) |
+| Hạn | Xanh còn hạn · cam hôm nay · đỏ quá hạn (giống Odoo) |
+| Chữ | Cỡ chữ thường ≥ 14 px (máy tính bảng ≥ 16 px); nhãn rõ nghĩa; không viết tắt khó hiểu |
+| Số và ngày | Kiểu Việt Nam; số cột phải; ngày dd/mm/yyyy |
+| Xác nhận | Chỉ hỏi lại với thao tác không lùi được (hủy, phát hành); thao tác lùi được thì làm ngay và hiện "Hoàn tác" trong 10 giây |
+| Lỗi | Nói sai gì và cách sửa, ngay cạnh chỗ sai; không hiện mã lỗi kỹ thuật |
+| Đang xử lý | Nút khóa và hiện "Đang lưu…"; việc lâu (tạo PDF) chạy nền, có tiến độ |
+| Rỗng | Nói việc tiếp theo nên làm (ví dụ "Chưa có mẫu – dán danh sách từ Excel vào lưới") |
+| Phím tắt | Ctrl+K tìm · Enter xuống ô · Ctrl+Enter = nút chính · Esc đóng khung |
+| Truy cập | Mọi nút có nhãn đọc được; điều khiển được bằng bàn phím; độ tương phản đạt WCAG AA |
+| Hiệu năng | Màn hình chính mở dưới 1 giây với 10.000 việc/tháng |
+| Nhất quán | Cùng một thao tác ở mọi nơi dùng cùng một tên, biểu tượng và vị trí |
+
+---
+
+## 13. THÔNG BÁO VÀ NHẮC VIỆC
+| Sự kiện | Ai nhận | Ở đâu | Mức |
+|---|---|---|---|
+| Việc tới hạn thử | Người được giao, hoặc người có quyền thử phép thử đó nếu chưa giao | Việc của tôi | thường |
+| Công đoạn đủ giờ | Người bắt đầu công đoạn | Việc của tôi + chuông | thường |
+| Bị trả lại / yêu cầu thử lại | Người thử | Chuông + Việc của tôi (kèm lý do) | cao |
+| Việc chờ kiểm | Người kiểm hợp lệ | Chờ tôi | thường |
+| Mẫu chờ duyệt | Người duyệt | Chờ tôi | thường |
+| Tạm dừng do tôi theo dõi; quá 3 ngày | Người theo dõi (+ Trưởng phòng khi quá 3 ngày) | Chờ tôi + chuông | cao khi quá hạn |
+| Việc sắp trễ (còn 1 ngày) / đã trễ | Người làm + Trưởng phòng | Việc của tôi | cao |
+| Thiếu mẫu dự phòng để thử lại | Tiếp nhận | Chuông | cao |
+| Thầu phụ quá hẹn | Người phụ trách thầu phụ | Chuông | cao |
+| Cấu hình chặn phát hành (lúc nhận mẫu) | QLKT, Giám đốc | Chuông | cao |
+| Được nhắc tên trong nhật ký | Người được nhắc | Chuông | thường |
+| Phiếu cần báo khách lùi hạn | Tiếp nhận | Chờ tôi | cao |
+- Chuông gom theo loại, bấm vào là mở đúng chỗ làm. Đếm bằng một truy vấn, lưu đệm 30 giây (B09).
+- Gửi email hoặc Zalo cho khách: ngoài phạm vi lần này (A8 – mục 18).
+
+---
+
+## 14. PHÂN QUYỀN THEO THAO TÁC (máy chủ luôn kiểm)
+| Thao tác | Quyền (giữ hệ thống quyền hiện có, thêm 3 quyền mới) |
+|---|---|
+| Tạo phiếu, nhận mẫu, thêm/hủy mẫu và chỉ tiêu, trả kết quả | tiếp nhận |
+| Bắt đầu/kết thúc chuẩn bị, nhập kết quả, mẻ thử, sửa số có lý do | thử nghiệm |
+| Giao việc | phân công |
+| **Tạm dừng / tiếp tục** | ✚ mới: *tạm dừng việc* (mặc định: tiếp nhận, Trưởng phòng, QLKT) |
+| Kiểm | soát xét |
+| Duyệt phát hành (đủ) | duyệt |
+| **Phát hành từng phần** | ✚ mới: *phát hành từng phần* (mặc định: Giám đốc) |
+| Bản thay thế | bản thay thế |
+| **Đổi cách kiểm A/B/C** | ✚ mới: chỉ Giám đốc (thuộc cấu hình chung) |
+| Thu tiền | công nợ |
+| Báo hỏng thiết bị | thiết bị |
+Bốn mắt và các điều kiện ở mục 6 kiểm thêm, độc lập với quyền.
+
+---
+
+## 15. ĐỐI CHIẾU CHỨC NĂNG CŨ → MỚI (không để mất)
+
+### 15.1. Màn hình phần thí nghiệm
+| Hiện nay | Sau thiết kế | Ghi chú |
+|---|---|---|
+| Tổng quan | Đầu trang Việc của tôi (chỉ số) | Giữ tiến độ xây dựng ở trang Hướng dẫn |
+| Hôm nay | **Việc của tôi** | Thêm Chờ tôi, Sắp tới; gom theo phép thử |
+| Mẫu & giao việc | **Bảng công việc** (+ lọc) | Giao việc trên thẻ |
+| Tiếp nhận (danh sách) | Phiếu yêu cầu | Thêm thanh tiến độ, lọc |
+| Tiếp nhận › Tạo | Phiếu yêu cầu › Tạo | Giữ lưới khai mẫu |
+| Tiếp nhận › chi tiết | **Bàn làm việc của phiếu** | Thêm thanh tiến trình, ma trận, nhật ký, nút chính |
+| Tiếp nhận › Tem | ⋯ › In tem | Giữ |
+| Phiên thử (danh sách) | Tra cứu › Mẻ thử | Giữ để truy vết |
+| Phiên thử › Mở | Bỏ – tự tạo trong M5 | Thiết bị, môi trường tự điền |
+| Phiên thử › chi tiết (nhập) | **Nhập kết quả (M5)** | Giữ mọi tính năng nhập |
+| Phiên thử › Phiếu giấy | M5 › In phiếu ghi giấy | Giữ |
+| Soát xét | **Kiểm và duyệt (M7)** – kiểm theo việc | Gỡ T1, T2 |
+| Duyệt | M7 – duyệt phát hành | Thêm từng phần, chạy nền |
+| Mẫu › chi tiết | Trang mẫu (M12) | Giữ, thêm nhật ký và thanh tiến độ |
+| Mẫu lưu | Tra cứu › Mẫu lưu | Giữ |
+| Thầu phụ | Bảng công việc › cột Thuê ngoài + Danh mục › Thầu phụ | Giữ |
+| Tra cứu | Tra cứu | Giữ |
+| Công nợ | Tra cứu › Công nợ + thẻ Tiền trên phiếu | Giữ |
+| Hướng dẫn | Nút "?" + trang Hướng dẫn | Viết lại theo giao diện mới |
+| Các trang Danh mục, Cấu hình, Chất lượng, Quản trị, Bảo mật | Giữ nguyên, chỉ đổi vị trí trong menu | – |
+| Xác thực QR công khai | Giữ; thêm chuỗi phiếu liên quan | – |
+
+### 15.2. Từng thao tác (63 thao tác hiện có)
+| Nhóm | Thao tác hiện có | Nơi mới |
+|---|---|---|
+| Tiếp nhận | createRequest, saveRequestHeader, setLines, savePrice, toggleOutsource, addSamples, saveSample, removeSample, confirmRequest, cancelRequest | M3 (bàn làm việc) – giữ nguyên logic |
+| Sau tiếp nhận | addParameter, cancelAssignments, cancelSample, addExtraSample | M3 › ⋯ ; hủy việc còn ở M4 |
+| Thử | stage, logEnv, openSession, saveData, finishSession, uploadPaper | M1, M4, M5 (openSession, finishSession thành tự động) |
+| Giao việc | assign | M6, M4 |
+| Kiểm/duyệt | acceptReview, return, approve, reopen | M7, M8 (acceptReview chuyển sang theo việc) |
+| Trả, lưu | markSent, retain, transfer | M10, M12, nhật ký |
+| Thầu phụ | sendSub, receiveSub | M6 cột Thuê ngoài, M4 |
+| Tiền | addPayment | M3 thẻ Tiền |
+| Chất lượng | reportNc, decideNc | giữ; thêm liên kết tạm dừng (X07) |
+| Cấu hình, xác minh | approveConfig, submitConfig, returnConfig, newDraft, saveRequirement, trialRun, saveVerification | giữ |
+| Danh mục | saveCustomer, saveContact, deleteContact, saveParameter, addPrice, saveEquipment, addCalibration, saveRoom, saveStandard, saveSubcontractor, addCertificate, deleteCertificate, setActive | giữ; thêm Báo hỏng thiết bị |
+| Quản trị | createUser, updateUser, resetPassword, saveRole, deleteRole, createDelegation, revokeDelegation, saveSettings, uploadLogo, uploadSignature | giữ; thêm cách kiểm A/B/C |
+Chín cờ đang dùng (K01, K04–K09, K11–K13) giữ nguyên và hiện ở M4, M5, M7. K10 đã có từ Đợt A. **K02** (viên lệch nhiều cho mọi phép thử) và **K03** (lệch xa lịch sử cùng nhà sản xuất) vẫn ngoài phạm vi (mục 18).
+
+---
+
+## 16. THAY ĐỔI DỮ LIỆU, CHUYỂN ĐỔI, HIỆU NĂNG
+
+### 16.1. Thay đổi dữ liệu
+| Đối tượng | Thêm hoặc đổi |
+|---|---|
+| Việc | tạm dừng (lý do, người theo dõi, từ lúc, hẹn xem lại, bước trước khi dừng); ngày dự kiến xong; hạn riêng; ưu tiên; khóa đang nhập (người, giờ); kết quả "không thử được"; phiếu kết quả chứa việc |
+| Lần thử | lý do "không dùng" khi người kiểm yêu cầu thử lại |
+| Phiếu kết quả | loại (đủ/từng phần/bổ sung), phiếu gốc, danh sách việc, lý do phát hành từng phần |
+| Mẫu, phiếu yêu cầu | trạng thái **tính ra** từ việc; thêm ưu tiên, mã đợt |
+| Đợt nhận | bảng mới |
+| Nhật ký và trao đổi | bảng ghi chú, nhắc tên, tệp đính kèm theo hồ sơ (bên cạnh nhật ký kiểm toán đang có) |
+| Nhắc việc | bảng nhắc việc (người, hạn, loại, hồ sơ) – dùng cho tạm dừng, hẹn xem lại |
+| Thiết bị | trạng thái hỏng, ngừng dùng, kèm việc đang chờ |
+| Cấu hình chung | cách kiểm A/B/C; ngưỡng nhắc tạm dừng; giới hạn số lần thử lại |
+
+### 16.2. Chuyển đổi dữ liệu cũ (chạy một lần, có kiểm đếm)
+- Trạng thái việc cũ → mới: `cho_chuan_bi`→①, `dang_chuan_bi`→②, `den_han`→③, `da_nhap`→④, `da_soat_xet`→⑤ (hoặc ⑥ nếu đã nằm trên phiếu có hiệu lực), `thu_lai`→lần cũ, `cho_gui`/`da_gui`→Thuê ngoài, `huy`→Hủy.
+- Phiếu kết quả cũ → loại "đủ".
+- Phiên thử cũ → mẻ thử (giữ mã PT26-…).
+- Kiểm đếm trước và sau: số việc theo từng trạng thái, số phiếu, mã băm PDF không đổi. Lệch thì không chạy tiếp và khôi phục bản sao lưu.
+
+### 16.3. Hiệu năng (2.000 mẫu/tháng ≈ 10.000 việc/tháng)
+- Danh sách phân trang ở máy chủ; bảng thẻ chỉ tải theo bộ lọc; đếm chỉ số và chuông gộp thành một truy vấn có lưu đệm; ma trận phiếu tải theo phiếu.
+- Đo bằng dữ liệu giả lập một năm (24.000 mẫu): mọi màn hình chính mở dưới 1 giây.
+
+---
+
+## 17. KỊCH BẢN NGHIỆM THU VÀ TIÊU CHÍ ĐƯA VÀO DÙNG
+
+### 17.1. Kịch bản (cho trước – khi – thì), chạy với dữ liệu thật của ASIA
+| # | Kịch bản | Đạt khi |
+|---|---|---|
+| S01 | Nhận phiếu gạch 2 mẫu × 4 chỉ tiêu | Khai xong dưới 2 phút; tem in; hạn từng việc đúng |
+| S02 | Nhận phiếu keo dán gạch có F1–F4 | Hạn từng phần hiện đúng (TG mở ~1 ngày, F1–F4 27–30 ngày) |
+| S03 | Nhận chỉ tiêu có cấu hình 🔴 | Cảnh báo ngay lúc nhận; QLKT nhận chuông |
+| S04 | Thử nén 6 mẫu của 3 phiếu cùng lúc | Một màn hình; thiết bị và môi trường tự điền |
+| S05 | Kết thúc sấy sớm | Bắt lý do; phiếu in sai lệch phương pháp |
+| S06 | Viên lệch → thử lại, đủ dự phòng | Lần 2 tới hạn ngay; lần 1 giữ nguyên |
+| S07 | Viên lệch → thử lại, thiếu dự phòng | Tự tạm dừng chờ mẫu; Tiếp nhận nhận chuông |
+| S08 | Khách gửi thêm mẫu, tiếp tục | Việc về đúng bước; hạn cộng ngày dừng |
+| S09 | Trưởng phòng tự thử nén, kiểm các chỉ tiêu khác | Kiểm được các chỉ tiêu khác; nén chờ Giám đốc |
+| S10 | Kiểm thời gian mở ngày 1 | Kiểm được ngay, không chờ F1–F4 |
+| S11 | Phát hành từng phần phiếu keo, 28 ngày sau phát hành bổ sung | Có KQ…, KQ…-B1; QR liên kết; tiền không đổi |
+| S12 | Thầu phụ trễ, phát hành phần còn lại | Phiếu ghi đúng; phần thầu phụ vào bổ sung |
+| S13 | Hủy một chỉ tiêu đang ngâm | Tiền giảm; phiếu ghi "không thực hiện – lý do" |
+| S14 | Máy nén hỏng → dừng hàng loạt → sửa xong → tiếp tục | Dừng và tiếp tục đúng số việc |
+| S15 | Hai người cùng mở nhập một việc | Người sau chỉ xem hoặc tiếp quản có nhật ký |
+| S16 | Mất mạng khi nhập | Không mất số |
+| S17 | Trả lại một việc | Chỉ việc đó quay lại |
+| S18 | Người kiểm yêu cầu thử lại | Lần cũ "không dùng – lý do" |
+| S19 | Sai sau phát hành phiếu bổ sung | Bản thay thế -B1-R1; QR báo đúng |
+| S20 | Duyệt 40 mẫu một lúc | Chạy nền; làm việc khác được; không phiếu nào lỗi kéo theo phiếu khác |
+| S21 | Khách hỏi tiến độ qua điện thoại | Tìm theo số điện thoại; trả lời dưới 15 giây |
+| S22 | Trả kết quả khi còn nợ | Cảnh báo; ghi lý do |
+| S23 | Nhận cùng đợt gạch + cát + đá | 3 phiếu, 1 mã đợt; thu và trả gộp |
+| S24 | Thử nghiệm viên nghỉ | Việc tới hạn hiện cho người khác |
+| S25 | Kéo thẻ không hợp lệ | Thẻ bật về, nói rõ lý do |
+| S26 | Sự không phù hợp → giữ phát hành | Không duyệt được các việc liên quan đến khi Giám đốc quyết |
+| S27 | Cấu hình mới có hiệu lực giữa chừng | Mẫu cũ giữ phiên bản cũ |
+| S28 | Đổi cách kiểm A → B | Việc chưa kiểm theo cách mới; nhật ký ghi |
+| S29 | Người dùng mới (chưa học) nhận 1 phiếu và tìm việc của mình | Tự làm được trong 15 phút chỉ với hướng dẫn trên màn hình |
+| S30 | Máy tính bảng, màn hình hẹp | Mọi thao tác của thử nghiệm viên làm được, nút không bị chồng |
+| S31 | Phiếu 30 mẫu × 10 chỉ tiêu | Ma trận cuộn mượt, mở dưới 1 giây |
+| S32 | Dữ liệu một năm giả lập | Màn hình chính dưới 1 giây |
+| S33 | Chuyển đổi dữ liệu cũ | Kiểm đếm khớp 100 %; mã băm PDF không đổi |
+| S34 | Phân quyền: thử nghiệm viên mở trang duyệt | Bị chặn ở máy chủ |
+| S35 | Xuất nhật ký cho đánh giá viên | Excel đủ cột: ai, gì, lúc nào, trước/sau, lý do |
+
+### 17.2. Kiểm thử tự động
+- Mỗi tình huống ở mục 8 có ít nhất một bài kiểm thử; chạy trên PGlite và PostgreSQL thật.
+- Kiểm thử giao diện trên trình duyệt cho S01–S30 trước mỗi lần giao.
+
+### 17.3. Tiêu chí đưa vào dùng
+1. 100 % kiểm thử tự động đạt; 35/35 kịch bản đạt khi làm cùng người thật của ASIA (một tiếp nhận, một thử nghiệm viên, Trưởng phòng hoặc Giám đốc).
+2. Người mới tự làm được kịch bản S29 trong 15 phút.
+3. Chạy **song song 2 tuần** với cách làm hiện tại (Excel/giấy), không phát sinh lỗi nghiêm trọng; lỗi nhỏ đã sửa.
+4. Đã chạy trên VPS với PostgreSQL thật; sao lưu ngoài và kiểm tra sức khỏe đã bật; đã diễn tập khôi phục.
+5. Các căn cứ 🔴 của nhóm vật liệu đưa vào dùng đã được QLKT xác minh.
+
+---
+
+## 18. NGOÀI PHẠM VI LẦN NÀY (cố ý chưa làm, ghi rõ để không bị hiểu là bỏ sót)
+| Mục | Lý do chưa làm | Khi nào |
+|---|---|---|
+| Gửi email/Zalo cho khách (A8) | Giám đốc đã yêu cầu tạm hoãn; cần máy chủ thư | Khi Giám đốc đồng ý |
+| Cổng khách hàng tự tra cứu | Cần sau khi chạy ổn | Đợt C |
+| Báo giá, hợp đồng, hóa đơn điện tử | Thuộc kế toán | Đợt B/C |
+| K02 cho mọi phép thử, K03 (so lịch sử) | Cần dữ liệu tích lũy | Sau 3 tháng chạy |
+| Kiểm soát chất lượng nội bộ (mẫu lặp, so sánh liên phòng – ISO 7.7) | Quy trình nội bộ ASIA chưa chốt | Đợt C |
+| Kết nối trực tiếp máy thử | Phụ thuộc máy | Đợt C |
+| Ứng dụng điện thoại riêng | Trình duyệt máy tính bảng đã đủ | Không cần |
+| Một phiếu nhiều nhóm vật liệu | Thay bằng Đợt nhận (mục 6.12) | – |
+
+---
+
+## 19. LỘ TRÌNH, ĐÀO TẠO, CHẠY SONG SONG
+| GĐ | Nội dung | Gỡ | Ngày công |
+|---|---|---|---|
+| 1 | **Lõi theo việc**: trạng thái mới và chuyển đổi dữ liệu; kiểm theo việc; bốn mắt theo việc; cách A/B/C; tạm dừng và nhắc việc; hạn theo việc; người nhận thầu phụ ≠ người thử; cảnh báo sớm lúc nhận; năng lực người thử | T1, T2, T5–T8 | 4 |
+| 2 | **Phát hành**: đủ, từng phần, bổ sung; QR chuỗi phiếu; PDF chạy nền; ghi chỉ tiêu hủy; kết luận theo phần | T3, T4, B07 | 3 |
+| 3 | **Bàn làm việc của phiếu (M3, M4)**: thanh tiến trình, nút chính, ma trận, khung việc, nhật ký và trao đổi, nút thông minh | – | 3 |
+| 4 | **Việc của tôi (M1) + Nhập kết quả không mở phiên (M5)**: gom theo phép thử, thử cùng lúc, tự điền thiết bị và môi trường, khóa mềm, không thử được | – | 2,5 |
+| 5 | **Bảng công việc (M6) + Kiểm và duyệt (M7, M8)** | – | 2,5 |
+| 6 | **Đợt nhận, thiết bị báo hỏng, menu 7 mục, từ ngữ, Ctrl+K mở rộng, quét QR, hiệu năng, xuất nhật ký** | T9, B08, B09 | 2 |
+| 7 | **Nghiệm thu**: 35 kịch bản với người thật, sửa theo góp ý, viết lại Hướng dẫn, đào tạo | – | 1 |
+| | **Tổng** | | **18** |
+- Mỗi giai đoạn: kiểm thử tự động theo mục 8, xem trên trình duyệt, lưu mốc Git, cho người thật dùng thử phần đã xong.
+- **Đào tạo:** mỗi vai một buổi 45 phút, theo đúng hành trình ở mục 9; có trang Hướng dẫn và nút "?" trên mỗi màn hình.
+- **Chạy song song:** 2 tuần, vẫn giữ Excel/giấy làm chuẩn; mỗi ngày đối chiếu 5 phiếu.
+- **Quay lui:** giữ bản sao lưu trước khi chuyển đổi; có lệnh khôi phục (đã có); nếu lỗi nghiêm trọng, quay về bản trước trong 1 giờ.
+
+---
+
+## 20. CÁC ĐIỂM GIÁM ĐỐC CẦN QUYẾT (đều có khuyến nghị)
+| # | Câu hỏi | Khuyến nghị |
+|---|---|---|
+| 1 | Lấy "việc" làm đơn vị tiến độ, kiểm theo việc | Đồng ý |
+| 2 | Cách kiểm A / B / C | **A** |
+| 3 | Cho phát hành từng phần + bổ sung (-B1); ai được phát hành từng phần | Đồng ý; Giám đốc (có thể ủy quyền) |
+| 4 | Câu chữ in trên phiếu từng phần và bổ sung (mục 6.6) | Đồng ý, QLKT rà lại |
+| 5 | Đợt nhận thay cho một phiếu nhiều nhóm vật liệu | Đợt nhận |
+| 6 | Tạm dừng: nhắc khi quá 3 ngày làm việc; Tiếp nhận theo dõi việc chờ khách | Đồng ý |
+| 7 | Trả kết quả khi khách chưa thanh toán | Cảnh báo, không chặn |
+| 8 | Mức "Gấp" có tính thêm phí không | Có cờ Gấp, phí do Giám đốc quyết sau |
+| 9 | Giới hạn 3 lần thử lại, lần thứ 4 cần Trưởng phòng | Đồng ý |
+| 10 | Giao việc không bắt buộc (ai rảnh thì nhận) | Đồng ý |
