@@ -122,6 +122,7 @@ async function UserNav() {
           items: [
             ...(has("cau_hinh.sua_bang") || has("ket_qua.duyet") ? [{ href: "/chat-luong/truy-vet", label: "Truy vết ảnh hưởng" }] : []),
             ...(has("chat_luong.bao_khong_phu_hop") ? [{ href: "/chat-luong/khong-phu-hop", label: "Sự không phù hợp" }] : []),
+            ...(has("ket_qua.duyet") || has("cau_hinh.sua_bang") ? [{ href: "/chat-luong/bao-cao-nam", label: "Báo cáo năm (Sở XD)" }] : []),
           ],
         }]
       : []),

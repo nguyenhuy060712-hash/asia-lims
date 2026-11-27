@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { configVersion, user, verificationItem } from "@/db/schema";
@@ -31,6 +32,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
       <Crumb items={[["Cấu hình kỹ thuật", "/cau-hinh"], ["Sổ xác minh căn cứ"]]} />
       <div className="phead">
         <div className="t"><h1>Sổ xác minh căn cứ</h1><p>Mỗi công thức, mức yêu cầu, quy tắc làm tròn phải có căn cứ. Cấu hình dựa vào mục 🔴 chỉ được chạy thử, không phát hành phiếu.</p></div>
+        <div className="acts"><Link className="btn" href="/cau-hinh/xac-minh/phieu">🖨 In phiếu đối chiếu</Link></div>
       </div>
       <div className="grid g-4" style={{ marginBottom: 16 }}>
         <div className="card kpi"><div className="l">🟢 Đã xác minh bản gốc</div><div className="v">{count("g")}</div></div>

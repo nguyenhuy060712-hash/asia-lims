@@ -22,3 +22,17 @@ export function xlsxResponse(buf: Buffer, name: string) {
     },
   });
 }
+
+/** Nhiều trang tính trong một tệp (báo cáo năm…) */
+export async function toXlsxSheets(sheets: { name: string; header: string[]; rows: CellV[][]; money?: number[] }[]): Promise<Buffer> {
+  const list = sheets.map((s) => ({
+    sheet: s.name.slice(0, 31),
+    stickyRowsCount: 1,
+    columns: s.header.map((h, i) => ({ width: Math.min(60, Math.max(h.length, ...s.rows.slice(0, 200).map((r) => String(r[i] ?? "").length)) + 2) })),
+    data: [
+      s.header.map((h) => ({ value: h, fontWeight: "bold" as const, backgroundColor: "#E8EEF6" })),
+      ...s.rows.map((r) => r.map((v, i) => (v == null ? null : s.money?.includes(i) && typeof v === "number" ? { value: v, format: "#,##0" } : v instanceof Date ? { value: v, format: "dd/mm/yyyy" } : { value: v }))),
+    ],
+  }));
+  return writeExcelFile(list as never).toBuffer();
+}

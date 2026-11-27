@@ -74,4 +74,18 @@ describe("Thay đổi sau tiếp nhận (A5) + mẫu dự phòng khi thử lại
     const retry = (await db.select().from(assignment).where(and(eq(assignment.sampleId, s2.id), eq(assignment.attempt, 2))))[0];
     expect(retry.allocation).toMatch(/Thiếu mẫu dự phòng/);
   });
+
+  it("A11: báo cáo năm gửi Sở Xây dựng – đếm đúng, xuất Excel nhiều trang tính", async () => {
+    const { annualReport, annualSheets } = await import("../src/lib/annual-core");
+    const { toXlsxSheets } = await import("../src/lib/excel");
+    const r = await annualReport(db, 2026, "2026-11-27");
+    expect(r.summary.requests).toBe(1);
+    expect(r.summary.samples).toBe(2); // mẫu bổ sung đã hủy không tính
+    expect(r.byGroup[0].no).toBe(7);
+    expect(r.capability.length).toBeGreaterThan(100);
+    const sheets = annualSheets(r);
+    expect(sheets.map((x) => x.name)).toContain("Nang luc cong bo");
+    const buf = await toXlsxSheets(sheets);
+    expect(buf.subarray(0, 2).toString()).toBe("PK");
+  });
 });

@@ -60,6 +60,7 @@ const LABELS: Record<string, string> = {
   luu_so_lieu: "Lưu số liệu thử",
   xong_mau: "Xong mẫu (nộp soát xét)",
   doi_logo: "Đổi logo công ty",
+  xuat_bao_cao_nam: "Xuất báo cáo năm (Sở Xây dựng)",
   doi_chu_ky: "Đổi ảnh chữ ký",
   in_bien_ban: "In biên bản thử nghiệm",
   them_chi_tieu_sau_tn: "Thêm chỉ tiêu sau tiếp nhận",
