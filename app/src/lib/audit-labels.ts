@@ -56,9 +56,9 @@ const LABELS: Record<string, string> = {
   huy_phieu_yc: "Hủy phiếu yêu cầu",
   bat_dau_cong_doan: "Bắt đầu công đoạn",
   xong_cong_doan: "Kết thúc công đoạn",
-  mo_phien_thu: "Mở phiên thử",
+  mo_phien_thu: "Mở mẻ thử",
   luu_so_lieu: "Lưu số liệu thử",
-  xong_mau: "Xong mẫu (nộp soát xét)",
+  xong_mau: "Xong việc (chờ kiểm)",
   doi_logo: "Đổi logo công ty",
   xuat_bao_cao_nam: "Xuất báo cáo năm (Sở Xây dựng)",
   doi_chu_ky: "Đổi ảnh chữ ký",
@@ -68,7 +68,7 @@ const LABELS: Record<string, string> = {
   huy_mau: "Hủy mẫu",
   them_mau_sau_tn: "Thêm mẫu bổ sung sau tiếp nhận",
   sua_so_lieu: "Sửa số liệu đã chốt (có lý do)",
-  xong_phien_thu: "Kết thúc phiên thử",
+  xong_phien_thu: "Đóng mẻ thử",
   ghi_moi_truong: "Ghi điều kiện môi trường",
   phan_cong: "Phân công thử nghiệm viên",
   tai_tep: "Tải tệp đính kèm",
@@ -103,6 +103,11 @@ const LABELS: Record<string, string> = {
   xuat_excel: "Xuất Excel",
   bao_khong_phu_hop: "Báo sự không phù hợp",
   xu_ly_khong_phu_hop: "Quyết định xử lý sự không phù hợp",
+  ghi_chu: "Ghi chú",
+  nhan_tin: "Nhắn (nhắc tên)",
+  tiep_quan: "Tiếp quản việc đang nhập của người khác",
+  doi_thiet_bi_me: "Đổi thiết bị của mẻ thử",
+  bo_khoi_me: "Bỏ việc ra khỏi mẻ thử",
 };
 
 export function actionLabel(code: string) {

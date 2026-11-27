@@ -10,7 +10,7 @@ import { audit, checkPermission } from "@/lib/dal";
 import { storeFile } from "@/lib/files";
 import { renderReportPdf } from "@/lib/pdf/report-pdf";
 import { LabError } from "@/lib/lab-core";
-import { PROGRESS_KEY, acceptReview, approverTitle, issueMany, markReportSent, reopenForReplacement, returnForRework } from "@/lib/report-core";
+import { PROGRESS_KEY, acceptReview, approverTitle, issueMany, markReportSent, markReportsSent, reopenForReplacement, returnForRework } from "@/lib/report-core";
 import { writeAudit } from "@/lib/rbac-core";
 import type { ActionResult } from "@/components/action-form";
 
@@ -107,6 +107,18 @@ export async function markSentAction(_: ActionResult, fd: FormData): Promise<Act
     await audit(c.user, { action: "tra_ket_qua", entity: "mau", entityId: r.sampleId, after: { phieu: r.no, via: s(fd, "via"), conNo: r.debt || undefined }, reason: r.reason });
     refresh();
     return { ok: `Đã ghi nhận trả kết quả ${r.no}.${r.debt ? " (Vẫn trả khi chưa thu đủ tiền – đã ghi lý do.)" : ""}` };
+  } catch (e) { return lab(e); }
+}
+
+/** M10 – Trả kết quả: nhiều phiếu một lần, cách trả, người nhận; còn nợ → ghi lý do (R07, S22) */
+export async function sendReportsAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const c = await checkPermission("tiep_nhan.tao");
+  if ("error" in c) return c;
+  try {
+    const r = await markReportsSent(db, fd.getAll("reportId").map(String), { via: s(fd, "via"), userId: c.user.id, reasonIfDebt: s(fd, "debtReason") || null, recipient: s(fd, "recipient") || null });
+    for (const x of r.sent) await audit(c.user, { action: "tra_ket_qua", entity: "mau", entityId: x.sampleId, after: { phieu: x.no, via: r.via, nguoiNhan: s(fd, "recipient") || undefined, conNo: r.debt || undefined }, reason: r.reason });
+    refresh();
+    return { ok: `Đã ghi nhận trả ${r.sent.length} phiếu: ${r.sent.map((x) => x.no).join(", ")}.${r.debt ? " (Vẫn trả khi chưa thu đủ tiền – đã ghi lý do.)" : ""}` };
   } catch (e) { return lab(e); }
 }
 

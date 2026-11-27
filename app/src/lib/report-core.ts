@@ -453,17 +453,37 @@ export async function reportChain(db: Db, reportId: string) {
 /**
  * Trả kết quả (R07, R08): mỗi phiếu ghi nhận trả riêng. Chưa thu đủ tiền → CẢNH BÁO, không chặn: phải ghi lý do "Vẫn trả".
  */
-export async function markReportSent(db: Db, reportId: string, via: string, userId: string, reasonIfDebt?: string | null) {
-  const rp = await db.query.report.findFirst({ where: eq(report.id, reportId) });
-  if (!rp || rp.status !== "hieu_luc") throw new LabError("Phiếu không còn hiệu lực.");
-  const s = await db.query.sample.findFirst({ where: eq(sample.id, rp.sampleId) });
+export async function markReportSent(db: Db, reportId: string, via: string, userId: string, reasonIfDebt?: string | null, recipient?: string | null) {
+  const r = await markReportsSent(db, [reportId], { via, userId, reasonIfDebt, recipient });
+  const x = r.sent[0];
+  return { no: x.no, sampleId: x.sampleId, debt: r.debt, reason: r.reason };
+}
+
+export const SEND_VIA: Record<string, string> = { email: "Email", tai_ve: "Khách tải về", ban_in: "Bản in", zalo: "Zalo" };
+/**
+ * M10 – Trả kết quả (R07, S22): chọn nhiều phiếu chưa trả của cùng phiếu yêu cầu, cách trả, người nhận.
+ * Còn nợ → bắt ghi lý do (cảnh báo, không chặn). Kiểm hết trước rồi mới ghi (không trả dở dang).
+ */
+export async function markReportsSent(db: Db, reportIds: string[], o: { via: string; userId: string; reasonIfDebt?: string | null; recipient?: string | null }) {
+  const ids = [...new Set(reportIds)];
+  if (!ids.length) throw new LabError("Chọn phiếu kết quả cần trả.");
+  const reps = await db.select({ r: report, requestId: sample.requestId }).from(report).innerJoin(sample, eq(sample.id, report.sampleId)).where(inArray(report.id, ids));
+  if (reps.length !== ids.length) throw new LabError("Có phiếu không tồn tại.");
+  const bad = reps.find((x) => x.r.status !== "hieu_luc");
+  if (bad) throw new LabError(`${bad.r.no} đã bị thay thế – trả bản thay thế.`);
+  const sent = reps.find((x) => x.r.sentAt);
+  if (sent) throw new LabError(`${sent.r.no} đã trả rồi.`);
+  const reqIds = [...new Set(reps.map((x) => x.requestId))];
   const { requestMoney } = await import("./money-core");
-  const m = (await requestMoney(db, [s!.requestId])).get(s!.requestId);
-  const debt = m && m.due > 0 ? m.due : 0;
-  if (debt && (reasonIfDebt?.trim().length ?? 0) < 3) throw new LabError(`Phiếu yêu cầu chưa thu đủ tiền (còn ${debt.toLocaleString("vi-VN")} đ) – ghi lý do nếu vẫn trả.`);
-  await db.update(report).set({ sentAt: new Date(), sentVia: ["email", "tai_ve", "ban_in", "zalo"].includes(via) ? via : "email", sentBy: userId }).where(eq(report.id, rp.id));
-  await refreshSampleStatus(db, rp.sampleId);
-  return { no: rp.no, sampleId: rp.sampleId, debt, reason: debt ? reasonIfDebt!.trim() : null };
+  const money = await requestMoney(db, reqIds);
+  const debt = reqIds.reduce((t, id) => t + Math.max(0, money.get(id)?.due ?? 0), 0);
+  const reason = o.reasonIfDebt?.trim() ?? "";
+  if (debt && reason.length < 3) throw new LabError(`Phiếu yêu cầu chưa thu đủ tiền (còn ${debt.toLocaleString("vi-VN")} đ) – ghi lý do nếu vẫn trả.`);
+  const via = o.via in SEND_VIA ? o.via : "email";
+  const now = new Date();
+  await db.update(report).set({ sentAt: now, sentVia: via, sentBy: o.userId, sentTo: o.recipient?.trim() || null }).where(inArray(report.id, ids));
+  for (const sid of new Set(reps.map((x) => x.r.sampleId))) await refreshSampleStatus(db, sid);
+  return { sent: reps.map((x) => ({ id: x.r.id, no: x.r.no, sampleId: x.r.sampleId })), debt, reason: debt ? reason : null, via };
 }
 
 /** Khóa lưu tiến độ tạo PDF chạy nền của một người duyệt */
