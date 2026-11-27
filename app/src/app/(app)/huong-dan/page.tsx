@@ -22,13 +22,13 @@ const GUIDES: Guide[] = [
     ["Khi phiếu kết quả phát hành: mở mẫu › Phiếu kết quả › tải PDF gửi khách › Ghi nhận đã trả."],
   ] },
   { id: "thu-nghiem", title: "Thử nghiệm hằng ngày", who: "Thử nghiệm viên", need: ["thu_nghiem.nhap"], steps: [
-    ["Mở Hôm nay: mẫu đến hạn thử, mẫu cần chuẩn bị (sấy, ngâm…), cảnh báo.", "/hom-nay"],
+    ["Mở Việc của tôi: việc tới hạn thử gom theo phép thử (bấm Thử cùng lúc), mẫu cần chuẩn bị (sấy, ngâm…), việc chờ bạn kiểm/duyệt.", "/viec"],
     ["Chuẩn bị: tick mẫu → Bắt đầu công đoạn. Đủ thời gian thì Kết thúc. Kết thúc sớm phải ghi lý do (in là sai lệch phương pháp – K08)."],
     ["Ghi nhiệt độ – độ ẩm phòng mỗi sáng (K07)."],
     ["Đến hạn thử: Mở phiên thử → chọn mẫu, thiết bị (chỉ thiết bị còn hiệu chuẩn – K06), cách nhập trực tiếp hoặc từ phiếu giấy."],
     ["Nhập số đo gốc: máy tính ngay từng viên, loại viên lệch, so mức yêu cầu. Ô đỏ = nghi gõ nhầm đơn vị (K01) – kiểm tra lại."],
-    ["Bấm Xong mẫu ✓. Nếu ≥ 2 viên lệch → phần mềm tự tạo lần thử lại với viên dự phòng (hiện ở Hôm nay)."],
-    ["Nhập từ phiếu giấy: In phiếu ghi giấy ở Hôm nay, ghi khi thử, nhập lại và tải ảnh phiếu (K13). Xong mẻ ▶ khi hết mẫu."],
+    ["Bấm Xong ✓. Nếu ≥ 2 viên lệch → phần mềm tự tạo lần thử lại với viên dự phòng (hiện ở Việc của tôi)."],
+    ["Nhập từ phiếu giấy: In phiếu ghi giấy ở Việc của tôi, ghi khi thử, nhập lại và tải ảnh phiếu (K13). Xong mẻ ▶ khi hết mẫu."],
     ["Số liệu xuất từ máy thử/Excel: chép cả cột (hoặc khối nhiều cột) rồi dán vào ô đầu – phần mềm tự điền xuống/sang phải."],
   ] },
   { id: "soat-xet", title: "Soát xét", who: "Trưởng phòng", need: ["ket_qua.soat_xet"], steps: [

@@ -79,10 +79,10 @@ async function UserNav() {
     {
       title: "Phòng thí nghiệm",
       items: [
-        { href: "/hom-nay", label: "Hôm nay" },
+        { href: "/viec", label: "Việc của tôi" },
         ...(has("thu_nghiem.nhap") || has("thu_nghiem.phan_cong") || has("tiep_nhan.tao") ? [{ href: "/mau", label: "Mẫu & giao việc" }] : []),
-        ...(has("tiep_nhan.tao") ? [{ href: "/tiep-nhan", label: "Tiếp nhận" }] : []),
-        ...(has("thu_nghiem.nhap") ? [{ href: "/phien-thu", label: "Phiên thử" }] : []),
+        ...(has("tiep_nhan.tao") ? [{ href: "/tiep-nhan", label: "Phiếu yêu cầu" }] : []),
+        ...(has("thu_nghiem.nhap") ? [{ href: "/phien-thu", label: "Mẻ thử" }] : []),
         ...(has("ket_qua.soat_xet") ? [{ href: "/soat-xet", label: "Kiểm" }] : []),
         ...(has("ket_qua.duyet") ? [{ href: "/duyet", label: "Duyệt phát hành" }] : []),
         ...(has("tiep_nhan.tao") ? [{ href: "/mau-luu", label: "Mẫu lưu" }] : []),

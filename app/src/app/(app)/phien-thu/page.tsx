@@ -8,7 +8,7 @@ import { requirePermission } from "@/lib/dal";
 import { PageLoading } from "@/components/page-loading";
 import { Crumb, Empty } from "@/components/catalog-ui";
 
-export const metadata: Metadata = { title: "Phiên thử" };
+export const metadata: Metadata = { title: "Mẻ thử" };
 
 async function Content() {
   await requirePermission("thu_nghiem.nhap");
@@ -18,7 +18,7 @@ async function Content() {
   return (
     <div className="page">
       <Crumb items={[["Phiên thử"]]} />
-      <div className="phead"><div className="t"><h1>Phiên thử</h1><p>Mỗi phiên là một mẻ thử cùng phép thử: ghi thiết bị, môi trường, số đo gốc. Mở phiên mới từ màn hình Hôm nay.</p></div><div className="acts"><Link className="btn pri" href="/hom-nay">Hôm nay →</Link></div></div>
+      <div className="phead"><div className="t"><h1>Mẻ thử</h1><p>Mỗi mẻ là các việc cùng phép thử thử cùng lúc: ghi thiết bị, môi trường, số đo gốc. Mẻ tự tạo khi bấm “Thử cùng lúc” ở Việc của tôi.</p></div><div className="acts"><Link className="btn pri" href="/viec">Việc của tôi →</Link></div></div>
       <section className="card tbl-wrap">
         {rows.length === 0 ? <Empty>Chưa có phiên thử.</Empty> : (
           <table>

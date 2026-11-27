@@ -19,7 +19,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
   const { forms } = await specsFor(list.map((r) => r.a.formConfigId), []);
   return (
     <div className="page">
-      <Crumb items={[["Hôm nay", "/hom-nay"], ["Phiếu ghi số liệu"]]} />
+      <Crumb items={[["Việc của tôi", "/viec"], ["Phiếu ghi số liệu"]]} />
       <div className="phead no-print">
         <div className="t"><h1>Phiếu ghi số liệu · {list[0]?.p.name ?? ""}</h1><p>In ra, ghi khi thử; sau đó mở phiên thử chế độ “từ phiếu giấy”, nhập lại và chụp ảnh phiếu đính kèm.</p></div>
         <div className="acts"><PrintButton /></div>
