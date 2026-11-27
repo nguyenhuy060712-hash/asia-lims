@@ -8,7 +8,7 @@ import { audit, checkPermission } from "@/lib/dal";
 import { storeFile } from "@/lib/files";
 import { renderReportPdf } from "@/lib/pdf/report-pdf";
 import { LabError, refreshSampleStatus } from "@/lib/lab-core";
-import { acceptReview, approverTitle, issueReport, reopenForReplacement, returnForRework } from "@/lib/report-core";
+import { acceptReview, approverTitle, issueReport, markReportSent, reopenForReplacement, returnForRework } from "@/lib/report-core";
 import type { ActionResult } from "@/components/action-form";
 
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -82,18 +82,16 @@ export async function approveAction(_: ActionResult, fd: FormData): Promise<Acti
   return { ok: `Đã phát hành ${done.length} phiếu: ${done.slice(0, 5).join(", ")}${done.length > 5 ? "…" : ""}.${errs.length ? ` ${errs.length} phiếu chưa duyệt được: ${errs[0]}` : ""}` };
 }
 
-/** Trả kết quả cho khách: ghi nhận cách gửi (email/tải/in) */
+/** Trả kết quả cho khách: ghi nhận cách gửi (email/tải/in); chưa thu đủ tiền → cảnh báo, phải ghi lý do "Vẫn trả" (R07) */
 export async function markSentAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
   const c = await checkPermission("tiep_nhan.tao");
   if ("error" in c) return c;
-  const rp = await db.query.report.findFirst({ where: eq(report.id, s(fd, "reportId")) });
-  if (!rp || rp.status !== "hieu_luc") return { error: "Phiếu không còn hiệu lực." };
-  const via = ["email", "tai_ve", "ban_in", "zalo"].includes(s(fd, "via")) ? s(fd, "via") : "email";
-  await db.update(report).set({ sentAt: new Date(), sentVia: via, sentBy: c.user.id }).where(eq(report.id, rp.id));
-  await refreshSampleStatus(db, rp.sampleId);
-  await audit(c.user, { action: "tra_ket_qua", entity: "mau", entityId: rp.sampleId, after: { phieu: rp.no, via } });
-  refresh();
-  return { ok: `Đã ghi nhận trả kết quả ${rp.no}.` };
+  try {
+    const r = await markReportSent(db, s(fd, "reportId"), s(fd, "via"), c.user.id, s(fd, "debtReason") || null);
+    await audit(c.user, { action: "tra_ket_qua", entity: "mau", entityId: r.sampleId, after: { phieu: r.no, via: s(fd, "via"), conNo: r.debt || undefined }, reason: r.reason });
+    refresh();
+    return { ok: `Đã ghi nhận trả kết quả ${r.no}.${r.debt ? " (Vẫn trả khi chưa thu đủ tiền – đã ghi lý do.)" : ""}` };
+  } catch (e) { return lab(e); }
 }
 
 export async function reopenAction(_: ActionResult, fd: FormData): Promise<ActionResult> {

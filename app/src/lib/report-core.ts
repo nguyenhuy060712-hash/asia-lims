@@ -447,3 +447,19 @@ export async function reportChain(db: Db, reportId: string) {
   const list = await db.select({ id: report.id, no: report.no, kind: report.kind, status: report.status, issuedAt: report.issuedAt, supplementNo: report.supplementNo, revision: report.revision }).from(report).where(eq(report.sampleId, rp.sampleId)).orderBy(asc(report.issuedAt));
   return list.map((r) => ({ ...r, kindLabel: r.revision ? "Bản thay thế" : REPORT_KIND[r.kind as ReportKind] ?? r.kind, current: r.id === reportId }));
 }
+
+/**
+ * Trả kết quả (R07, R08): mỗi phiếu ghi nhận trả riêng. Chưa thu đủ tiền → CẢNH BÁO, không chặn: phải ghi lý do "Vẫn trả".
+ */
+export async function markReportSent(db: Db, reportId: string, via: string, userId: string, reasonIfDebt?: string | null) {
+  const rp = await db.query.report.findFirst({ where: eq(report.id, reportId) });
+  if (!rp || rp.status !== "hieu_luc") throw new LabError("Phiếu không còn hiệu lực.");
+  const s = await db.query.sample.findFirst({ where: eq(sample.id, rp.sampleId) });
+  const { requestMoney } = await import("./money-core");
+  const m = (await requestMoney(db, [s!.requestId])).get(s!.requestId);
+  const debt = m && m.due > 0 ? m.due : 0;
+  if (debt && (reasonIfDebt?.trim().length ?? 0) < 3) throw new LabError(`Phiếu yêu cầu chưa thu đủ tiền (còn ${debt.toLocaleString("vi-VN")} đ) – ghi lý do nếu vẫn trả.`);
+  await db.update(report).set({ sentAt: new Date(), sentVia: ["email", "tai_ve", "ban_in", "zalo"].includes(via) ? via : "email", sentBy: userId }).where(eq(report.id, rp.id));
+  await refreshSampleStatus(db, rp.sampleId);
+  return { no: rp.no, sampleId: rp.sampleId, debt, reason: debt ? reasonIfDebt!.trim() : null };
+}
