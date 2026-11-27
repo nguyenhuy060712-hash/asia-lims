@@ -131,6 +131,12 @@ async function UserDetailContent({ params, searchParams }: { params: Promise<{ i
         </div>
       </section>
 
+      {me.access.permissions.has("ket_qua.cap_lam_tron") && (
+        <section className="card" style={{ marginTop: 16 }}>
+          <div className="card-h"><h2>Quyền “Làm trọn quy trình”</h2><Link className="r btn ghost sm" href="/quan-tri/lam-tron">Cấp / thu hồi</Link></div>
+          <div className="card-b sm">{access.permissions.has("thu_nghiem.nhap") && access.permissions.has("ket_qua.soat_xet") && access.permissions.has("ket_qua.duyet") ? "Người này đủ 3 quyền thử, kiểm, duyệt – có thể được cấp quyền tự kiểm và tự phát hành." : "Chưa đủ 3 quyền thử, kiểm, duyệt – chưa cấp được."}</div>
+        </section>
+      )}
       <section className="card" style={{ marginTop: 16 }}>
         <div className="card-h"><h2>Lịch sử gần đây</h2><Link className="r btn ghost sm" href={`/quan-tri/nhat-ky?q=${u.id}`}>Xem tất cả</Link></div>
         <div className="tbl-wrap"><table><tbody>

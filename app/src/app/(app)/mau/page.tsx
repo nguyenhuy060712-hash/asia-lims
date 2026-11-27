@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { and, asc, eq, ilike, inArray, isNull, or, type SQL } from "drizzle-orm";
+import { and, asc, eq, ilike, inArray, isNotNull, isNull, or, type SQL } from "drizzle-orm";
 import { db } from "@/db/client";
 import { assignment, customer, request, sample, testParameter, user } from "@/db/schema";
 import { requireUser } from "@/lib/dal";
@@ -16,11 +16,13 @@ import { assignAction } from "../phien-thu/actions";
 export const metadata: Metadata = { title: "Mẫu & giao việc" };
 type SP = { q?: string; tt?: string; tnv?: string };
 
-const VIEWS: Record<string, { label: string; statuses: string[] }> = {
-  dang_lam: { label: "Đang làm", statuses: ["cho_chuan_bi", "dang_chuan_bi", "den_han"] },
-  cho_soat_xet: { label: "Chờ soát xét", statuses: ["da_nhap"] },
-  thue_ngoai: { label: "Thuê ngoài", statuses: ["cho_gui", "da_gui"] },
-  xong: { label: "Đã soát xét", statuses: ["da_soat_xet"] },
+const VIEWS: Record<string, { label: string; statuses: string[]; paused?: boolean }> = {
+  dang_lam: { label: "Đang làm", statuses: ["cho_chuan_bi", "dang_chuan_bi", "den_han"], paused: false },
+  tam_dung: { label: "Tạm dừng", statuses: ["cho_chuan_bi", "dang_chuan_bi", "den_han", "cho_gui", "da_gui"], paused: true },
+  cho_soat_xet: { label: "Có kết quả – chờ kiểm", statuses: ["da_nhap"] },
+  thue_ngoai: { label: "Thuê ngoài", statuses: ["cho_gui", "da_gui"], paused: false },
+  xong: { label: "Đã kiểm", statuses: ["da_soat_xet"] },
+  phat_hanh: { label: "Đã phát hành", statuses: ["da_phat_hanh"] },
   huy: { label: "Đã hủy", statuses: ["huy"] },
 };
 
@@ -33,6 +35,8 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
   const canAssign = u.access.permissions.has("thu_nghiem.phan_cong");
   const techs = await usersWithPermission(db, "thu_nghiem.nhap");
   const conds: SQL[] = [inArray(assignment.status, VIEWS[view].statuses)];
+  if (VIEWS[view].paused === true) conds.push(isNotNull(assignment.pause));
+  if (VIEWS[view].paused === false) conds.push(isNull(assignment.pause));
   if (q) conds.push(or(ilike(sample.code, `%${q}%`), ilike(sample.nameRaw, `%${q}%`), ilike(request.no, `%${q}%`), ilike(customer.name, `%${q}%`), ilike(testParameter.name, `%${q}%`))!);
   if (sp.tnv === "chua") conds.push(isNull(assignment.technicianId));
   else if (sp.tnv) conds.push(eq(assignment.technicianId, sp.tnv));

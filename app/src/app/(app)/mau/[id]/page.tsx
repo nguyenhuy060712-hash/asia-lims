@@ -4,13 +4,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, asc, desc, eq, inArray, or } from "drizzle-orm";
 import { db } from "@/db/client";
-import { assignment, auditLog, configVersion, report, sample, sampleTransfer, testSession } from "@/db/schema";
+import { assignment, auditLog, configVersion, report, sample, sampleTransfer, testSession, user } from "@/db/schema";
 import { requireUser } from "@/lib/dal";
 import { ActionForm } from "@/components/action-form";
 import { markSentAction, reopenAction } from "../../ket-qua/actions";
 import { transferAction } from "../../thau-phu/actions";
 import { fmtDate } from "@/lib/catalog-core";
-import { ASG_STATUS, SAMPLE_STATUS, groupSetup, revisionsOf, stageStatus, type StoredResult } from "@/lib/lab-core";
+import { ASG_STATUS, PAUSABLE, PAUSE_REASONS, SAMPLE_STATUS, dueOf, groupSetup, lateState, revisionsOf, stageStatus, todayVN, type PauseInfo, type StoredResult } from "@/lib/lab-core";
+import { REPORT_KIND, type ReportKind } from "@/lib/report-core";
+import { dueAction, notTestableAction, pauseAction, priorityAction, resumeAction } from "../../ket-qua/workflow-actions";
 import type { FormSpec } from "@/engine/types";
 import { actionLabel } from "@/lib/audit-labels";
 import { PageLoading } from "@/components/page-loading";
@@ -19,7 +21,8 @@ import { Crumb } from "@/components/catalog-ui";
 export const metadata: Metadata = { title: "Mẫu" };
 type St = { name: string; hours?: number; days?: number; startedAt?: string | null; doneAt?: string | null };
 type Dev = { text: string; by: string; at: string };
-const REV: Record<string, { label: string; cls: string }> = { hoan_tat: { label: "Chốt số liệu", cls: "ok" }, sua: { label: "Mở sửa (số trước khi sửa)", cls: "warn" }, tra_lai: { label: "Soát xét trả lại", cls: "bad" } };
+const REV: Record<string, { label: string; cls: string }> = { hoan_tat: { label: "Chốt số liệu", cls: "ok" }, sua: { label: "Mở sửa (số trước khi sửa)", cls: "warn" }, tra_lai: { label: "Người kiểm trả lại", cls: "bad" }, bo_kiem: { label: "Bỏ kiểm", cls: "warn" }, yeu_cau_thu_lai: { label: "Yêu cầu thử lại", cls: "bad" }, khong_thu_duoc: { label: "Không thử được", cls: "bad" } };
+const LATE: Record<string, [string, string]> = { xanh: ["ok", "Còn hạn"], cam: ["warn", "Hạn hôm nay"], do: ["bad", "Quá hạn"] };
 const vn = (v: unknown) => (v == null || v === "" ? "–" : typeof v === "number" ? v.toLocaleString("vi-VN", { maximumFractionDigits: 6 }) : String(v));
 const cell = (v: unknown) => (Array.isArray(v) ? v.map(vn).join(" · ") : vn(v));
 const dt = (d: Date | string) => new Date(d).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" });
@@ -50,7 +53,13 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
     const order = specOf(asgId)?.inputs.map((x) => x.key) ?? [];
     return Object.keys(inp).filter((k) => inp[k] != null).sort((a, b) => (order.indexOf(a) + 1 || 999) - (order.indexOf(b) + 1 || 999));
   };
-  const can = (p: "tiep_nhan.tao" | "ket_qua.ban_thay_the") => u.access.permissions.has(p);
+  const can = (p: "tiep_nhan.tao" | "ket_qua.ban_thay_the" | "thu_nghiem.tam_dung" | "thu_nghiem.nhap") => u.access.permissions.has(p);
+  const today = todayVN();
+  const staff = can("thu_nghiem.tam_dung") ? await db.select({ id: user.id, name: user.name }).from(user).where(eq(user.active, true)) : [];
+  const live = asg.filter((a) => a.status !== "huy" && a.status !== "thu_lai");
+  const pausable = live.filter((a) => PAUSABLE.includes(a.status) && !a.pause);
+  const paused = live.filter((a) => a.pause);
+  const effReports = reports.filter((r) => r.status === "hieu_luc");
   const VIA: Record<string, string> = { email: "Email", tai_ve: "Khách tải về", ban_in: "Bản in", zalo: "Zalo" };
   const attrs = s.attrs as Record<string, unknown>;
 
@@ -75,7 +84,12 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                     <td className="wrap sm"><span className="mono">{a.parameter.code}</span> {a.parameter.name}{a.formCode && <div className="muted mono">{a.formCode}</div>}</td>
                     <td className="sm">{a.allocation ?? "—"}</td>
                     <td className="sm">{a.attempt}</td>
-                    <td className="sm"><span className={`badge ${a.status === "da_nhap" ? "ok" : a.status === "thu_lai" ? "warn" : a.status === "dang_chuan_bi" ? "purple" : ""}`}>{ASG_STATUS[a.status] ?? a.status}</span>{a.status === "dang_chuan_bi" && st.endsAt && <div className="muted">{st.name} – xong {dt(st.endsAt)}</div>}</td>
+                    <td className="sm"><span className={`badge ${a.status === "da_nhap" ? "ok" : a.status === "thu_lai" ? "warn" : a.status === "dang_chuan_bi" ? "purple" : ""}`}>{ASG_STATUS[a.status] ?? a.status}</span>{a.status === "dang_chuan_bi" && st.endsAt && <div className="muted">{st.name} – xong {dt(st.endsAt)}</div>}
+                      {a.pause ? <div><span className="badge warn">⏸ {(a.pause as PauseInfo).label}</span>{(a.pause as PauseInfo).note && <span className="muted"> {(a.pause as PauseInfo).note}</span>}</div> : null}
+                      {a.unusedReason && <div className="muted">{a.unusedReason}</div>}
+                      {a.priority === "gap" && <span className="badge bad">Gấp</span>}
+                      {dueOf(a) && a.status !== "thu_lai" && a.status !== "huy" && <div className="muted">Hạn {fmtDate(dueOf(a))}{a.dueOn ? " (hạn riêng)" : ""}{(() => { const l = lateState(a, today); return l && l !== "xanh" ? <span className={`badge ${LATE[l][0]}`}> {LATE[l][1]}</span> : null; })()}</div>}
+                      {a.reviewKind === "tu_kiem" && <div className="muted">Tự kiểm</div>}</td>
                     <td className="wrap sm">{res?.results.map((r) => <div key={r.key}>{r.label}: <b>{r.published}</b> {r.unit}</div>)}{res?.pass === true && <span className="badge ok">Đạt (nội bộ)</span>}{res?.pass === false && <span className="badge bad">Không đạt (nội bộ)</span>}{(a.deviations as Dev[]).map((d, i) => <div key={i} style={{ color: "var(--warn)" }}>Sai lệch PP: {d.text}</div>)}</td>
                     <td className="sm">{a.technician?.name ?? "—"}{a.sessionId && <div><Link href={`/phien-thu/${a.sessionId}`} className="mono">{sessions.find((x) => x.id === a.sessionId)?.code}</Link></div>}</td>
                   </tr>
@@ -117,20 +131,21 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               <div className="tbl-wrap"><table><tbody>{reports.map((r) => (
                 <tr key={r.id}>
                   <td className="mono"><a href={`/api/phieu/${r.id}`} target="_blank" rel="noopener">{r.no}.pdf</a></td>
-                  <td className="sm">{r.status === "hieu_luc" ? <span className="badge ok">Hiệu lực</span> : <span className="badge">Đã bị thay thế</span>} · {r.approverTitle} · {dt(r.issuedAt)}</td>
+                  <td className="sm">{r.status === "hieu_luc" ? <span className="badge ok">Hiệu lực</span> : <span className="badge">Đã bị thay thế</span>} · {r.revision ? "Bản thay thế" : REPORT_KIND[r.kind as ReportKind]} · {r.approverTitle} · {dt(r.issuedAt)}{r.selfIssued && <div className="muted">Tự kiểm, tự phát hành{r.postReview ? ` · hậu kiểm: ${r.postReview === "cho" ? "chờ" : r.postReview === "dat" ? "đạt" : "có vấn đề"}` : ""}</div>}</td>
                   <td className="sm">{r.sentAt ? <>Đã trả: {VIA[r.sentVia ?? ""] ?? r.sentVia} · {dt(r.sentAt)}</> : r.status === "hieu_luc" && can("tiep_nhan.tao") ? (
-                    <ActionForm action={markSentAction} className="acts"><input type="hidden" name="reportId" value={r.id} /><select name="via" aria-label="Cách trả kết quả" className="inp" style={{ width: 130, height: 32 }} defaultValue="email">{Object.entries(VIA).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select><button className="btn sm">Ghi nhận đã trả</button></ActionForm>
+                    <ActionForm action={markSentAction} className="acts"><input type="hidden" name="reportId" value={r.id} /><input name="debtReason" className="inp" aria-label="Lý do vẫn trả khi chưa thu đủ" placeholder="Lý do nếu chưa thu đủ tiền" style={{ width: 180, height: 32 }} /><select name="via" aria-label="Cách trả kết quả" className="inp" style={{ width: 130, height: 32 }} defaultValue="email">{Object.entries(VIA).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select><button className="btn sm">Ghi nhận đã trả</button></ActionForm>
                   ) : "Chưa trả"}</td>
                 </tr>
               ))}</tbody></table></div>
-              {can("ket_qua.ban_thay_the") && ["da_phat_hanh", "da_tra"].includes(s.status) && (
+              {can("ket_qua.ban_thay_the") && effReports.length > 0 && !s.reopenReportId && (
                 <details className="card-b" style={{ borderTop: "1px solid var(--line)" }}>
                   <summary style={{ cursor: "pointer" }}>Phát hành bản thay thế…</summary>
                   <ActionForm action={reopenAction}>
                     <input type="hidden" name="sampleId" value={s.id} />
+                    <div className="field"><label htmlFor="rpid">Phiếu cần thay thế</label><select id="rpid" name="reportId" className="inp">{effReports.map((r) => <option key={r.id} value={r.id}>{r.no}</option>)}</select></div>
                     <div className="field"><label htmlFor="reason">Lý do (in trên bản thay thế)</label><input id="reason" name="reason" className="inp" required placeholder="Sửa tên mẫu theo đề nghị của khách hàng" /></div>
                     <span className="sm muted">Chỉ tiêu cần thử/nhập lại (để trống nếu chỉ sửa thông tin):</span>
-                    <div className="perm-grid" style={{ gap: 6 }}>{asg.filter((a) => a.status === "da_soat_xet").map((a) => <label key={a.id} className="check sm"><input type="checkbox" name="assignmentId" value={a.id} /> {a.parameter.name}</label>)}</div>
+                    <div className="perm-grid" style={{ gap: 6 }}>{asg.filter((a) => a.status === "da_phat_hanh").map((a) => <label key={a.id} className="check sm"><input type="checkbox" name="assignmentId" value={a.id} /> {a.parameter.name} <span className="muted mono">({reports.find((r) => r.id === a.reportId)?.no})</span></label>)}</div>
                     <button type="submit" className="btn sm">Mở lại để phát hành bản thay thế</button>
                     <span className="hint">Phiếu hiện tại vẫn hiệu lực đến khi bản thay thế (-R1, -R2…) được duyệt; trang xác thực QR sẽ báo phiếu cũ “đã bị thay thế”.</span>
                   </ActionForm>
@@ -147,6 +162,62 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           </section>
         </div>
         <div className="grid" style={{ alignContent: "start" }}>
+        {can("thu_nghiem.tam_dung") && (pausable.length > 0 || paused.length > 0) && (
+          <section className="card">
+            <div className="card-h"><h2>Tạm dừng – chờ …</h2></div>
+            <div className="card-b" style={{ display: "grid", gap: 12 }}>
+              {paused.length > 0 && (
+                <ActionForm action={resumeAction}>
+                  <b className="sm">Đang tạm dừng</b>
+                  {paused.map((a) => <label key={a.id} className="check sm"><input type="checkbox" name="assignmentId" value={a.id} defaultChecked /> {a.parameter.name} – {(a.pause as PauseInfo).label}</label>)}
+                  <button type="submit" className="btn sm">Tiếp tục (hạn lùi theo số ngày dừng)</button>
+                </ActionForm>
+              )}
+              {pausable.length > 0 && (
+                <ActionForm action={pauseAction}>
+                  <b className="sm">Tạm dừng việc chọn</b>
+                  {pausable.map((a) => <label key={a.id} className="check sm"><input type="checkbox" name="assignmentId" value={a.id} defaultChecked /> {a.parameter.name}</label>)}
+                  <div className="field"><label htmlFor="pcode">Lý do</label><select id="pcode" name="code" className="inp">{Object.entries(PAUSE_REASONS).filter(([k]) => k !== "cho_dong_y_thu_lai").map(([k, v]) => <option key={k} value={k}>{v.label} (theo dõi: {v.watcher})</option>)}</select></div>
+                  <div className="field"><label htmlFor="pw">Người theo dõi</label><select id="pw" name="watcherId" className="inp" defaultValue={u.id}>{staff.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
+                  <div className="field"><label htmlFor="pn">Ghi rõ</label><input id="pn" name="note" className="inp" placeholder="Khách hẹn gửi thêm 5 viên ngày 03/12" /></div>
+                  <div className="field"><label htmlFor="pr">Hẹn xem lại</label><input id="pr" name="reviewOn" type="date" className="inp" /></div>
+                  <button type="submit" className="btn sm">Tạm dừng</button>
+                </ActionForm>
+              )}
+            </div>
+          </section>
+        )}
+        {(can("thu_nghiem.nhap") || can("tiep_nhan.tao")) && live.some((a) => !["da_soat_xet", "da_phat_hanh"].includes(a.status)) && (
+          <section className="card">
+            <div className="card-h"><h2>Thao tác trên việc</h2></div>
+            <div className="card-b" style={{ display: "grid", gap: 12 }}>
+              {can("thu_nghiem.nhap") && live.some((a) => a.status === "den_han" && !a.pause) && (
+                <ActionForm action={notTestableAction}>
+                  <b className="sm">Không thử được (mẫu vỡ, hỏng khi thử)</b>
+                  <select name="assignmentId" className="inp" aria-label="Việc không thử được">{live.filter((a) => a.status === "den_han" && !a.pause).map((a) => <option key={a.id} value={a.id}>{a.parameter.name}</option>)}</select>
+                  <input name="reason" className="inp" aria-label="Lý do không thử được" placeholder="Viên 3 vỡ khi đặt lên máy" required />
+                  <button type="submit" className="btn sm">Ghi “Không thử được” – thử lại bằng dự phòng</button>
+                </ActionForm>
+              )}
+              {can("tiep_nhan.tao") && (
+                <>
+                  <ActionForm action={dueAction}>
+                    <b className="sm">Hạn riêng cho một chỉ tiêu (khách hẹn)</b>
+                    <select name="assignmentId" className="inp" aria-label="Việc đổi hạn">{live.filter((a) => !["da_soat_xet", "da_phat_hanh"].includes(a.status)).map((a) => <option key={a.id} value={a.id}>{a.parameter.name} – hạn {fmtDate(dueOf(a))}</option>)}</select>
+                    <input name="dueOn" type="date" className="inp" aria-label="Hạn mới" required />
+                    <input name="reason" className="inp" aria-label="Lý do đổi hạn" placeholder="Khách hẹn trả riêng chỉ tiêu này" required />
+                    <button type="submit" className="btn sm">Đổi hạn</button>
+                  </ActionForm>
+                  <ActionForm action={priorityAction} className="acts">
+                    <input type="hidden" name="requestId" value={s.requestId} />
+                    <input type="hidden" name="priority" value={s.request.priority === "gap" ? "thuong" : "gap"} />
+                    <button type="submit" className="btn sm">{s.request.priority === "gap" ? "Bỏ nhãn Gấp của phiếu" : "Khách yêu cầu gấp – gắn nhãn Gấp"}</button>
+                  </ActionForm>
+                </>
+              )}
+            </div>
+          </section>
+        )}
         <section className="card">
           <div className="card-h"><h2>Thông tin mẫu</h2></div>
           <div className="card-b">

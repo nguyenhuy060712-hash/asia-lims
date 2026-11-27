@@ -3,7 +3,12 @@ import type { QueueRow } from "@/lib/queue-data";
 import { fmtDate } from "@/lib/catalog-core";
 
 /** Thẻ một mẫu trong hàng đợi soát xét/duyệt: kết quả cạnh mức yêu cầu, vấn đề cần xem */
-export function SampleResultCard({ r, check, children }: { r: QueueRow; check?: { name: string; disabled?: boolean; defaultChecked?: boolean }; children?: React.ReactNode }) {
+type Item = QueueRow["items"][number];
+const LATE: Record<string, string> = { xanh: "ok", cam: "warn", do: "bad" };
+/**
+ * itemCheck: ô chọn TỪNG VIỆC (kiểm theo việc) – show(it) có ô chọn; disabled(it) khóa (ví dụ việc chính mình thử).
+ */
+export function SampleResultCard({ r, check, itemCheck, children }: { r: QueueRow; check?: { name: string; disabled?: boolean; defaultChecked?: boolean }; itemCheck?: { name: string; show: (it: Item) => boolean; disabled?: (it: Item) => boolean; checked?: (it: Item) => boolean }; children?: React.ReactNode }) {
   const tone = r.bucket === "khong_dat" ? "bad" : r.bucket === "canh_bao" ? "warn" : "ok";
   return (
     <div className="card" style={{ borderLeft: `4px solid var(--${tone})` }}>
@@ -11,6 +16,8 @@ export function SampleResultCard({ r, check, children }: { r: QueueRow; check?: 
         {check && <input type="checkbox" name={check.name} value={r.s.id} disabled={check.disabled} defaultChecked={check.defaultChecked} aria-label={`Chọn ${r.s.code}`} style={{ width: 18, height: 18 }} />}
         <Link href={`/mau/${r.s.id}`} className="mono" style={{ fontWeight: 600 }}>{r.s.code}</Link>
         <span className="sm muted wrap">{r.cust} · {r.group} · hạn {fmtDate(r.due)}</span>
+        {r.priority === "gap" && <span className="badge bad">Gấp</span>}
+        {r.plan && <span className={`badge ${r.plan.pending.length ? "warn" : "info"}`}>Phiếu {r.plan.kindLabel.toLowerCase()}</span>}
         <span className="r">{r.bucket === "dat" ? <span className="badge ok">✓ Toàn đạt</span> : r.bucket === "khong_dat" ? <span className="badge bad">✗ Có chỉ tiêu không đạt</span> : <span className="badge warn">⚠ Có cảnh báo</span>}</span>
       </div>
       <div className="card-b sm" style={{ paddingBottom: 6 }}>{r.s.nameRaw}</div>
@@ -18,7 +25,11 @@ export function SampleResultCard({ r, check, children }: { r: QueueRow; check?: 
         <tbody>
           {r.items.map((it) => (
             <tr key={it.id}>
-              <td className="wrap sm" style={{ minWidth: 180 }}>{it.name}{it.attempt > 1 ? ` (thử lại lần ${it.attempt})` : ""}</td>
+              {itemCheck && <td style={{ width: 28 }}>{itemCheck.show(it) && <input type="checkbox" name={itemCheck.name} value={it.id} disabled={itemCheck.disabled?.(it)} defaultChecked={itemCheck.checked?.(it)} aria-label={`Chọn ${it.name}`} style={{ width: 18, height: 18 }} />}</td>}
+              <td className="wrap sm" style={{ minWidth: 180 }}>
+                {it.name}{it.attempt > 1 ? ` (thử lại lần ${it.attempt})` : ""}{it.outsourced ? " 🚚" : ""}
+                <div><span className="badge">{it.statusLabel}</span>{it.pause && <span className="badge warn"> ⏸ {it.pause.label}</span>}{it.late && it.late !== "xanh" && <span className={`badge ${LATE[it.late]}`}>{it.late === "do" ? "Quá hạn" : "Hạn hôm nay"}</span>}</div>
+              </td>
               <td className="wrap sm">
                 {it.result?.results.map((x) => {
                   const ch = it.result!.checks.filter((c) => c.result === x.key);

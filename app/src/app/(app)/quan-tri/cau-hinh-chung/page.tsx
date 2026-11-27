@@ -10,6 +10,8 @@ import { PageLoading } from "@/components/page-loading";
 import { ActionForm } from "@/components/action-form";
 import { Crumb } from "@/components/catalog-ui";
 import { saveSettingsAction, uploadLogoAction } from "./actions";
+import { labSettingsAction } from "../../ket-qua/workflow-actions";
+import { labSettings } from "@/lib/lab-core";
 
 export const metadata: Metadata = { title: "Cấu hình chung" };
 const SETTING_KEYS = [...Object.keys(COMPANY_KEYS), "ngay_nghi", "gioi_han_sua_gia_pct", LOGO_KEY, SIGN_PRINT_KEY];
@@ -22,6 +24,7 @@ async function Content() {
   const rows = await db.select().from(appMeta).where(inArray(appMeta.key, SETTING_KEYS));
   const v = (k: string, d = "") => rows.find((r) => r.key === k)?.value ?? (COMPANY_KEYS as Record<string, string>)[k] ?? d;
   const isDirector = p.has("ket_qua.duyet");
+  const ls = await labSettings(db);
   return (
     <div className="page" style={{ maxWidth: 900 }}>
       <Crumb items={[["Quản trị"], ["Cấu hình chung"]]} />
@@ -68,6 +71,30 @@ async function Content() {
         </section>
         <div className="acts"><button type="submit" className="btn pri">Lưu cấu hình chung</button></div>
       </ActionForm>
+      {isDirector && (
+        <ActionForm action={labSettingsAction}>
+          <section className="card" style={{ marginTop: 16 }}>
+            <div className="card-h"><h2>Quy trình kiểm và phát hành</h2><span className="r sm muted">Tài liệu 09 mục 6.9 – chỉ Giám đốc đổi, có nhật ký</span></div>
+            <div className="card-b" style={{ display: "grid", gap: 12 }}>
+              <div className="field"><label htmlFor="cach_kiem">Cách kiểm</label>
+                <select id="cach_kiem" name="cach_kiem" className="inp" defaultValue={ls.reviewMode} disabled={!p.has("ket_qua.cach_kiem")}>
+                  <option value="A">A – người duyệt khác người thử (được là người kiểm) – khuyến nghị cho phòng ít người</option>
+                  <option value="B">B – duyệt ≠ kiểm ≠ thử – khi phòng đông người</option>
+                </select>
+                <span className="hint">Việc đã kiểm trước khi đổi giữ nguyên.</span>
+              </div>
+              <div className="grid g-3" style={{ gap: 12 }}>
+                <div className="field"><label htmlFor="cho_tu_kiem_phut">Chờ tối thiểu trước khi tự kiểm (phút, 0–60)</label><input id="cho_tu_kiem_phut" name="cho_tu_kiem_phut" className="inp num" defaultValue={ls.selfCheckWaitMin} /></div>
+                <div className="field"><label htmlFor="ty_le_hau_kiem">Tỷ lệ hậu kiểm ngẫu nhiên (%)</label><input id="ty_le_hau_kiem" name="ty_le_hau_kiem" className="inp num" defaultValue={ls.postReviewRate} /></div>
+                <div className="field"><label htmlFor="han_hau_kiem">Hạn hậu kiểm (ngày làm việc)</label><input id="han_hau_kiem" name="han_hau_kiem" className="inp num" defaultValue={ls.postReviewDays} /></div>
+                <div className="field"><label htmlFor="nguong_nhac_tam_dung">Nhắc khi tạm dừng quá (ngày làm việc)</label><input id="nguong_nhac_tam_dung" name="nguong_nhac_tam_dung" className="inp num" defaultValue={ls.pauseRemindDays} /></div>
+                <div className="field"><label htmlFor="gioi_han_thu_lai">Số lần thử tối đa (sau đó cần Trưởng phòng đồng ý)</label><input id="gioi_han_thu_lai" name="gioi_han_thu_lai" className="inp num" defaultValue={ls.retestLimit} /></div>
+              </div>
+              <div className="acts"><button type="submit" className="btn pri">Lưu quy trình</button></div>
+            </div>
+          </section>
+        </ActionForm>
+      )}
     </div>
   );
 }

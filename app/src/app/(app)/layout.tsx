@@ -83,8 +83,8 @@ async function UserNav() {
         ...(has("thu_nghiem.nhap") || has("thu_nghiem.phan_cong") || has("tiep_nhan.tao") ? [{ href: "/mau", label: "Mẫu & giao việc" }] : []),
         ...(has("tiep_nhan.tao") ? [{ href: "/tiep-nhan", label: "Tiếp nhận" }] : []),
         ...(has("thu_nghiem.nhap") ? [{ href: "/phien-thu", label: "Phiên thử" }] : []),
-        ...(has("ket_qua.soat_xet") ? [{ href: "/soat-xet", label: "Soát xét" }] : []),
-        ...(has("ket_qua.duyet") ? [{ href: "/duyet", label: "Duyệt" }] : []),
+        ...(has("ket_qua.soat_xet") ? [{ href: "/soat-xet", label: "Kiểm" }] : []),
+        ...(has("ket_qua.duyet") ? [{ href: "/duyet", label: "Duyệt phát hành" }] : []),
         ...(has("tiep_nhan.tao") ? [{ href: "/mau-luu", label: "Mẫu lưu" }] : []),
         ...(has("thu_nghiem.thue_ngoai") ? [{ href: "/thau-phu", label: "Thầu phụ" }] : []),
       ],
@@ -116,12 +116,13 @@ async function UserNav() {
         ...(has("tai_chinh.cong_no") ? [{ href: "/cong-no", label: "Công nợ" }] : []),
       ],
     },
-    ...(has("chat_luong.bao_khong_phu_hop") || has("cau_hinh.sua_bang") || has("ket_qua.duyet")
+    ...(has("chat_luong.bao_khong_phu_hop") || has("cau_hinh.sua_bang") || has("ket_qua.duyet") || has("chat_luong.hau_kiem")
       ? [{
           title: "Chất lượng",
           items: [
             ...(has("cau_hinh.sua_bang") || has("ket_qua.duyet") ? [{ href: "/chat-luong/truy-vet", label: "Truy vết ảnh hưởng" }] : []),
             ...(has("chat_luong.bao_khong_phu_hop") ? [{ href: "/chat-luong/khong-phu-hop", label: "Sự không phù hợp" }] : []),
+            ...(has("chat_luong.hau_kiem") ? [{ href: "/chat-luong/hau-kiem", label: "Hậu kiểm" }] : []),
             ...(has("ket_qua.duyet") || has("cau_hinh.sua_bang") ? [{ href: "/chat-luong/bao-cao-nam", label: "Báo cáo năm (Sở XD)" }] : []),
           ],
         }]
@@ -135,6 +136,7 @@ async function UserNav() {
             ...(has("he_thong.uy_quyen") ? [{ href: "/quan-tri/uy-quyen", label: "Ủy quyền" }] : []),
             ...(has("he_thong.nhat_ky") ? [{ href: "/quan-tri/nhat-ky", label: "Nhật ký hệ thống" }] : []),
             ...(has("he_thong.nguoi_dung") || has("ket_qua.duyet") ? [{ href: "/quan-tri/cau-hinh-chung", label: "Cấu hình chung" }] : []),
+            ...(has("ket_qua.cap_lam_tron") ? [{ href: "/quan-tri/lam-tron", label: "Làm trọn quy trình" }] : []),
           ],
         }]
       : []),

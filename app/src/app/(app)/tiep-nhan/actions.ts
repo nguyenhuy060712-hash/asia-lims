@@ -224,9 +224,11 @@ export async function confirmRequestAction(_: ActionResult, fd: FormData): Promi
   const id = s(fd, "requestId");
   const issues = await capabilityReview(db, id, todayVN());
   const capNote = s(fd, "capabilityNote");
+  let early: string[] = [];
   if (issues.some((i) => i.level === "canh_bao") && !capNote) return { error: "Có vấn đề về năng lực (xem khối Xem xét năng lực) – ghi cách xử lý đã thống nhất với khách trước khi nhận." };
   try {
     const out = await confirmRequest(db, id, c.user.id, { allowShort: fd.get("allowShort") === "on" });
+    early = out.warnings.map((w) => w.text);
     await db.update(request).set({ capabilityNote: capNote || (issues.length ? "Đã xem xét – không có vấn đề cần xử lý" : null) }).where(eq(request.id, id));
     await audit(c.user, { action: "xac_nhan_tiep_nhan", entity: "phieu_yc", entityId: id, after: out, reason: fd.get("allowShort") === "on" ? "Nhận thiếu mẫu – khách đồng ý" : null });
   } catch (e) {
@@ -234,7 +236,8 @@ export async function confirmRequestAction(_: ActionResult, fd: FormData): Promi
     throw e;
   }
   refresh();
-  return { ok: "Đã tiếp nhận: cấp số phiếu, mã mẫu, phân viên. In tem dán túi/khay mẫu." };
+  // N07–N09: cảnh báo sớm ngay lúc nhận (không chặn) – báo khách hạn phù hợp
+  return { ok: `Đã tiếp nhận: cấp số phiếu, mã mẫu, phân viên. In tem dán túi/khay mẫu.${early.length ? ` ⚠ Lưu ý: ${early.join(" · ")}` : ""}` };
 }
 
 export async function cancelRequestAction(_: ActionResult, fd: FormData): Promise<ActionResult> {

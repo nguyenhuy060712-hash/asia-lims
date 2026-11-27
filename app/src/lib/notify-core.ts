@@ -41,7 +41,7 @@ export async function noticesFor(db: Db, userId: string, perms: Set<Permission>,
   // Tạm dừng quá ngưỡng / đến ngày hẹn xem lại: nhắc người theo dõi và Trưởng phòng (đỏ)
   const lp = await longPaused(db, today);
   const lpMine = lp.filter((x) => (x.a.pause as PauseInfo).watcherId === userId || perms.has("thu_nghiem.phan_cong"));
-  add({ level: "bad", text: "việc tạm dừng quá lâu / đến hẹn xem lại", href: "/mau?tab=tam_dung", count: lpMine.length });
+  add({ level: "bad", text: "việc tạm dừng quá lâu / đến hẹn xem lại", href: "/mau?tt=tam_dung", count: lpMine.length });
   if (perms.has("cau_hinh.duyet")) add({ level: "warn", text: "cấu hình chờ duyệt", href: "/cau-hinh", count: (await db.select({ id: configVersion.id }).from(configVersion).where(eq(configVersion.status, "cho_duyet"))).length });
   if (perms.has("cau_hinh.sua_bang")) add({ level: "warn", text: "căn cứ kỹ thuật chưa xác minh 🔴", href: "/cau-hinh/xac-minh", count: (await db.select({ c: verificationItem.code }).from(verificationItem).where(eq(verificationItem.level, "r"))).length });
   if (perms.has("tiep_nhan.tao")) {

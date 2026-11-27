@@ -6,7 +6,8 @@ import { parseVN } from "@/lib/vn-number";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db/client";
-import { assignment, attachment, calibration, configVersion, envLog, equipment, room, testSession } from "@/db/schema";
+import { assignment, attachment, calibration, configVersion, envLog, equipment, request, room, sample, testSession } from "@/db/schema";
+import { reviewerWarning } from "@/lib/workflow-core";
 import type { FormSpec } from "@/engine/types";
 import { audit, checkPermission } from "@/lib/dal";
 import { storeFile } from "@/lib/files";
@@ -67,8 +68,14 @@ export async function assignAction(_: ActionResult, fd: FormData): Promise<Actio
   if (tech && !(await usersWithPermission(db, "thu_nghiem.nhap")).some((x) => x.id === tech)) return { error: "Người được giao không có quyền nhập số liệu thử nghiệm." };
   await db.update(assignment).set({ technicianId: tech }).where(and(inArray(assignment.id, ids), inArray(assignment.status, ["cho_chuan_bi", "dang_chuan_bi", "den_han", "da_nhap"])));
   await audit(c.user, { action: "phan_cong", entity: "chi_dinh_thu", entityId: ids[0], after: { ids, technicianId: tech } });
+  // K-03 / O02: báo sớm nếu không còn ai khác kiểm được việc của người này
+  let warn: string | null = null;
+  if (tech) {
+    const g = await db.select({ groupNo: request.groupNo }).from(assignment).innerJoin(sample, eq(sample.id, assignment.sampleId)).innerJoin(request, eq(request.id, sample.requestId)).where(inArray(assignment.id, ids)).limit(1);
+    if (g[0]) warn = await reviewerWarning(db, tech, g[0].groupNo);
+  }
   refresh();
-  return { ok: `Đã phân công ${ids.length} mẫu.` };
+  return { ok: `Đã phân công ${ids.length} mẫu.${warn ? ` ⚠ ${warn}` : ""}` };
 }
 
 /* ===== Mở phiên thử (mẻ): kiểm thiết bị (K06) + môi trường (K07) ===== */

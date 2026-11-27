@@ -2,13 +2,16 @@
 
 import { eq, inArray } from "drizzle-orm";
 import { refresh } from "next/cache";
+import { headers } from "next/headers";
+import { after } from "next/server";
 import { db } from "@/db/client";
-import { report, rolePermission, sample } from "@/db/schema";
+import { appMeta, rolePermission, sample } from "@/db/schema";
 import { audit, checkPermission } from "@/lib/dal";
 import { storeFile } from "@/lib/files";
 import { renderReportPdf } from "@/lib/pdf/report-pdf";
-import { LabError, refreshSampleStatus } from "@/lib/lab-core";
-import { acceptReview, approverTitle, issueReport, markReportSent, reopenForReplacement, returnForRework } from "@/lib/report-core";
+import { LabError } from "@/lib/lab-core";
+import { PROGRESS_KEY, acceptReview, approverTitle, issueMany, markReportSent, reopenForReplacement, returnForRework } from "@/lib/report-core";
+import { writeAudit } from "@/lib/rbac-core";
 import type { ActionResult } from "@/components/action-form";
 
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -59,27 +62,40 @@ async function titleFor(userId: string, access: { roles: { id: string; via: stri
   return approverTitle(perms.some((p) => p.permission === "ket_qua.duyet"));
 }
 
+
+/**
+ * Duyệt & phát hành hàng loạt (đủ hoặc bổ sung cuối). Mẫu còn việc chưa xong → dùng "Phát hành từng phần" (lý do).
+ * Trên 5 phiếu: tạo PDF CHẠY NỀN, có tiến độ "Đang tạo 13/40 phiếu"; một phiếu lỗi không làm hỏng phiếu khác (R04).
+ */
 export async function approveAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
   const c = await checkPermission("ket_qua.duyet");
   if ("error" in c) return c;
-  const ids = fd.getAll("sampleId").map(String).slice(0, 100);
+  const ids = fd.getAll("sampleId").map(String).slice(0, 200);
   if (!ids.length) return { error: "Chọn phiếu cần duyệt." };
   const title = await titleFor(c.user.id, c.user.access);
   const baseUrl = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
-  const done: string[] = [];
-  const errs: string[] = [];
-  for (const id of ids) {
-    try {
-      const r = await issueReport(db, id, { id: c.user.id, name: c.user.name, title }, { render: renderReportPdf, store: storeFile, baseUrl });
-      await audit(c.user, { action: "duyet_phat_hanh", entity: "mau", entityId: id, after: { phieu: r.no, sha256: r.sha256, chucDanh: title } });
-      done.push(r.no);
-    } catch (e) {
-      if (e instanceof LabError) errs.push(e.message); else throw e;
-    }
+  const approver = { id: c.user.id, name: c.user.name, title };
+  const deps = { render: renderReportPdf, store: storeFile, baseUrl };
+  const h = await headers();
+  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+  const logAll = async (issued: { sampleId: string; no: string; sha256: string }[]) => {
+    for (const r of issued) await writeAudit(db, { actorId: c.user.id, actorName: c.user.name, ip, action: "duyet_phat_hanh", entity: "mau", entityId: r.sampleId, after: { phieu: r.no, sha256: r.sha256, chucDanh: title } });
+  };
+  if (ids.length > 5) {
+    const key = PROGRESS_KEY(c.user.id);
+    const put = async (v: object) => { const value = JSON.stringify(v); await db.insert(appMeta).values({ key, value }).onConflictDoUpdate({ target: appMeta.key, set: { value } }); };
+    await put({ done: 0, total: ids.length, ok: [], errors: [], at: new Date().toISOString() });
+    after(async () => {
+      const out = await issueMany(db, ids.map((sampleId) => ({ sampleId })), approver, deps, (p) => put({ ...p, at: new Date().toISOString() }));
+      await logAll(out.issued);
+    });
+    return { ok: `Đang tạo ${ids.length} phiếu chạy nền – tải lại trang để xem tiến độ. Bạn làm việc khác được.` };
   }
+  const out = await issueMany(db, ids.map((sampleId) => ({ sampleId })), approver, deps);
+  await logAll(out.issued);
   refresh();
-  if (!done.length) return { error: errs[0] ?? "Không duyệt được." };
-  return { ok: `Đã phát hành ${done.length} phiếu: ${done.slice(0, 5).join(", ")}${done.length > 5 ? "…" : ""}.${errs.length ? ` ${errs.length} phiếu chưa duyệt được: ${errs[0]}` : ""}` };
+  if (!out.ok.length) return { error: out.errors[0] ?? "Không duyệt được." };
+  return { ok: `Đã phát hành ${out.ok.length} phiếu: ${out.ok.slice(0, 5).join(", ")}${out.ok.length > 5 ? "…" : ""}.${out.errors.length ? ` ${out.errors.length} phiếu chưa duyệt được: ${out.errors[0]}` : ""}` };
 }
 
 /** Trả kết quả cho khách: ghi nhận cách gửi (email/tải/in); chưa thu đủ tiền → cảnh báo, phải ghi lý do "Vẫn trả" (R07) */
@@ -99,7 +115,7 @@ export async function reopenAction(_: ActionResult, fd: FormData): Promise<Actio
   if ("error" in c) return c;
   const sid = s(fd, "sampleId");
   try {
-    await reopenForReplacement(db, sid, s(fd, "reason"), fd.getAll("assignmentId").map(String));
+    await reopenForReplacement(db, sid, s(fd, "reason"), fd.getAll("assignmentId").map(String), s(fd, "reportId") || null);
     await audit(c.user, { action: "mo_lai_ban_thay_the", entity: "mau", entityId: sid, reason: s(fd, "reason") });
   } catch (e) { return lab(e); }
   refresh();

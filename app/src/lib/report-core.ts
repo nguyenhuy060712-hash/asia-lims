@@ -399,19 +399,21 @@ export async function issueReport(db: Db, sampleId: string, approver: { id: stri
  */
 export async function issueMany(db: Db, items: { sampleId: string; opts?: IssueOpts }[], approver: { id: string; name: string; title: string }, deps: { render: Renderer; store: Storer; baseUrl: string }, onProgress?: (p: { done: number; total: number; ok: string[]; errors: string[] }) => Promise<void> | void) {
   const ok: string[] = [];
+  const issued: { sampleId: string; id: string; no: string; sha256: string }[] = [];
   const errors: string[] = [];
   let done = 0;
   for (const it of items) {
     try {
       const r = await issueReport(db, it.sampleId, approver, deps, it.opts);
       ok.push(r.no);
+      issued.push({ sampleId: it.sampleId, id: r.id, no: r.no, sha256: r.sha256 });
     } catch (e) {
       errors.push(e instanceof LabError ? e.message : `Lỗi tạo phiếu: ${(e as Error).message}`);
     }
     done++;
     await onProgress?.({ done, total: items.length, ok, errors });
   }
-  return { ok, errors };
+  return { ok, errors, issued };
 }
 
 /** Chức danh ký: có quyền Duyệt trực tiếp → "GIÁM ĐỐC"; chỉ có qua ủy quyền → "KT. GIÁM ĐỐC" */
@@ -463,3 +465,6 @@ export async function markReportSent(db: Db, reportId: string, via: string, user
   await refreshSampleStatus(db, rp.sampleId);
   return { no: rp.no, sampleId: rp.sampleId, debt, reason: debt ? reasonIfDebt!.trim() : null };
 }
+
+/** Khóa lưu tiến độ tạo PDF chạy nền của một người duyệt */
+export const PROGRESS_KEY = (userId: string) => `tien_do_phat_hanh:${userId}`;
