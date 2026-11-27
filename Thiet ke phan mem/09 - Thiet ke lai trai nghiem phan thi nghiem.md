@@ -259,7 +259,7 @@ Lưu mẫu và hủy mẫu (ISO 7.4), đã có, giữ nguyên: hạn lưu, nơi 
 | **Bản thay thế** | Sửa sai sau phát hành (ISO 7.8.8) | KQ26-004512-R1, hoặc -B1-R1 | "Thay thế phiếu … – lý do …" (đã có) |
 
 Quy tắc phát hành:
-- Người duyệt ≠ người thử **bất kỳ** việc nào in trên phiếu đó (theo cách đã chọn ở 6.9).
+- Người duyệt ≠ người thử **bất kỳ** việc nào in trên phiếu đó (cách A/B ở 6.9.2), **trừ** người có quyền "Làm trọn quy trình" trong phạm vi được cấp – khi đó phải qua bước tự kiểm (6.9.4) và phiếu vào hậu kiểm (6.9.5).
 - Không phát hành nếu: việc dùng cấu hình chưa duyệt hoặc căn cứ 🔴; việc còn cờ chặn; việc đang tạm dừng vì sự không phù hợp (ISO 7.10 – giữ phiếu).
 - **Kết luận** (khi khách yêu cầu): phiếu từng phần chỉ kết luận cho chỉ tiêu có trên phiếu và ghi "kết luận chung khi đủ chỉ tiêu"; phiếu cuối cùng của mẫu (đủ hoặc bổ sung cuối) có tùy chọn in kết luận chung. Câu quy tắc quyết định giữ như Đợt A.
 - **QR** của mỗi phiếu hiện chuỗi liên quan: từng phần ↔ bổ sung ↔ thay thế, và phiếu nào đang hiệu lực.
