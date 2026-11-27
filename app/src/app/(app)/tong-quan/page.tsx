@@ -25,6 +25,7 @@ const STEPS = [
   ["B12", "Ống nhựa HDPE: 12 chỉ tiêu (màu, ngoại quan, kích thước + dung sai theo DN, nén, Vicat, điện áp, hấp thụ nước, hồi phục, cháy, bền màu, hóa chất, thủy tĩnh, uốn) – khớp Excel sheet 25", "done"],
   ["B13", "Hoàn thiện GĐ 1b: xem xét năng lực khi nhận (ISO 17025 7.1), gửi/nhận thầu phụ + phiếu gốc, giới hạn môi trường theo phép thử (K07), dán khối số liệu từ máy/Excel, giao nhận mẫu", "done"],
   ["Đợt A", "Sau phản biện: đọc số kiểu Việt Nam, lịch sử số liệu gốc + lý do sửa (K10), ngày hiệu lực cấu hình, Mẫu & giao việc, thêm/hủy mẫu–chỉ tiêu sau tiếp nhận, lưới khai mẫu kiểu Excel, nháp tạm khi mất mạng, phiếu có logo/chữ ký/hợp đồng/quy tắc quyết định, biên bản thử nghiệm, báo cáo năm Sở XD, phiếu đối chiếu căn cứ, kiểm tra sức khỏe & sao lưu ngoài (chưa làm: gửi email – A8)", "done"],
+  ["Đợt 1", "Giao diện mới – lõi theo việc (Tài liệu 09/10): kiểm từng việc, bốn mắt theo việc (cách A/B), phát hành đủ/từng phần/bổ sung -B1/thay thế, quyền Làm trọn quy trình + tự kiểm + hậu kiểm, tạm dừng – chờ…, thử lại giới hạn 3 lần, hạn/ưu tiên theo việc, cảnh báo sớm lúc nhận, PDF chạy nền, chuyển đổi dữ liệu cũ có kiểm đếm", "done"],
 ] as const;
 
 async function OverviewPageContent() {

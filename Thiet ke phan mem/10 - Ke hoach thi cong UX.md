@@ -84,7 +84,7 @@
 ## Bảng tiến độ (cập nhật cuối mỗi đợt)
 | Đợt | Trạng thái | Phiên | Mốc Git | Ghi chú |
 |---|---|---|---|---|
-| 1 | Chưa bắt đầu | | | |
+| 1 | ✓ Xong 27/11/2026 | Phiên Đợt 1 | 8a9f276 → (mốc cuối đợt) | 230 kiểm thử đạt (184 cũ + 46 mới, tệp `tests/dot1-*.test.ts`); migration 0011; S10, S11, S36 chạy trên trình duyệt. Chưa làm (để Đợt 2–3 theo kế hoạch): màn hình M3/M5/M14 đầy đủ, khóa mềm khi nhập (E07), "Vẫn trả" trên màn hình M10 |
 | 2 | Chưa bắt đầu | | | |
 | 3 | Chưa bắt đầu | | | |
 | 4 | Chưa bắt đầu | | | |
@@ -93,3 +93,8 @@
 | Ngày | Thay đổi | Mục Tài liệu 09 |
 |---|---|---|
 | 27/11/2026 | Tạo kế hoạch | – |
+| 27/11/2026 | Giữ mã trạng thái cũ cho bước ④ (`da_nhap`) và ⑤ (`da_soat_xet`), thêm ⑥ `da_phat_hanh`; tạm dừng là nhãn phụ (bước chính không đổi, Tiếp tục về đúng bước) – tránh sửa hàng loạt màn hình cũ | 6.1, 6.2, 16.2 |
+| 27/11/2026 | Trạng thái mẫu vẫn lưu một cột nhưng chỉ do máy tính lại từ các việc; thêm `tam_dung`, `phat_hanh_mot_phan` | 6.5 |
+| 27/11/2026 | "Việc chờ thiết bị" (X03, N09) suy ra từ các phiên thử đã ghi thiết bị cho cùng biểu mẫu (chưa có bảng gắn phép thử – thiết bị) | 6.2, 8.1 N09 |
+| 27/11/2026 | Cấp quyền Làm trọn là trang riêng Quản trị › Làm trọn quy trình (Giám đốc không có quyền quản lý người dùng) | 11.16 |
+| 27/11/2026 | Trả kết quả khi chưa thu đủ (R07): làm luôn phần lõi + ô lý do trên trang mẫu ở Đợt 1 | 6.11, 8.5 |

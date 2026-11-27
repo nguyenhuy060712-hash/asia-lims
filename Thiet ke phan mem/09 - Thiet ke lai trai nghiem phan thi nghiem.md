@@ -674,8 +674,8 @@ Nút **Báo hỏng / Ngừng dùng** → tạm dừng các việc đang chờ th
 - Nút **Đạt** · **Có vấn đề** (mở sự không phù hợp, gợi ý bản thay thế).
 - Chỉ số: tỷ lệ tự phát hành, hậu kiểm quá hạn, số phát hiện, theo người và theo tháng.
 
-### 11.16. Cấp quyền "Làm trọn quy trình" (M16 – trong Quản trị › Người dùng)
-Người dùng › thẻ **Làm trọn quy trình**: bật/tắt · phạm vi nhóm vật liệu · thời hạn · lý do · lịch sử cấp/thu hồi. Chỉ Giám đốc thấy và sửa.
+### 11.16. Cấp quyền "Làm trọn quy trình" (M16 – Quản trị › Làm trọn quy trình)
+Trang riêng **Quản trị › Làm trọn quy trình** (vì Giám đốc không có quyền quản lý người dùng): cấp · phạm vi nhóm vật liệu · thời hạn · lý do · thu hồi có lý do · lịch sử. Chỉ người có quyền *cấp làm trọn* (mặc định Giám đốc) thấy và sửa. Trang Người dùng có thẻ ghi người đó đủ điều kiện hay chưa, kèm đường dẫn tới trang này.
 
 ## 12. QUY TẮC GIAO DIỆN CHUNG
 | Chủ đề | Quy tắc |
