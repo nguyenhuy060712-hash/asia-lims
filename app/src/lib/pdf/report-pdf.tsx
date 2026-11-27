@@ -102,6 +102,7 @@ function ReportDoc({ s, qr, a }: { s: ReportSnapshot; qr: string; a: Assets }) {
         <Text style={S.title}>PHIẾU KẾT QUẢ THỬ NGHIỆM</Text>
         <Text style={S.sub}>Số: {s.no}{s.replaces ? `  (thay thế phiếu ${s.replaces.no})` : ""}</Text>
         {s.replaces && <Text style={[S.small, { textAlign: "center", marginTop: -6, marginBottom: 8 }]}>Lý do phát hành bản thay thế: {s.replaces.reason}</Text>}
+        {s.supplementOf && <Text style={[S.small, { textAlign: "center", marginTop: -6, marginBottom: 8 }]}>Bổ sung cho phiếu {s.supplementOf.no} ngày {fmt(s.supplementOf.issuedOn)}</Text>}
 
         <KV k="Số phiếu yêu cầu:" v={s.request.no} />
         <KV k="Số hợp đồng:" v={s.request.contractNo} />
@@ -140,6 +141,8 @@ function ReportDoc({ s, qr, a }: { s: ReportSnapshot; qr: string; a: Assets }) {
         </View>
         {s.rows.some((r) => r.outsourced) && <Text style={[S.small, { marginTop: 3 }]}>(*) Chỉ tiêu do đơn vị thầu phụ thực hiện.</Text>}
         {s.rows.some((r) => r.notDeclared) && <Text style={[S.small, { marginTop: 2 }]}>(**) Chỉ tiêu chưa có trong danh mục năng lực thử nghiệm phòng đã công bố.</Text>}
+        {s.partialNote && <Text style={[S.small, { marginTop: 4, fontWeight: 700 }]}>{s.partialNote}</Text>}
+        {(s.notPerformed ?? []).map((t, i) => <Text key={"np" + i} style={[S.small, { marginTop: 2 }]}>{t}</Text>)}
         {s.request.printNote && <Text style={[S.small, { marginTop: 4, fontStyle: "italic" }]}>Ghi chú: {s.request.printNote}</Text>}
         {s.deviations.length > 0 && (
           <View><Text style={S.sec}>Sai lệch so với phương pháp thử:</Text>{s.deviations.map((d, i) => <Text key={i} style={S.small}>– {d}</Text>)}</View>
@@ -147,9 +150,17 @@ function ReportDoc({ s, qr, a }: { s: ReportSnapshot; qr: string; a: Assets }) {
         {s.conclusion && <View><Text style={S.sec}>Kết luận:</Text><Text>{s.conclusion}</Text>{s.decisionRule && <Text style={[S.small, { marginTop: 2, fontStyle: "italic" }]}>{s.decisionRule}</Text>}</View>}
 
         <View style={S.signs} wrap={false}>
-          <SignBox title="THỬ NGHIỆM VIÊN" name={s.signers.testers.join(", ")} img={a.sig.tester} />
-          <SignBox title="TRƯỞNG PHÒNG" name={s.signers.reviewer} img={a.sig.reviewer} />
-          <SignBox title={s.signers.approverTitle} name={s.signers.approver} img={a.sig.approver} />
+          {s.signers.single ? (
+            // O10: một người làm trọn – một ô ký đúng sự thật, không lặp tên ở ba ô
+            <SignBox title={`THỬ NGHIỆM VÀ PHÊ DUYỆT
+${s.signers.approverTitle}`} name={s.signers.approver} img={a.sig.approver} />
+          ) : (
+            <>
+              <SignBox title="THỬ NGHIỆM VIÊN" name={s.signers.testers.join(", ")} img={a.sig.tester} />
+              <SignBox title="TRƯỞNG PHÒNG" name={s.signers.reviewer} img={a.sig.reviewer} />
+              <SignBox title={s.signers.approverTitle} name={s.signers.approver} img={a.sig.approver} />
+            </>
+          )}
         </View>
 
         <View style={{ marginTop: 14 }} wrap={false}>

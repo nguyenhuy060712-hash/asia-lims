@@ -58,7 +58,8 @@ export async function receiveFromSubcontractor(db: Db, assignmentId: string, d: 
     flags: [{ level: "thong_tin", code: "THAU_PHU", message: `Do ${sub?.name ?? "nhà thầu phụ"} thực hiện – phiếu gốc số ${d.reportNo.trim()}${d.filePath ? " (đã lưu tệp)" : " (chưa đính tệp phiếu gốc)"}` }],
     direct: true,
   };
-  await db.update(assignment).set({ status: "da_nhap", result: stored, enteredBy: userId, enteredAt: new Date() }).where(eq(assignment.id, assignmentId));
+  // T5: người NHẬN kết quả thầu phụ không phải người thử (ghi ở subcontract.receivedBy) → vẫn được kiểm việc này
+  await db.update(assignment).set({ status: "da_nhap", result: stored, enteredBy: null, enteredAt: new Date() }).where(eq(assignment.id, assignmentId));
   await refreshSampleStatus(db, a.sampleId);
 }
 

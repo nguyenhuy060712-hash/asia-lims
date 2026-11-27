@@ -7,7 +7,7 @@ import { report, rolePermission, sample } from "@/db/schema";
 import { audit, checkPermission } from "@/lib/dal";
 import { storeFile } from "@/lib/files";
 import { renderReportPdf } from "@/lib/pdf/report-pdf";
-import { LabError } from "@/lib/lab-core";
+import { LabError, refreshSampleStatus } from "@/lib/lab-core";
 import { acceptReview, approverTitle, issueReport, reopenForReplacement, returnForRework } from "@/lib/report-core";
 import type { ActionResult } from "@/components/action-form";
 
@@ -90,7 +90,7 @@ export async function markSentAction(_: ActionResult, fd: FormData): Promise<Act
   if (!rp || rp.status !== "hieu_luc") return { error: "Phiếu không còn hiệu lực." };
   const via = ["email", "tai_ve", "ban_in", "zalo"].includes(s(fd, "via")) ? s(fd, "via") : "email";
   await db.update(report).set({ sentAt: new Date(), sentVia: via, sentBy: c.user.id }).where(eq(report.id, rp.id));
-  await db.update(sample).set({ status: "da_tra" }).where(eq(sample.id, rp.sampleId));
+  await refreshSampleStatus(db, rp.sampleId);
   await audit(c.user, { action: "tra_ket_qua", entity: "mau", entityId: rp.sampleId, after: { phieu: rp.no, via } });
   refresh();
   return { ok: `Đã ghi nhận trả kết quả ${rp.no}.` };

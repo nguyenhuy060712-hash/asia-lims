@@ -180,7 +180,12 @@ describe("Soát xét → duyệt → phát hành phiếu PDF", () => {
     };
     await expect(issueReport(db, sid, { id: "gd", name: "GĐ", title: "GIÁM ĐỐC" }, deps)).rejects.toThrow(/chưa xác minh/);
     await db.update(verificationItem).set({ level: "g", verifiedOn: "2026-11-26" }).where(inArray(verificationItem.code, ["V02", "V03", "V05"]));
+    // Người thử không duyệt được (cách A); cách B: người kiểm cũng không duyệt được
+    await expect(issueReport(db, sid, { id: "tnv", name: "TNV", title: "GIÁM ĐỐC" }, deps)).rejects.toThrow(/bốn mắt/);
+    const { appMeta } = await import("../src/db/schema");
+    await db.insert(appMeta).values({ key: "cach_kiem", value: "B" });
     await expect(issueReport(db, sid, { id: "tp", name: "TP", title: "GIÁM ĐỐC" }, deps)).rejects.toThrow(/bốn mắt/);
+    await db.update(appMeta).set({ value: "A" }).where(eq(appMeta.key, "cach_kiem"));
     const r1 = await issueReport(db, sid, { id: "gd", name: "GĐ", title: "GIÁM ĐỐC" }, deps);
     expect(r1.no).toMatch(/^KQ26-\d{6}$/);
     expect(stored[0].subarray(0, 5).toString()).toBe("%PDF-");
