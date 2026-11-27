@@ -66,6 +66,7 @@ export async function saveRequestHeaderAction(_: ActionResult, fd: FormData): Pr
     contactId: opt(fd, "contactId"),
     channel: CHANNELS.includes(s(fd, "channel")) ? s(fd, "channel") : r.channel,
     customerRef: opt(fd, "customerRef"), deliveryRecord: opt(fd, "deliveryRecord"), purpose: opt(fd, "purpose"), certNo: opt(fd, "certNo"),
+    contractNo: opt(fd, "contractNo"), sampledBy: opt(fd, "sampledBy"), retainSample: fd.get("retainSample") === "on",
     printConclusion: fd.get("printConclusion") === "on", printNote: opt(fd, "printNote"), note: opt(fd, "note"),
     ...(r.status === "nhap" ? { receivedOn } : {}),
   };

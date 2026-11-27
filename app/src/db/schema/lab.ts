@@ -26,6 +26,9 @@ export const request = pgTable(
     deliveryRecord: text("delivery_record"), // biên bản giao mẫu
     purpose: text("purpose"),
     certNo: text("cert_no"),
+    contractNo: text("contract_no"), // số hợp đồng / đơn đặt hàng (in trên phiếu)
+    sampledBy: text("sampled_by"), // người/đơn vị lấy mẫu – mặc định "Khách hàng lấy và gửi mẫu"
+    retainSample: boolean("retain_sample").notNull().default(true), // có lưu mẫu sau thử
     printConclusion: boolean("print_conclusion").notNull().default(false),
     decisionRule: text("decision_rule").notNull().default("gia_tri_cong_bo"),
     printNote: text("print_note"),

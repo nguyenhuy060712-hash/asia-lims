@@ -327,6 +327,9 @@ async function Content({ params: routeParams }: { params: Promise<{ id: string }
                   <div className="field"><label htmlFor="deliveryRecord">Biên bản giao mẫu</label><input id="deliveryRecord" name="deliveryRecord" className="inp" defaultValue={r.deliveryRecord ?? ""} /></div>
                   <div className="field"><label htmlFor="purpose">Mục đích thử</label><input id="purpose" name="purpose" className="inp" defaultValue={r.purpose ?? ""} /></div>
                   <div className="field"><label htmlFor="certNo">Số chứng nhận</label><input id="certNo" name="certNo" className="inp" defaultValue={r.certNo ?? ""} /></div>
+                  <div className="field"><label htmlFor="contractNo">Số hợp đồng / đơn đặt hàng</label><input id="contractNo" name="contractNo" className="inp" defaultValue={r.contractNo ?? ""} /></div>
+                  <div className="field"><label htmlFor="sampledBy">Người / đơn vị lấy mẫu</label><input id="sampledBy" name="sampledBy" className="inp" defaultValue={r.sampledBy ?? ""} placeholder="Để trống = Khách hàng lấy và gửi mẫu" /></div>
+                  <label className="check"><input type="checkbox" name="retainSample" defaultChecked={r.retainSample} /> Lưu mẫu sau thử (in trên phiếu; bỏ chọn nếu khách nhận lại / không lưu)</label>
                   <div className="field"><label htmlFor="printNote">Dòng ghi chú in trên phiếu</label><input id="printNote" name="printNote" className="inp" defaultValue={r.printNote ?? ""} /></div>
                   <label className="check"><input type="checkbox" name="printConclusion" defaultChecked={r.printConclusion} /> In câu kết luận trên phiếu</label>
                   <div className="field"><label htmlFor="note">Ghi chú nội bộ</label><input id="note" name="note" className="inp" defaultValue={r.note ?? ""} /></div>

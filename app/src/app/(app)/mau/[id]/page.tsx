@@ -59,7 +59,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       <Crumb items={[["Tiếp nhận", "/tiep-nhan"], [s.request.no ?? "Phiếu nháp", `/tiep-nhan/${s.requestId}`], [s.code ?? `Mẫu ${s.seq}`]]} />
       <div className="phead">
         <div className="t"><h1 className="mono">{s.code ?? `Mẫu ${s.seq} (nháp)`}</h1><p>{s.nameRaw}</p></div>
-        <div className="acts"><span className="badge info">{SAMPLE_STATUS[s.status] ?? s.status}</span></div>
+        <div className="acts"><span className="badge info">{SAMPLE_STATUS[s.status] ?? s.status}</span>{asg.some((a) => a.inputs || a.result) && <a className="btn" href={`/api/bien-ban/${s.id}`} target="_blank" rel="noopener">In biên bản thử nghiệm</a>}</div>
       </div>
       <div className="grid g-2-1" style={{ alignItems: "start" }}>
         <div className="grid" style={{ alignContent: "start" }}>

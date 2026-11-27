@@ -87,18 +87,20 @@ export async function returnForRework(db: Db, assignmentIds: string[], note: str
 
 /* ===================== DỮ LIỆU IN PHIẾU ===================== */
 export type ReportSnapshot = {
-  company: { name: string; lab: string; address: string; phone: string; email: string };
+  company: { name: string; lab: string; address: string; phone: string; email: string; logoFile?: string | null };
   no: string; revision: number; replaces?: { no: string; reason: string } | null;
   issuedOn: string;
-  request: { no: string; customerName: string; customerAddress: string; customerRef: string | null; deliveryRecord: string | null; purpose: string | null; certNo: string | null; printNote: string | null };
+  request: { no: string; customerName: string; customerAddress: string; customerRef: string | null; deliveryRecord: string | null; purpose: string | null; certNo: string | null; printNote: string | null; contractNo?: string | null; sampledBy?: string | null; retainSample?: boolean };
   sample: { code: string; nameRaw: string; origin: string | null; samplingPlace: string | null; sealNo: string | null; attrs: string; receivedOn: string; condition: string | null };
   testedFrom: string; testedTo: string;
   standards: string[]; equipment: string[]; environment: string;
-  rows: { stt: number; name: string; unit: string; result: string; requirement: string; pass: boolean | null; outsourced: boolean; note?: string }[];
+  rows: { stt: number; name: string; unit: string; result: string; requirement: string; pass: boolean | null; outsourced: boolean; note?: string; notDeclared?: boolean }[];
   details: { title: string; rowLabel: string; columns: string[]; rows: { label: string; values: string[]; rejected: boolean }[]; notes: string[] }[];
   deviations: string[];
   conclusion: string | null;
-  signers: { testers: string[]; reviewer: string; approver: string; approverTitle: string };
+  /** Quy tắc quyết định (ISO/IEC 17025 mục 7.8.6) – in khi có câu kết luận phù hợp */
+  decisionRule?: string | null;
+  signers: { testers: string[]; reviewer: string; approver: string; approverTitle: string; signatureFiles?: { tester: string | null; reviewer: string | null; approver: string | null } | null };
   clauses: string[];
   verifyUrl: string;
 };
@@ -116,6 +118,17 @@ const DEFAULT_COMPANY = {
     "Không nhận khiếu nại về kết quả thử nghiệm khi đã hết thời hạn lưu mẫu theo quy định.",
   ].join("\n"),
 };
+/** Câu quy tắc quyết định in trên phiếu (theo cách so sánh đã chọn ở phiếu yêu cầu) */
+export function decisionRuleText(rule: string) {
+  return rule === "gia_tri_day_du"
+    ? "Quy tắc quyết định: so sánh giá trị tính toán chưa làm tròn với mức yêu cầu, không tính đến độ không đảm bảo đo (chấp nhận đơn giản – ILAC-G8:09/2019)."
+    : "Quy tắc quyết định: so sánh kết quả đã làm tròn theo tiêu chuẩn thử với mức yêu cầu, không tính đến độ không đảm bảo đo (chấp nhận đơn giản – ILAC-G8:09/2019).";
+}
+/** Tệp ảnh: logo công ty, chữ ký từng người (lưu trong app_meta, tệp nằm trong kho tệp) */
+export const LOGO_KEY = "cong_ty_logo";
+export const SIGN_PRINT_KEY = "in_chu_ky";
+export const signatureKey = (userId: string) => `chu_ky:${userId}`;
+
 export async function companyInfo(db: Db) {
   const rows = await db.select().from(appMeta).where(inArray(appMeta.key, Object.keys(DEFAULT_COMPANY)));
   const get = (k: keyof typeof DEFAULT_COMPANY) => rows.find((r) => r.key === k)?.value ?? DEFAULT_COMPANY[k];
@@ -125,7 +138,7 @@ export const COMPANY_KEYS = DEFAULT_COMPANY;
 
 const dayOf = (d: Date) => new Date(d.getTime() + 7 * 3600_000).toISOString().slice(0, 10);
 
-export async function buildSnapshot(db: Db, sampleId: string, o: { no: string; revision: number; replaces: { no: string; reason: string } | null; approverName: string; approverTitle: string; verifyUrl: string; issuedOn: string }): Promise<ReportSnapshot> {
+export async function buildSnapshot(db: Db, sampleId: string, o: { no: string; revision: number; replaces: { no: string; reason: string } | null; approverName: string; approverTitle: string; verifyUrl: string; issuedOn: string; approverId?: string }): Promise<ReportSnapshot> {
   const s = await db.query.sample.findFirst({ where: eq(sample.id, sampleId) });
   if (!s) throw new LabError("Không tìm thấy mẫu.");
   const r = await db.query.request.findFirst({ where: eq(request.id, s.requestId) });
@@ -157,7 +170,7 @@ export async function buildSnapshot(db: Db, sampleId: string, o: { no: string; r
       const ch = res.checks.filter((x) => x.result === out.key);
       const req = ch.map((x) => (x.rows ? x.print : x.print)).join("; ");
       const pass = ch.length ? (ch.some((x) => x.pass === false) ? false : ch.every((x) => x.pass === true) ? true : null) : null;
-      rows.push({ stt: ++stt, name: res.results.length > 1 ? out.label : p.name, unit: out.unit ?? "", result: out.values ? "Xem phụ lục" : out.published, requirement: req || "–", pass, outsourced: a.outsourced, note: a.attempt > 1 ? `Thử lại lần ${a.attempt}` : undefined });
+      rows.push({ stt: ++stt, name: res.results.length > 1 ? out.label : p.name, unit: out.unit ?? "", result: out.values ? "Xem phụ lục" : out.published, requirement: req || "–", pass, outsourced: a.outsourced, note: a.attempt > 1 ? `Thử lại lần ${a.attempt}` : undefined, notDeclared: !a.outsourced && !p.selfDeclared });
     }
     if (spec && res.rowLabels.length) {
       const cols = spec.formulas.filter((f) => (f.perRow || f.series) && f.label);
@@ -188,16 +201,24 @@ export async function buildSnapshot(db: Db, sampleId: string, o: { no: string; r
   const envs = [...new Set(sess.filter((x) => x.temperature != null).map((x) => `${String(x.temperature).replace(".", ",")} °C${x.humidity != null ? `; ${String(x.humidity).replace(".", ",")} %` : ""}`))];
   const allPass = rows.filter((x) => x.pass !== null);
   const conclusion = r!.printConclusion && allPass.length ? (allPass.every((x) => x.pass) ? "Các chỉ tiêu thử nghiệm phù hợp với mức yêu cầu nêu trên." : "Có chỉ tiêu không phù hợp với mức yêu cầu nêu trên.") : null;
+  // Logo + ảnh chữ ký (chỉ in khi Giám đốc bật "In ảnh chữ ký")
+  const testerId = list.find((a) => a.enteredBy)?.enteredBy ?? null;
+  const reviewerId = list.find((a) => a.reviewedBy)?.reviewedBy ?? null;
+  const metaKeys = [LOGO_KEY, SIGN_PRINT_KEY, ...[testerId, reviewerId, o.approverId].filter((x): x is string => !!x).map(signatureKey)];
+  const metas = await db.select().from(appMeta).where(inArray(appMeta.key, metaKeys));
+  const meta = (k: string) => metas.find((m) => m.key === k)?.value ?? null;
+  const printSign = meta(SIGN_PRINT_KEY) === "1";
+  const sig = (id: string | null | undefined) => (printSign && id ? meta(signatureKey(id)) : null);
   return {
-    company: { name: company.name, lab: company.lab, address: company.address, phone: company.phone, email: company.email },
+    company: { name: company.name, lab: company.lab, address: company.address, phone: company.phone, email: company.email, logoFile: meta(LOGO_KEY) },
     no: o.no, revision: o.revision, replaces: o.replaces, issuedOn: o.issuedOn,
-    request: { no: r!.no ?? "", customerName: c!.name, customerAddress: c!.address, customerRef: r!.customerRef, deliveryRecord: r!.deliveryRecord, purpose: r!.purpose, certNo: r!.certNo, printNote: r!.printNote },
+    request: { no: r!.no ?? "", customerName: c!.name, customerAddress: c!.address, customerRef: r!.customerRef, deliveryRecord: r!.deliveryRecord, purpose: r!.purpose, certNo: r!.certNo, printNote: r!.printNote, contractNo: r!.contractNo, sampledBy: r!.sampledBy, retainSample: r!.retainSample },
     sample: { code: s.code ?? "", nameRaw: s.nameRaw, origin: s.origin, samplingPlace: s.samplingPlace, sealNo: s.sealNo, attrs: attrText, receivedOn: r!.receivedOn, condition: s.condition },
     testedFrom: sess[0] ? dayOf(sess[0].startedAt) : r!.receivedOn, testedTo: sess.length ? dayOf(sess.at(-1)!.finishedAt ?? sess.at(-1)!.startedAt) : r!.receivedOn,
     standards: [...new Set(list.map((a) => cfgs.find((x) => x.id === a.formConfigId)?.content as FormSpec | undefined).filter(Boolean).map((x) => x!.standard).concat(list.filter((a) => !a.formConfigId).map((a) => params.find((p) => p.id === a.parameterId)?.standards ?? "").filter(Boolean)))],
     equipment: eqNames, environment: envs.join(" / "),
-    rows, details, deviations, conclusion,
-    signers: { testers: [...new Set(list.map((a) => users.find((u) => u.id === a.enteredBy)?.name).filter((x): x is string => !!x))], reviewer: users.find((u) => u.id === list.find((a) => a.reviewedBy)?.reviewedBy)?.name ?? "", approver: o.approverName, approverTitle: o.approverTitle },
+    rows, details, deviations, conclusion, decisionRule: conclusion ? decisionRuleText(r!.decisionRule) : null,
+    signers: { testers: [...new Set(list.map((a) => users.find((u) => u.id === a.enteredBy)?.name).filter((x): x is string => !!x))], reviewer: users.find((u) => u.id === list.find((a) => a.reviewedBy)?.reviewedBy)?.name ?? "", approver: o.approverName, approverTitle: o.approverTitle, signatureFiles: printSign ? { tester: sig(testerId), reviewer: sig(reviewerId), approver: sig(o.approverId) } : null },
     clauses: company.clauses,
     verifyUrl: o.verifyUrl,
   };
@@ -222,7 +243,7 @@ export async function issueReport(db: Db, sampleId: string, approver: { id: stri
   const no = revision ? `${base}-R${revision}` : base;
   const token = randomBytes(18).toString("base64url");
   const verifyUrl = `${deps.baseUrl.replace(/\/$/, "")}/xac-thuc/${token}`;
-  const snapshot = await buildSnapshot(db, sampleId, { no, revision, replaces: prev ? { no: prev.no, reason: s.reopenReason ?? "" } : null, approverName: approver.name, approverTitle: approver.title, verifyUrl, issuedOn: today });
+  const snapshot = await buildSnapshot(db, sampleId, { no, revision, replaces: prev ? { no: prev.no, reason: s.reopenReason ?? "" } : null, approverName: approver.name, approverTitle: approver.title, verifyUrl, issuedOn: today, approverId: approver.id });
   const pdf = await deps.render(snapshot);
   const stored = await deps.store(["phieu-ket-qua", no], ".pdf", pdf);
   const [rp] = await db.insert(report).values({ no, sampleId, revision, replacesId: prev?.id ?? null, replaceReason: prev ? s.reopenReason : null, approvedBy: approver.id, approverTitle: approver.title, snapshot, pdfPath: stored.path, sha256: stored.sha256, verifyToken: token }).returning({ id: report.id });

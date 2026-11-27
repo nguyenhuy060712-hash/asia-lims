@@ -5,14 +5,14 @@ import { inArray } from "drizzle-orm";
 import { db } from "@/db/client";
 import { appMeta } from "@/db/schema";
 import { requireUser } from "@/lib/dal";
-import { COMPANY_KEYS } from "@/lib/report-core";
+import { COMPANY_KEYS, LOGO_KEY, SIGN_PRINT_KEY } from "@/lib/report-core";
 import { PageLoading } from "@/components/page-loading";
 import { ActionForm } from "@/components/action-form";
 import { Crumb } from "@/components/catalog-ui";
-import { saveSettingsAction } from "./actions";
+import { saveSettingsAction, uploadLogoAction } from "./actions";
 
 export const metadata: Metadata = { title: "Cấu hình chung" };
-const SETTING_KEYS = [...Object.keys(COMPANY_KEYS), "ngay_nghi", "gioi_han_sua_gia_pct"];
+const SETTING_KEYS = [...Object.keys(COMPANY_KEYS), "ngay_nghi", "gioi_han_sua_gia_pct", LOGO_KEY, SIGN_PRINT_KEY];
 
 /** S20 – Thông tin công ty in trên phiếu, điều khoản, ngày nghỉ lễ (tính hạn trả), giới hạn sửa giá (V21) */
 async function Content() {
@@ -26,6 +26,18 @@ async function Content() {
     <div className="page" style={{ maxWidth: 900 }}>
       <Crumb items={[["Quản trị"], ["Cấu hình chung"]]} />
       <div className="phead"><div className="t"><h1>Cấu hình chung</h1><p>Áp dụng cho phiếu phát hành từ thời điểm lưu; phiếu đã phát hành không đổi (đã chụp số liệu in).</p></div></div>
+      <section className="card">
+        <div className="card-h"><h2>Logo công ty</h2><span className="r sm muted">in góc trái đầu phiếu</span></div>
+        <div className="card-b acts" style={{ alignItems: "center", gap: 16 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {rows.some((r) => r.key === LOGO_KEY) ? <img src="/api/anh/logo" alt="Logo hiện tại" style={{ height: 64, border: "1px solid var(--line)", borderRadius: 6, padding: 4, background: "#fff" }} /> : <span className="sm muted">Chưa có logo.</span>}
+          <ActionForm action={uploadLogoAction} className="acts">
+            <input name="file" type="file" accept="image/png,image/jpeg" aria-label="Chọn ảnh logo" className="inp" style={{ paddingTop: 6, width: 280 }} required />
+            <button type="submit" className="btn">Tải logo lên</button>
+          </ActionForm>
+          <span className="hint">PNG/JPG ≤ 1 MB, nên nền trắng hoặc trong suốt.</span>
+        </div>
+      </section>
       <ActionForm action={saveSettingsAction}>
         <section className="card">
           <div className="card-h"><h2>Thông tin in trên phiếu kết quả</h2></div>
@@ -37,6 +49,8 @@ async function Content() {
               <div className="field"><label htmlFor="cong_ty_dien_thoai">Điện thoại</label><input id="cong_ty_dien_thoai" name="cong_ty_dien_thoai" className="inp" defaultValue={v("cong_ty_dien_thoai")} /></div>
               <div className="field"><label htmlFor="cong_ty_email">Email</label><input id="cong_ty_email" name="cong_ty_email" type="email" className="inp" defaultValue={v("cong_ty_email")} /></div>
             </div>
+            <label className="check"><input type="checkbox" name={SIGN_PRINT_KEY} defaultChecked={v(SIGN_PRINT_KEY) === "1"} disabled={!isDirector} /> In ảnh chữ ký (mỗi người tự tải ở trang Bảo mật) – chỉ Giám đốc bật/tắt</label>
+            <span className="hint" style={{ marginTop: -8 }}>Lưu ý: ảnh chữ ký in sẵn dễ bị sao chép – chỉ bật nếu công ty chấp nhận phiếu điện tử không ký tay; mã QR xác thực vẫn là căn cứ chống giả.</span>
             <div className="field"><label htmlFor="dieu_khoan">Điều khoản cuối phiếu (mỗi dòng một điều)</label><textarea id="dieu_khoan" name="dieu_khoan" className="inp" rows={5} defaultValue={v("dieu_khoan")} /></div>
           </div>
         </section>

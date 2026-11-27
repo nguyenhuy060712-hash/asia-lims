@@ -2,6 +2,18 @@ import path from "node:path";
 import { Document, Font, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import QRCode from "qrcode";
 import type { ReportSnapshot } from "../report-core";
+import { readStored } from "../files";
+
+/** Ảnh trong kho tệp (logo, chữ ký) → data URL cho PDF; thiếu/hỏng thì bỏ qua (phiếu vẫn in) */
+async function imageData(p: string | null | undefined): Promise<string | null> {
+  if (!p) return null;
+  try {
+    const buf = await readStored(p);
+    const mime = p.toLowerCase().endsWith(".png") ? "image/png" : "image/jpeg";
+    return `data:${mime};base64,${buf.toString("base64")}`;
+  } catch { return null; }
+}
+type Assets = { logo: string | null; sig: { tester: string | null; reviewer: string | null; approver: string | null } };
 
 /**
  * MẪU IN PHIẾU KẾT QUẢ (Tài liệu 03 mục 10): ghép từ khối – Tiêu đề · Thông tin mẫu · Bảng kết quả · Phụ lục ·
@@ -55,12 +67,25 @@ function KV({ k, v }: { k: string; v?: string | null }) {
   return <View style={S.kv}><Text style={S.k}>{k}</Text><Text style={S.v}>{v}</Text></View>;
 }
 
-function ReportDoc({ s, qr }: { s: ReportSnapshot; qr: string }) {
+function SignBox({ title, name, img }: { title: string; name: string; img: string | null }) {
+  return (
+    <View style={S.sign}>
+      <Text style={S.bold}>{title}</Text>
+      {/* eslint-disable-next-line jsx-a11y/alt-text */}
+      {img ? <Image src={img} style={{ height: 46, maxWidth: 140, objectFit: "contain" }} /> : <View style={{ height: 46 }} />}
+      <Text>{name}</Text>
+    </View>
+  );
+}
+
+function ReportDoc({ s, qr, a }: { s: ReportSnapshot; qr: string; a: Assets }) {
   const dates = s.testedFrom === s.testedTo ? fmt(s.testedFrom) : `${fmt(s.testedFrom)} – ${fmt(s.testedTo)}`;
   return (
     <Document title={`Phiếu kết quả ${s.no}`} author={s.company.name} subject={s.sample.nameRaw} creator="ASIA LIMS" producer="ASIA LIMS">
       <Page size="A4" style={S.page}>
         <View style={S.head} fixed>
+          {/* eslint-disable-next-line jsx-a11y/alt-text */}
+          {a.logo && <Image src={a.logo} style={{ width: 54, height: 54, objectFit: "contain", marginRight: 8 }} />}
           <View style={S.company}>
             <Text style={S.bold}>{s.company.name}</Text>
             <Text style={S.bold}>{s.company.lab}</Text>
@@ -79,6 +104,7 @@ function ReportDoc({ s, qr }: { s: ReportSnapshot; qr: string }) {
         {s.replaces && <Text style={[S.small, { textAlign: "center", marginTop: -6, marginBottom: 8 }]}>Lý do phát hành bản thay thế: {s.replaces.reason}</Text>}
 
         <KV k="Số phiếu yêu cầu:" v={s.request.no} />
+        <KV k="Số hợp đồng:" v={s.request.contractNo} />
         <KV k="Số tham chiếu khách hàng:" v={s.request.customerRef} />
         <KV k="Khách hàng:" v={s.request.customerName} />
         <KV k="Địa chỉ:" v={s.request.customerAddress} />
@@ -89,6 +115,7 @@ function ReportDoc({ s, qr }: { s: ReportSnapshot; qr: string }) {
         <KV k="Đặc điểm mẫu:" v={s.sample.attrs} />
         <KV k="Nguồn gốc mẫu:" v={s.sample.origin} />
         <KV k="Nơi lấy mẫu:" v={s.sample.samplingPlace} />
+        {s.request.sampledBy !== undefined && <KV k="Người lấy mẫu:" v={s.request.sampledBy || "Khách hàng lấy và gửi mẫu"} />}
         <KV k="Mục đích thử nghiệm:" v={s.request.purpose} />
         <KV k="Số chứng nhận:" v={s.request.certNo} />
         <KV k="Tiêu chuẩn thử nghiệm:" v={s.standards.join("; ")} />
@@ -97,13 +124,14 @@ function ReportDoc({ s, qr }: { s: ReportSnapshot; qr: string }) {
         <KV k="Ngày nhận mẫu:" v={fmt(s.sample.receivedOn)} />
         <KV k="Ngày thử nghiệm:" v={dates} />
         <KV k="Ngày báo cáo:" v={fmt(s.issuedOn)} />
+        {s.request.retainSample !== undefined && <KV k="Lưu mẫu:" v={s.request.retainSample ? "Có – theo thời hạn lưu mẫu của phòng thí nghiệm" : "Không lưu mẫu"} />}
 
         <View style={S.table}>
           <View style={S.tr} fixed><H w="7%">STT</H><H w="38%">Chỉ tiêu thử nghiệm</H><H w="10%">Đơn vị</H><H w="17%">Kết quả</H><H w="28%">Mức yêu cầu</H></View>
           {s.rows.map((r) => (
             <View key={r.stt} style={S.tr} wrap={false}>
               <Cell w="7%" style={{ textAlign: "center" }}>{r.stt}</Cell>
-              <Cell w="38%">{r.name}{r.outsourced ? " (*)" : ""}{r.note ? ` – ${r.note}` : ""}</Cell>
+              <Cell w="38%">{r.name}{r.outsourced ? " (*)" : ""}{r.notDeclared ? " (**)" : ""}{r.note ? ` – ${r.note}` : ""}</Cell>
               <Cell w="10%" style={{ textAlign: "center" }}>{r.unit}</Cell>
               <Cell w="17%" style={{ textAlign: "center", fontWeight: 700 }}>{r.result}</Cell>
               <Cell w="28%">{r.requirement}</Cell>
@@ -111,16 +139,17 @@ function ReportDoc({ s, qr }: { s: ReportSnapshot; qr: string }) {
           ))}
         </View>
         {s.rows.some((r) => r.outsourced) && <Text style={[S.small, { marginTop: 3 }]}>(*) Chỉ tiêu do đơn vị thầu phụ thực hiện.</Text>}
+        {s.rows.some((r) => r.notDeclared) && <Text style={[S.small, { marginTop: 2 }]}>(**) Chỉ tiêu chưa có trong danh mục năng lực thử nghiệm phòng đã công bố.</Text>}
         {s.request.printNote && <Text style={[S.small, { marginTop: 4, fontStyle: "italic" }]}>Ghi chú: {s.request.printNote}</Text>}
         {s.deviations.length > 0 && (
           <View><Text style={S.sec}>Sai lệch so với phương pháp thử:</Text>{s.deviations.map((d, i) => <Text key={i} style={S.small}>– {d}</Text>)}</View>
         )}
-        {s.conclusion && <View><Text style={S.sec}>Kết luận:</Text><Text>{s.conclusion}</Text></View>}
+        {s.conclusion && <View><Text style={S.sec}>Kết luận:</Text><Text>{s.conclusion}</Text>{s.decisionRule && <Text style={[S.small, { marginTop: 2, fontStyle: "italic" }]}>{s.decisionRule}</Text>}</View>}
 
         <View style={S.signs} wrap={false}>
-          <View style={S.sign}><Text style={S.bold}>THỬ NGHIỆM VIÊN</Text><View style={{ height: 46 }} /><Text>{s.signers.testers.join(", ")}</Text></View>
-          <View style={S.sign}><Text style={S.bold}>TRƯỞNG PHÒNG</Text><View style={{ height: 46 }} /><Text>{s.signers.reviewer}</Text></View>
-          <View style={S.sign}><Text style={S.bold}>{s.signers.approverTitle}</Text><View style={{ height: 46 }} /><Text>{s.signers.approver}</Text></View>
+          <SignBox title="THỬ NGHIỆM VIÊN" name={s.signers.testers.join(", ")} img={a.sig.tester} />
+          <SignBox title="TRƯỞNG PHÒNG" name={s.signers.reviewer} img={a.sig.reviewer} />
+          <SignBox title={s.signers.approverTitle} name={s.signers.approver} img={a.sig.approver} />
         </View>
 
         <View style={{ marginTop: 14 }} wrap={false}>
@@ -169,5 +198,7 @@ function fmt(iso: string) {
 export async function renderReportPdf(s: ReportSnapshot): Promise<Buffer> {
   ensureFonts();
   const qr = await QRCode.toDataURL(s.verifyUrl, { margin: 0, width: 240, errorCorrectionLevel: "M" });
-  return renderToBuffer(<ReportDoc s={s} qr={qr} />);
+  const sf = s.signers.signatureFiles;
+  const a: Assets = { logo: await imageData(s.company.logoFile), sig: { tester: await imageData(sf?.tester), reviewer: await imageData(sf?.reviewer), approver: await imageData(sf?.approver) } };
+  return renderToBuffer(<ReportDoc s={s} qr={qr} a={a} />);
 }

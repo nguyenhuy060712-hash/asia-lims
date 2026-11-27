@@ -198,4 +198,28 @@ describe("Soát xét → duyệt → phát hành phiếu PDF", () => {
     const old = await db.query.report.findFirst({ where: eq(report.no, r1.no) });
     expect(old?.status).toBe("bi_thay_the");
   });
+
+  it("A6: phiếu có số hợp đồng, người lấy mẫu, lưu mẫu, quy tắc quyết định khi in kết luận; A7 biên bản thử nghiệm", async () => {
+    const { buildSnapshot } = await import("../src/lib/report-core");
+    const { buildRecord, renderRecordPdf } = await import("../src/lib/pdf/record-pdf");
+    const s = await db.query.sample.findFirst({ where: eq(sample.id, sid) });
+    await db.update(request).set({ contractNo: "HĐ 12/2026", sampledBy: null, retainSample: false, printConclusion: true }).where(eq(request.id, s!.requestId));
+    const snap = await buildSnapshot(db, sid, { no: "KQ-THU", revision: 0, replaces: null, approverName: "GĐ", approverTitle: "GIÁM ĐỐC", verifyUrl: "https://x", issuedOn: todayVN(), approverId: "gd" });
+    expect(snap.request.contractNo).toBe("HĐ 12/2026");
+    expect(snap.request.retainSample).toBe(false);
+    expect(snap.conclusion).toBeTruthy();
+    expect(snap.decisionRule).toMatch(/Quy tắc quyết định/);
+    expect(snap.signers.signatureFiles).toBeNull(); // chưa bật in chữ ký
+    const rec = await buildRecord(db, sid);
+    expect(rec!.blocks[0].rows).toHaveLength(5);
+    expect(rec!.blocks[0].rows[0].values[4]).toBe("78,96"); // lực phá hủy viên 1 – số gốc
+    const pdf = await renderRecordPdf(rec!);
+    expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
+    if (process.env.PDF_OUT) {
+      const fs = await import("node:fs");
+      const { renderReportPdf } = await import("../src/lib/pdf/report-pdf");
+      fs.writeFileSync(`${process.env.PDF_OUT}/bien-ban.pdf`, pdf);
+      fs.writeFileSync(`${process.env.PDF_OUT}/phieu-moi.pdf`, await renderReportPdf(snap));
+    }
+  });
 });
