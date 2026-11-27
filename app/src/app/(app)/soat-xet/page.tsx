@@ -33,7 +33,7 @@ async function Content() {
               <div className="acts" style={{ alignItems: "center", marginBottom: 10 }}>
                 <h2 style={{ margin: 0 }}>{g.title} ({list.length})</h2>
                 <span style={{ marginLeft: "auto" }} />
-                {list.some((r) => r.needsAck) && <label className="check sm"><input type="checkbox" name="ack" /> Đã xem các cấu hình dùng có điều kiện (K09)</label>}
+                {list.some((r) => r.needsAck) && <label className="check sm"><input type="checkbox" name="ack" /> Đã xem các cảnh báo cần xác nhận (cấu hình dùng có điều kiện K09, phiếu giấy chưa có ảnh K13)</label>}
                 <button type="submit" className="btn pri">{g.key === "dat" ? "Chấp nhận tất cả mẫu đã chọn" : "Chấp nhận mẫu đã chọn"}</button>
               </div>
               <div className="grid">

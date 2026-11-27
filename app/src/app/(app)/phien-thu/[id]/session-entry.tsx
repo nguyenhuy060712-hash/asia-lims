@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState, useTransition } from "react";
+import { parseVN, vnNumberProblem } from "@/lib/vn-number";
 import { useRouter } from "next/navigation";
 import { rowLabelsOf, runForm, type RunOut } from "@/engine/run";
 import type { FormSpec, LookupTable, RequirementSet } from "@/engine/types";
@@ -26,12 +27,7 @@ export type EntryItem = {
 };
 type Props = { sessionId: string; open: boolean; items: EntryItem[]; forms: Record<string, FormSpec>; reqs: Record<string, RequirementSet>; tables: Record<string, LookupTable> };
 
-const parse = (v: string) => {
-  const t = v.trim().replace(/\s/g, "").replace(",", ".");
-  if (t === "") return null;
-  const n = Number(t);
-  return Number.isFinite(n) ? n : NaN;
-};
+const parse = (v: string) => parseVN(v);
 const show = (v: string | null | undefined) => (v == null ? "—" : Number(v).toLocaleString("vi-VN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const toStr = (v: unknown) => (v == null ? "" : typeof v === "number" ? String(v).replace(".", ",") : String(v));
 
@@ -81,7 +77,7 @@ function Card({ it, sessionId, open, forms, reqs, tables }: Props & { it: EntryI
     for (const f of spec?.inputs ?? []) {
       const raw = vals[f.key];
       if (f.kind === "chon" || f.kind === "chu") continue;
-      (Array.isArray(raw) ? raw : [raw]).forEach((x) => { if (Number.isNaN(parse(x))) b.push(f.label); });
+      (Array.isArray(raw) ? raw : [raw]).forEach((x, i) => { const pr = vnNumberProblem(x); if (pr) b.push(`${f.label}${Array.isArray(raw) ? ` (${spec?.rows.label.toLowerCase()} ${i + 1})` : ""}: ${pr}`); });
     }
     return b;
   }, [vals, spec]);
@@ -94,7 +90,7 @@ function Card({ it, sessionId, open, forms, reqs, tables }: Props & { it: EntryI
   }, [vals, spec]);
 
   function save(final: boolean) {
-    if (bad.length) { setMsg({ error: `Không phải số: ${bad[0]}` }); return; }
+    if (bad.length) { setMsg({ error: bad[0] }); return; }
     start(async () => {
       const r = await saveDataAction({ assignmentId: it.id, sessionId, inputs: payload(), final, direct: spec ? null : { value: direct, unit: it.paramUnit } });
       if ("error" in r) { setMsg({ error: r.error }); return; }

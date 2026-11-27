@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { parseVN } from "./vn-number";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/db/create";
 import { configVersion, verificationItem } from "@/db/schema";
@@ -204,8 +205,8 @@ export async function draftFrom(db: Db, id: string, userId: string, content?: un
 const OPS = new Set([">=", "<=", ">", "<", "between", "="]);
 const clean = (v: unknown, max = 300) => String(v ?? "").trim().slice(0, max);
 const finite = (v: unknown) => {
-  const n = typeof v === "number" ? v : Number(String(v ?? "").replace(",", "."));
-  return Number.isFinite(n) ? n : null;
+  const n = parseVN(typeof v === "number" ? v : String(v ?? ""));
+  return n != null && Number.isFinite(n) ? n : null;
 };
 
 /** Làm sạch bộ mức yêu cầu gửi lên từ giao diện (không tin dữ liệu trình duyệt) */

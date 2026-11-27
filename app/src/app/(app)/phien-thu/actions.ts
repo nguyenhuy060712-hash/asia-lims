@@ -1,6 +1,7 @@
 "use server";
 
 import { and, desc, eq, gte, inArray } from "drizzle-orm";
+import { parseVN } from "@/lib/vn-number";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db/client";
@@ -13,12 +14,7 @@ import { LabError, finishStage, formatNumber, nextNumber, saveAssignmentData, st
 import type { ActionResult } from "@/components/action-form";
 
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
-const numVN = (v: string) => {
-  const t = v.replace(/\s/g, "").replace(",", ".");
-  if (!t) return null;
-  const n = Number(t);
-  return Number.isFinite(n) ? n : NaN;
-};
+const numVN = (v: string) => parseVN(v);
 
 /* ===== Công đoạn chuẩn bị (sấy, ngâm, dưỡng hộ…) – làm hàng loạt ===== */
 export async function stageAction(_: ActionResult, fd: FormData): Promise<ActionResult> {

@@ -5,6 +5,7 @@ import { migrateDb } from "../src/db/migrate";
 import { assignment, customer, request, requestLine, sample, testParameter, user } from "../src/db/schema";
 import { bootstrapData } from "../src/lib/bootstrap";
 import { LabError, addWorkingDays, checkSufficiency, confirmRequest, finishStage, formatNumber, groupSetup, nameConflicts, nextNumber, saveAssignmentData, startStage } from "../src/lib/lab-core";
+import { addDays, todayVN } from "../src/lib/catalog-core";
 
 describe("Đánh số & ngày làm việc", () => {
   it("định dạng đúng khuôn Tài liệu 03 mục 8", () => {
@@ -169,7 +170,7 @@ describe("Soát xét → duyệt → phát hành phiếu PDF", () => {
     expect(stored[0].length).toBeGreaterThan(5000);
     const s = await db.query.sample.findFirst({ where: eq(sample.id, sid) });
     expect(s?.status).toBe("da_phat_hanh");
-    expect(s?.retainUntil).toBe("2026-12-26");
+    expect(s?.retainUntil).toBe(addDays(todayVN(), 30));
     // Bản thay thế (sửa thông tin, không thử lại)
     await reopenForReplacement(db, sid, "Sửa tên mẫu theo yêu cầu khách", []);
     await acceptReview(db, sid, "tp", true);

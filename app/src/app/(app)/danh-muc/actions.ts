@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
+import { parseVN } from "@/lib/vn-number";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db/client";
@@ -13,8 +14,8 @@ const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const opt = (fd: FormData, k: string) => s(fd, k) || null;
 /** Số thập phân: chấp nhận "0,1" hoặc "0.1" */
 const num = (fd: FormData, k: string) => {
-  const v = s(fd, k).replace(",", ".");
-  return v === "" ? null : Number(v);
+  const v = parseVN(s(fd, k));
+  return v == null ? null : v;
 };
 /** Số tiền: bỏ dấu chấm/khoảng trắng phân cách hàng nghìn ("150.000" → 150000) */
 const money = (fd: FormData, k: string) => {

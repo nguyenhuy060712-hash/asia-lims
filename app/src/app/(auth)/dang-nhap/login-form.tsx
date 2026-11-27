@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
@@ -20,6 +20,8 @@ export function LoginForm() {
   const [step, setStep] = useState<Step>("password");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Chỉ cho bấm khi trang đã sẵn sàng: tránh trình duyệt tự gửi biểu mẫu kiểu thường (lộ mật khẩu lên địa chỉ)
+  const ready = useSyncExternalStore(() => () => {}, () => true, () => false);
 
   async function onPassword(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -56,7 +58,7 @@ export function LoginForm() {
 
   if (step === "password")
     return (
-      <form onSubmit={onPassword} className="form">
+      <form onSubmit={onPassword} method="post" action="/dang-nhap" className="form">
         <div>
           <h1>Đăng nhập</h1>
           <p className="muted" style={{ margin: "4px 0 0" }}>Dùng tài khoản do quản trị viên ASIA cấp.</p>
@@ -70,15 +72,15 @@ export function LoginForm() {
           <input id="password" name="password" type="password" className="inp" autoComplete="current-password" required />
         </div>
         {error && <p className="err" role="alert">{error}</p>}
-        <button className="btn pri" disabled={busy} style={{ justifyContent: "center", height: 42 }}>
-          {busy ? "Đang kiểm tra…" : "Đăng nhập"}
+        <button className="btn pri" disabled={busy || !ready} style={{ justifyContent: "center", height: 42 }}>
+          {!ready ? "Đang tải…" : busy ? "Đang kiểm tra…" : "Đăng nhập"}
         </button>
         <p className="sm muted">Quên mật khẩu? Liên hệ quản trị viên để được đặt lại.</p>
       </form>
     );
 
   return (
-    <form onSubmit={onCode} className="form" key={step}>
+    <form onSubmit={onCode} method="post" action="/dang-nhap" className="form" key={step}>
       <div>
         <h1>Xác thực 2 lớp</h1>
         <p className="muted" style={{ margin: "4px 0 0" }}>
@@ -93,7 +95,7 @@ export function LoginForm() {
         <input type="checkbox" name="trust" /> Tin cậy thiết bị này trong 30 ngày
       </label>
       {error && <p className="err" role="alert">{error}</p>}
-      <button className="btn pri" disabled={busy} style={{ justifyContent: "center", height: 42 }}>
+      <button className="btn pri" disabled={busy || !ready} style={{ justifyContent: "center", height: 42 }}>
         {busy ? "Đang kiểm tra…" : "Xác nhận"}
       </button>
       <div className="acts" style={{ justifyContent: "space-between" }}>

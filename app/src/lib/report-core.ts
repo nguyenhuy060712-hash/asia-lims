@@ -44,6 +44,12 @@ export async function sampleIssues(db: Db, sampleId: string) {
       if (cf && cf.status !== "phat_hanh" && cf.status !== "ngung") issues.push({ level: "chan", code: "CAU_HINH", text: `${pname(a)}: biểu mẫu tính chưa được Giám đốc duyệt` });
     }
   }
+  // K13: nhập từ phiếu giấy mà chưa đính ảnh phiếu → phải xác nhận đã xem bản giấy
+  const sessIds = [...new Set(list.map((a) => a.sessionId).filter((x): x is string => !!x))];
+  if (sessIds.length) {
+    const ss = await db.select({ id: testSession.id, code: testSession.code, mode: testSession.mode, paperPhoto: testSession.paperPhoto }).from(testSession).where(inArray(testSession.id, sessIds));
+    for (const x of ss) if (x.mode === "giay" && !x.paperPhoto) issues.push({ level: "canh_bao", code: "K13", text: `Phiên ${x.code} nhập từ phiếu giấy nhưng chưa đính ảnh phiếu`, needsAck: true });
+  }
   const bucket: "dat" | "canh_bao" | "khong_dat" = fail ? "khong_dat" : issues.some((i) => i.level !== "thong_tin") ? "canh_bao" : "dat";
   return { list, issues, bucket, blocking: issues.filter((i) => i.level === "chan"), needsAck: issues.some((i) => i.needsAck) };
 }

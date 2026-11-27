@@ -1,18 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { parseVN, vnNumberProblem } from "@/lib/vn-number";
 import type { RunOut } from "@/engine/run";
 import type { FormSpec } from "@/engine/types";
 import { trialRunAction } from "../actions";
 
 type Props = { id: string; spec: Pick<FormSpec, "rows" | "sampleParams" | "inputs" | "formulas">; example?: FormSpec["cases"][number] };
 
-const parse = (v: string) => {
-  const t = v.trim().replace(/\s/g, "").replace(",", ".");
-  if (t === "") return null;
-  const n = Number(t);
-  return Number.isFinite(n) ? n : NaN;
-};
+const parse = (v: string) => parseVN(v);
 const show = (v: string | null | undefined, dp = 2) => (v == null ? "—" : Number(v).toLocaleString("vi-VN", { minimumFractionDigits: dp, maximumFractionDigits: dp }));
 const MAX_ROWS = 30;
 
@@ -40,17 +36,17 @@ export function TrialCalc({ id, spec, example }: Props) {
       if (Array.isArray(raw)) {
         payload[f.key] = raw.slice(0, n).map((x, i) => {
           const p = parse(x);
-          if (Number.isNaN(p)) bad.push(`${f.label} – ${rowWord} ${i + 1}`);
+          if (Number.isNaN(p)) bad.push(`${f.label} – ${rowWord} ${i + 1}: ${vnNumberProblem(x)}`);
           return Number.isNaN(p) ? null : p;
         });
       } else if (f.kind === "chon" || f.kind === "chu") payload[f.key] = raw || null;
       else {
         const p = parse(raw);
-        if (Number.isNaN(p)) bad.push(f.label);
+        if (Number.isNaN(p)) bad.push(`${f.label}: ${vnNumberProblem(raw)}`);
         payload[f.key] = Number.isNaN(p) ? null : p;
       }
     }
-    if (bad.length) { setErr(`Không phải số: ${bad.slice(0, 3).join("; ")}`); return; }
+    if (bad.length) { setErr(bad.slice(0, 3).join(" · ")); return; }
     setErr(null);
     const sp = Object.fromEntries(sampleParams.map((p) => {
       const x = smp[p.key] ?? "";

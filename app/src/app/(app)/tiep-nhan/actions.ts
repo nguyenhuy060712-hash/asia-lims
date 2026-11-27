@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq, inArray } from "drizzle-orm";
+import { parseVN } from "@/lib/vn-number";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db/client";
@@ -14,12 +15,7 @@ import type { ActionResult } from "@/components/action-form";
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const opt = (fd: FormData, k: string) => s(fd, k) || null;
 const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v);
-const numVN = (v: string) => {
-  const t = v.trim().replace(/\s/g, "").replace(",", ".");
-  if (!t) return null;
-  const n = Number(t);
-  return Number.isFinite(n) ? n : NaN;
-};
+const numVN = (v: string) => parseVN(v);
 const money = (v: string) => {
   const t = v.replace(/[.\s,đ]/g, "");
   return /^\d+$/.test(t) ? Number(t) : null;
