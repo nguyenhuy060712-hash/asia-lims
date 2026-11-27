@@ -36,6 +36,7 @@ export const request = pgTable(
     receivedOn: date("received_on", { mode: "string" }).notNull(),
     dueOn: date("due_on", { mode: "string" }),
     status: text("status").notNull().default("nhap"), // nhap | da_tiep_nhan | huy
+    priority: text("priority").notNull().default("thuong"), // thuong | gap (Tài liệu 09 mục 7.3)
     note: text("note"),
     cancelReason: text("cancel_reason"),
     capabilityNote: text("capability_note"), // xem xét năng lực khi nhận (ISO/IEC 17025 mục 7.1)
@@ -79,10 +80,13 @@ export const sample = pgTable(
     receivedQty: real("received_qty"),
     requiredQty: real("required_qty"),
     condition: text("condition"),
-    status: text("status").notNull().default("nhap"), // nhap | da_tiep_nhan | dang_thuc_hien | cho_soat_xet | … | huy
+    // TÍNH RA từ các việc (refreshSampleStatus) – không nhập tay, trừ nhap/huy:
+    // nhap | da_tiep_nhan | dang_thuc_hien | cho_soat_xet | cho_duyet (chờ phát hành) | tam_dung | phat_hanh_mot_phan | da_phat_hanh | da_tra | huy
+    status: text("status").notNull().default("nhap"),
     retainUntil: date("retain_until", { mode: "string" }),
     retainLocation: text("retain_location"),
     reopenReason: text("reopen_reason"), // lý do mở lại để phát hành bản thay thế
+    reopenReportId: text("reopen_report_id"), // phiếu kết quả đang được làm bản thay thế
     cancelReason: text("cancel_reason"), // hủy mẫu sau tiếp nhận (A5)
     disposedAt: timestamp("disposed_at"),
     disposedBy: text("disposed_by").references(() => user.id),
@@ -105,8 +109,22 @@ export const assignment = pgTable(
     allocation: text("allocation"), // "1–5" viên số / "5 kg"
     technicianId: text("technician_id").references(() => user.id),
     outsourced: boolean("outsourced").notNull().default(false),
-    // cho_chuan_bi | dang_chuan_bi | den_han | da_nhap | thu_lai | cho_gui | da_gui | da_soat_xet | huy
+    // VIỆC – 6 bước (Tài liệu 09 mục 6.1): ① cho_chuan_bi · ② dang_chuan_bi · ③ den_han (tới hạn thử) · ④ da_nhap (có kết quả)
+    // · ⑤ da_soat_xet (đã kiểm) · ⑥ da_phat_hanh. Ngoài ra: thu_lai (lần thử không dùng) · cho_gui/da_gui (thuê ngoài) · huy
     status: text("status").notNull().default("cho_chuan_bi"),
+    /** Tạm dừng – chờ … (nhãn phụ, không đổi bước): {code, label, note, watcherId, since, reviewOn, byId, equipmentId} */
+    pause: jsonb("pause"),
+    pausedDays: integer("paused_days").notNull().default(0), // tổng ngày làm việc đã dừng (hạn lùi theo)
+    expectedOn: date("expected_on", { mode: "string" }), // ngày dự kiến xong (mục 7.1)
+    dueOn: date("due_on", { mode: "string" }), // hạn riêng do Tiếp nhận hứa với khách (mục 7.2)
+    dueReason: text("due_reason"),
+    priority: text("priority").notNull().default("thuong"), // thuong | gap
+    lockedBy: text("locked_by").references(() => user.id), // khóa mềm: đang có người nhập
+    lockedAt: timestamp("locked_at"),
+    unusedReason: text("unused_reason"), // lần thử "không dùng": không thử được / người kiểm yêu cầu thử lại
+    reviewKind: text("review_kind"), // thuong | tu_kiem (người có quyền Làm trọn quy trình tự kiểm)
+    selfCheck: jsonb("self_check"), // {ticks: string[], at}
+    reportId: text("report_id"), // phiếu kết quả chứa việc này (khi ⑥)
     stages: jsonb("stages").notNull().default([]), // [{name, hours, startedAt, doneAt}]
     deviations: jsonb("deviations").notNull().default([]), // sai lệch phương pháp [{text, by, at, print}]
     inputs: jsonb("inputs"), // số đo gốc
@@ -204,8 +222,23 @@ export const report = pgTable(
   "report",
   {
     id: id(),
-    no: text("no").notNull(), // KQ26-004512, bản thay thế KQ26-004512-R1
+    no: text("no").notNull(), // KQ26-004512, bổ sung KQ26-004512-B1, bản thay thế KQ26-004512-R1 / -B1-R1
     sampleId: text("sample_id").notNull().references(() => sample.id),
+    kind: text("kind").notNull().default("du"), // du | tung_phan | bo_sung (Tài liệu 09 mục 6.6)
+    rootId: text("root_id"), // phiếu gốc của chuỗi (phiếu bổ sung trỏ về phiếu đầu tiên của mẫu)
+    supplementNo: integer("supplement_no").notNull().default(0), // B1, B2…
+    assignmentIds: jsonb("assignment_ids").notNull().default([]), // các việc in trên phiếu
+    partialReason: text("partial_reason"),
+    selfIssued: boolean("self_issued").notNull().default(false), // tự kiểm & tự phát hành (Làm trọn quy trình)
+    selfCheck: jsonb("self_check"), // {ticks, at}
+    // Hậu kiểm (mục 6.9.5): null = không cần · cho · dat · co_van_de
+    postReview: text("post_review"),
+    postReviewMandatory: boolean("post_review_mandatory").notNull().default(false),
+    postReviewReasons: jsonb("post_review_reasons").notNull().default([]),
+    postReviewDue: date("post_review_due", { mode: "string" }),
+    postReviewBy: text("post_review_by").references(() => user.id),
+    postReviewAt: timestamp("post_review_at"),
+    postReviewNote: text("post_review_note"),
     revision: integer("revision").notNull().default(0),
     replacesId: text("replaces_id"),
     replaceReason: text("replace_reason"),
@@ -228,6 +261,25 @@ export const reportRelations = relations(report, ({ one }) => ({
   sample: one(sample, { fields: [report.sampleId], references: [sample.id] }),
   approver: one(user, { fields: [report.approvedBy], references: [user.id] }),
 }));
+
+/* ===== QUYỀN "LÀM TRỌN QUY TRÌNH" (Tài liệu 09 mục 6.9.3) – Giám đốc cấp cho từng người ===== */
+export const fullProcessGrant = pgTable(
+  "full_process_grant",
+  {
+    id: id(),
+    userId: text("user_id").notNull().references(() => user.id),
+    groupNos: jsonb("group_nos"), // null = mọi nhóm vật liệu; [7, 8] = chỉ các nhóm này
+    fromOn: date("from_on", { mode: "string" }).notNull(),
+    toOn: date("to_on", { mode: "string" }), // null = không thời hạn
+    reason: text("reason").notNull(),
+    grantedBy: text("granted_by").notNull().references(() => user.id),
+    createdAt: created(),
+    revokedAt: timestamp("revoked_at"),
+    revokedBy: text("revoked_by").references(() => user.id),
+    revokeReason: text("revoke_reason"),
+  },
+  (t) => [index("fpg_user_idx").on(t.userId)],
+);
 
 /* ===== GỬI THẦU PHỤ (S24) ===== */
 export const subcontract = pgTable(

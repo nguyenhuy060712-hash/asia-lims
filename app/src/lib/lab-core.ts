@@ -1,11 +1,11 @@
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/db/create";
-import { appMeta, assignment, configVersion, counter, dataRevision, user, materialGroup, request, sample, testParameter } from "@/db/schema";
+import { appMeta, assignment, calibration, configVersion, counter, dataRevision, equipment, user, materialGroup, report, request, sample, staffCertificate, testParameter, testSession, verificationItem } from "@/db/schema";
 import { runForm, type RunOut } from "@/engine/run";
 import { computeSampling, type SamplingSpec } from "@/engine/sampling";
 import type { FormSpec, RequirementSet } from "@/engine/types";
-import { activateDueConfigs, contextFor, pickVersionAt, resolveConfig } from "./config-core";
-import { addDays, todayVN } from "./catalog-core";
+import { activateDueConfigs, contextFor, pickVersionAt, resolveConfig, usageOf } from "./config-core";
+import { addDays, calibrationState, todayVN } from "./catalog-core";
 
 /* ===================== ĐÁNH SỐ TỰ ĐỘNG (Tài liệu 03 mục 8) ===================== */
 export type NumberKind = "phieu_yc" | "mau" | "phien_thu" | "phieu_kq";
@@ -43,6 +43,54 @@ export function addWorkingDays(iso: string, n: number, holidays: string[] = []):
   }
   return d;
 }
+
+/** Số ngày làm việc trong khoảng (from, to] – dùng tính số ngày đã tạm dừng */
+export function workingDaysBetween(from: string, to: string, holidays: string[] = []): number {
+  let n = 0;
+  for (let d = addDays(from, 1); d <= to; d = addDays(d, 1)) {
+    const wd = new Date(d + "T00:00:00Z").getUTCDay();
+    if (wd !== 0 && wd !== 6 && !holidays.includes(d)) n++;
+  }
+  return n;
+}
+
+export async function holidaysOf(db: Db): Promise<string[]> {
+  return ((await db.query.appMeta.findFirst({ where: eq(appMeta.key, "ngay_nghi") }))?.value ?? "").split(/\s+/).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x));
+}
+
+/* ===================== CẤU HÌNH CHUNG CHO PHẦN THÍ NGHIỆM (Tài liệu 09 mục 16.1) ===================== */
+export const LAB_SETTING_DEFAULTS = {
+  cach_kiem: "A", // A: duyệt ≠ người thử (được là người kiểm) · B: duyệt ≠ kiểm ≠ thử
+  nguong_nhac_tam_dung: "3", // ngày làm việc
+  gioi_han_thu_lai: "3", // số lần thử tối đa; lần sau phải Trưởng phòng đồng ý
+  cho_tu_kiem_phut: "10", // chờ tối thiểu sau khi Xong mới được tự kiểm (0–60)
+  ty_le_hau_kiem: "10", // % phiếu tự phát hành (không có điểm đặc biệt) được chọn hậu kiểm ngẫu nhiên
+  han_hau_kiem: "3", // ngày làm việc
+} as const;
+export type LabSettings = { reviewMode: "A" | "B"; pauseRemindDays: number; retestLimit: number; selfCheckWaitMin: number; postReviewRate: number; postReviewDays: number };
+export async function labSettings(db: Db): Promise<LabSettings> {
+  const rows = await db.select().from(appMeta).where(inArray(appMeta.key, Object.keys(LAB_SETTING_DEFAULTS)));
+  const v = (k: keyof typeof LAB_SETTING_DEFAULTS) => rows.find((r) => r.key === k)?.value ?? LAB_SETTING_DEFAULTS[k];
+  const n = (k: keyof typeof LAB_SETTING_DEFAULTS, min: number, max: number) => { const x = Number(v(k)); return Number.isFinite(x) && v(k) !== "" ? Math.min(max, Math.max(min, x)) : Number(LAB_SETTING_DEFAULTS[k]); };
+  return { reviewMode: v("cach_kiem") === "B" ? "B" : "A", pauseRemindDays: n("nguong_nhac_tam_dung", 1, 30), retestLimit: n("gioi_han_thu_lai", 1, 10), selfCheckWaitMin: n("cho_tu_kiem_phut", 0, 60), postReviewRate: n("ty_le_hau_kiem", 0, 100), postReviewDays: n("han_hau_kiem", 1, 30) };
+}
+
+/* ===================== TẠM DỪNG – CHỜ … (Tài liệu 09 mục 6.2) ===================== */
+export const PAUSE_REASONS = {
+  cho_mau: { label: "Chờ khách gửi thêm mẫu", watcher: "Tiếp nhận" },
+  cho_khach: { label: "Chờ khách xác nhận", watcher: "Tiếp nhận" },
+  thiet_bi: { label: "Thiết bị hỏng / hết hạn hiệu chuẩn", watcher: "Quản lý kỹ thuật" },
+  vat_tu: { label: "Thiếu hóa chất, vật tư", watcher: "Trưởng phòng" },
+  khong_phu_hop: { label: "Sự không phù hợp đang xử lý", watcher: "Quản lý kỹ thuật" },
+  khach_dung: { label: "Khách yêu cầu tạm dừng / chưa thanh toán", watcher: "Tiếp nhận" },
+  cho_dong_y_thu_lai: { label: "Chờ Trưởng phòng đồng ý thử thêm lần", watcher: "Trưởng phòng" },
+  khac: { label: "Khác", watcher: "Người bấm dừng" },
+} as const;
+export type PauseCode = keyof typeof PAUSE_REASONS;
+export type PauseInfo = { code: PauseCode; label: string; note?: string | null; watcherId: string | null; since: string; reviewOn?: string | null; byId: string | null; equipmentId?: string | null; running?: boolean };
+export const pauseText = (p: PauseInfo | null | undefined) => (p ? `⏸ Tạm dừng – ${p.label.charAt(0).toLowerCase()}${p.label.slice(1)}${p.note ? `: ${p.note}` : ""}` : "");
+/** Bước có thể tạm dừng: ① ② ③ và việc thuê ngoài chưa có kết quả */
+export const PAUSABLE = ["cho_chuan_bi", "dang_chuan_bi", "den_han", "cho_gui", "da_gui"];
 
 /* ===================== CẤU HÌNH THEO NHÓM ===================== */
 export type GroupSetup = {
@@ -178,17 +226,20 @@ export async function confirmRequest(db: Db, requestId: string, userId: string, 
 
   const year = Number(req.receivedOn.slice(0, 4));
   const reqNo = formatNumber("phieu_yc", await nextNumber(db, "phieu_yc", year), year, req.customer.code);
-  const holidays = ((await db.query.appMeta.findFirst({ where: eq(appMeta.key, "ngay_nghi") }))?.value ?? "").split(/\s+/).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x));
+  const holidays = await holidaysOf(db);
   const due = dueDate(req.receivedOn, req.lines.map((l) => ({ turnaroundDays: l.parameter.turnaroundDays, stages: setup.forms.get(l.parameter.code)?.spec.stages ?? [] })), holidays);
 
-  for (const s of [...req.samples].sort((a, b) => a.seq - b.seq)) await issueSample(db, { setup, receivedOn: req.receivedOn, lines: req.lines }, s);
+  for (const s of [...req.samples].sort((a, b) => a.seq - b.seq)) await issueSample(db, { setup, receivedOn: req.receivedOn, lines: req.lines, holidays, priority: req.priority }, s);
   await db.update(request).set({ no: reqNo, status: "da_tiep_nhan", dueOn: due, confirmedBy: userId, confirmedAt: new Date() }).where(eq(request.id, requestId));
-  return { no: reqNo, due };
+  // N07–N09: cảnh báo sớm ngay lúc nhận (không chặn)
+  const warnings = await earlyWarnings(db, requestId, req.receivedOn);
+  return { no: reqNo, due, warnings };
 }
 
-type IssueLine = { parameterId: string; outsourced: boolean; parameter: { code: string } };
+type IssueLine = { parameterId: string; outsourced: boolean; parameter: { code: string; turnaroundDays?: number | null } };
+type IssueCtx = { setup: GroupSetup; receivedOn: string; holidays?: string[]; priority?: string };
 /** Cấp mã mẫu + tạo chỉ định thử cho một mẫu (dùng khi xác nhận tiếp nhận và khi thêm mẫu bổ sung) */
-export async function issueSample(db: Db, ctx: { setup: GroupSetup; receivedOn: string; lines: IssueLine[] }, s: { id: string; attrs: unknown }) {
+export async function issueSample(db: Db, ctx: IssueCtx & { lines: IssueLine[] }, s: { id: string; attrs: unknown }) {
   const { setup } = ctx;
   const year = Number(ctx.receivedOn.slice(0, 4));
   const paramCodes = ctx.lines.map((l) => l.parameter.code);
@@ -210,8 +261,12 @@ export async function issueSample(db: Db, ctx: { setup: GroupSetup; receivedOn: 
 }
 
 /** Tạo một chỉ định thử (chốt phiên bản biểu mẫu & mức yêu cầu theo ngày nhận mẫu) */
-export async function createAssignment(db: Db, ctx: { setup: GroupSetup; receivedOn: string }, sampleId: string, l: IssueLine, allocation: string | null) {
+export async function createAssignment(db: Db, ctx: IssueCtx, sampleId: string, l: IssueLine, allocation: string | null) {
   const f = ctx.setup.forms.get(l.parameter.code);
+  // Ngày dự kiến xong của việc (mục 7.1): ngày nhận + max(thời gian chuẩn, tổng công đoạn) + 1 ngày kiểm
+  const turnaround = l.parameter.turnaroundDays !== undefined ? l.parameter.turnaroundDays : (await db.query.testParameter.findFirst({ where: eq(testParameter.id, l.parameterId) }))?.turnaroundDays ?? null;
+  const expectedOn = dueDate(ctx.receivedOn, [{ turnaroundDays: turnaround, stages: f?.spec.stages ?? [] }], ctx.holidays ?? (await holidaysOf(db)));
+  const priority = ctx.priority ?? (await db.select({ p: request.priority }).from(request).innerJoin(sample, eq(sample.requestId, request.id)).where(eq(sample.id, sampleId)))[0]?.p ?? "thuong";
   const req2 = f?.spec.requirementSet ? await resolveConfig(db, "muc_yeu_cau", f.spec.requirementSet, ctx.receivedOn) : null;
   const stages: StageState[] = (f?.spec.stages ?? []).map((x) => ({ ...x, startedAt: null, doneAt: null }));
   const prep = stages.slice(0, -1);
@@ -225,6 +280,8 @@ export async function createAssignment(db: Db, ctx: { setup: GroupSetup; receive
     outsourced: l.outsourced,
     status: l.outsourced ? "cho_gui" : prep.length ? "cho_chuan_bi" : "den_han",
     stages,
+    expectedOn,
+    priority,
   }).returning({ id: assignment.id });
   return row.id;
 }
@@ -235,6 +292,7 @@ export async function createAssignment(db: Db, ctx: { setup: GroupSetup; receive
 export async function startStage(db: Db, assignmentId: string, at = new Date()) {
   const a = await db.query.assignment.findFirst({ where: eq(assignment.id, assignmentId) });
   if (!a) throw new LabError("Không tìm thấy chỉ định thử.");
+  if (a.pause) throw new LabError(`Việc đang tạm dừng (${(a.pause as PauseInfo).label}) – bấm Tiếp tục trước.`);
   const st = a.stages as StageState[];
   const prep = st.slice(0, -1);
   const i = prep.findIndex((s) => !s.doneAt);
@@ -302,7 +360,9 @@ export async function saveAssignmentData(db: Db, assignmentId: string, userId: s
   const a = await db.query.assignment.findFirst({ where: eq(assignment.id, assignmentId), with: { sample: { with: { request: true } } } });
   if (!a) throw new LabError("Không tìm thấy chỉ định thử.");
   if (a.status === "cho_chuan_bi" || a.status === "dang_chuan_bi") throw new LabError("Chưa xong công đoạn chuẩn bị – chưa đến lúc thử.");
-  if (a.status === "da_soat_xet") throw new LabError("Đã soát xét – muốn sửa phải được trưởng phòng trả lại.");
+  if (a.status === "da_soat_xet") throw new LabError("Đã kiểm – muốn sửa phải được người kiểm trả lại hoặc bỏ kiểm.");
+  if (a.status === "da_phat_hanh") throw new LabError("Việc đã phát hành – sửa chỉ qua bản thay thế.");
+  if (a.pause) throw new LabError(`Việc đang tạm dừng (${(a.pause as PauseInfo).label}) – bấm Tiếp tục trước.`);
   if (a.status === "thu_lai") throw new LabError("Lần thử này đã chuyển sang thử lại – nhập ở lần thử mới.");
   if (a.status === "cho_gui" || a.status === "da_gui" || a.status === "huy") throw new LabError("Chỉ tiêu thuê ngoài/đã hủy – không nhập ở đây.");
   let stored: StoredResult;
@@ -334,15 +394,9 @@ export async function saveAssignmentData(db: Db, assignmentId: string, userId: s
     if (stored.errors.length) throw new LabError(stored.errors[0]);
     if (stored.retest) {
       status = "thu_lai";
-      const exists = await db.query.assignment.findFirst({ where: and(eq(assignment.sampleId, a.sampleId), eq(assignment.parameterId, a.parameterId), eq(assignment.attempt, a.attempt + 1)) });
-      if (!exists) {
-        // B04: thử lại cần mẫu dự phòng – nhận ít hơn số cần (thiếu phần dự phòng) hoặc đã dùng dự phòng → cảnh báo
-        const rq = a.sample.requiredQty, rv = a.sample.receivedQty;
-        spareShort = (rq != null && rv != null && rv < rq) || a.attempt >= 2;
-        const allocation = spareShort ? (a.attempt >= 2 ? "⚠ Đã dùng mẫu dự phòng ở lần trước – kiểm tra còn mẫu, thiếu thì báo khách gửi bổ sung" : "⚠ Thiếu mẫu dự phòng – báo khách gửi bổ sung") : "mẫu dự phòng";
-        await db.insert(assignment).values({ sampleId: a.sampleId, parameterId: a.parameterId, formConfigId: a.formConfigId, requirementConfigId: a.requirementConfigId, formCode: a.formCode, attempt: a.attempt + 1, allocation, status: "den_han", stages: (a.stages as StageState[]).map((s) => ({ ...s, startedAt: null, doneAt: null })).slice(-1) });
-        retestCreated = true;
-      }
+      const r = await createRetestAttempt(db, a, userId);
+      retestCreated = r.created;
+      spareShort = r.spareShort;
     } else status = "da_nhap";
   }
   await db.update(assignment).set({ inputs, result: stored, status, enteredBy: userId, enteredAt: new Date(), sessionId: opts.sessionId ?? a.sessionId }).where(eq(assignment.id, assignmentId));
@@ -369,24 +423,184 @@ export async function revisionsOf(db: Db, assignmentIds: string[]) {
     .from(dataRevision).leftJoin(user, eq(user.id, dataRevision.userId)).where(inArray(dataRevision.assignmentId, assignmentIds)).orderBy(asc(dataRevision.at));
 }
 
-/** Trạng thái mẫu tự chuyển theo chỉ định thử (Tài liệu 03 mục 7.1) */
+/* ===================== THỬ LẠI (Tài liệu 09 mục 6.3) ===================== */
+type AsgWithSample = typeof assignment.$inferSelect & { sample: typeof sample.$inferSelect & { request: typeof request.$inferSelect } };
+
+/**
+ * Tạo lần thử mới (lần cũ giữ nguyên số liệu). Không đủ mẫu dự phòng → lần mới TỰ TẠM DỪNG chờ khách gửi thêm mẫu (E04/S07);
+ * vượt giới hạn số lần thử (mặc định 3) → lần mới tạm dừng chờ Trưởng phòng đồng ý (E17).
+ */
+export async function createRetestAttempt(db: Db, a: AsgWithSample, userId: string | null) {
+  const exists = await db.query.assignment.findFirst({ where: and(eq(assignment.sampleId, a.sampleId), eq(assignment.parameterId, a.parameterId), eq(assignment.attempt, a.attempt + 1)) });
+  if (exists) return { created: false, spareShort: false, paused: !!exists.pause, id: exists.id };
+  const st = await labSettings(db);
+  const next = a.attempt + 1;
+  const rq = a.sample.requiredQty, rv = a.sample.receivedQty;
+  const spareShort = (rq != null && rv != null && rv < rq) || a.attempt >= 2;
+  const since = new Date().toISOString();
+  let pause: PauseInfo | null = null;
+  if (next > st.retestLimit) pause = { code: "cho_dong_y_thu_lai", label: PAUSE_REASONS.cho_dong_y_thu_lai.label, note: `Thử lần ${next} (giới hạn ${st.retestLimit} lần) – tránh thử đến khi “đạt”`, watcherId: null, since, byId: userId };
+  else if (spareShort) pause = { code: "cho_mau", label: PAUSE_REASONS.cho_mau.label, note: a.attempt >= 2 ? "Đã dùng mẫu dự phòng ở lần trước" : "Thiếu mẫu dự phòng để thử lại", watcherId: a.sample.request.confirmedBy ?? a.sample.request.createdBy ?? null, since, byId: userId };
+  const allocation = spareShort ? (a.attempt >= 2 ? "⚠ Đã dùng mẫu dự phòng ở lần trước – kiểm tra còn mẫu, thiếu thì báo khách gửi bổ sung" : "⚠ Thiếu mẫu dự phòng – báo khách gửi bổ sung") : "mẫu dự phòng";
+  const [row] = await db.insert(assignment).values({
+    sampleId: a.sampleId, parameterId: a.parameterId, formConfigId: a.formConfigId, requirementConfigId: a.requirementConfigId, formCode: a.formCode, attempt: next, allocation,
+    status: "den_han", stages: (a.stages as StageState[]).map((s) => ({ ...s, startedAt: null, doneAt: null })).slice(-1),
+    technicianId: a.technicianId, expectedOn: a.expectedOn, dueOn: a.dueOn, dueReason: a.dueReason, priority: a.priority, pause,
+  }).returning({ id: assignment.id });
+  return { created: true, spareShort, paused: !!pause, id: row.id };
+}
+
+async function loadAsg(db: Db, id: string) {
+  const a = await db.query.assignment.findFirst({ where: eq(assignment.id, id), with: { sample: { with: { request: true } } } });
+  if (!a) throw new LabError("Không tìm thấy việc.");
+  return a as AsgWithSample;
+}
+
+/** E13 – Mẫu vỡ/hỏng khi thử, không cho kết quả: lần này "không dùng" (lý do) → thử lại bằng dự phòng (hoặc hủy việc ở Thay đổi sau tiếp nhận) */
+export async function markNotTestable(db: Db, assignmentId: string, reason: string, userId: string) {
+  if (reason.trim().length < 5) throw new LabError("Ghi lý do không thử được (ít nhất 5 ký tự).");
+  const a = await loadAsg(db, assignmentId);
+  if (a.status !== "den_han") throw new LabError("Chỉ ghi “Không thử được” khi việc đang ở bước Tới hạn thử.");
+  if (a.pause) throw new LabError("Việc đang tạm dừng – bấm Tiếp tục trước.");
+  await db.update(assignment).set({ status: "thu_lai", unusedReason: `Không thử được – ${reason.trim()}` }).where(eq(assignment.id, a.id));
+  await db.insert(dataRevision).values({ assignmentId: a.id, kind: "khong_thu_duoc", inputs: a.inputs, results: [], reason: reason.trim(), userId });
+  const r = await createRetestAttempt(db, a, userId);
+  await refreshSampleStatus(db, a.sampleId);
+  return r;
+}
+
+/** K-05 – Người kiểm yêu cầu thử lại khi kết quả bất thường: lần cũ "không dùng – lý do", tạo lần mới */
+export async function requestRetest(db: Db, assignmentId: string, reason: string, userId: string) {
+  if (reason.trim().length < 5) throw new LabError("Ghi lý do yêu cầu thử lại (ít nhất 5 ký tự).");
+  const a = await loadAsg(db, assignmentId);
+  if (a.status !== "da_nhap" && a.status !== "da_soat_xet") throw new LabError("Chỉ yêu cầu thử lại việc đã có kết quả, chưa phát hành.");
+  await db.update(assignment).set({ status: "thu_lai", unusedReason: `Người kiểm yêu cầu thử lại – ${reason.trim()}` }).where(eq(assignment.id, a.id));
+  await db.insert(dataRevision).values({ assignmentId: a.id, kind: "yeu_cau_thu_lai", inputs: a.inputs, results: briefResults(a.result), reason: reason.trim(), userId });
+  const r = await createRetestAttempt(db, a, userId);
+  await refreshSampleStatus(db, a.sampleId);
+  return r;
+}
+
+/* ===================== HẠN, TRỄ, ƯU TIÊN THEO VIỆC (Tài liệu 09 mục 7) ===================== */
+type DueLike = { status: string; dueOn: string | null; expectedOn: string | null; priority: string; attempt: number; reviewNote?: string | null; pause?: unknown };
+/** Hạn của việc = hạn riêng (nếu Tiếp nhận hứa với khách) hoặc ngày dự kiến xong */
+export const dueOf = (a: Pick<DueLike, "dueOn" | "expectedOn">) => a.dueOn ?? a.expectedOn;
+const DONE = ["da_soat_xet", "da_phat_hanh", "huy", "thu_lai"];
+/** Màu trễ theo Odoo: xanh còn hạn · cam hôm nay · đỏ quá hạn (việc đã kiểm/phát hành/hủy hoặc đang dừng: không tính) */
+export function lateState(a: DueLike, today: string): "xanh" | "cam" | "do" | null {
+  const d = dueOf(a);
+  if (!d || DONE.includes(a.status) || a.pause) return null;
+  return d < today ? "do" : d === today ? "cam" : "xanh";
+}
+/** Ưu tiên hiển thị: thử lại/bị trả lại tự gắn */
+export const priorityOf = (a: DueLike): "gap" | "thu_lai" | "thuong" => (a.priority === "gap" ? "gap" : a.attempt > 1 || a.reviewNote ? "thu_lai" : "thuong");
+/** Xếp: quá hạn → gấp → hạn gần → còn lại */
+export function workOrder<T extends DueLike>(list: T[], today: string): T[] {
+  const key = (a: T) => [lateState(a, today) === "do" ? 0 : 1, priorityOf(a) === "gap" ? 0 : priorityOf(a) === "thu_lai" ? 1 : 2, dueOf(a) ?? "9999"] as const;
+  return [...list].sort((x, y) => { const a = key(x), b = key(y); return a[0] - b[0] || a[1] - b[1] || (a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0); });
+}
+
+/** N11 – Hạn riêng cho từng việc (lý do bắt buộc); hạn phiếu = hạn lớn nhất */
+export async function setAssignmentDue(db: Db, assignmentId: string, dueOn: string | null, reason: string) {
+  if (dueOn && !/^\d{4}-\d{2}-\d{2}$/.test(dueOn)) throw new LabError("Ngày không hợp lệ.");
+  if (reason.trim().length < 3) throw new LabError("Ghi lý do đổi hạn.");
+  const a = await loadAsg(db, assignmentId);
+  if (DONE.includes(a.status)) throw new LabError("Việc đã kiểm/phát hành – không đổi hạn.");
+  await db.update(assignment).set({ dueOn, dueReason: reason.trim() }).where(eq(assignment.id, a.id));
+  await refreshRequestDue(db, a.sample.requestId);
+  return { before: a.dueOn, after: dueOn };
+}
+
+/** N10 – Khách yêu cầu gấp: nhãn Gấp cho phiếu và mọi việc của phiếu */
+export async function setRequestPriority(db: Db, requestId: string, priority: "thuong" | "gap") {
+  await db.update(request).set({ priority }).where(eq(request.id, requestId));
+  const ids = (await db.select({ id: sample.id }).from(sample).where(eq(sample.requestId, requestId))).map((x) => x.id);
+  if (ids.length) await db.update(assignment).set({ priority }).where(inArray(assignment.sampleId, ids));
+}
+
+/** Hạn của phiếu yêu cầu = hạn lớn nhất trong các việc còn hiệu lực */
+export async function refreshRequestDue(db: Db, requestId: string) {
+  const rows = await db.select({ a: assignment }).from(assignment).innerJoin(sample, eq(sample.id, assignment.sampleId)).where(eq(sample.requestId, requestId));
+  const dues = rows.map((r) => r.a).filter((a) => a.status !== "huy" && a.status !== "thu_lai").map(dueOf).filter((x): x is string => !!x).sort();
+  if (dues.length) await db.update(request).set({ dueOn: dues.at(-1)! }).where(eq(request.id, requestId));
+}
+
+/* ===================== CẢNH BÁO SỚM LÚC NHẬN (N07–N09, gỡ T7) ===================== */
+export type EarlyWarning = { code: "N07" | "N08" | "N09"; text: string };
+export async function earlyWarnings(db: Db, requestId: string, today: string): Promise<EarlyWarning[]> {
+  const r = await db.query.request.findFirst({ where: eq(request.id, requestId), with: { lines: { with: { parameter: true } } } });
+  if (!r) return [];
+  const out: EarlyWarning[] = [];
+  const setup = await groupSetup(db, r.groupNo, r.receivedOn);
+  const register = await db.select().from(verificationItem);
+  const own = r.lines.filter((l) => !l.outsourced);
+  // N07: cấu hình chưa duyệt hoặc dựa vào căn cứ 🔴 → chưa phát hành phiếu được
+  for (const l of own) {
+    const f = setup.forms.get(l.parameter.code);
+    if (!f) continue;
+    if (f.row.status !== "phat_hanh" && f.row.status !== "ngung") out.push({ code: "N07", text: `${l.parameter.name}: biểu mẫu tính chưa được Giám đốc duyệt – chưa phát hành phiếu được; hẹn khách sau khi QLKT xác minh` });
+    else if (usageOf(f.spec.verification ?? [], register).usage === "chay_thu") out.push({ code: "N07", text: `${l.parameter.name}: căn cứ kỹ thuật chưa xác minh 🔴 – chưa phát hành phiếu được; hẹn khách sau khi QLKT xác minh` });
+  }
+  // N08: không ai có chứng chỉ còn hạn cho lĩnh vực (ISO 6.2)
+  const grp = await db.query.materialGroup.findFirst({ where: eq(materialGroup.no, r.groupNo) });
+  if (grp && own.length) {
+    const certs = await db.select().from(staffCertificate);
+    const key = grp.name.toLocaleLowerCase("vi");
+    const ok = certs.some((c) => { const f = c.field.toLocaleLowerCase("vi"); return (!c.expiresOn || c.expiresOn >= today) && (f.includes(key) || key.includes(f)); });
+    if (!ok) out.push({ code: "N08", text: `Không có thử nghiệm viên nào có chứng chỉ còn hạn cho lĩnh vực “${grp.name}”` });
+  }
+  // N09: mọi thiết bị từng dùng cho phép thử đang ngừng dùng hoặc hết hạn hiệu chuẩn
+  const forms = [...new Set(own.map((l) => setup.forms.get(l.parameter.code)?.row.code).filter((x): x is string => !!x))];
+  if (forms.length) {
+    const sess = await db.select({ formCode: testSession.formCode, equipment: testSession.equipment }).from(testSession).where(inArray(testSession.formCode, forms));
+    const eqIds = [...new Set(sess.flatMap((x) => (x.equipment as { id: string }[]).map((e) => e.id)))];
+    const eqs = eqIds.length ? await db.select().from(equipment).where(inArray(equipment.id, eqIds)) : [];
+    const cals = eqIds.length ? await db.select().from(calibration).where(inArray(calibration.equipmentId, eqIds)) : [];
+    const bad = (id: string) => {
+      const e = eqs.find((x) => x.id === id);
+      if (!e) return null;
+      if (e.status !== "dang_dung") return `${e.name} (${e.code}) đang ngừng dùng`;
+      return calibrationState(cals.filter((c) => c.equipmentId === id), today).state === "het_han" ? `${e.name} (${e.code}) hết hạn hiệu chuẩn` : null;
+    };
+    for (const code of forms) {
+      const used = [...new Set(sess.filter((x) => x.formCode === code).flatMap((x) => (x.equipment as { id: string }[]).map((e) => e.id)))];
+      const name = [...setup.forms.values()].find((f) => f.row.code === code)?.spec.name ?? code;
+      if (used.length && used.every((id) => bad(id))) out.push({ code: "N09", text: `${name}: ${used.map(bad).join("; ")} – cân nhắc hẹn hạn trả lùi` });
+    }
+  }
+  return out;
+}
+
+/* ===================== TRẠNG THÁI MẪU – TÍNH RA TỪ CÁC VIỆC (Tài liệu 09 mục 6.5) ===================== */
 export async function refreshSampleStatus(db: Db, sampleId: string) {
   const s = await db.query.sample.findFirst({ where: eq(sample.id, sampleId) });
-  if (!s || ["nhap", "huy", "cho_duyet", "da_phat_hanh", "da_tra"].includes(s.status)) return s?.status;
-  const list = await db.select({ status: assignment.status }).from(assignment).where(eq(assignment.sampleId, sampleId));
+  if (!s || s.status === "nhap" || s.status === "huy") return s?.status;
+  const list = await db.select({ status: assignment.status, pause: assignment.pause }).from(assignment).where(eq(assignment.sampleId, sampleId));
   const active = list.filter((x) => x.status !== "huy" && x.status !== "thu_lai");
-  let next = "da_tiep_nhan";
-  if (active.length && active.every((x) => x.status === "da_soat_xet")) next = "cho_duyet";
-  else if (active.length && active.every((x) => x.status === "da_nhap" || x.status === "da_soat_xet" || x.status === "da_gui_ket_qua")) next = "cho_soat_xet";
+  if (!active.length) return s.status;
+  const open = active.filter((x) => x.status !== "da_phat_hanh");
+  const work = open.filter((x) => x.status !== "da_nhap" && x.status !== "da_soat_xet");
+  let next: string;
+  if (!open.length) {
+    const reps = await db.select({ sentAt: report.sentAt }).from(report).where(and(eq(report.sampleId, sampleId), eq(report.status, "hieu_luc")));
+    next = reps.length && reps.every((r) => r.sentAt) ? "da_tra" : "da_phat_hanh";
+  } else if (active.length > open.length) next = "phat_hanh_mot_phan";
+  else if (open.every((x) => x.status === "da_soat_xet")) next = "cho_duyet";
+  else if (work.length && work.every((x) => x.pause)) next = "tam_dung";
+  else if (!work.length) next = "cho_soat_xet";
   else if (list.some((x) => x.status !== "cho_chuan_bi" && x.status !== "cho_gui")) next = "dang_thuc_hien";
+  else next = "da_tiep_nhan";
   if (next !== s.status) await db.update(sample).set({ status: next }).where(eq(sample.id, sampleId));
   return next;
 }
 
 export const SAMPLE_STATUS: Record<string, string> = {
-  nhap: "Nháp", da_tiep_nhan: "Đã tiếp nhận", dang_thuc_hien: "Đang thực hiện", cho_soat_xet: "Chờ soát xét", cho_duyet: "Chờ duyệt", da_phat_hanh: "Đã phát hành", da_tra: "Đã trả kết quả", huy: "Đã hủy",
+  nhap: "Nháp", da_tiep_nhan: "Đã nhận", dang_thuc_hien: "Đang làm", cho_soat_xet: "Đang làm – chờ kiểm", cho_duyet: "Chờ phát hành", tam_dung: "Tạm dừng",
+  phat_hanh_mot_phan: "Phát hành một phần", da_phat_hanh: "Đã phát hành đủ", da_tra: "Đã trả", huy: "Đã hủy",
 };
+/** Nhãn 6 bước của việc (Tài liệu 09 mục 6.1) */
 export const ASG_STATUS: Record<string, string> = {
-  cho_chuan_bi: "Chờ chuẩn bị", dang_chuan_bi: "Đang chuẩn bị", den_han: "Đến hạn thử", da_nhap: "Đã nhập", thu_lai: "Phải thử lại", cho_gui: "Chờ gửi thầu phụ", da_gui: "Đã gửi thầu phụ", da_soat_xet: "Đã soát xét", huy: "Đã hủy",
+  cho_chuan_bi: "① Chờ chuẩn bị", dang_chuan_bi: "② Đang chuẩn bị", den_han: "③ Tới hạn thử", da_nhap: "④ Có kết quả", da_soat_xet: "⑤ Đã kiểm", da_phat_hanh: "⑥ Đã phát hành",
+  thu_lai: "Lần thử không dùng", cho_gui: "🚚 Chờ gửi thầu phụ", da_gui: "🚚 Đã gửi thầu phụ", huy: "Đã hủy",
 };
 export { todayVN };
