@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { report } from "@/db/schema";
-import { companyInfo } from "@/lib/report-core";
+import { companyInfo, reportChain } from "@/lib/report-core";
 
 export const metadata: Metadata = { title: "Xác thực phiếu kết quả", robots: { index: false, follow: false } };
 
@@ -19,6 +19,8 @@ async function Content({ params }: { params: Promise<{ token: string }> }) {
   const rp = ok ? await db.query.report.findFirst({ where: eq(report.verifyToken, token) }) : null;
   const next = rp?.replacedById ? await db.query.report.findFirst({ where: eq(report.id, rp.replacedById), columns: { no: true } }) : null;
   const co = await companyInfo(db);
+  // Chuỗi phiếu của cùng mẫu: từng phần ↔ bổ sung ↔ thay thế (chỉ số phiếu, loại, trạng thái – không lộ dữ liệu khách)
+  const chain = rp ? await reportChain(db, rp.id) : [];
   return (
     <main style={{ minHeight: "100%", display: "grid", placeItems: "center", padding: 16, background: "var(--bg)" }}>
       <div className="card" style={{ width: 460, maxWidth: "100%" }}>
@@ -37,6 +39,14 @@ async function Content({ params }: { params: Promise<{ token: string }> }) {
                 <dt className="muted">Ngày phát hành</dt><dd style={{ margin: 0 }}>{rp.issuedAt.toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</dd>
                 <dt className="muted">Mã băm PDF (SHA-256)</dt><dd style={{ margin: 0, wordBreak: "break-all" }} className="mono">{rp.sha256}</dd>
               </dl>
+              {chain.length > 1 && (
+                <div className="sm">
+                  <div className="muted" style={{ marginBottom: 4 }}>Các phiếu liên quan của cùng mẫu</div>
+                  <ul style={{ margin: 0, paddingLeft: 18 }}>
+                    {chain.map((c) => <li key={c.id}><span className="mono">{c.no}</span> · {c.kindLabel} · {c.status === "hieu_luc" ? "còn hiệu lực" : "đã bị thay thế"}{c.current ? " (phiếu này)" : ""}</li>)}
+                  </ul>
+                </div>
+              )}
               <p className="sm muted" style={{ margin: 0 }}>So mã băm với tệp PDF bạn nhận (ví dụ lệnh <span className="mono">certutil -hashfile phieu.pdf SHA256</span>) để chắc chắn tệp không bị sửa.</p>
             </>
           )}
