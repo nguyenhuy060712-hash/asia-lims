@@ -84,7 +84,7 @@
 ## Bảng tiến độ (cập nhật cuối mỗi đợt)
 | Đợt | Trạng thái | Phiên | Mốc Git | Ghi chú |
 |---|---|---|---|---|
-| 1 | ✓ Xong 27/11/2026 | Phiên Đợt 1 | 8a9f276 → (mốc cuối đợt) | 230 kiểm thử đạt (184 cũ + 46 mới, tệp `tests/dot1-*.test.ts`); migration 0011; S10, S11, S36 chạy trên trình duyệt. Chưa làm (để Đợt 2–3 theo kế hoạch): màn hình M3/M5/M14 đầy đủ, khóa mềm khi nhập (E07), "Vẫn trả" trên màn hình M10 |
+| 1 | ✓ Xong 27/11/2026 | Phiên Đợt 1 | 8a9f276 → 011fffe | 230 kiểm thử đạt (184 cũ + 46 mới, tệp `tests/dot1-*.test.ts`); migration 0011; S10, S11, S36 chạy trên trình duyệt. Chưa làm (để Đợt 2–3 theo kế hoạch): màn hình M3/M5/M14 đầy đủ, khóa mềm khi nhập (E07), "Vẫn trả" trên màn hình M10 |
 | 2 | Chưa bắt đầu | | | |
 | 3 | Chưa bắt đầu | | | |
 | 4 | Chưa bắt đầu | | | |
