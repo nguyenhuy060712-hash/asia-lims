@@ -9,6 +9,7 @@ import { fmtDate, todayVN } from "@/lib/catalog-core";
 import { subcontractQueue } from "@/lib/b13-core";
 import { PageLoading } from "@/components/page-loading";
 import { ActionForm } from "@/components/action-form";
+import { StepTabs } from "@/components/step-tabs";
 import { Crumb, Empty } from "@/components/catalog-ui";
 import { receiveSubAction, sendSubAction } from "./actions";
 
@@ -16,7 +17,7 @@ export const metadata: Metadata = { title: "Thầu phụ" };
 
 /** S24 – Gửi mẫu thầu phụ, nhận kết quả + phiếu gốc */
 async function Content() {
-  await requirePermission("thu_nghiem.thue_ngoai");
+  const u = await requirePermission("thu_nghiem.thue_ngoai");
   const rows = await subcontractQueue(db);
   const subs = await db.select().from(subcontractor).where(eq(subcontractor.active, true)).orderBy(asc(subcontractor.name));
   const pending = rows.filter((r) => r.a.status === "cho_gui");
@@ -25,8 +26,9 @@ async function Content() {
   const today = todayVN();
   return (
     <div className="page">
-      <Crumb items={[["Phòng thí nghiệm"], ["Thầu phụ"]]} />
-      <div className="phead"><div className="t"><h1>Thầu phụ</h1><p>Chỉ tiêu thuê ngoài (ASIA tự quyết khi nhận). Phiếu kết quả ghi rõ chỉ tiêu do thầu phụ thực hiện; lưu phiếu gốc của thầu phụ.</p></div></div>
+      <Crumb items={[["Thử nghiệm"], ["Thuê ngoài"]]} />
+      <div className="phead"><div className="t"><h1>Thuê ngoài</h1><p>Chỉ tiêu thuê ngoài (ASIA tự quyết khi nhận). Phiếu kết quả ghi rõ chỉ tiêu do thầu phụ thực hiện; lưu phiếu gốc của thầu phụ.</p></div></div>
+      <StepTabs step="thu" current="/thau-phu" access={u.access} />
       <section className="card" style={{ marginBottom: 16 }}>
         <div className="card-h"><h2>Chờ gửi ({pending.length})</h2></div>
         {pending.length === 0 ? <Empty>Không có chỉ tiêu chờ gửi.</Empty> : subs.length === 0 ? <div className="card-b muted">Chưa có nhà thầu phụ – thêm ở <Link href="/danh-muc/thau-phu">Danh mục › Nhà thầu phụ</Link>.</div> : (

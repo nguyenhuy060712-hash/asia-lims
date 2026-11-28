@@ -10,6 +10,7 @@ import { ASG_STATUS, SAMPLE_STATUS } from "@/lib/lab-core";
 import { usersWithPermission } from "@/lib/admin-core";
 import { ActionForm } from "@/components/action-form";
 import { PageLoading } from "@/components/page-loading";
+import { StepTabs } from "@/components/step-tabs";
 import { Crumb, Empty } from "@/components/catalog-ui";
 import { assignAction } from "../phien-thu/actions";
 
@@ -66,10 +67,11 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
 
   return (
     <div className="page">
-      <Crumb items={[["Danh sách việc"]]} />
+      <Crumb items={[["Thử nghiệm"], ["Giao việc"]]} />
       <div className="phead">
-        <div className="t"><h1>Mẫu &amp; giao việc</h1><p>Mỗi dòng là một chỉ tiêu của một mẫu. Lọc theo trạng thái, người làm; chọn nhiều dòng để giao cho thử nghiệm viên.</p></div>
+        <div className="t"><h1>Giao việc</h1><p>Mỗi dòng là một chỉ tiêu của một mẫu. Lọc theo trạng thái, người làm; chọn nhiều dòng để giao cho thử nghiệm viên.</p></div>
       </div>
+      <StepTabs step="thu" current="/mau" access={u.access} />
       <div className="acts" style={{ marginBottom: 12, flexWrap: "wrap" }}>
         {Object.entries(VIEWS).map(([k, v]) => <Link key={k} href={href({ tt: k })} className={`btn sm ${k === view ? "pri" : ""}`}>{v.label}</Link>)}
       </div>

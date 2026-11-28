@@ -6,19 +6,21 @@ import { db } from "@/db/client";
 import { assignment, testSession, user } from "@/db/schema";
 import { requirePermission } from "@/lib/dal";
 import { PageLoading } from "@/components/page-loading";
+import { StepTabs } from "@/components/step-tabs";
 import { Crumb, Empty } from "@/components/catalog-ui";
 
 export const metadata: Metadata = { title: "Mẻ thử" };
 
 async function Content() {
-  await requirePermission("thu_nghiem.nhap");
+  const u = await requirePermission("thu_nghiem.nhap");
   const rows = await db
     .select({ s: testSession, tech: user.name, n: sql<number>`(select count(*) from ${assignment} where ${assignment.sessionId} = ${testSession.id})` })
     .from(testSession).leftJoin(user, eq(user.id, testSession.technicianId)).orderBy(desc(testSession.startedAt)).limit(100);
   return (
     <div className="page">
-      <Crumb items={[["Mẻ thử"]]} />
+      <Crumb items={[["Thử nghiệm"], ["Mẻ thử"]]} />
       <div className="phead"><div className="t"><h1>Mẻ thử</h1><p>Mỗi mẻ là các việc cùng phép thử thử cùng lúc: ghi thiết bị, môi trường, số đo gốc. Mẻ tự tạo khi bấm “Thử cùng lúc” ở Việc của tôi.</p></div><div className="acts"><Link className="btn pri" href="/viec">Việc của tôi →</Link></div></div>
+      <StepTabs step="thu" current="/phien-thu" access={u.access} />
       <section className="card tbl-wrap">
         {rows.length === 0 ? <Empty>Chưa có mẻ thử.</Empty> : (
           <table>

@@ -1,5 +1,5 @@
 /** Đợt 4 – nghiệm thu: trang Hướng dẫn mới + nút "?" theo màn hình; lỗi tìm thấy khi chạy thử kịch bản trên trình duyệt */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
@@ -8,6 +8,8 @@ import { calibration, envLog, equipment, room, testSession } from "../src/db/sch
 import { openBatch, saveInBatch } from "../src/lib/batch-core";
 import { addDays, todayVN } from "../src/lib/catalog-core";
 import { HELP, helpSectionFor } from "../src/lib/help";
+import { buildMenu, stepTabs } from "../src/lib/menu";
+import { ALL_PERMISSIONS, DEFAULT_ROLES, type Permission } from "../src/lib/permissions";
 import nextConfig from "../next.config";
 import { GOOD, asgOf, newSample, setupLab } from "./dot1-fixture";
 
@@ -35,13 +37,14 @@ describe("Hướng dẫn và nút “?”", () => {
       ["/chat-luong/truy-vet", "chat-luong"], ["/danh-muc/thiet-bi/x", "thiet-bi"], ["/thau-phu", "thue-ngoai"],
       ["/tra-cuu", "tra-cuu"], ["/cong-no", "tra-ket-qua"], ["/quan-tri/nguoi-dung", "quan-tri"], ["/huong-dan", "bat-dau"],
     ];
+    cases.push(["/tra-ket-qua", "tra-ket-qua"], ["/mau-luu", "mau"]);
     for (const [p, id] of cases) expect(helpSectionFor(p), p).toBe(id);
   });
 
-  it("mọi mục của menu 7 mục đều có trang và có phần hướng dẫn riêng", () => {
-    const layout = readFileSync(join(APP, "layout.tsx"), "utf8");
-    const hrefs = [...layout.matchAll(/href: "([^"]+)"/g)].map((m) => m[1]);
-    expect(hrefs.length).toBeGreaterThan(20);
+  it("mọi mục menu (và thẻ trong trang) đều có trang và có phần hướng dẫn riêng", () => {
+    const items = buildMenu(() => true).flatMap((g) => g.items);
+    const hrefs = [...items.flatMap((i) => [i.href, ...(i.also ?? [])]), ...stepTabs("thu", () => true).map((t) => t.href), ...stepTabs("tra", () => true).map((t) => t.href)];
+    expect(items.length).toBeGreaterThan(20);
     for (const h of hrefs) {
       expect(hasPage(h), h).toBe(true);
       expect(helpSectionFor(h), h).not.toBe("bat-dau");
@@ -51,6 +54,38 @@ describe("Hướng dẫn và nút “?”", () => {
   it("vào địa chỉ gốc “/” thì mở Việc của tôi (không còn Tổng quan)", async () => {
     const r = await nextConfig.redirects!();
     expect(r.find((x) => x.source === "/")?.destination).toBe("/viec");
+  });
+});
+
+describe("Menu theo quy trình (28/11/2026)", () => {
+  const menuOf = (perms: Permission[]) => {
+    const set = new Set(perms);
+    const g = buildMenu((p) => set.has(p));
+    return { daily: g.filter((x) => !x.fold).flatMap((x) => x.items.map((i) => i.label)), fold: g.filter((x) => x.fold).map((x) => x.title) };
+  };
+  const role = (code: string) => DEFAULT_ROLES.find((r) => r.code === code)!.permissions;
+
+  it("các bước đúng thứ tự 1 → 4, nằm giữa Việc của tôi và Tra cứu", () => {
+    expect(menuOf(ALL_PERMISSIONS).daily).toEqual(["Việc của tôi", "1 · Nhận mẫu", "2 · Thử nghiệm", "3 · Kiểm và duyệt", "4 · Trả kết quả và thu tiền", "Tra cứu"]);
+    expect(menuOf(ALL_PERMISSIONS).fold).toEqual(["Chất lượng", "Kỹ thuật", "Danh mục", "Quản trị"]);
+  });
+
+  it("mỗi vai chỉ thấy bước mình làm (3–6 mục hằng ngày)", () => {
+    expect(menuOf(role("tiep_nhan")).daily).toEqual(["Việc của tôi", "1 · Nhận mẫu", "4 · Trả kết quả và thu tiền", "Tra cứu"]);
+    expect(menuOf(role("thu_nghiem_vien")).daily).toEqual(["Việc của tôi", "2 · Thử nghiệm", "Tra cứu"]);
+    // Trưởng phòng có cả quyền tiếp nhận (nhận mẫu, trả kết quả) nên thấy đủ 4 bước
+    expect(menuOf(role("truong_phong")).daily).toEqual(["Việc của tôi", "1 · Nhận mẫu", "2 · Thử nghiệm", "3 · Kiểm và duyệt", "4 · Trả kết quả và thu tiền", "Tra cứu"]);
+    expect(menuOf(role("ke_toan")).daily).toEqual(["Việc của tôi", "4 · Trả kết quả và thu tiền", "Tra cứu"]);
+    for (const r of DEFAULT_ROLES) expect(menuOf(r.permissions).daily.length, r.code).toBeLessThanOrEqual(6);
+  });
+
+  it("không còn mục trùng tên nhóm, mục hành động (Tạo phiếu, Nhận cùng đợt) không nằm trong menu", () => {
+    const g = buildMenu(() => true);
+    for (const x of g) for (const i of x.items) expect(i.label).not.toBe(x.title);
+    const hrefs = g.flatMap((x) => x.items.map((i) => i.href));
+    expect(hrefs).not.toContain("/tiep-nhan/moi");
+    expect(hrefs).not.toContain("/tiep-nhan/dot/moi");
+    expect(new Set(hrefs).size).toBe(hrefs.length);
   });
 });
 

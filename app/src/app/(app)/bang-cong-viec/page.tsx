@@ -9,6 +9,7 @@ import { todayVN } from "@/lib/catalog-core";
 import { usersWithPermission } from "@/lib/admin-core";
 import { BOARD_COLS, boardTests, loadBoard, type ColKey } from "@/lib/board-core";
 import { PageLoading } from "@/components/page-loading";
+import { StepTabs } from "@/components/step-tabs";
 import { Crumb } from "@/components/catalog-ui";
 import { Drawer, PauseForm } from "@/components/workbench-ui";
 import { pauseAction } from "../ket-qua/workflow-actions";
@@ -46,10 +47,11 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
 
   return (
     <div className="page" style={{ maxWidth: "none" }}>
-      <Crumb items={[["Bảng công việc"]]} />
+      <Crumb items={[["Thử nghiệm"], ["Bảng công việc"]]} />
       <div className="phead">
         <div className="t"><h1>Bảng công việc · {total} việc</h1><p>Mỗi thẻ là một việc (chỉ tiêu của một mẫu). Kéo thẻ sang cột kế tiếp để làm bước đó; bàn phím: Space nhấc thẻ, ←/→ chọn cột, Enter thả. Phát hành xong thì việc rời bảng.</p></div>
       </div>
+      <StepTabs step="thu" current="/bang-cong-viec" access={u.access} />
       <div className="acts" style={{ flexWrap: "wrap", marginBottom: 10, alignItems: "center" }}>
         {toggle("cua", "Của tôi")}
         {toggle("gap", "⚡ Gấp")}

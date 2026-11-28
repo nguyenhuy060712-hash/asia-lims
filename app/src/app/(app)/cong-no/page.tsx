@@ -6,24 +6,26 @@ import { fmtDate, fmtMoney, todayVN } from "@/lib/catalog-core";
 import { AGING, debtByCustomer } from "@/lib/money-core";
 import { db } from "@/db/client";
 import { PageLoading } from "@/components/page-loading";
+import { StepTabs } from "@/components/step-tabs";
 import { Crumb, Empty } from "@/components/catalog-ui";
 
 export const metadata: Metadata = { title: "Công nợ" };
 
 /** S14 – Công nợ theo khách, tuổi nợ; xuất Excel. Thu tiền ghi ở từng phiếu yêu cầu. */
 async function Content() {
-  await requirePermission("tai_chinh.cong_no");
+  const u = await requirePermission("tai_chinh.cong_no");
   const today = todayVN();
   const rows = await debtByCustomer(db, today);
   const total = rows.reduce((t, c) => t + c.due, 0);
   const sum = (k: string) => rows.reduce((t, c) => t + c.aging[k], 0);
   return (
     <div className="page">
-      <Crumb items={[["Công nợ"]]} />
+      <Crumb items={[["Trả kết quả và thu tiền"], ["Công nợ"]]} />
       <div className="phead">
         <div className="t"><h1>Công nợ</h1><p>Thành tiền theo giá áp dụng trên phiếu; tuổi nợ tính từ ngày nhận mẫu. Ghi thu tiền trong từng phiếu yêu cầu.</p></div>
         <div className="acts"><a className="btn" href="/api/xuat/cong-no">⬇ Xuất Excel</a></div>
       </div>
+      <StepTabs step="tra" current="/cong-no" access={u.access} />
       <div className="grid g-4" style={{ marginBottom: 16 }}>
         <div className="card kpi"><div className="l">Tổng còn nợ</div><div className="v">{fmtMoney(total)}</div></div>
         {AGING.slice(1).map((a) => <div key={a.key} className="card kpi"><div className="l">{a.label}</div><div className="v" style={sum(a.key) ? { color: a.key === "d90p" ? "var(--bad)" : "var(--warn)" } : undefined}>{fmtMoney(sum(a.key))}</div></div>)}

@@ -76,7 +76,7 @@ export async function checkAnyPermission(ps: Permission[]): Promise<{ user: Curr
 }
 
 /** Quyền xem bàn làm việc phiếu / mẫu (phần thí nghiệm) */
-export const LAB_VIEW: Permission[] = ["tiep_nhan.tao", "thu_nghiem.nhap", "thu_nghiem.phan_cong", "ket_qua.soat_xet", "ket_qua.duyet", "tai_chinh.cong_no"];
+export { LAB_VIEW } from "./menu";
 
 export async function audit(user: CurrentUser | null, a: Omit<AuditInput, "actorId" | "actorName" | "ip">) {
   const h = await headers();

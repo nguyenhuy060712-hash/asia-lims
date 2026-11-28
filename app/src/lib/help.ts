@@ -15,7 +15,9 @@ export const HELP: HelpSection[] = [
     id: "bat-dau", title: "Bắt đầu: màn hình chính và menu", who: "Mọi người", need: [], match: [],
     steps: [
       ["Đăng nhập xong vào thẳng Việc của tôi – trang làm việc hằng ngày. Bấm logo ASIA LIMS để quay về đây bất cứ lúc nào.", "/viec"],
-      ["Menu bên trái có 7 mục, ai không có quyền thì không thấy: Việc của tôi · Phiếu yêu cầu · Bảng công việc (gồm Kiểm và duyệt, Thuê ngoài) · Tra cứu · Danh mục · Chất lượng và kỹ thuật · Quản trị."],
+      ["Menu bên trái đi theo đúng thứ tự công việc, cùng tên với thanh bước trên phiếu: Việc của tôi → 1 · Nhận mẫu → 2 · Thử nghiệm → 3 · Kiểm và duyệt → 4 · Trả kết quả và thu tiền → Tra cứu. Mỗi người chỉ thấy bước mình làm."],
+      ["Trong một bước có nhiều trang thì chuyển bằng thẻ ở đầu trang (ví dụ 2 · Thử nghiệm: Bảng công việc · Giao việc · Mẻ thử · Thuê ngoài). Việc tạo mới là nút trong trang (ví dụ + Phiếu mới, Nhận cùng đợt ở 1 · Nhận mẫu)."],
+      ["Phần cài đặt (Chất lượng · Kỹ thuật · Danh mục · Quản trị) gom ở khối Quản lý cuối menu – bấm để mở; chỉ hiện với người có quyền."],
       ["Số đỏ cạnh Việc của tôi = số việc cần làm ngay. 🔔 trên thanh trên = tổng việc cần xử lý theo vai trò (có thể trễ tối đa 30 giây)."],
       ["Ô tìm nhanh (Ctrl + K): gõ đúng một mã mẫu, số tem, số phiếu, số phiếu kết quả hoặc mã đợt thì mở thẳng; gõ tên khách hoặc số điện thoại thì ra danh sách."],
       ["📷 trên thanh trên: quét QR tem dán trên mẫu bằng camera máy tính bảng → mở mẫu và hiện việc tới hạn cùng nút đúng bước. Máy không có camera thì quét bằng app camera của điện thoại cũng mở đúng chỗ."],
@@ -38,13 +40,13 @@ export const HELP: HelpSection[] = [
   {
     id: "phieu-yeu-cau", title: "Tạo phiếu và nhận mẫu", who: "Tiếp nhận", need: ["tiep_nhan.tao"], match: [/^\/tiep-nhan\/?$/, /^\/tiep-nhan\/moi/],
     steps: [
-      ["Phiếu yêu cầu › Tạo phiếu: chọn khách và nhóm vật liệu → Tạo phiếu & khai mẫu.", "/tiep-nhan/moi"],
+      ["1 · Nhận mẫu › + Phiếu mới: chọn khách và nhóm vật liệu → Tạo phiếu & khai mẫu.", "/tiep-nhan/moi"],
       ["Thẻ Mẫu: gõ hoặc dán cả bảng từ Excel/email vào lưới (tên nguyên văn khách khai, mác/cỡ hạt, số lượng nhận, số tem). Enter xuống dòng, Tab sang ô. Bấm Thêm … mẫu."],
       ["Thẻ Chỉ tiêu và giá: tick chỉ tiêu → Cập nhật chỉ tiêu. Sửa giá áp dụng nếu cần (ghi lý do; vượt giới hạn phải Giám đốc). Tick Thuê ngoài cho chỉ tiêu gửi thầu phụ."],
       ["Đọc khối Xem xét năng lực ngay dưới tiêu đề: ⚠ cấu hình chưa xác minh 🔴, không ai có chứng chỉ, thiết bị hết hạn… Có cảnh báo thì thống nhất với khách và ghi cách xử lý vào ô bên cạnh nút Nhận mẫu."],
       ["Bấm Nhận mẫu → phần mềm cấp số phiếu, mã mẫu, hạn từng việc; cảnh báo được ghi vào nhật ký phiếu và báo chuông cho người liên quan."],
       ["In tem: ⋯ › 🏷 In tem. Dán tem QR lên túi/khay, viết mã ngắn lên từng viên."],
-      ["Danh sách phiếu có lọc nhanh: Đang làm · Chờ phát hành · Chờ trả · Còn nợ · Tạm dừng; mỗi dòng có thanh tiến độ.", "/tiep-nhan"],
+      ["Danh sách phiếu (1 · Nhận mẫu) có lọc nhanh: Đang làm · Chờ phát hành · Chờ trả · Còn nợ · Tạm dừng; mỗi dòng có thanh tiến độ.", "/tiep-nhan"],
     ],
   },
   {
@@ -70,18 +72,18 @@ export const HELP: HelpSection[] = [
     ],
   },
   {
-    id: "bang-cong-viec", title: "Bảng công việc (giao việc, theo dõi cả phòng)", who: "Trưởng phòng", need: ["thu_nghiem.phan_cong"], match: [/^\/bang-cong-viec/, /^\/mau\/?$/],
+    id: "bang-cong-viec", title: "Thử nghiệm: bảng công việc và giao việc", who: "Trưởng phòng", need: ["thu_nghiem.phan_cong"], match: [/^\/bang-cong-viec/, /^\/mau\/?$/],
     steps: [
-      ["Mỗi thẻ là một việc (một chỉ tiêu của một mẫu), xếp 7 cột theo bước. Lọc nhanh: Của tôi · Gấp · Sắp trễ · Người được giao vắng · Gom theo phiếu; lọc theo phép thử, khách, số phiếu.", "/bang-cong-viec"],
+      ["2 · Thử nghiệm › thẻ Bảng công việc: mỗi thẻ là một việc (một chỉ tiêu của một mẫu), xếp 7 cột theo bước. Lọc nhanh: Của tôi · Gấp · Sắp trễ · Người được giao vắng · Gom theo phiếu; lọc theo phép thử, khách, số phiếu.", "/bang-cong-viec"],
       ["Kéo thẻ sang cột kế tiếp để làm bước đó (bàn phím: Space nhấc thẻ, ← → chọn cột, Enter thả). Kéo sai (nhảy bước, kéo lùi…) thì thẻ bật về và nói rõ lý do."],
       ["Thả vào Tạm dừng → mở hộp thoại tạm dừng; thả vào Có kết quả → mở màn hình nhập."],
-      ["Giao việc: tick nhiều thẻ → Giao cho… thử nghiệm viên. Danh sách dạng bảng cũ vẫn ở Tra cứu › Danh sách việc.", "/mau"],
+      ["Giao việc: tick nhiều thẻ → Giao cho… thử nghiệm viên; hoặc thẻ Giao việc – danh sách dạng bảng, lọc theo trạng thái/người làm, chọn nhiều dòng để giao.", "/mau"],
     ],
   },
   {
     id: "kiem", title: "Kiểm kết quả", who: "Trưởng phòng / người được giao kiểm", need: ["ket_qua.soat_xet"], match: [/^\/soat-xet/],
     steps: [
-      ["Bảng công việc › Kiểm và duyệt › thẻ Kiểm: kiểm từng việc ngay khi việc đó có kết quả – không chờ cả mẫu (ví dụ thời gian mở keo kiểm ngay ngày 1).", "/soat-xet"],
+      ["3 · Kiểm và duyệt › thẻ Kiểm: kiểm từng việc ngay khi việc đó có kết quả – không chờ cả mẫu (ví dụ thời gian mở keo kiểm ngay ngày 1).", "/soat-xet"],
       ["Mẫu xếp theo hạn sớm trước, 50 mẫu/trang; mỗi việc có kết quả cạnh mức yêu cầu, cờ cảnh báo, liên kết mẻ thử và số đo gốc."],
       ["Tick các việc đúng → Kiểm các việc đã chọn. Sai: Trả lại (chỉ việc đó quay về người thử) hoặc Yêu cầu thử lại (lần cũ ghi “không dùng – lý do”)."],
       ["Người thử không tự kiểm việc của mình (bốn mắt). Việc bạn tự thử hiện riêng: chờ người khác kiểm, hoặc dùng Tự kiểm và phát hành nếu bạn có quyền Làm trọn quy trình."],
@@ -90,12 +92,12 @@ export const HELP: HelpSection[] = [
   {
     id: "duyet", title: "Duyệt và phát hành phiếu kết quả", who: "Giám đốc (hoặc người được ủy quyền)", need: ["ket_qua.duyet"], match: [/^\/duyet/],
     steps: [
-      ["Kiểm và duyệt › thẻ Duyệt phát hành: mẫu bình thường đã chọn sẵn → Duyệt phát hành phiếu đã chọn (40 mẫu một lúc cũng được). PDF tạo chạy nền có tiến độ – vẫn làm việc khác được; một phiếu lỗi không kéo phiếu khác.", "/duyet"],
+      ["3 · Kiểm và duyệt › thẻ Duyệt phát hành: mẫu bình thường đã chọn sẵn → Duyệt phát hành phiếu đã chọn (40 mẫu một lúc cũng được). PDF tạo chạy nền có tiến độ – vẫn làm việc khác được; một phiếu lỗi không kéo phiếu khác.", "/duyet"],
       ["Mẫu có cảnh báo: bấm Duyệt phát hành… để mở hộp thoại, xem 📄 Xem trước PDF (không đánh số, không lưu) rồi phát hành."],
       ["Còn việc chưa xong (thầu phụ trễ, F1–F4 28 ngày…): chọn phát hành từng phần, chọn lý do (Khách yêu cầu · Chờ thầu phụ · Phép thử dài · Khác). Phần còn lại sau này ra phiếu bổ sung -B1, QR liên kết hai phiếu, tiền không đổi."],
       ["⛔ Chưa phát hành được: cấu hình chưa xác minh 🔴/chưa duyệt, sự không phù hợp đang giữ… – QLKT hoặc Giám đốc xử lý trước."],
       ["Sai sau phát hành: mở trang mẫu › Phát hành bản thay thế (ghi lý do) → kiểm, duyệt lại → phiếu -R1; quét QR phiếu cũ báo “đã bị thay thế”."],
-      ["Đổi cách kiểm (A: người thứ hai kiểm / B: người duyệt kiểm luôn): Quản trị › Cấu hình chung – việc chưa kiểm đi theo cách mới, nhật ký ghi lại.", "/quan-tri/cau-hinh-chung"],
+      ["Đổi cách kiểm (A: người thứ hai kiểm / B: người duyệt kiểm luôn): Quản lý › Quản trị › Cấu hình chung – việc chưa kiểm đi theo cách mới, nhật ký ghi lại.", "/quan-tri/cau-hinh-chung"],
     ],
   },
   {
@@ -104,8 +106,8 @@ export const HELP: HelpSection[] = [
       ["Khi chỉ còn một người (chiều, ngày nghỉ…): người có quyền Làm trọn quy trình làm hết trên Bàn làm việc của phiếu: Nhận mẫu → Nhập kết quả → Xong → Tự kiểm và phát hành → Trả kết quả → Thu tiền. Không phải đổi cài đặt gì."],
       ["Tự kiểm và phát hành: tick đủ 3 ô (đã đối chiếu số đo, đã xem cảnh báo, thông tin mẫu đúng) và chờ tối thiểu 10 phút sau khi Xong (tránh “nhập xong bấm luôn”). Phiếu in một ô ký “Thử nghiệm và phê duyệt”."],
       ["Muốn người khác kiểm thì bấm Gửi người khác kiểm – việc quay về hàng đợi Kiểm như bình thường."],
-      ["Giám đốc cấp/thu hồi quyền: Quản trị › Làm trọn quy trình (theo người, nhóm vật liệu, thời hạn, lý do). Hết hạn giữa chừng → việc chờ người khác kiểm, Giám đốc nhận chuông.", "/quan-tri/lam-tron"],
-      ["Hậu kiểm: phiếu tự phát hành vào Chất lượng › Hậu kiểm (kết quả không đạt: bắt buộc 100 %). Giám đốc bấm Đạt hoặc Có vấn đề (tạo sự không phù hợp + bản thay thế). Quá 3 ngày nhắc đỏ.", "/chat-luong/hau-kiem"],
+      ["Giám đốc cấp/thu hồi quyền: Quản lý › Quản trị › Làm trọn quy trình (theo người, nhóm vật liệu, thời hạn, lý do). Hết hạn giữa chừng → việc chờ người khác kiểm, Giám đốc nhận chuông.", "/quan-tri/lam-tron"],
+      ["Hậu kiểm: phiếu tự phát hành vào Quản lý › Chất lượng › Hậu kiểm (kết quả không đạt: bắt buộc 100 %). Giám đốc bấm Đạt hoặc Có vấn đề (tạo sự không phù hợp + bản thay thế). Quá 3 ngày nhắc đỏ.", "/chat-luong/hau-kiem"],
       ["Không có quyền mà bấm tự kiểm: máy chủ chặn và hướng dẫn “cần người khác hoặc Giám đốc”."],
     ],
   },
@@ -119,18 +121,19 @@ export const HELP: HelpSection[] = [
     ],
   },
   {
-    id: "tra-ket-qua", title: "Trả kết quả và thu tiền", who: "Tiếp nhận · Kế toán", need: ["tiep_nhan.tao", "tai_chinh.cong_no"], match: [/^\/tiep-nhan\/[^/]+\/tra/, /^\/cong-no/],
+    id: "tra-ket-qua", title: "Trả kết quả và thu tiền", who: "Tiếp nhận · Kế toán", need: ["tiep_nhan.tao", "tai_chinh.cong_no"], match: [/^\/tiep-nhan\/[^/]+\/tra/, /^\/tra-ket-qua/, /^\/cong-no/],
     steps: [
-      ["Khi có phiếu kết quả phát hành, nút chính của phiếu thành Trả kết quả → chọn các phiếu chưa trả, cách trả, người nhận → Ghi nhận đã trả."],
+      ["4 · Trả kết quả và thu tiền › thẻ Chờ trả: mọi phiếu yêu cầu có phiếu kết quả đã phát hành mà chưa trả – bấm Trả kết quả.", "/tra-ket-qua"],
+      ["Hoặc trên phiếu: khi có phiếu kết quả phát hành, nút chính của phiếu thành Trả kết quả → chọn các phiếu chưa trả, cách trả, người nhận → Ghi nhận đã trả."],
       ["Còn nợ: phần mềm cảnh báo; muốn vẫn trả phải ghi lý do (lưu nhật ký)."],
       ["Thu tiền: nút chính Thu tiền hoặc thẻ Tiền của phiếu. Ghi sai thì ghi khoản điều chỉnh âm có lý do – không xóa."],
-      ["Công nợ theo khách, tuổi nợ, xuất Excel: Tra cứu › Công nợ.", "/cong-no"],
+      ["Công nợ theo khách, tuổi nợ, xuất Excel: 4 · Trả kết quả và thu tiền › thẻ Công nợ.", "/cong-no"],
     ],
   },
   {
     id: "dot-nhan", title: "Nhận cùng đợt (nhiều nhóm vật liệu một lần)", who: "Tiếp nhận", need: ["tiep_nhan.tao"], match: [/^\/tiep-nhan\/dot/],
     steps: [
-      ["Khách mang gạch + cát + đá cùng lúc: Phiếu yêu cầu › Nhận cùng đợt → chọn khách và các nhóm vật liệu → Tạo đợt nhận. Mỗi nhóm một phiếu, chung một mã đợt DN26-….", "/tiep-nhan/dot/moi"],
+      ["Khách mang gạch + cát + đá cùng lúc: 1 · Nhận mẫu › nút Nhận cùng đợt → chọn khách và các nhóm vật liệu → Tạo đợt nhận. Mỗi nhóm một phiếu, chung một mã đợt DN26-….", "/tiep-nhan/dot/moi"],
       ["Khai mẫu, chọn chỉ tiêu ở từng phiếu (bấm tên phiếu trong Các phiếu trong đợt). Cần thêm nhóm: Thêm phiếu vào đợt."],
       ["Nhận mẫu tất cả: phiếu nào thiếu thông tin được báo riêng, không kéo phiếu khác. In tem cả đợt một lần."],
       ["Thu tiền gộp một lần (tự chia vào từng phiếu, phiếu nhận trước trước). Trả kết quả gộp: tải một gói ZIP chứa nguyên các PDF gốc (QR, mã băm vẫn khớp)."],
@@ -142,29 +145,29 @@ export const HELP: HelpSection[] = [
       ["Trang mẫu: thanh nhiều đoạn (mỗi đoạn một việc), kết quả, phiếu kết quả, lịch sử số liệu gốc, nhật ký. Mở bằng Ctrl+K gõ mã mẫu hoặc số tem, hoặc quét QR tem."],
       ["Quét tem (📷 hoặc app camera điện thoại): mở mẫu với khung việc tới hạn của mẫu và nút đúng bước (Bắt đầu sấy, Nhập kết quả…)."],
       ["Giao mẫu giữa bộ phận: Giao nhận mẫu (người giao, người nhận, nơi để). In biên bản thử nghiệm (số liệu gốc) để lưu hồ sơ."],
-      ["Mẫu lưu sau thử: Tra cứu › Mẫu lưu – hạn lưu, hủy mẫu lưu có ghi nhận.", "/mau-luu"],
+      ["Mẫu lưu sau thử: 4 · Trả kết quả và thu tiền › thẻ Mẫu lưu – hạn lưu, hủy mẫu lưu có ghi nhận.", "/mau-luu"],
     ],
   },
   {
     id: "tra-cuu", title: "Tra cứu và trả lời khách", who: "Mọi người", need: [], match: [/^\/tra-cuu/],
     steps: [
       ["Khách gọi hỏi tiến độ: Ctrl+K gõ số điện thoại (gõ liền hay có dấu cách đều được) hoặc mã → mở phiếu, đọc thanh tiến độ và “dự kiến xong”.", "/tra-cuu"],
-      ["Tra cứu › Mẫu và phiếu kết quả: lọc theo ngày nhận, nhóm, trạng thái, kết quả; ⬇ Xuất Excel."],
-      ["Tra cứu › Danh sách việc, Mẻ thử, Mẫu lưu, Công nợ (theo quyền)."],
+      ["Tra cứu: tìm mẫu và phiếu kết quả, lọc theo ngày nhận, nhóm, trạng thái, kết quả; ⬇ Xuất Excel."],
+      ["Danh sách việc dạng bảng ở 2 · Thử nghiệm › Giao việc; mẫu lưu và công nợ ở 4 · Trả kết quả và thu tiền."],
     ],
   },
   {
     id: "thue-ngoai", title: "Thuê ngoài (thầu phụ)", who: "Tiếp nhận · Trưởng phòng", need: ["thu_nghiem.thue_ngoai"], match: [/^\/thau-phu/, /^\/danh-muc\/thau-phu/],
     steps: [
-      ["Tick Thuê ngoài ở thẻ Chỉ tiêu và giá khi lập phiếu; việc hiện ở cột Thuê ngoài của Bảng công việc.", "/bang-cong-viec"],
-      ["Bảng công việc › Thuê ngoài: Ghi đã gửi; khi có kết quả: nhập kết quả, số phiếu gốc, tải phiếu gốc. Người nhận kết quả không bị coi là người thử – vẫn kiểm được.", "/thau-phu"],
+      ["Tick Thuê ngoài ở thẻ Chỉ tiêu và giá khi lập phiếu; việc hiện ở cột Thuê ngoài của 2 · Thử nghiệm › Bảng công việc.", "/bang-cong-viec"],
+      ["2 · Thử nghiệm › thẻ Thuê ngoài: Ghi đã gửi; khi có kết quả: nhập kết quả, số phiếu gốc, tải phiếu gốc. Người nhận kết quả không bị coi là người thử – vẫn kiểm được.", "/thau-phu"],
       ["Thầu phụ trễ: phát hành từng phần phần đã có, phần thầu phụ vào phiếu bổ sung -B1."],
     ],
   },
   {
     id: "thiet-bi", title: "Thiết bị: hiệu chuẩn, báo hỏng, dùng lại", who: "QLKT · Trưởng phòng", need: ["danh_muc.thiet_bi", "thu_nghiem.tam_dung"], match: [/^\/danh-muc\/thiet-bi/, /^\/danh-muc\/phong/],
     steps: [
-      ["Danh mục › Thiết bị: hồ sơ hiệu chuẩn/kiểm định. Thiết bị hết hạn không chọn được khi thử; sắp hết hạn hiện ở Chờ tôi.", "/danh-muc/thiet-bi"],
+      ["Quản lý › Kỹ thuật › Thiết bị: hồ sơ hiệu chuẩn/kiểm định. Thiết bị hết hạn không chọn được khi thử; sắp hết hạn hiện ở Chờ tôi.", "/danh-muc/thiet-bi"],
       ["Máy hỏng: mở thiết bị › Báo hỏng / Ngừng dùng → ghi mô tả, người theo dõi → Báo và tạm dừng … việc (phần mềm báo trước số việc chờ máy này)."],
       ["Sửa xong: Dùng lại (tick Tiếp tục … việc) → các việc tiếp tục, hạn lùi theo số ngày dừng. Hiệu chuẩn lại thì nhập hồ sơ trước."],
     ],
@@ -172,17 +175,17 @@ export const HELP: HelpSection[] = [
   {
     id: "chat-luong", title: "Cấu hình kỹ thuật và chất lượng", who: "Quản lý kỹ thuật · Giám đốc", need: ["cau_hinh.sua_bang", "cau_hinh.duyet"], match: [/^\/cau-hinh/, /^\/chat-luong\/(?!hau-kiem)/, /^\/danh-muc/],
     steps: [
-      ["Cấu hình phép thử: xem công thức, thử tính bằng ca mẫu, xem ca kiểm tra khớp Excel.", "/cau-hinh"],
+      ["Quản lý › Kỹ thuật › Cấu hình phép thử: xem công thức, thử tính bằng ca mẫu, xem ca kiểm tra khớp Excel.", "/cau-hinh"],
       ["Sửa bảng mức yêu cầu (ghi căn cứ) → tự tạo bản nháp, chạy lại mọi ca kiểm tra → trình Giám đốc duyệt (chọn ngày hiệu lực). Mẫu nhận trước ngày hiệu lực giữ phiên bản cũ."],
       ["Sổ xác minh: đối chiếu bản gốc tiêu chuẩn, ghi bằng chứng → chuyển 🟢. Mục 🔴 không cho phát hành phiếu. In phiếu đối chiếu để ký.", "/cau-hinh/xac-minh"],
       ["Phát hiện cấu hình/thiết bị sai: Truy vết ảnh hưởng → ghi Sự không phù hợp → các việc liên quan bị giữ, không duyệt được đến khi Giám đốc quyết.", "/chat-luong/truy-vet"],
-      ["Báo cáo năm gửi Sở Xây dựng (hạn 15/12): Chất lượng và kỹ thuật › Báo cáo năm – xuất Excel.", "/chat-luong/bao-cao-nam"],
+      ["Báo cáo năm gửi Sở Xây dựng (hạn 15/12): Quản lý › Chất lượng › Báo cáo năm – xuất Excel.", "/chat-luong/bao-cao-nam"],
     ],
   },
   {
     id: "quan-tri", title: "Quản trị", who: "Quản trị hệ thống", need: ["he_thong.nguoi_dung", "he_thong.vai_tro", "he_thong.nhat_ky"], match: [/^\/quan-tri\/(?!lam-tron)/, /^\/bao-mat/, /^\/khong-co-quyen/],
     steps: [
-      ["Người dùng: tạo tài khoản, gán vai trò, khóa (không xóa). Vai trò quản lý bắt buộc xác thực 2 lớp.", "/quan-tri/nguoi-dung"],
+      ["Quản lý › Quản trị › Người dùng: tạo tài khoản, gán vai trò, khóa (không xóa). Vai trò quản lý bắt buộc xác thực 2 lớp.", "/quan-tri/nguoi-dung"],
       ["Vai trò: tick quyền để tạo vai trò mới. Ủy quyền có thời hạn khi Giám đốc vắng (phiếu in “KT. GIÁM ĐỐC”).", "/quan-tri/vai-tro"],
       ["Cấu hình chung: thông tin công ty in phiếu, logo, ngày nghỉ lễ, cách kiểm A/B, in ảnh chữ ký.", "/quan-tri/cau-hinh-chung"],
       ["Nhật ký: mọi đăng nhập và thay đổi, không sửa/xóa được; ⬇ Xuất Excel cho đánh giá viên (ai, gì, lúc nào, trước/sau, lý do).", "/quan-tri/nhat-ky"],

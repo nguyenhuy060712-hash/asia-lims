@@ -541,16 +541,20 @@ Công ty ít người nên **phần mềm không gắn quy trình vào con ngư�
 
 ## 10. ĐIỀU HƯỚNG, MENU, TÌM NHANH, QUÉT TEM
 
-### 10.1. Menu: 7 mục (theo quyền, ai không có quyền thì không thấy)
-| Mục | Nội dung |
-|---|---|
-| **Việc của tôi** | Trang mở đầu; số trên menu = việc cần làm ngay |
-| **Phiếu yêu cầu** | Danh sách (lọc: đang làm, chờ phát hành, chờ trả, nợ, tạm dừng), Tạo phiếu, Nhận cùng đợt |
-| **Bảng công việc** | Kanban theo việc; cột Thuê ngoài, Tạm dừng |
-| **Tra cứu** | Mẫu, phiếu kết quả, mẫu lưu, công nợ (theo quyền), xuất Excel |
-| **Danh mục** | Khách hàng, chỉ tiêu và giá, thiết bị, phòng, thầu phụ, văn bản |
-| **Chất lượng và kỹ thuật** | Cấu hình phép thử, sổ xác minh, truy vết, sự không phù hợp, báo cáo năm |
-| **Quản trị** | Người dùng, vai trò, ủy quyền, cấu hình chung, nhật ký |
+### 10.1. Menu theo quy trình (sửa 28/11/2026 – thay menu 7 mục)
+Menu 7 mục cũ chia theo *loại màn hình* nên các bước nằm rải rác (Mẻ thử, Công nợ ở Tra cứu; Kiểm và duyệt trong nhóm Bảng công việc; không có mục Trả kết quả; 16 mục cài đặt mở sẵn giữa phần làm hằng ngày). Menu mới đi theo **thứ tự công việc**, cùng tên với thanh bước trên phiếu.
+
+| Mục | Nội dung (thẻ trong trang) | Ai thấy (vai mặc định) |
+|---|---|---|
+| **Việc của tôi** | Trang mở đầu; số trên menu = việc cần làm ngay | Mọi người |
+| **1 · Nhận mẫu** | Danh sách phiếu yêu cầu (lọc: đang làm, chờ phát hành, chờ trả, nợ, tạm dừng); nút **+ Phiếu mới**, **Nhận cùng đợt** trong trang | Tiếp nhận, Trưởng phòng, Giám đốc |
+| **2 · Thử nghiệm** | Thẻ: Bảng công việc · Giao việc (bảng danh sách) · Mẻ thử · Thuê ngoài | Thử nghiệm viên, Trưởng phòng |
+| **3 · Kiểm và duyệt** | Thẻ: Kiểm · Duyệt phát hành | Trưởng phòng, Giám đốc |
+| **4 · Trả kết quả và thu tiền** | Thẻ: Chờ trả (`/tra-ket-qua` – mọi phiếu có phiếu KQ chưa trả) · Công nợ · Mẫu lưu | Tiếp nhận, Kế toán, Trưởng phòng, Giám đốc |
+| **Tra cứu** | Tìm mẫu, phiếu kết quả; xuất Excel | Mọi người |
+| **▸ Quản lý** (thu gọn, tự mở khi đang ở trang bên trong) | Chất lượng: Sự không phù hợp · Hậu kiểm · Truy vết · Báo cáo năm — Kỹ thuật: Cấu hình phép thử · Sổ xác minh · Thiết bị · Phòng thử nghiệm — Danh mục: Khách hàng · Chỉ tiêu và giá · Thầu phụ · Văn bản — Quản trị: Người dùng · Vai trò · Ủy quyền · Làm trọn quy trình · Cấu hình chung · Nhật ký | Theo quyền |
+
+Quy tắc: (1) mục menu là **nơi chốn**, việc tạo mới là **nút trong trang**; (2) trang con của cùng một bước là **thẻ** đầu trang; (3) mỗi vai thấy 3–6 mục hằng ngày; (4) đường dẫn cũ giữ nguyên (link đã gửi không hỏng). Nguồn duy nhất: `app/src/lib/menu.ts` (`buildMenu`, `stepTabs`).
 Tổng quan và chỉ số chuyển vào đầu trang "Việc của tôi" của Giám đốc; Hướng dẫn chuyển thành nút "?" trên mỗi trang.
 
 ### 10.2. Tìm nhanh (Ctrl+K) và quét tem
@@ -752,17 +756,17 @@ Bốn mắt và các điều kiện ở mục 6 kiểm thêm, độc lập với
 | Tiếp nhận › Tạo | Phiếu yêu cầu › Tạo | Giữ lưới khai mẫu |
 | Tiếp nhận › chi tiết | **Bàn làm việc của phiếu** | Thêm thanh tiến trình, ma trận, nhật ký, nút chính |
 | Tiếp nhận › Tem | ⋯ › In tem | Giữ |
-| Phiên thử (danh sách) | Tra cứu › Mẻ thử | Giữ để truy vết |
+| Phiên thử (danh sách) | 2 · Thử nghiệm › Mẻ thử | Giữ để truy vết |
 | Phiên thử › Mở | Bỏ – tự tạo trong M5 | Thiết bị, môi trường tự điền |
 | Phiên thử › chi tiết (nhập) | **Nhập kết quả (M5)** | Giữ mọi tính năng nhập |
 | Phiên thử › Phiếu giấy | M5 › In phiếu ghi giấy | Giữ |
 | Soát xét | **Kiểm và duyệt (M7)** – kiểm theo việc | Gỡ T1, T2 |
 | Duyệt | M7 – duyệt phát hành | Thêm từng phần, chạy nền |
 | Mẫu › chi tiết | Trang mẫu (M12) | Giữ, thêm nhật ký và thanh tiến độ |
-| Mẫu lưu | Tra cứu › Mẫu lưu | Giữ |
-| Thầu phụ | Bảng công việc › cột Thuê ngoài + Danh mục › Thầu phụ | Giữ |
+| Mẫu lưu | 4 · Trả kết quả và thu tiền › Mẫu lưu | Giữ |
+| Thầu phụ | 2 · Thử nghiệm › Thuê ngoài + Quản lý › Danh mục › Thầu phụ | Giữ |
 | Tra cứu | Tra cứu | Giữ |
-| Công nợ | Tra cứu › Công nợ + thẻ Tiền trên phiếu | Giữ |
+| Công nợ | 4 · Trả kết quả và thu tiền › Công nợ + thẻ Tiền trên phiếu | Giữ |
 | Hướng dẫn | Nút "?" + trang Hướng dẫn | Viết lại theo giao diện mới |
 | Các trang Danh mục, Cấu hình, Chất lượng, Quản trị, Bảo mật | Giữ nguyên, chỉ đổi vị trí trong menu | – |
 | Xác thực QR công khai | Giữ; thêm chuỗi phiếu liên quan | – |

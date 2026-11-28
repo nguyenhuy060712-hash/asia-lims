@@ -46,11 +46,11 @@ Mục tiêu dựng lại < 4 giờ. Diễn tập ngày 26/11/2026 trên dữ li�
 ## 6. Kiểm tra định kỳ cho người quản trị
 | Việc | Ở đâu |
 |---|---|
-| Văn bản/tiêu chuẩn mới (hằng tháng) | Danh mục › Văn bản theo dõi |
+| Văn bản/tiêu chuẩn mới (hằng tháng) | Quản lý › Danh mục › Văn bản |
 | Sổ xác minh còn mục 🔴 | Cấu hình › Sổ xác minh |
 | Thiết bị sắp hết hạn hiệu chuẩn | Việc của tôi › Chờ tôi / chuông 🔔 |
 | Nhật ký đăng nhập thất bại bất thường | Quản trị › Nhật ký |
-| Phiếu tự phát hành chờ hậu kiểm (quá 3 ngày nhắc đỏ) | Chất lượng và kỹ thuật › Hậu kiểm |
+| Phiếu tự phát hành chờ hậu kiểm (quá 3 ngày nhắc đỏ) | Quản lý › Chất lượng › Hậu kiểm |
 | Quyền “Làm trọn quy trình” sắp hết hạn, cần thu hồi | Quản trị › Làm trọn quy trình |
 | Việc tạm dừng quá lâu, việc trễ | Bảng công việc (lọc Sắp trễ, cột Tạm dừng) |
 
@@ -58,7 +58,7 @@ Mục tiêu dựng lại < 4 giờ. Diễn tập ngày 26/11/2026 trên dữ li�
 | Việc | Ở đâu | Ghi chú |
 |---|---|---|
 | Sửa số liệu đã "Xong mẫu" | Mẻ thử (trước là Phiên thử) › "Sửa số liệu…" | Bắt buộc lý do; số cũ giữ trong **Lịch sử số liệu gốc** ở trang mẫu (ISO 17025 mục 7.5) |
-| Giao việc, xem mẫu theo trạng thái | Bảng công việc (chọn nhiều thẻ → Giao cho…); bảng cũ ở Tra cứu › Danh sách việc | Trưởng phòng |
+| Giao việc, xem mẫu theo trạng thái | 2 · Thử nghiệm › Bảng công việc (chọn nhiều thẻ → Giao cho…) hoặc thẻ Giao việc (dạng bảng) | Trưởng phòng |
 | Thêm/hủy chỉ tiêu, thêm mẫu bổ sung, hủy mẫu sau khi đã nhận | Bàn làm việc của phiếu › nút ⋯ | Có lý do; tiền phiếu tự tính lại theo chỉ tiêu thực có |
 | Khai nhiều mẫu | Phiếu nháp › lưới kiểu Excel | Dán cả bảng từ Excel/email |
 | Mất mạng khi nhập | tự giữ tạm trên máy | Có mạng lại tự gửi; mở lại trang hỏi khôi phục |
@@ -72,13 +72,13 @@ Mục tiêu dựng lại < 4 giờ. Diễn tập ngày 26/11/2026 trên dữ li�
 | Việc | Ở đâu / cách làm | Ghi chú |
 |---|---|---|
 | Trang mở đầu | Việc của tôi (`/viec`); địa chỉ gốc `/` cũng chuyển về đây | Tổng quan + tiến độ xây dựng mở từ trang Hướng dẫn |
-| Menu 7 mục | Việc của tôi · Phiếu yêu cầu · Bảng công việc (Kiểm và duyệt, Thuê ngoài) · Tra cứu · Danh mục · Chất lượng và kỹ thuật · Quản trị | Mục theo quyền – ai không có quyền thì không thấy. Sửa ở `app/src/app/(app)/layout.tsx` |
+| Menu theo quy trình | Việc của tôi · 1 Nhận mẫu · 2 Thử nghiệm · 3 Kiểm và duyệt · 4 Trả kết quả và thu tiền · Tra cứu · ▸ Quản lý (Chất lượng, Kỹ thuật, Danh mục, Quản trị – thu gọn) | Mục theo quyền – ai không có quyền thì không thấy. Sửa ở `app/src/lib/menu.ts` (menu và thẻ trong trang cùng một chỗ); kiểm thử `tests/dot4-nghiem-thu.test.ts` kiểm thứ tự và mục từng vai |
 | Hướng dẫn và nút “?” | Nội dung ở `app/src/lib/help.ts` (19 phần). Nút “?” mở đúng phần theo màn hình (`helpSectionFor`) | Thêm màn hình mới → thêm đường dẫn vào `match` của phần tương ứng; kiểm thử `tests/dot4-nghiem-thu.test.ts` báo nếu menu có mục chưa có hướng dẫn hoặc liên kết “Mở ›” chết |
 | Cách tổ chức kiểm | Quản trị › Cấu hình chung: cách kiểm A (người thứ hai kiểm) / B (người duyệt kiểm luôn) | Đổi lúc nào cũng được, việc chưa kiểm theo cách mới, nhật ký ghi lại |
-| Một người làm trọn | Giám đốc cấp ở Quản trị › Làm trọn quy trình (người, nhóm vật liệu, thời hạn, lý do); hậu kiểm ở Chất lượng và kỹ thuật › Hậu kiểm | Cấu hình chung: thời gian chờ tối thiểu trước khi tự kiểm (mặc định 10 phút), tỷ lệ hậu kiểm ngẫu nhiên, hạn hậu kiểm |
+| Một người làm trọn | Giám đốc cấp ở Quản lý › Quản trị › Làm trọn quy trình (người, nhóm vật liệu, thời hạn, lý do); hậu kiểm ở Quản lý › Chất lượng › Hậu kiểm | Cấu hình chung: thời gian chờ tối thiểu trước khi tự kiểm (mặc định 10 phút), tỷ lệ hậu kiểm ngẫu nhiên, hạn hậu kiểm |
 | Tạm dừng, thử lại | Cấu hình chung: ngưỡng nhắc tạm dừng (ngày làm việc), số lần thử tối đa | |
-| Thiết bị hỏng | Danh mục › Thiết bị › Báo hỏng / Ngừng dùng → tạm dừng hàng loạt; Dùng lại → tiếp tục | Người có quyền tạm dừng việc cũng báo hỏng được |
-| Đợt nhận | Phiếu yêu cầu › Nhận cùng đợt (mã DN26-…) | Trả gộp = một tệp ZIP chứa nguyên các PDF gốc |
+| Thiết bị hỏng | Quản lý › Kỹ thuật › Thiết bị › Báo hỏng / Ngừng dùng → tạm dừng hàng loạt; Dùng lại → tiếp tục | Người có quyền tạm dừng việc cũng báo hỏng được |
+| Đợt nhận | 1 · Nhận mẫu › nút Nhận cùng đợt (mã DN26-…) | Trả gộp = một tệp ZIP chứa nguyên các PDF gốc |
 | Tìm nhanh, quét tem | Ctrl+K (mã mẫu, số tem, số phiếu, phiếu KQ, mã đợt, khách, số điện thoại); nút 📷 quét QR tem | Quét dùng tính năng có sẵn của trình duyệt (Chrome/Edge trên Android, máy tính bảng); trình duyệt không hỗ trợ thì dùng app camera của máy |
 | Xuất nhật ký cho đánh giá viên | Quản trị › Nhật ký › ⬇ Xuất Excel (lọc ngày, đối tượng) | |
 | Đo hiệu năng | `npm run perf` (dữ liệu giả lập 24.000 mẫu, CSDL riêng `../.lims-perf`) | Chạy lại sau mỗi thay đổi lớn; 19/19 màn hình phải dưới 1 giây |
@@ -101,7 +101,7 @@ Các cấu hình đã nạp ở dạng **bản nháp** – QLKT trình, Giám đ
 3. Thông tin công ty in trên phiếu, logo; mẫu phiếu thật để so bố cục.
 4. Bổ sung mã/giá cho Cl⁻ và phản ứng kiềm-silic (chưa có trong bảng đơn giá).
 5. Số liệu thật thay các ca "tự tạo/dựng lại" (đã ghi rõ trong cột Nguồn của từng ca kiểm tra).
-6. Giá cho 21 chỉ tiêu bổ sung (Cl⁻, kiềm-silic, nhóm keo dán gạch, nhóm ống nhựa) – Danh mục › Chỉ tiêu & đơn giá.
+6. Giá cho 21 chỉ tiêu bổ sung (Cl⁻, kiềm-silic, nhóm keo dán gạch, nhóm ống nhựa) – Quản lý › Danh mục › Chỉ tiêu và giá.
 7. Số mẫu cần nhận cho cốt liệu mịn, keo dán gạch, ống nhựa (chưa cấu hình – cần QLKT khai theo tiêu chuẩn).
 8. Chứng chỉ thử nghiệm viên theo lĩnh vực (để xem xét năng lực khi nhận không cảnh báo; cũng in trong báo cáo năm).
 9. **Mẫu báo cáo năm của Sở Xây dựng** nơi đặt phòng (nếu có) – để chỉnh cột tệp Excel cho khớp; hạn nộp 15/12/2026.

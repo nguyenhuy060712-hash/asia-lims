@@ -8,6 +8,7 @@ import { requirePermission } from "@/lib/dal";
 import { fmtDate, todayVN } from "@/lib/catalog-core";
 import { PageLoading } from "@/components/page-loading";
 import { ActionForm } from "@/components/action-form";
+import { StepTabs } from "@/components/step-tabs";
 import { Crumb, Empty } from "@/components/catalog-ui";
 import { retainAction } from "../ket-qua/actions";
 
@@ -15,15 +16,16 @@ export const metadata: Metadata = { title: "Mẫu lưu" };
 
 /** S13 – Mẫu lưu: vị trí, hạn lưu (theo khách, mặc định 30 ngày kể từ phát hành), hủy mẫu khi đến hạn */
 async function Content() {
-  await requirePermission("tiep_nhan.tao");
+  const u = await requirePermission("tiep_nhan.tao");
   const rows = await db.select({ s: sample, no: request.no }).from(sample).innerJoin(request, eq(request.id, sample.requestId))
     .where(and(inArray(sample.status, ["da_phat_hanh", "da_tra"]), isNull(sample.disposedAt))).orderBy(asc(sample.retainUntil));
   const today = todayVN();
   const due = rows.filter((r) => r.s.retainUntil && r.s.retainUntil <= today);
   return (
     <div className="page">
-      <Crumb items={[["Mẫu lưu"]]} />
+      <Crumb items={[["Trả kết quả và thu tiền"], ["Mẫu lưu"]]} />
       <div className="phead"><div className="t"><h1>Mẫu lưu · {rows.length}</h1><p>{due.length ? `${due.length} mẫu đã đến hạn hủy.` : "Không có mẫu đến hạn hủy."} Hạn lưu tính từ ngày phát hành phiếu theo cài đặt từng khách (V20 – Giám đốc duyệt).</p></div></div>
+      <StepTabs step="tra" current="/mau-luu" access={u.access} />
       <section className="card tbl-wrap">
         {rows.length === 0 ? <Empty>Chưa có mẫu lưu.</Empty> : (
           <table>
