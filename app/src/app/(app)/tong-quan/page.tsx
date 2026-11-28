@@ -28,6 +28,7 @@ const STEPS = [
   ["Đợt 1", "Giao diện mới – lõi theo việc (Tài liệu 09/10): kiểm từng việc, bốn mắt theo việc (cách A/B), phát hành đủ/từng phần/bổ sung -B1/thay thế, quyền Làm trọn quy trình + tự kiểm + hậu kiểm, tạm dừng – chờ…, thử lại giới hạn 3 lần, hạn/ưu tiên theo việc, cảnh báo sớm lúc nhận, PDF chạy nền, chuyển đổi dữ liệu cũ có kiểm đếm", "done"],
   ["Đợt 2", "Giao diện mới để ASIA dùng thử: Việc của tôi (gom theo phép thử, Thử cùng lúc, Chờ tôi, chỉ số), bàn làm việc phiếu (thanh tiến trình, một nút chính, ma trận mẫu × chỉ tiêu, khung chi tiết việc, nhật ký – ghi chú – nhắc tên – tệp), mẻ thử tự điền thiết bị/môi trường, khóa mềm + tiếp quản, chặn Xong khi thiết bị hết hạn, Trả kết quả nhiều phiếu, tìm theo số điện thoại, giao diện máy tính bảng/điện thoại", "done"],
   ["Đợt 3", "Bảng công việc kéo thả (bật về kèm lý do), Kiểm và duyệt + hộp thoại phát hành + tự kiểm có đồng hồ chờ, xem trước PDF, đợt nhận nhiều phiếu một mã (thu, trả gộp, gói PDF), báo hỏng thiết bị → tạm dừng hàng loạt, menu 7 mục, Ctrl+K nhảy thẳng, quét QR tem, xuất nhật ký Excel, danh sách phân trang + lọc, chuông một truy vấn; đo 24.000 mẫu: màn hình chính dưới 1 giây", "done"],
+  ["Đợt 4", "Nghiệm thu: trang Hướng dẫn viết lại theo giao diện mới, nút “?” mở đúng phần theo màn hình; bộ nghiệm thu 41 kịch bản + đối chiếu 5 phiếu/ngày + kế hoạch chạy song song 2 tuần (Tài liệu 11); tự chạy thử, sửa lỗi “Xong tất cả” bỏ sót mẫu. Chờ ASIA chạy với người thật và chạy song song", "next"],
 ] as const;
 
 async function OverviewPageContent() {

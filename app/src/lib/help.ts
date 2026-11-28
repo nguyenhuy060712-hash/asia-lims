@@ -27,7 +27,7 @@ export const HELP: HelpSection[] = [
     id: "viec-cua-toi", title: "Việc của tôi", who: "Mọi người", need: [], match: [/^\/viec/, /^\/hom-nay/, /^\/tong-quan/],
     steps: [
       ["Làm ngay: việc tới hạn gom theo phép thử, quá hạn và Gấp lên đầu. Bấm Thử cùng lúc ▶ để nhập kết quả nhiều mẫu (của nhiều phiếu) trên một màn hình.", "/viec"],
-      ["Mẫu cần chuẩn bị (sấy, ngâm, dưỡng hộ): bỏ tick mẫu chưa làm rồi bấm Bắt đầu…; khi đủ giờ bấm Kết thúc. Kết thúc sớm phải ghi lý do (phiếu in là sai lệch phương pháp)."],
+      ["Mẫu cần chuẩn bị (sấy, ngâm, dưỡng hộ): bỏ tick mẫu chưa làm rồi bấm Bắt đầu…; khi đủ giờ nhóm “… đủ giờ” hiện ở Làm ngay → bấm Kết thúc. Cần kết thúc sớm: quét tem hoặc bấm ô việc trên phiếu › Kết thúc …, bắt buộc ghi lý do (phiếu in là sai lệch phương pháp)."],
       ["Đang chạy: mẫu đang sấy/ngâm và giờ xong. Sắp tới: việc tới hạn ngày làm việc kế tiếp."],
       ["Chờ tôi: việc chờ bạn kiểm, mẫu chờ bạn duyệt, phiếu chờ hậu kiểm, thiết bị sắp hết hạn hiệu chuẩn, việc tạm dừng quá 3 ngày bạn đang theo dõi."],
       ["Nút Của tôi / Cả phòng: xem việc của mình hoặc của cả phòng (khi người được giao nghỉ, việc tới hạn của họ hiện cho người khác kèm nhãn “vắng”)."],
@@ -83,7 +83,7 @@ export const HELP: HelpSection[] = [
     steps: [
       ["Bảng công việc › Kiểm và duyệt › thẻ Kiểm: kiểm từng việc ngay khi việc đó có kết quả – không chờ cả mẫu (ví dụ thời gian mở keo kiểm ngay ngày 1).", "/soat-xet"],
       ["Mẫu xếp theo hạn sớm trước, 50 mẫu/trang; mỗi việc có kết quả cạnh mức yêu cầu, cờ cảnh báo, liên kết mẻ thử và số đo gốc."],
-      ["Tick các việc đúng → Kiểm. Sai: Trả lại người thử (chỉ việc đó quay lại) hoặc Yêu cầu thử lại (lần cũ ghi “không dùng – lý do”)."],
+      ["Tick các việc đúng → Kiểm các việc đã chọn. Sai: Trả lại (chỉ việc đó quay về người thử) hoặc Yêu cầu thử lại (lần cũ ghi “không dùng – lý do”)."],
       ["Người thử không tự kiểm việc của mình (bốn mắt). Việc bạn tự thử hiện riêng: chờ người khác kiểm, hoặc dùng Tự kiểm và phát hành nếu bạn có quyền Làm trọn quy trình."],
     ],
   },

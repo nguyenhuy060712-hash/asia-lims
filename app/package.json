@@ -17,7 +17,8 @@
     "auth:generate": "npx auth@1.7.28 generate --config scripts/auth-cli.ts --output src/db/schema/auth.ts --yes",
     "seed:demo": "tsx scripts/seed-demo.ts",
     "restore": "tsx scripts/restore.ts",
-    "dev:2fa": "tsx scripts/dev-2fa.ts"
+    "dev:2fa": "tsx scripts/dev-2fa.ts",
+    "nghiem-thu:excel": "tsx scripts/nghiem-thu-excel.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.0",

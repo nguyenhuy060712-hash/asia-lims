@@ -35,6 +35,7 @@
 | Tìm nhanh, quét tem, xuất nhật ký | `quickJump` trong `lib/search-core.ts` (Ctrl+K → `/tra-cuu?q=…&nhay=1`); `components/qr-scan.tsx` (nút 📷); khung việc khi quét `mau/[id]/scan-drawer.tsx` (`?quet=1`); xuất nhật ký `api/xuat/nhat-ky` (`ENTITY_LABELS` trong `audit-labels.ts`) |
 | Danh sách phiếu yêu cầu (M2) | `app/src/lib/request-list.ts` (lọc + phân trang máy chủ 50/trang) |
 | Đo hiệu năng | `app/tests/perf/hieu-nang-24k.perf.ts`, chạy `npm run perf` (CSDL riêng `../.lims-perf`) |
+| Hướng dẫn, nút “?”, bộ nghiệm thu | nội dung `app/src/lib/help.ts` (`HELP`, `helpSectionFor`), trang `huong-dan`, nút `components/help-button.tsx`; bộ nghiệm thu Tài liệu 11 + Excel (`npm run nghiem-thu:excel`) |
 | Quyền | `app/src/lib/permissions.ts` (thêm quyền mới ở đây + vai trò mặc định) |
 | Bảng dữ liệu | `app/src/db/schema/lab.ts`, `finance.ts`, `config.ts`, `rbac.ts`; migration trong `app/drizzle/` (mới nhất 0013 – đợt nhận) |
 | Kiểm thử | `app/tests/*.test.ts` dùng `freshDb()` trong `tests/test-db.ts` |
@@ -107,7 +108,7 @@
 | Thầu phụ | Bảng công việc › cột Thuê ngoài + menu Thuê ngoài; Danh mục › Thầu phụ | Đạt |
 | Tra cứu | Tra cứu › Mẫu và phiếu kết quả (+ Ctrl+K nhảy thẳng) | Đạt |
 | Công nợ | Tra cứu › Công nợ + thẻ Tiền trên phiếu + thu gộp theo đợt | Đạt |
-| Hướng dẫn | Nút “?” trên thanh trên + trang Hướng dẫn. **Viết lại nội dung theo giao diện mới: Đợt 4 (theo kế hoạch)** | Đạt (vị trí) |
+| Hướng dẫn | Nút “?” trên thanh trên (mở đúng phần theo màn hình) + trang Hướng dẫn viết lại theo giao diện mới (Đợt 4, `lib/help.ts`) | Đạt |
 | Danh mục, Cấu hình, Chất lượng, Quản trị, Bảo mật | Giữ nguyên, chỉ đổi vị trí menu; Bảo mật mở từ tên người dùng | Đạt |
 | Xác thực QR công khai | Giữ + chuỗi phiếu liên quan (Đợt 1) | Đạt |
 
@@ -137,6 +138,16 @@ Dữ liệu giả lập một năm: 24.030 mẫu · 120.300 việc · 22.684 phi
 - Viết lại trang Hướng dẫn và nút "?"; Tài liệu 07 phần vận hành.
 - Chạy song song 2 tuần; đối chiếu 5 phiếu mỗi ngày; đủ tiêu chí mục 17.3 thì chuyển hẳn.
 
+### Kết quả Đợt 4 – phần làm được trước khi giao ASIA (28/11/2026)
+| Việc | Kết quả |
+|---|---|
+| Trang Hướng dẫn + nút “?” | Viết lại 19 phần theo giao diện mới (Bắt đầu, Việc của tôi, Tạo phiếu và nhận mẫu, Bàn làm việc, Nhập kết quả, Bảng công việc, Kiểm, Duyệt, Làm trọn, Tạm dừng, Trả và thu tiền, Đợt nhận, Trang mẫu và quét tem, Tra cứu, Thuê ngoài, Thiết bị, Cấu hình và chất lượng, Quản trị, Sự cố); phần của vai trò người xem lên đầu; nút “?” mở đúng phần theo màn hình đang xem |
+| Tài liệu 07 | Thêm mục 6c (giao diện mới cho người quản trị), sửa tên màn hình cũ, thêm việc chờ ASIA số 13 |
+| Bộ nghiệm thu (Tài liệu 11 + Excel) | 41 kịch bản có người làm, bước bấm, kết quả mong đợi, ô Đạt/Không đạt, ô góp ý; phiếu đối chiếu 5 phiếu/ngày; kế hoạch song song 2 tuần; sổ lỗi; bảng 5 tiêu chí chuyển hẳn |
+| Tự chạy thử trên trình duyệt | 12 kịch bản: S01, S03, S04, S10, S14, S21, S22, S25, S30 (768 px), S34, S35, S36 (đến tự kiểm → phát hành từng phần → trang Trả) + Ctrl+K mở thẳng mã mẫu. 27 kịch bản còn lại có kiểm thử tự động (S02, S20, S33 cần thêm dữ liệu thật); S16, S29 chỉ chạy được với người thật |
+| Lỗi tìm thấy và đã sửa | (1) Mẻ thử: gõ ô cuối rồi bấm ngay “Xong tất cả” bỏ sót mẫu vừa gõ (lần lưu nháp khi rời ô chặn nút) – sửa ở `session-entry.tsx`, nút “Xong ✓” từng mẫu cũng không còn bị vô hiệu lúc lưu nháp; (2) khung Tự kiểm/Phát hành tràn ngang ở màn hình 1024 px – sửa CSS `.drawer-b`; (3) trang “chưa có quyền” và địa chỉ `/` còn dẫn về Tổng quan – đổi về Việc của tôi. Kiểm thử `tests/dot4-nghiem-thu.test.ts` |
+| **Đang chờ ASIA** | Chạy 41 kịch bản với người thật và sửa góp ý; bấm giờ S29, S36; chạy song song 2 tuần (đối chiếu 5 phiếu/ngày); VPS/Docker + PostgreSQL thật (tiêu chí 4); QLKT xác minh V01–V23, Giám đốc quyết V19–V21 (tiêu chí 5) |
+
 ---
 
 ## Bảng tiến độ (cập nhật cuối mỗi đợt)
@@ -145,7 +156,7 @@ Dữ liệu giả lập một năm: 24.030 mẫu · 120.300 việc · 22.684 phi
 | 1 | ✓ Xong 27/11/2026 | Phiên Đợt 1 | 8a9f276 → 011fffe | 230 kiểm thử đạt (184 cũ + 46 mới, tệp `tests/dot1-*.test.ts`); migration 0011; S10, S11, S36 chạy trên trình duyệt. Chưa làm (để Đợt 2–3 theo kế hoạch): màn hình M3/M5/M14 đầy đủ, khóa mềm khi nhập (E07), "Vẫn trả" trên màn hình M10 |
 | 2 | ✓ Xong 28/11/2026 | Phiên Đợt 2 | aadafda → 1f0e444 | 250 kiểm thử đạt (+20 mới, tệp `tests/dot2-*.test.ts`); migration 0012 (nhật ký trao đổi, người nhận khi trả); S01, S04, S21, S29, S30 chạy trên trình duyệt (cả khổ máy tính bảng/điện thoại). Chưa làm (Đợt 3): kanban M6, M7/M8/M14 hoàn chỉnh, đợt nhận M11, menu 7 mục + đổi từ ngữ toàn bộ, Ctrl+K mở rộng (tem, đợt) |
 | 3 | ✓ Xong 28/11/2026 | Phiên Đợt 3 | c98f745 → 1cfa9cd | 267 kiểm thử đạt + bài đo hiệu năng riêng (`npm run perf`, 19/19 màn hình < 1 giây với 24.000 mẫu); migration 0013 (đợt nhận); rà mục 15 Tài liệu 09: không thiếu màn hình/thao tác nào. Để Đợt 4: viết lại nội dung trang Hướng dẫn theo giao diện mới |
-| 4 | Chưa bắt đầu | | | |
+| 4 | ◐ Phần phần mềm xong 28/11/2026 – **chờ ASIA** | Phiên Đợt 4 | 5a7e408 → (mốc cuối đợt) | 272 kiểm thử đạt (+5 mới, `tests/dot4-nghiem-thu.test.ts`); typecheck, lint, build sạch. Hướng dẫn + nút “?” viết mới; bộ nghiệm thu Tài liệu 11 + Excel; tự chạy 12 kịch bản trên trình duyệt, sửa 3 lỗi. **`npm run perf` lần này chưa đạt** (4 màn hình 1,1–2,3 giây) vì máy đang chạy pin và nhiều phiên khác: đo lại bản Đợt 3 cùng lúc cũng chậm y vậy (Việc của tôi – GĐ 2.593 ms, Chỉ số tháng 1.830 ms) → không do thay đổi Đợt 4 (Đợt 4 không đổi truy vấn nào); cần đo lại khi cắm sạc, máy rảnh. Chờ ASIA: 41 kịch bản với người thật, chạy song song 2 tuần, VPS/Docker, xác minh 🔴 |
 
 ## Nhật ký thay đổi thiết kế
 | Ngày | Thay đổi | Mục Tài liệu 09 |
@@ -171,3 +182,5 @@ Dữ liệu giả lập một năm: 24.030 mẫu · 120.300 việc · 22.684 phi
 | 28/11/2026 | Ctrl+K: gõ đúng một mã (mẫu, tem, phiếu, phiếu KQ, đợt) thì mở thẳng; quét QR dùng BarcodeDetector của trình duyệt, tem in đường dẫn `/mau/…?quet=1` để app camera của máy cũng mở đúng khung việc | 10.2 |
 | 28/11/2026 | Chuông: một truy vấn đếm + lưu đệm 30 giây theo người (số trên thanh trên có thể trễ tối đa 30 giây) | 16.3 |
 | 28/11/2026 | Hàng đợi Kiểm và Duyệt phát hành phân trang ở máy chủ (50 mẫu/trang, hạn sớm trước); lọc theo mẫu (`?chi=`) / theo phiếu (`?phieu=`) làm ở máy chủ, không phân trang | 16.3 |
+| 28/11/2026 | Nút “?” mở `/huong-dan#<phần>` theo đường dẫn đang xem (bản đồ trong `lib/help.ts`); địa chỉ gốc `/` và trang “chưa có quyền” về Việc của tôi | 10.1 |
+| 28/11/2026 | Bộ nghiệm thu là Tài liệu 11 (nguồn) + bản Excel sinh tự động để in và điền | 17.1, 17.3, 19 |

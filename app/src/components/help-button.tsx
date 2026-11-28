@@ -9,7 +9,6 @@ export function HelpButton() {
   const id = helpSectionFor(path);
   // Thẻ <a> thường (tải lại trang) để trình duyệt cuộn đúng phần và tô viền phần đó (:target)
   return (
-    // eslint-disable-next-line @next/next/no-html-link-for-pages
     <a href={`/huong-dan#${id}`} className="btn ghost help-btn" aria-label="Hướng dẫn cho màn hình này" title="Hướng dẫn cho màn hình này">?</a>
   );
 }
