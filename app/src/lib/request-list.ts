@@ -26,11 +26,14 @@ function filterSql(f: RequestFilter): SQL {
     case "cho_phat_hanh": return and(eq(request.status, "da_tiep_nhan"), asgOf(sql`a.status = 'da_soat_xet'`))!;
     case "tam_dung": return and(eq(request.status, "da_tiep_nhan"), asgOf(sql`a.pause is not null and a.status in ('cho_chuan_bi','dang_chuan_bi','den_han','cho_gui','da_gui')`))!;
     case "cho_tra": return and(eq(request.status, "da_tiep_nhan"), sql`exists (select 1 from report rp join ${sample} s on s.id = rp.sample_id where s.request_id = ${request.id} and rp.status = 'hieu_luc' and rp.sent_at is null)`)!;
-    case "no": return and(eq(request.status, "da_tiep_nhan"), sql`(
-      select coalesce(sum(coalesce(l.applied_price, 0) * l.qty * (
-        select count(distinct s.id) from ${sample} s join ${assignment} a on a.sample_id = s.id
-        where s.request_id = ${request.id} and s.status <> 'huy' and a.parameter_id = l.parameter_id and a.status <> 'huy')), 0)
-      from request_line l where l.request_id = ${request.id}) > (select coalesce(sum(p.amount), 0) from payment p where p.request_id = ${request.id})`)!;
+    // Còn nợ: tổng tiền theo việc (gom một lượt) > tổng đã thu – không chạy truy vấn con cho từng phiếu
+    case "no": return and(eq(request.status, "da_tiep_nhan"), sql`${request.id} in (
+      select l.request_id from request_line l
+      join (select s.request_id, a.parameter_id, count(distinct s.id) as n from ${sample} s join ${assignment} a on a.sample_id = s.id
+            where s.status <> 'huy' and a.status <> 'huy' group by s.request_id, a.parameter_id) c on c.request_id = l.request_id and c.parameter_id = l.parameter_id
+      left join (select request_id, sum(amount) as paid from payment group by request_id) p on p.request_id = l.request_id
+      group by l.request_id, p.paid
+      having sum(coalesce(l.applied_price, 0) * l.qty * c.n) > coalesce(p.paid, 0))`)!;
     case "nhap": return eq(request.status, "nhap");
     case "huy": return eq(request.status, "huy");
   }

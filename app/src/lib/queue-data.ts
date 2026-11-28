@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, countDistinct, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, countDistinct, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { assignment, customer, materialGroup, request, sample, testParameter, user } from "@/db/schema";
 import { ASG_STATUS, dueOf, lateState, priorityOf, todayVN, type PauseInfo, type StoredResult } from "./lab-core";
@@ -9,14 +9,21 @@ import { REPORT_KIND, issuePlan, sampleIssues, type ReportKind } from "./report-
  * Hàng đợi theo VIỆC (Tài liệu 09 mục 6.1): "kiem" = mẫu có việc ④ Có kết quả; "phat_hanh" = mẫu có việc ⑤ Đã kiểm chưa phát hành.
  * Mỗi mẫu một thẻ; vấn đề và nhóm ngoại lệ tính trên các việc đang ở bước đó.
  */
-export async function queue(mode: "kiem" | "phat_hanh") {
+export const QUEUE_PAGE = 50;
+/**
+ * o.page: phân trang ở máy chủ (50 mẫu/trang, hạn sớm trước – D05); o.samples / o.requestId: chỉ các mẫu đó / của phiếu đó.
+ */
+export async function queue(mode: "kiem" | "phat_hanh", o: { page?: number; samples?: string[]; requestId?: string } = {}) {
   const st = mode === "kiem" ? "da_nhap" : "da_soat_xet";
-  const sids = (await db.selectDistinct({ id: assignment.sampleId }).from(assignment).where(mode === "kiem" ? and(eq(assignment.status, st), isNull(assignment.pause)) : eq(assignment.status, st))).map((x) => x.id);
-  if (!sids.length) return [];
+  const atStep = mode === "kiem" ? and(eq(assignment.status, st), isNull(assignment.pause)) : eq(assignment.status, st);
+  const has = sql`exists (select 1 from ${assignment} where ${assignment.sampleId} = ${sample.id} and ${atStep})`;
+  const page = Math.max(1, o.page ?? 1);
   const rows = await db
     .select({ s: sample, reqNo: request.no, due: request.dueOn, groupNo: request.groupNo, priority: request.priority, cust: customer.name })
     .from(sample).innerJoin(request, eq(request.id, sample.requestId)).innerJoin(customer, eq(customer.id, request.customerId))
-    .where(inArray(sample.id, sids)).orderBy(asc(request.dueOn), asc(sample.code)).limit(300);
+    .where(and(has, ...(o.samples?.length ? [inArray(sample.id, o.samples)] : []), ...(o.requestId ? [eq(sample.requestId, o.requestId)] : [])))
+    .orderBy(asc(request.dueOn), asc(sample.code)).limit(QUEUE_PAGE).offset((page - 1) * QUEUE_PAGE);
+  if (!rows.length) return [];
   const ids = rows.map((r) => r.s.id);
   const asg = await db.select({ a: assignment, pname: testParameter.name, unit: testParameter.unit }).from(assignment).innerJoin(testParameter, eq(testParameter.id, assignment.parameterId)).where(inArray(assignment.sampleId, ids));
   const userIds = [...new Set(asg.flatMap((x) => [x.a.enteredBy, x.a.reviewedBy]).filter((x): x is string => !!x))];

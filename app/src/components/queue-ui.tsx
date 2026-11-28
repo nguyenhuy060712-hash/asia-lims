@@ -62,3 +62,16 @@ export function ReviewTabs({ current, canCheck, canApprove, counts }: { current:
     </nav>
   );
 }
+
+/** Phân trang hàng đợi Kiểm / Duyệt phát hành (50 mẫu/trang ở máy chủ – D05). href(n) trả đường dẫn trang n. */
+export function QueuePager({ page, total, size, href }: { page: number; total: number; size: number; href: (n: number) => string }) {
+  const pages = Math.max(1, Math.ceil(total / size));
+  if (pages <= 1) return null;
+  return (
+    <nav className="acts" aria-label="Phân trang" style={{ marginTop: 10, alignItems: "center" }}>
+      {page > 1 && <Link className="btn sm" href={href(page - 1)}>‹ Trang trước</Link>}
+      <span className="sm muted">Trang {page}/{pages} · {total.toLocaleString("vi-VN")} mẫu (hạn sớm trước)</span>
+      {page < pages && <Link className="btn sm" href={href(page + 1)}>Trang sau ›</Link>}
+    </nav>
+  );
+}

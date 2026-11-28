@@ -61,29 +61,27 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           </section>
         </div>
         <div className="grid" style={{ alignContent: "start" }}>
-        {canPause && e.status === "dang_dung" && (
+        {canPause && e.status !== "thanh_ly" && (
+          /* Một khung, một biểu mẫu: đổi trạng thái xong thông báo vẫn còn (khung không bị thay) */
           <section className="card">
-            <div className="card-h"><h2>Báo hỏng / Ngừng dùng</h2></div>
+            <div className="card-h"><h2>{e.status === "dang_dung" ? "Báo hỏng / Ngừng dùng" : `${e.status === "hong" ? "Đang hỏng" : "Đang ngừng dùng"} – dùng lại?`}</h2></div>
             <div className="card-b">
-              <ActionForm action={equipmentDownAction}>
+              <ActionForm action={e.status === "dang_dung" ? equipmentDownAction : equipmentBackAction}>
                 <input type="hidden" name="equipmentId" value={e.id} />
-                <div className="acts" role="radiogroup" aria-label="Tình trạng"><label className="check"><input type="radio" name="kind" value="hong" defaultChecked /> Hỏng</label><label className="check"><input type="radio" name="kind" value="tam_ngung" /> Ngừng dùng (bảo trì, chờ hiệu chuẩn)</label></div>
-                <div className="field"><label htmlFor="eq-note">Mô tả</label><input id="eq-note" name="note" className="inp" placeholder="Bơm dầu rò, không giữ được tải" /></div>
-                <div className="field"><label htmlFor="eq-w">Người theo dõi các việc bị dừng</label><select id="eq-w" name="watcherId" className="inp" defaultValue={u.id}>{staff.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
-                <p className="sm" style={{ margin: 0 }}>{waiting.length ? <><b>{waiting.length} việc</b> đang chờ thiết bị này sẽ <b>tạm dừng</b> (lý do “Thiết bị hỏng”), đồng hồ trễ hạn dừng lại.</> : "Không có việc nào đang chờ thiết bị này."}</p>
-                <div className="acts"><button type="submit" className="btn danger">Báo {waiting.length ? `và tạm dừng ${waiting.length} việc` : "hỏng / ngừng dùng"}</button></div>
-              </ActionForm>
-            </div>
-          </section>
-        )}
-        {canPause && (e.status === "hong" || e.status === "tam_ngung") && (
-          <section className="card">
-            <div className="card-h"><h2>{e.status === "hong" ? "Đang hỏng" : "Đang ngừng dùng"} – dùng lại?</h2></div>
-            <div className="card-b">
-              <ActionForm action={equipmentBackAction}>
-                <input type="hidden" name="equipmentId" value={e.id} />
-                {paused.length > 0 ? <label className="check"><input type="checkbox" name="resume" defaultChecked /> Tiếp tục {paused.length} việc đang chờ thiết bị này (hạn lùi theo số ngày đã dừng)</label> : <p className="sm muted" style={{ margin: 0 }}>Không có việc nào đang dừng vì thiết bị này.</p>}
-                <div className="acts"><button type="submit" className="btn pri">Dùng lại</button><span className="hint">Nếu vừa sửa xong cần hiệu chuẩn lại thì nhập hồ sơ hiệu chuẩn trước.</span></div>
+                {e.status === "dang_dung" ? (
+                  <>
+                    <div className="acts" role="radiogroup" aria-label="Tình trạng"><label className="check"><input type="radio" name="kind" value="hong" defaultChecked /> Hỏng</label><label className="check"><input type="radio" name="kind" value="tam_ngung" /> Ngừng dùng (bảo trì, chờ hiệu chuẩn)</label></div>
+                    <div className="field"><label htmlFor="eq-note">Mô tả</label><input id="eq-note" name="note" className="inp" placeholder="Bơm dầu rò, không giữ được tải" /></div>
+                    <div className="field"><label htmlFor="eq-w">Người theo dõi các việc bị dừng</label><select id="eq-w" name="watcherId" className="inp" defaultValue={u.id}>{staff.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
+                    <p className="sm" style={{ margin: 0 }}>{waiting.length ? <><b>{waiting.length} việc</b> đang chờ thiết bị này sẽ <b>tạm dừng</b> (lý do “Thiết bị hỏng”), đồng hồ trễ hạn dừng lại.</> : "Không có việc nào đang chờ thiết bị này."}</p>
+                    <div className="acts"><button type="submit" className="btn danger">Báo {waiting.length ? `và tạm dừng ${waiting.length} việc` : "hỏng / ngừng dùng"}</button></div>
+                  </>
+                ) : (
+                  <>
+                    {paused.length > 0 ? <label className="check"><input type="checkbox" name="resume" defaultChecked /> Tiếp tục {paused.length} việc đang chờ thiết bị này (hạn lùi theo số ngày đã dừng)</label> : <p className="sm muted" style={{ margin: 0 }}>Không có việc nào đang dừng vì thiết bị này.</p>}
+                    <div className="acts"><button type="submit" className="btn pri">Dùng lại</button><span className="hint">Nếu vừa sửa xong cần hiệu chuẩn lại thì nhập hồ sơ hiệu chuẩn trước.</span></div>
+                  </>
+                )}
               </ActionForm>
             </div>
           </section>

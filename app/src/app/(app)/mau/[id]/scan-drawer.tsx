@@ -9,6 +9,7 @@ import { ActionForm } from "@/components/action-form";
 import { Drawer, TaskTag } from "@/components/workbench-ui";
 import { stageAction, startBatchAction } from "../../phien-thu/actions";
 
+const lc = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 type St = { name: string; hours?: number; days?: number; startedAt?: string | null; doneAt?: string | null };
 
 /**
@@ -29,12 +30,12 @@ export async function ScanDrawer({ sampleId, requestId, code, u, closeHref }: { 
         let action: React.ReactNode = <Link href={m4} className="btn sm">Mở việc</Link>;
         if (a.pause) action = <Link href={m4} className="btn sm">Xem tạm dừng</Link>;
         else if (a.outsourced || a.status === "cho_gui" || a.status === "da_gui") action = <Link href="/thau-phu" className="btn sm">Thuê ngoài</Link>;
-        else if (a.status === "cho_chuan_bi" && has("thu_nghiem.nhap") && st.kind === "cho") action = <ActionForm action={stageAction} className="acts"><input type="hidden" name="assignmentId" value={a.id} /><input type="hidden" name="op" value="start" /><button className="btn pri sm">Bắt đầu {st.name.toLowerCase()}</button></ActionForm>;
+        else if (a.status === "cho_chuan_bi" && has("thu_nghiem.nhap") && st.kind === "cho") action = <ActionForm action={stageAction} className="acts"><input type="hidden" name="assignmentId" value={a.id} /><input type="hidden" name="op" value="start" /><button className="btn pri sm">Bắt đầu {lc(st.name)}</button></ActionForm>;
         else if (a.status === "dang_chuan_bi" && has("thu_nghiem.nhap") && st.kind === "dang") action = (
           <ActionForm action={stageAction} className="acts">
             <input type="hidden" name="assignmentId" value={a.id} /><input type="hidden" name="op" value="finish" />
             {!st.ready && <input name="reason" className="inp" aria-label="Lý do kết thúc sớm" placeholder="Lý do kết thúc sớm (in là sai lệch)" style={{ height: 34 }} />}
-            <button className="btn pri sm">Kết thúc {st.name.toLowerCase()}</button>
+            <button className="btn pri sm">Kết thúc {lc(st.name)}</button>
           </ActionForm>
         );
         else if (a.status === "den_han" && has("thu_nghiem.nhap")) action = <ActionForm action={startBatchAction} className="acts"><input type="hidden" name="assignmentId" value={a.id} /><button className="btn pri sm">Nhập kết quả</button></ActionForm>;
@@ -43,7 +44,7 @@ export async function ScanDrawer({ sampleId, requestId, code, u, closeHref }: { 
         return (
           <section key={a.id} className="card card-b" style={{ display: "grid", gap: 6 }}>
             <div className="acts" style={{ justifyContent: "space-between" }}><b>{a.name}</b><TaskTag a={a} today={today} /></div>
-            <span className="sm muted">{dueOf(a) ? `Hạn ${fmtDate(dueOf(a))}` : ""}{st.kind === "dang" && st.endsAt ? ` · ${st.name} xong lúc ${st.endsAt.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}` : ""}</span>
+            <span className="sm muted">{dueOf(a) ? `Hạn ${fmtDate(dueOf(a))}` : ""}{st.kind === "dang" && st.endsAt ? ` · ${st.name} xong lúc ${`${st.endsAt.toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit" })} ${fmtDate(new Date(st.endsAt.getTime() + 7 * 3600_000).toISOString().slice(0, 10))}`}` : ""}</span>
             <div>{action}</div>
           </section>
         );

@@ -60,7 +60,7 @@ export function moveCheck(a: CardLike, to: ColKey, ctx: { userId: string; perms:
   if (ti < fi) {
     if (from === "da_soat_xet") return { ok: false, reason: "Kéo lùi = Bỏ kiểm, cần lý do – mở Kiểm và duyệt để bỏ kiểm." };
     if (from === "da_nhap") return { ok: false, reason: "Kéo lùi = Trả lại người thử, cần lý do – mở Kiểm và duyệt để trả lại." };
-    return { ok: false, reason: "Không kéo lùi công đoạn chuẩn bị – mở việc để xem lại." };
+    return { ok: false, reason: "Không kéo lùi bước chuẩn bị – mở việc để xem lại." };
   }
   const prep = ((a.stages ?? []) as St[]).slice(0, -1);
   const cur = prep.find((s) => s.startedAt && !s.doneAt);
@@ -68,24 +68,24 @@ export function moveCheck(a: CardLike, to: ColKey, ctx: { userId: string; perms:
   if (to === "dang_chuan_bi") {
     if (from !== "cho_chuan_bi") return { ok: false, reason: "Chỉ kéo sang bước kế tiếp." };
     if (!has("thu_nghiem.nhap")) return { ok: false, reason: "Bạn không có quyền thử nghiệm." };
-    if (!next) return { ok: false, reason: "Phép thử này không có công đoạn chuẩn bị." };
+    if (!next) return { ok: false, reason: "Phép thử này không có bước chuẩn bị." };
     return { ok: true, op: "start_stage" };
   }
   if (to === "den_han") {
     if (from === "cho_chuan_bi") return { ok: false, reason: next ? `Chưa bắt đầu “${next.name}” – kéo sang “Đang chuẩn bị” trước.` : "Chỉ kéo sang bước kế tiếp." };
     if (!has("thu_nghiem.nhap")) return { ok: false, reason: "Bạn không có quyền thử nghiệm." };
-    if (!cur) return { ok: false, reason: "Không có công đoạn nào đang chạy." };
+    if (!cur) return { ok: false, reason: "Không có bước chuẩn bị nào đang chạy." };
     const need = ((cur.hours ?? 0) + (cur.days ?? 0) * 24) * 3600_000;
     const elapsed = (ctx.now ?? new Date()).getTime() - new Date(cur.startedAt!).getTime();
     if (need && elapsed < need) {
       const left = Math.ceil((need - elapsed) / 3600_000);
       return { ok: false, reason: `“${cur.name}” còn khoảng ${left} giờ mới đủ thời gian quy định. Kết thúc sớm cần ghi lý do (sai lệch phương pháp) – mở việc để ghi.` };
     }
-    if (prep.filter((s) => !s.doneAt).length > 1) return { ok: false, reason: `Còn công đoạn sau “${cur.name}” – mở việc để kết thúc “${cur.name}” rồi bắt đầu công đoạn tiếp.` };
+    if (prep.filter((s) => !s.doneAt).length > 1) return { ok: false, reason: `Còn bước chuẩn bị sau “${cur.name}” – mở việc để kết thúc “${cur.name}” rồi bắt đầu bước tiếp.` };
     return { ok: true, op: "finish_stage" };
   }
   if (to === "da_nhap") {
-    if (from !== "den_han") return { ok: false, reason: from === "cho_chuan_bi" || from === "dang_chuan_bi" ? "Chưa tới hạn thử – xong công đoạn chuẩn bị trước." : "Chỉ kéo sang bước kế tiếp." };
+    if (from !== "den_han") return { ok: false, reason: from === "cho_chuan_bi" || from === "dang_chuan_bi" ? "Chưa tới hạn thử – xong chuẩn bị trước." : "Chỉ kéo sang bước kế tiếp." };
     if (!has("thu_nghiem.nhap")) return { ok: false, reason: "Bạn không có quyền nhập kết quả." };
     return { ok: true, op: "open_entry" };
   }

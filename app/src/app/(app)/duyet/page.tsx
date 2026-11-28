@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { appMeta, request } from "@/db/schema";
 import { requirePermission } from "@/lib/dal";
-import { queue, queueCounts, type QueueRow } from "@/lib/queue-data";
+import { QUEUE_PAGE, queue, queueCounts, type QueueRow } from "@/lib/queue-data";
 import { PARTIAL_REASONS, PROGRESS_KEY, issuePlan } from "@/lib/report-core";
 import { dueOf, labSettings, pauseText, todayVN } from "@/lib/lab-core";
 import { fmtDate } from "@/lib/catalog-core";
@@ -13,14 +13,14 @@ import { grantActive, grantsOf } from "@/lib/workflow-core";
 import { PageLoading } from "@/components/page-loading";
 import { ActionForm } from "@/components/action-form";
 import { Crumb, Empty } from "@/components/catalog-ui";
-import { ReviewTabs, SampleResultCard } from "@/components/queue-ui";
+import { QueuePager, ReviewTabs, SampleResultCard } from "@/components/queue-ui";
 import { Drawer } from "@/components/workbench-ui";
 import { PartialReason, ProgressRefresher } from "@/components/review-client";
 import { approveAction } from "../ket-qua/actions";
 import { issueDialogAction } from "../ket-qua/workflow-actions";
 
 export const metadata: Metadata = { title: "Duyệt phát hành" };
-type SP = { phieu?: string; mo?: string; mau?: string };
+type SP = { phieu?: string; mo?: string; mau?: string; trang?: string };
 
 /**
  * M8 – Hộp thoại phát hành một mẫu: việc sẽ in ✔ · việc chưa xong ✘ (lý do, dự kiến xong) · Phát hành từng phần (lý do) hoặc Chờ đủ
@@ -76,7 +76,8 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
   const u = await requirePermission("ket_qua.duyet");
   const sp = await searchParams;
   const only = sp.phieu ?? "";
-  const rows = (await queue("phat_hanh")).filter((r) => !only || r.s.requestId === only);
+  const page = Math.max(1, Number(sp.trang) || 1);
+  const rows = await queue("phat_hanh", only ? { requestId: only } : { page });
   const counts = await queueCounts();
   const { reviewMode } = await labSettings(db);
   const delegated = u.access.roles.some((r) => r.via === "uy_quyen");
@@ -91,14 +92,15 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
   const blocked = rows.filter((r) => r.blocking.length);
   const base = only ? `/duyet?phieu=${only}` : "/duyet";
   const open = (sid: string) => `${base}${only ? "&" : "?"}mo=phat-hanh&mau=${sid}`;
-  const dlg = sp.mo === "phat-hanh" ? rows.find((r) => r.s.id === sp.mau) : undefined;
+  const dlg = sp.mo === "phat-hanh" && sp.mau ? rows.find((r) => r.s.id === sp.mau) ?? (await queue("phat_hanh", { samples: [sp.mau] }))[0] : undefined;
+  const total = only ? rows.length : counts.duyet;
   return (
     <div className="page" style={{ maxWidth: 1000 }}>
       <Crumb items={[["Kiểm và duyệt"], ["Duyệt phát hành"]]} />
       <ReviewTabs current="duyet" canCheck={u.access.permissions.has("ket_qua.soat_xet")} canApprove counts={counts} />
       <ProgressRefresher running={!!pg && pg.done < pg.total} />
       <div className="phead">
-        <div className="t"><h1>Chờ phát hành · {rows.length} mẫu</h1><p>Duyệt xong phần mềm khóa số liệu, tạo PDF có mã QR xác thực và mã băm. Cách kiểm đang dùng: <b>{reviewMode}</b>. {delegated ? "Bạn đang duyệt theo ủy quyền – phiếu in “KT. GIÁM ĐỐC”." : ""}</p></div>
+        <div className="t"><h1>Chờ phát hành · {total} mẫu</h1><p>Duyệt xong phần mềm khóa số liệu, tạo PDF có mã QR xác thực và mã băm. Cách kiểm đang dùng: <b>{reviewMode}</b>. {delegated ? "Bạn đang duyệt theo ủy quyền – phiếu in “KT. GIÁM ĐỐC”." : ""}</p></div>
       </div>
       {only && <div className="banner info"><span>Đang xem các mẫu của phiếu {rows[0]?.reqNo ?? ""}. <Link href={`/tiep-nhan/${only}`}>Về bàn làm việc phiếu</Link> · <Link href="/duyet">Xem tất cả</Link></span></div>}
       {pg && pg.done < pg.total && <div className="banner info" role="status"><b>Đang tạo {pg.done}/{pg.total} phiếu</b><span>Tạo PDF chạy nền – trang tự cập nhật; bạn làm việc khác được.</span></div>}
@@ -144,6 +146,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
         </>
       )}
       {dlg && !dlg.blocking.length && <IssueDialog r={dlg} closeHref={base} canPartial={canPartial} mine={mine(dlg)} />}
+      {!only && <QueuePager page={page} total={total} size={QUEUE_PAGE} href={(n) => `/duyet?trang=${n}`} />}
     </div>
   );
 }

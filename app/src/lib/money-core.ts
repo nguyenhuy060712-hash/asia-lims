@@ -1,4 +1,4 @@
-import { and, eq, inArray, ne } from "drizzle-orm";
+import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import type { Db } from "@/db/create";
 import { assignment, customer, payment, request, requestLine, sample } from "@/db/schema";
 
@@ -21,13 +21,16 @@ export async function requestMoney(db: Db, requestIds: string[]): Promise<Map<st
   if (!requestIds.length) return out;
   const lines = await db.select().from(requestLine).where(inArray(requestLine.requestId, requestIds));
   const samples = await db.select({ id: sample.id, requestId: sample.requestId, status: sample.status }).from(sample).where(inArray(sample.requestId, requestIds));
-  const asgs = samples.length ? await db.select({ sampleId: assignment.sampleId, parameterId: assignment.parameterId, status: assignment.status }).from(assignment).where(inArray(assignment.sampleId, samples.map((s) => s.id))) : [];
+  const asgs = samples.length ? await db.select({ sampleId: assignment.sampleId, parameterId: assignment.parameterId, status: assignment.status }).from(assignment).innerJoin(sample, eq(sample.id, assignment.sampleId)).where(inArray(sample.requestId, requestIds)) : [];
   const pays = await db.select().from(payment).where(inArray(payment.requestId, requestIds));
+  // Gom trước theo phiếu/mẫu (tránh lọc lồng nhau – công nợ cả năm 6.000 phiếu tính trong vài trăm ms)
+  const group = <T,>(list: T[], key: (x: T) => string) => { const m = new Map<string, T[]>(); for (const x of list) { const k = key(x); const v = m.get(k); if (v) v.push(x); else m.set(k, [x]); } return m; };
+  const linesBy = group(lines, (l) => l.requestId), samplesBy = group(samples, (s) => s.requestId), asgBy = group(asgs, (a) => a.sampleId), paysBy = group(pays, (p) => p.requestId);
   for (const id of requestIds) {
-    const ss = samples.filter((s) => s.requestId === id);
-    const aa = asgs.filter((a) => ss.some((s) => s.id === a.sampleId));
-    const billed = lines.filter((l) => l.requestId === id).reduce((t, l) => t + (l.appliedPrice ?? 0) * l.qty * billedSamples(l, ss, aa), 0);
-    const paid = pays.filter((p) => p.requestId === id).reduce((t, p) => t + p.amount, 0);
+    const ss = samplesBy.get(id) ?? [];
+    const aa = ss.flatMap((s) => asgBy.get(s.id) ?? []);
+    const billed = (linesBy.get(id) ?? []).reduce((t, l) => t + (l.appliedPrice ?? 0) * l.qty * billedSamples(l, ss, aa), 0);
+    const paid = (paysBy.get(id) ?? []).reduce((t, p) => t + p.amount, 0);
     const due = billed - paid;
     out.set(id, { requestId: id, billed, paid, due, status: billed === 0 ? "khong_tinh" : due <= 0 ? "da_thu" : paid > 0 ? "mot_phan" : "chua_thu" });
   }
@@ -43,10 +46,37 @@ export const AGING = [
 ] as const;
 
 /** Công nợ theo khách, chia tuổi nợ tính từ ngày nhận mẫu */
+/**
+ * Như requestMoney nhưng cộng ngay trong CSDL cho MỌI phiếu đã tiếp nhận (công nợ cả năm – D05): một truy vấn gom,
+ * cùng quy tắc billedSamples (phiếu chưa có việc nào → mọi mẫu không hủy; có việc → số mẫu không hủy còn việc chưa hủy của chỉ tiêu).
+ */
+export async function moneyOfConfirmed(db: Db): Promise<Map<string, RequestMoney>> {
+  const res = (await db.execute(sql`
+    with rq as (select id from ${request} where status not in ('huy','nhap')),
+    live as (select s.id, s.request_id from ${sample} s join rq on rq.id = s.request_id where s.status <> 'huy'),
+    nlive as (select request_id, count(*) as n from live group by request_id),
+    hasasg as (select distinct s.request_id from ${sample} s join rq on rq.id = s.request_id join ${assignment} a on a.sample_id = s.id),
+    cnt as (select s.request_id, a.parameter_id, count(distinct s.id) as n from live s join ${assignment} a on a.sample_id = s.id where a.status <> 'huy' group by s.request_id, a.parameter_id),
+    billed as (
+      select l.request_id, sum(coalesce(l.applied_price, 0)::bigint * l.qty * (case when h.request_id is null then coalesce(nl.n, 0) else coalesce(c.n, 0) end)) as b
+      from ${requestLine} l join rq on rq.id = l.request_id
+      left join hasasg h on h.request_id = l.request_id left join nlive nl on nl.request_id = l.request_id
+      left join cnt c on c.request_id = l.request_id and c.parameter_id = l.parameter_id
+      group by l.request_id),
+    paid as (select p.request_id, sum(p.amount) as p from ${payment} p join rq on rq.id = p.request_id group by p.request_id)
+    select rq.id, coalesce(b.b, 0)::float8 as billed, coalesce(pd.p, 0)::float8 as paid from rq left join billed b on b.request_id = rq.id left join paid pd on pd.request_id = rq.id`)) as unknown as { rows: { id: string; billed: number; paid: number }[] };
+  const out = new Map<string, RequestMoney>();
+  for (const r of res.rows) {
+    const billed = Number(r.billed), paid = Number(r.paid), due = billed - paid;
+    out.set(r.id, { requestId: r.id, billed, paid, due, status: billed === 0 ? "khong_tinh" : due <= 0 ? "da_thu" : paid > 0 ? "mot_phan" : "chua_thu" });
+  }
+  return out;
+}
+
 export async function debtByCustomer(db: Db, today: string) {
   const reqs = await db.select({ id: request.id, no: request.no, customerId: request.customerId, receivedOn: request.receivedOn, cname: customer.name, ccode: customer.code })
     .from(request).innerJoin(customer, eq(customer.id, request.customerId)).where(and(ne(request.status, "huy"), ne(request.status, "nhap")));
-  const money = await requestMoney(db, reqs.map((r) => r.id));
+  const money = await moneyOfConfirmed(db);
   const by = new Map<string, { customerId: string; name: string; code: string; billed: number; paid: number; due: number; aging: Record<string, number>; requests: { id: string; no: string | null; receivedOn: string; due: number; age: number }[] }>();
   for (const r of reqs) {
     const m = money.get(r.id)!;

@@ -75,7 +75,7 @@ async function Content() {
   return (
     <div className="page" style={{ maxWidth: 960 }}>
       <Crumb items={[["Hướng dẫn"]]} />
-      <div className="phead"><div className="t"><h1>Hướng dẫn sử dụng</h1><p>Phần dành cho vai trò của bạn ở trên. Mỗi bước có đường dẫn mở thẳng màn hình.</p></div></div>
+      <div className="phead"><div className="t"><h1>Hướng dẫn sử dụng</h1><p>Phần dành cho vai trò của bạn ở trên. Mỗi bước có đường dẫn mở thẳng màn hình.</p></div><div className="acts"><Link href="/tong-quan" className="btn">Tổng quan và tiến độ xây dựng phần mềm</Link></div></div>
       <section className="card card-b" style={{ marginBottom: 16 }}>
         <div className="grid g-4" style={{ gap: 10 }}>{COMMON.map(([k, v]) => <div key={k}><b className="mono" style={{ fontWeight: 600 }}>{k}</b><div className="sm muted">{v}</div></div>)}</div>
       </section>

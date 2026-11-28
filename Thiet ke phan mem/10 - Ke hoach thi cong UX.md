@@ -27,9 +27,16 @@
 | Thành phần giao diện dùng chung | `app/src/components/workbench-ui.tsx` (StepBar, SegBar, StatusTag/TaskTag, Tabs, MoreMenu, Drawer, PauseForm), `wb-client.tsx` (Esc, Ctrl+Enter), CSS cuối `globals.css` |
 | Nhật ký và trao đổi (ghi chú, nhắc tên, tệp) | `app/src/lib/activity-core.ts`, `components/activity-panel.tsx`, `ket-qua/activity-actions.ts`, `lib/upload.ts`, tải tệp `api/tep/[id]` |
 | PDF phiếu, biên bản | `app/src/lib/pdf/report-pdf.tsx`, `record-pdf.tsx` |
-| Menu, chuông | `app/src/app/(app)/layout.tsx`, `app/src/lib/notify-core.ts` |
+| Menu 7 mục, chuông | `app/src/app/(app)/layout.tsx` (menu theo quyền, số việc cần làm ngay), `components/nav.tsx`; chuông: `lib/notify-core.ts` (`noticeCounts` = một truy vấn đếm) + `lib/notify-cache.ts` (lưu đệm 30 giây) |
+| Bảng công việc (M6) | lõi `app/src/lib/board-core.ts` (`loadBoard`, đếm 7 cột một truy vấn) + quy tắc kéo thả thuần `board-rules.ts` (`moveCheck`, dùng cả trình duyệt và máy chủ); trang `app/src/app/(app)/bang-cong-viec` (`board.tsx` kéo thả chuột/cảm ứng/bàn phím, `actions.ts` `moveCardAction`) |
+| Kiểm và duyệt (M7), hộp thoại phát hành (M8), tự kiểm (M14) | trang `soat-xet` (khung `?mo=tu-kiem&mau=`), `duyet` (khung `?mo=phat-hanh&mau=`); `components/queue-ui.tsx` (`ReviewTabs`), `components/review-client.tsx` (ô tick + đồng hồ chờ, tự tải tiến độ PDF, lý do từng phần); xem trước PDF `api/xem-truoc/[id]` (`previewSnapshot`, `PARTIAL_REASONS` trong `report-core.ts`); `issueDialogAction` trong `ket-qua/workflow-actions.ts` |
+| Đợt nhận (M11) | lõi `app/src/lib/intake-core.ts`; trang `tiep-nhan/dot/moi`, `tiep-nhan/dot/[id]` (+ `tem`, `tra`), actions `tiep-nhan/dot/actions.ts`; gói PDF `api/dot/[id]/goi` (`lib/zip.ts`); tem dùng chung `components/label-sheet.tsx` |
+| Thiết bị báo hỏng / dùng lại (M13) | `reportEquipmentDown`, `equipmentBackInUse` trong `workflow-core.ts`; actions `danh-muc/actions.ts`; trang `danh-muc/thiet-bi/[id]` |
+| Tìm nhanh, quét tem, xuất nhật ký | `quickJump` trong `lib/search-core.ts` (Ctrl+K → `/tra-cuu?q=…&nhay=1`); `components/qr-scan.tsx` (nút 📷); khung việc khi quét `mau/[id]/scan-drawer.tsx` (`?quet=1`); xuất nhật ký `api/xuat/nhat-ky` (`ENTITY_LABELS` trong `audit-labels.ts`) |
+| Danh sách phiếu yêu cầu (M2) | `app/src/lib/request-list.ts` (lọc + phân trang máy chủ 50/trang) |
+| Đo hiệu năng | `app/tests/perf/hieu-nang-24k.perf.ts`, chạy `npm run perf` (CSDL riêng `../.lims-perf`) |
 | Quyền | `app/src/lib/permissions.ts` (thêm quyền mới ở đây + vai trò mặc định) |
-| Bảng dữ liệu | `app/src/db/schema/lab.ts`, `finance.ts`, `config.ts`, `rbac.ts`; migration trong `app/drizzle/` (mới nhất 0012) |
+| Bảng dữ liệu | `app/src/db/schema/lab.ts`, `finance.ts`, `config.ts`, `rbac.ts`; migration trong `app/drizzle/` (mới nhất 0013 – đợt nhận) |
 | Kiểm thử | `app/tests/*.test.ts` dùng `freshDb()` trong `tests/test-db.ts` |
 | Tài khoản thử | `npm run seed:demo` (có `demo.toan_quyen@asia.local`); tắt/bật 2 lớp: `npm run dev:2fa -- tat|bat` |
 
@@ -78,6 +85,53 @@
 | 3.7 | Rà bảng đối chiếu mục 15: không màn hình/thao tác cũ nào mất | đối chiếu từng dòng |
 **Xong đợt khi:** đạt toàn bộ kiểm thử; mọi màn hình chính dưới 1 giây với dữ liệu giả lập.
 
+### Kết quả rà bảng đối chiếu mục 15 Tài liệu 09 (bước 3.7, 28/11/2026)
+**15.1 – Màn hình:** 21/21 dòng đạt.
+| Hiện nay | Nơi mới (đã kiểm) | Kết quả |
+|---|---|---|
+| Tổng quan | Chỉ số ở đầu Việc của tôi (Giám đốc/Trưởng phòng); trang Tổng quan + tiến độ xây dựng mở từ trang Hướng dẫn | Đạt |
+| Hôm nay | `/viec` (Việc của tôi; `/hom-nay` chuyển hướng) | Đạt |
+| Mẫu & giao việc | Bảng công việc (lọc, Giao cho trên thẻ chọn nhiều); danh sách cũ giữ ở Tra cứu › Danh sách việc (phân trang) | Đạt |
+| Tiếp nhận (danh sách) | Phiếu yêu cầu: thanh tiến độ, lọc Đang làm/Chờ phát hành/Chờ trả/Còn nợ/Tạm dừng, phân trang | Đạt |
+| Tiếp nhận › Tạo | Phiếu yêu cầu › Tạo phiếu (giữ lưới khai mẫu) + Nhận cùng đợt | Đạt |
+| Tiếp nhận › chi tiết | Bàn làm việc của phiếu (Đợt 2) + nhãn đợt nhận | Đạt |
+| Tiếp nhận › Tem | ⋯ › In tem; thêm In tem cả đợt; QR tem mở thẳng khung việc | Đạt |
+| Phiên thử (danh sách) | Tra cứu › Mẻ thử | Đạt |
+| Phiên thử › Mở | Bỏ – mẻ tự tạo (M5); trang chọn thiết bị chỉ khi không tự điền được | Đạt |
+| Phiên thử › chi tiết | Nhập kết quả (M5) | Đạt |
+| Phiên thử › Phiếu giấy | M5 / M4 / Việc của tôi › In phiếu ghi giấy | Đạt |
+| Soát xét | Kiểm và duyệt › Kiểm (theo việc) | Đạt |
+| Duyệt | Kiểm và duyệt › Duyệt phát hành (hộp thoại M8, từng phần, chạy nền có tiến độ tự cập nhật) | Đạt |
+| Mẫu › chi tiết | Trang mẫu M12 (thanh nhiều đoạn, nhật ký) | Đạt |
+| Mẫu lưu | Tra cứu › Mẫu lưu | Đạt |
+| Thầu phụ | Bảng công việc › cột Thuê ngoài + menu Thuê ngoài; Danh mục › Thầu phụ | Đạt |
+| Tra cứu | Tra cứu › Mẫu và phiếu kết quả (+ Ctrl+K nhảy thẳng) | Đạt |
+| Công nợ | Tra cứu › Công nợ + thẻ Tiền trên phiếu + thu gộp theo đợt | Đạt |
+| Hướng dẫn | Nút “?” trên thanh trên + trang Hướng dẫn. **Viết lại nội dung theo giao diện mới: Đợt 4 (theo kế hoạch)** | Đạt (vị trí) |
+| Danh mục, Cấu hình, Chất lượng, Quản trị, Bảo mật | Giữ nguyên, chỉ đổi vị trí menu; Bảo mật mở từ tên người dùng | Đạt |
+| Xác thực QR công khai | Giữ + chuỗi phiếu liên quan (Đợt 1) | Đạt |
+
+**15.2 – Thao tác (63):** 12/12 nhóm đạt – mọi Server Action cũ còn và có chỗ bấm: Tiếp nhận (10) ở bàn làm việc; sau tiếp nhận (4) ở ⋯ và khung việc; Thử (6) ở Việc của tôi/khung việc/mẻ thử (mở/kết thúc mẻ tự động); Giao việc ở bảng công việc (chọn nhiều) + khung việc; Kiểm/duyệt: `acceptReview` thay bằng kiểm theo việc (`checkAction`), trả lại, duyệt (hàng loạt + hộp thoại M8), mở lại bản thay thế ở trang mẫu; Trả/lưu ở M10, trả gộp theo đợt, Mẫu lưu, giao nhận ở trang mẫu; Thầu phụ ở trang Thuê ngoài; Tiền ở thẻ Tiền + thu gộp; Chất lượng giữ + lý do tạm dừng “Sự không phù hợp”; Cấu hình, Danh mục (+ Báo hỏng/Dùng lại thiết bị), Quản trị (+ cách kiểm A/B, Làm trọn quy trình) giữ. Cờ K01, K04–K13 hiện ở khung việc, mẻ thử và thẻ kiểm/duyệt. **Không còn dòng thiếu.**
+
+### Kết quả đo hiệu năng (bước 3.6, 28/11/2026)
+Dữ liệu giả lập một năm: 24.030 mẫu · 120.300 việc · 22.684 phiếu kết quả · 150.000 dòng nhật ký (PGlite trên máy phát triển; PostgreSQL thật trên VPS sẽ nhanh hơn). Chạy: `npm run perf` (tệp `tests/perf/hieu-nang-24k.perf.ts`). Mỗi màn hình đo 3 lần, lấy lần chậm nhất. **19/19 màn hình dưới 1 giây.**
+| Màn hình | Trước (ms) | Sau (ms) |
+|---|---:|---:|
+| Việc của tôi – thử nghiệm viên | 663 | 433 |
+| Việc của tôi – Giám đốc (Chờ tôi + chỉ số) | 54.232 | 828 |
+| Chuông (một truy vấn đếm / đầy đủ) | 49 / 230 | 32 / 133 |
+| Bảng công việc – cả phòng / lọc | 207 / 142 | 115 / 84 |
+| Kiểm – hàng đợi | 1.504 | 152 |
+| Duyệt phát hành – hàng đợi | 3.232 | 266 |
+| Phiếu yêu cầu – trang 1 / trang 60 | 374 / 225 | 159 / 132 |
+| Phiếu yêu cầu – lọc Còn nợ | 2.899 | 453 |
+| Tra cứu – từ khóa / số điện thoại | 248 / 60 | 125 / 25 |
+| Công nợ theo khách | 47.335 | 367 |
+| Chỉ số tháng (Giám đốc) | 51.706 | 689 |
+| Bàn làm việc phiếu 30 mẫu × 10 chỉ tiêu (S31) | – | 111 |
+
+Đã sửa: tiền cả năm cộng trong CSDL một truy vấn (`moneyOfConfirmed`, bài đo tự so khớp với cách tính từng phiếu); lọc Còn nợ gom một lượt; hàng đợi Kiểm/Duyệt phân trang ở máy chủ 50 mẫu/trang (hạn sớm trước, thanh chuyển trang); `requestMoney` gom theo phiếu thay vì lọc lồng.
+
 ## ĐỢT 4 – Nghiệm thu và đưa vào dùng (≈ 1 ngày công + thời gian chạy song song)
 - Chạy 41 kịch bản (Tài liệu 09 mục 17.1) cùng người thật của ASIA; sửa góp ý.
 - Viết lại trang Hướng dẫn và nút "?"; Tài liệu 07 phần vận hành.
@@ -90,7 +144,7 @@
 |---|---|---|---|---|
 | 1 | ✓ Xong 27/11/2026 | Phiên Đợt 1 | 8a9f276 → 011fffe | 230 kiểm thử đạt (184 cũ + 46 mới, tệp `tests/dot1-*.test.ts`); migration 0011; S10, S11, S36 chạy trên trình duyệt. Chưa làm (để Đợt 2–3 theo kế hoạch): màn hình M3/M5/M14 đầy đủ, khóa mềm khi nhập (E07), "Vẫn trả" trên màn hình M10 |
 | 2 | ✓ Xong 28/11/2026 | Phiên Đợt 2 | aadafda → 1f0e444 | 250 kiểm thử đạt (+20 mới, tệp `tests/dot2-*.test.ts`); migration 0012 (nhật ký trao đổi, người nhận khi trả); S01, S04, S21, S29, S30 chạy trên trình duyệt (cả khổ máy tính bảng/điện thoại). Chưa làm (Đợt 3): kanban M6, M7/M8/M14 hoàn chỉnh, đợt nhận M11, menu 7 mục + đổi từ ngữ toàn bộ, Ctrl+K mở rộng (tem, đợt) |
-| 3 | Chưa bắt đầu | | | |
+| 3 | ✓ Xong 28/11/2026 | Phiên Đợt 3 | c98f745 → (mốc cuối Đợt 3) | 267 kiểm thử đạt + bài đo hiệu năng riêng (`npm run perf`, 19/19 màn hình < 1 giây với 24.000 mẫu); migration 0013 (đợt nhận); rà mục 15 Tài liệu 09: không thiếu màn hình/thao tác nào. Để Đợt 4: viết lại nội dung trang Hướng dẫn theo giao diện mới |
 | 4 | Chưa bắt đầu | | | |
 
 ## Nhật ký thay đổi thiết kế
@@ -108,3 +162,12 @@
 | 28/11/2026 | Mẻ thử giữ đường dẫn `/phien-thu/…` (đổi tên hiển thị thành "Mẻ thử"); trang chọn thiết bị chỉ mở khi không tự điền được | 6.4, 11.5 |
 | 28/11/2026 | Đăng nhập xong vào thẳng "Việc của tôi" (thay Tổng quan); cảnh báo sớm lúc nhận mẫu ghi luôn vào nhật ký phiếu | 11.1, 8.1 |
 | 28/11/2026 | Tìm theo số điện thoại khách/người liên hệ đưa vào Tra cứu + ô tìm nhanh ngay Đợt 2 (S21) | 10.2 |
+| 28/11/2026 | Kéo thả bảng công việc tự viết bằng Pointer Events + bàn phím (không thêm thư viện); quy tắc kéo thả là hàm thuần dùng chung trình duyệt – máy chủ; "Tạm dừng" và "Có kết quả" khi thả mở hộp thoại tạm dừng / màn hình nhập | 11.6 |
+| 28/11/2026 | Kiểm và duyệt giữ hai đường dẫn `/soat-xet`, `/duyet` nhưng chung một thanh thẻ "Kiểm · Duyệt phát hành"; M8, M14 là khung bên (`?mo=phat-hanh`, `?mo=tu-kiem`); "Gửi người khác kiểm" = để việc ở lại hàng đợi (cách A); xem trước PDF không đánh số, không lưu | 11.7, 11.8, 11.14 |
+| 28/11/2026 | Lý do phát hành từng phần chọn sẵn: Khách yêu cầu · Chờ thầu phụ · Phép thử dài · Khác (bắt buộc ghi) + ghi thêm | 11.8 |
+| 28/11/2026 | Đợt nhận: mỗi nhóm vật liệu một phiếu nháp, khai mẫu ở từng phiếu (dùng lại lưới), "Nhận mẫu tất cả" báo lỗi riêng từng phiếu; thu gộp chia vào phiếu nhận trước; "một gói PDF" = tệp ZIP giữ nguyên từng PDF gốc (mã băm, QR vẫn khớp) | 6.12, 11.11 |
+| 28/11/2026 | Thiết bị thêm trạng thái "Hỏng" (bên cạnh Tạm ngừng); người dùng có quyền tạm dừng việc cũng báo hỏng được | 11.13 |
+| 28/11/2026 | Menu 7 mục: "Kiểm và duyệt", "Thuê ngoài" nằm trong nhóm Bảng công việc; "Danh sách việc" (Mẫu & giao việc cũ) và "Mẻ thử" ở Tra cứu; Bảo mật mở từ tên người dùng; Hướng dẫn là nút "?" | 10.1 |
+| 28/11/2026 | Ctrl+K: gõ đúng một mã (mẫu, tem, phiếu, phiếu KQ, đợt) thì mở thẳng; quét QR dùng BarcodeDetector của trình duyệt, tem in đường dẫn `/mau/…?quet=1` để app camera của máy cũng mở đúng khung việc | 10.2 |
+| 28/11/2026 | Chuông: một truy vấn đếm + lưu đệm 30 giây theo người (số trên thanh trên có thể trễ tối đa 30 giây) | 16.3 |
+| 28/11/2026 | Hàng đợi Kiểm và Duyệt phát hành phân trang ở máy chủ (50 mẫu/trang, hạn sớm trước); lọc theo mẫu (`?chi=`) / theo phiếu (`?phieu=`) làm ở máy chủ, không phân trang | 16.3 |

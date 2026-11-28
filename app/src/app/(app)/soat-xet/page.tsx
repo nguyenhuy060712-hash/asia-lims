@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/db/client";
 import { requirePermission } from "@/lib/dal";
-import { queue, queueCounts, type QueueRow } from "@/lib/queue-data";
+import { QUEUE_PAGE, queue, queueCounts, type QueueRow } from "@/lib/queue-data";
 import { inArray } from "drizzle-orm";
 import { assignment } from "@/db/schema";
 import { PARTIAL_REASONS } from "@/lib/report-core";
@@ -15,7 +15,7 @@ import { SELF_TICKS, grantActive, grantsOf } from "@/lib/workflow-core";
 import { PageLoading } from "@/components/page-loading";
 import { ActionForm } from "@/components/action-form";
 import { Crumb, Empty } from "@/components/catalog-ui";
-import { ReviewTabs, SampleResultCard } from "@/components/queue-ui";
+import { QueuePager, ReviewTabs, SampleResultCard } from "@/components/queue-ui";
 import { returnAction } from "../ket-qua/actions";
 import { checkAction, retestRequestAction, selfIssueAction, uncheckAction } from "../ket-qua/workflow-actions";
 
@@ -56,12 +56,13 @@ async function SelfIssueDialog({ r, waitMin, canPartial, closeHref }: { r: Queue
 }
 
 /** Kiểm theo VIỆC (gỡ T1, T2): việc nào xong là kiểm được; người kiểm ≠ người thử chính việc đó */
-async function Content({ searchParams }: { searchParams: Promise<{ chi?: string; mo?: string; mau?: string }> }) {
+async function Content({ searchParams }: { searchParams: Promise<{ chi?: string; mo?: string; mau?: string; trang?: string }> }) {
   const u = await requirePermission("ket_qua.soat_xet");
   // ?chi=<mã mẫu,…>: chỉ các mẫu vừa xong ở mẻ thử (đi thẳng từ M5 sang Tự kiểm – M14)
   const sp = await searchParams;
   const only = (sp.chi ?? "").split(",").filter(Boolean);
-  const rows = (await queue("kiem")).filter((r) => !only.length || only.includes(r.s.id));
+  const page = Math.max(1, Number(sp.trang) || 1);
+  const rows = await queue("kiem", only.length ? { samples: only } : { page });
   const today = todayVN();
   const hasGrant = (await grantsOf(db, u.id)).some((g) => grantActive(g, today)) && u.access.permissions.has("ket_qua.duyet");
   const { selfCheckWaitMin } = await labSettings(db);
@@ -77,13 +78,14 @@ async function Content({ searchParams }: { searchParams: Promise<{ chi?: string;
   const base = only.length ? `/soat-xet?chi=${only.join(",")}` : "/soat-xet";
   const open = (sid: string) => `${base}${only.length ? "&" : "?"}mo=tu-kiem&mau=${sid}`;
   // M14 mở được cả cho mẫu đã kiểm (người khác kiểm) mà bạn đã thử – vào từ trang Duyệt phát hành
-  const dlg = sp.mo === "tu-kiem" && hasGrant ? mineRows.find((r) => r.s.id === sp.mau) ?? (await queue("phat_hanh")).find((r) => r.s.id === sp.mau && !r.blocking.length) : undefined;
+  const dlg = sp.mo === "tu-kiem" && hasGrant && sp.mau ? mineRows.find((r) => r.s.id === sp.mau) ?? (await queue("kiem", { samples: [sp.mau] })).find(own) ?? (await queue("phat_hanh", { samples: [sp.mau] })).find((r) => !r.blocking.length) : undefined;
+  const total = only.length ? rows.length : counts.kiem;
   return (
     <div className="page">
       <Crumb items={[["Kiểm và duyệt"], ["Kiểm"]]} />
       <ReviewTabs current="kiem" canCheck canApprove={u.access.permissions.has("ket_qua.duyet")} counts={counts} />
       {only.length > 0 && <div className="banner info"><span>Đang xem {rows.length} mẫu vừa xong ở mẻ thử. <Link href="/soat-xet">Xem tất cả việc chờ kiểm</Link></span></div>}
-      <div className="phead"><div className="t"><h1>Kiểm · {rows.length} mẫu có việc chờ kiểm</h1><p>Kiểm từng việc ngay khi việc đó có kết quả – không chờ cả mẫu. Người kiểm phải khác người thử chính việc đó (bốn mắt theo việc).</p></div></div>
+      <div className="phead"><div className="t"><h1>Kiểm · {total} mẫu có việc chờ kiểm</h1><p>Kiểm từng việc ngay khi việc đó có kết quả – không chờ cả mẫu. Người kiểm phải khác người thử chính việc đó (bốn mắt theo việc).</p></div></div>
       {mineRows.length > 0 && (
         <section style={{ marginBottom: 24 }}>
           <h2>🧑‍🔬 Việc bạn tự thử – bạn có quyền “Làm trọn quy trình”</h2>
@@ -140,11 +142,12 @@ async function Content({ searchParams }: { searchParams: Promise<{ chi?: string;
           </section>
         );
       })}
+      {!only.length && <QueuePager page={page} total={total} size={QUEUE_PAGE} href={(n) => `/soat-xet?trang=${n}`} />}
       {dlg && <SelfIssueDialog r={dlg} waitMin={selfCheckWaitMin} canPartial={canPartial} closeHref={base} />}
     </div>
   );
 }
 
-export default function Page(props: { searchParams: Promise<{ chi?: string; mo?: string; mau?: string }> }) {
+export default function Page(props: { searchParams: Promise<{ chi?: string; mo?: string; mau?: string; trang?: string }> }) {
   return <Suspense fallback={<PageLoading />}><Content {...props} /></Suspense>;
 }
