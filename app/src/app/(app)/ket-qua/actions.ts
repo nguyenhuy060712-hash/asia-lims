@@ -131,7 +131,7 @@ export async function reopenAction(_: ActionResult, fd: FormData): Promise<Actio
     await audit(c.user, { action: "mo_lai_ban_thay_the", entity: "mau", entityId: sid, reason: s(fd, "reason") });
   } catch (e) { return lab(e); }
   refresh();
-  return { ok: "Đã mở lại – sau khi soát xét và duyệt sẽ phát hành bản thay thế (-R)." };
+  return { ok: "Đã mở lại – sau khi kiểm và duyệt sẽ phát hành bản thay thế (-R)." };
 }
 
 /** Mẫu lưu: vị trí, hủy mẫu khi hết hạn */

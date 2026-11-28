@@ -216,7 +216,7 @@ function Card({ it, sessionId, open, forms, reqs, tables, extras, nextHref }: Pr
       {!spec ? (
         <div className="card-b acts" style={{ alignItems: "flex-end" }}>
           <div className="field" style={{ width: 260 }}><label htmlFor={`d-${it.id}`}>Kết quả {it.paramName} ({it.paramUnit})</label><input id={`d-${it.id}`} className="inp" value={direct} disabled={locked} onChange={(e) => { dirty.current = true; setDirect(e.target.value); }} onBlur={blur} /></div>
-          <span className="badge warn">Chưa có biểu mẫu tính – soát xét kỹ</span>
+          <span className="badge warn">Chưa có biểu mẫu tính – kiểm kỹ</span>
         </div>
       ) : (
         <>

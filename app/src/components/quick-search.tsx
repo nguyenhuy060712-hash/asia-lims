@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 
-/** Ô tìm nhanh trên đầu trang – Ctrl+K (⌘K) để nhảy tới; Enter mở Tra cứu */
+/** Ô tìm nhanh trên đầu trang – Ctrl+K (⌘K) để nhảy tới; Enter: gõ đúng một mã (mẫu, tem, phiếu, đợt) thì mở thẳng hồ sơ, không thì mở Tra cứu */
 export function QuickSearch() {
   const ref = useRef<HTMLInputElement>(null);
   const router = useRouter();
@@ -15,8 +15,8 @@ export function QuickSearch() {
     return () => window.removeEventListener("keydown", on);
   }, []);
   return (
-    <form role="search" className="qs" onSubmit={(e) => { e.preventDefault(); const q = ref.current?.value.trim(); if (q) router.push(`/tra-cuu?q=${encodeURIComponent(q)}`); }}>
-      <input ref={ref} className="inp" aria-label="Tìm nhanh mẫu, phiếu, khách hàng, số điện thoại" placeholder="🔍 Mã mẫu, số phiếu, khách, số điện thoại… (Ctrl+K)" />
+    <form role="search" className="qs" onSubmit={(e) => { e.preventDefault(); const q = ref.current?.value.trim(); if (q) router.push(`/tra-cuu?q=${encodeURIComponent(q)}&nhay=1`); }}>
+      <input ref={ref} className="inp" aria-label="Tìm nhanh mẫu, phiếu, khách hàng, số điện thoại" placeholder="🔍 Mã mẫu, số tem, số phiếu, mã đợt, khách, số điện thoại… (Ctrl+K)" />
     </form>
   );
 }

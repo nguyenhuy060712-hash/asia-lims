@@ -93,7 +93,7 @@ export async function acceptReview(db: Db, sampleId: string, reviewerId: string,
   const list = (await db.select().from(assignment).where(eq(assignment.sampleId, sampleId))).filter((a) => a.status === "da_nhap");
   if (!list.length) throw new LabError("Mẫu không có việc nào chờ kiểm.");
   const ids = list.filter((a) => a.enteredBy !== reviewerId).map((a) => a.id);
-  if (!ids.length) throw new LabError("Bạn đã nhập số liệu các việc của mẫu này – cần người khác soát xét (nguyên tắc bốn mắt).");
+  if (!ids.length) throw new LabError("Bạn đã nhập số liệu các việc của mẫu này – cần người khác kiểm (nguyên tắc bốn mắt).");
   await checkAssignments(db, ids, reviewerId, { ack });
   return (await db.query.sample.findFirst({ where: eq(sample.id, sampleId) }))?.status;
 }

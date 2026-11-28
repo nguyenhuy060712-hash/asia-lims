@@ -19,7 +19,7 @@ export async function LabelSheet({ requestIds }: { requestIds: string[] }) {
   const origin = process.env.BETTER_AUTH_URL ?? `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
   const labels = await Promise.all(reqs.flatMap((r) => samples.filter((s) => s.requestId === r.id).map(async (s) => ({
     r, s,
-    qr: await QRCode.toDataURL(`${origin}/mau/${s.id}`, { margin: 0, width: 180, errorCorrectionLevel: "M" }),
+    qr: await QRCode.toDataURL(`${origin}/mau/${s.id}?quet=1`, { margin: 0, width: 180, errorCorrectionLevel: "M" }),
     parts: asg.filter((a) => a.sampleId === s.id && a.attempt === 1),
   }))));
   return (

@@ -72,7 +72,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
       )}
       {eqTrace && (
         <section className="card" style={{ marginBottom: 16 }}>
-          <div className="card-h"><h2>Thiết bị đã dùng trong {eqTrace.sessions.length} phiên thử từ {tu}</h2></div>
+          <div className="card-h"><h2>Thiết bị đã dùng trong {eqTrace.sessions.length} mẻ thử từ {tu}</h2></div>
           <div className="card-b sm" style={{ display: "grid", gap: 6 }}>
             <div><b>Phiếu đã phát hành ({eqTrace.reports.length}):</b> {eqTrace.reports.map((r) => <a key={r.id} className="mono" style={{ marginRight: 8 }} href={`/api/phieu/${r.id}`} target="_blank" rel="noopener">{r.no}</a>)}{!eqTrace.reports.length && "không có"}</div>
             <div><b>Mẫu chưa phát hành ({eqTrace.pending.length}):</b> {eqTrace.pending.map((s) => <Link key={s.id} className="mono" style={{ marginRight: 8 }} href={`/mau/${s.id}`}>{s.code}</Link>)}{!eqTrace.pending.length && "không có"} <span className="muted">– trả lại để thử lại bằng thiết bị khác.</span></div>

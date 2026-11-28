@@ -2,14 +2,13 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/dal";
-import { db } from "@/db/client";
-import { todayVN } from "@/lib/catalog-core";
-import { noticesFor } from "@/lib/notify-core";
+import { cachedNotices, nowCount } from "@/lib/notify-cache";
 import type { Permission } from "@/lib/permissions";
 import { LAB_VIEW } from "@/lib/dal";
 import { SideNav, type NavGroup } from "@/components/nav";
 import { SignOutButton } from "@/components/sign-out";
 import { QuickSearch } from "@/components/quick-search";
+import { QrScan } from "@/components/qr-scan";
 
 /**
  * Khung ứng dụng – phần tĩnh (logo, khung) hiện ngay; menu theo quyền và tên người dùng
@@ -21,11 +20,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <input type="checkbox" id="navtoggle" className="navtoggle" aria-hidden="true" tabIndex={-1} />
       <header className="top">
         <label htmlFor="navtoggle" className="navbtn" aria-label="Mở menu">☰</label>
-        <Link href="/tong-quan" className="logo">
+        <Link href="/viec" className="logo">
           <span className="logo-mark">AS</span>
           <span><b>ASIA LIMS</b><span>Phòng thí nghiệm VLXD</span></span>
         </Link>
         <QuickSearch />
+        <QrScan />
         <div className="top-r">
           {process.env.NODE_ENV !== "production" && <span className="env-tag">Môi trường phát triển</span>}
           <Suspense fallback={null}>
@@ -34,6 +34,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <Suspense fallback={null}>
             <UserBadge />
           </Suspense>
+          <Link href="/huong-dan" className="btn ghost help-btn" aria-label="Hướng dẫn sử dụng" title="Hướng dẫn sử dụng">?</Link>
           <SignOutButton />
         </div>
       </header>
@@ -51,9 +52,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 async function Bell() {
   const u = await getCurrentUser();
   if (!u) return null;
-  const n = (await noticesFor(db, u.id, u.access.permissions, todayVN())).filter((x) => x.level !== "info").reduce((t, x) => t + x.count, 0);
+  const n = (await cachedNotices(u.id, u.access.permissions)).filter((x) => x.level !== "info").reduce((t, x) => t + x.count, 0);
   return (
-    <Link href="/tong-quan#viec" className="bell" aria-label={`${n} việc cần xử lý`} title="Việc cần xử lý">
+    <Link href="/viec" className="bell" aria-label={`${n} việc cần xử lý`} title="Việc cần xử lý">
       🔔{n > 0 && <span>{n > 99 ? "99+" : n}</span>}
     </Link>
   );
@@ -64,10 +65,10 @@ async function UserBadge() {
   if (!u) return null;
   const initials = u.name.split(/\s+/).filter(Boolean).slice(-2).map((w) => w[0]).join("").toUpperCase();
   return (
-    <div className="who">
+    <Link href="/bao-mat" className="who" title="Tài khoản: bảo mật và mật khẩu">
       <i aria-hidden="true">{initials}</i>
       <div><b>{u.name}</b><small>{u.access.roles[0]?.name ?? "Chưa có vai trò"}</small></div>
-    </div>
+    </Link>
   );
 }
 
@@ -75,20 +76,34 @@ async function UserNav() {
   const u = await getCurrentUser();
   if (!u) redirect("/dang-nhap");
   const has = (p: Permission) => u.access.permissions.has(p);
+  // Menu 7 mục (Tài liệu 09 mục 10.1) – theo quyền, ai không có quyền thì không thấy mục đó
+  const lab = LAB_VIEW.some(has);
+  const board = has("thu_nghiem.nhap") || has("thu_nghiem.phan_cong") || has("ket_qua.soat_xet") || has("ket_qua.duyet") || has("tiep_nhan.tao");
   const groups: NavGroup[] = [
-    { items: [{ href: "/tong-quan", label: "Tổng quan" }] },
-    {
-      title: "Phòng thí nghiệm",
+    { items: [{ href: "/viec", label: "Việc của tôi", count: await nowCount(u.id, u.access.permissions) }] },
+    ...(lab ? [{
+      title: "Phiếu yêu cầu",
       items: [
-        { href: "/viec", label: "Việc của tôi" },
-        ...(has("thu_nghiem.nhap") || has("thu_nghiem.phan_cong") || has("tiep_nhan.tao") ? [{ href: "/mau", label: "Mẫu & giao việc" }] : []),
-        ...(LAB_VIEW.some(has) ? [{ href: "/tiep-nhan", label: "Phiếu yêu cầu" }] : []),
-        ...(has("thu_nghiem.nhap") || has("thu_nghiem.phan_cong") || has("ket_qua.soat_xet") || has("ket_qua.duyet") || has("tiep_nhan.tao") ? [{ href: "/bang-cong-viec", label: "Bảng công việc" }] : []),
+        { href: "/tiep-nhan", label: "Danh sách phiếu" },
+        ...(has("tiep_nhan.tao") ? [{ href: "/tiep-nhan/moi", label: "Tạo phiếu" }, { href: "/tiep-nhan/dot/moi", label: "Nhận cùng đợt" }] : []),
+      ],
+    }] : []),
+    ...(board ? [{
+      title: "Bảng công việc",
+      items: [
+        { href: "/bang-cong-viec", label: "Bảng công việc" },
+        ...(has("ket_qua.soat_xet") || has("ket_qua.duyet") ? [{ href: has("ket_qua.soat_xet") ? "/soat-xet" : "/duyet", label: "Kiểm và duyệt", also: ["/soat-xet", "/duyet"] }] : []),
+        ...(has("thu_nghiem.thue_ngoai") ? [{ href: "/thau-phu", label: "Thuê ngoài" }] : []),
+      ],
+    }] : []),
+    {
+      title: "Tra cứu",
+      items: [
+        { href: "/tra-cuu", label: "Mẫu và phiếu kết quả" },
+        ...(board ? [{ href: "/mau", label: "Danh sách việc" }] : []),
         ...(has("thu_nghiem.nhap") ? [{ href: "/phien-thu", label: "Mẻ thử" }] : []),
-        ...(has("ket_qua.soat_xet") ? [{ href: "/soat-xet", label: "Kiểm" }] : []),
-        ...(has("ket_qua.duyet") ? [{ href: "/duyet", label: "Duyệt phát hành" }] : []),
         ...(has("tiep_nhan.tao") ? [{ href: "/mau-luu", label: "Mẫu lưu" }] : []),
-        ...(has("thu_nghiem.thue_ngoai") ? [{ href: "/thau-phu", label: "Thầu phụ" }] : []),
+        ...(has("tai_chinh.cong_no") ? [{ href: "/cong-no", label: "Công nợ" }] : []),
       ],
     },
     ...(has("danh_muc.khach_hang.xem") || has("danh_muc.chi_tieu.xem") || has("danh_muc.thiet_bi.xem")
@@ -96,53 +111,37 @@ async function UserNav() {
           title: "Danh mục",
           items: [
             ...(has("danh_muc.khach_hang.xem") ? [{ href: "/danh-muc/khach-hang", label: "Khách hàng" }] : []),
-            ...(has("danh_muc.chi_tieu.xem") ? [{ href: "/danh-muc/chi-tieu", label: "Chỉ tiêu & đơn giá" }] : []),
-            ...(has("danh_muc.thiet_bi.xem") ? [{ href: "/danh-muc/thiet-bi", label: "Thiết bị & hiệu chuẩn" }] : []),
-            ...(has("danh_muc.chi_tieu.xem") ? [{ href: "/danh-muc/tieu-chuan", label: "Văn bản theo dõi" }] : []),
+            ...(has("danh_muc.chi_tieu.xem") ? [{ href: "/danh-muc/chi-tieu", label: "Chỉ tiêu và giá" }] : []),
+            ...(has("danh_muc.thiet_bi.xem") ? [{ href: "/danh-muc/thiet-bi", label: "Thiết bị" }, { href: "/danh-muc/phong", label: "Phòng thử nghiệm" }] : []),
+            ...(has("danh_muc.chi_tieu.xem") ? [{ href: "/danh-muc/thau-phu", label: "Thầu phụ" }, { href: "/danh-muc/tieu-chuan", label: "Văn bản" }] : []),
           ],
         }]
       : []),
-    ...(has("cau_hinh.xem")
+    ...(has("cau_hinh.xem") || has("chat_luong.bao_khong_phu_hop") || has("cau_hinh.sua_bang") || has("ket_qua.duyet") || has("chat_luong.hau_kiem")
       ? [{
-          title: "Kỹ thuật",
+          title: "Chất lượng và kỹ thuật",
           items: [
-            { href: "/cau-hinh", label: "Cấu hình phép thử" },
-            { href: "/cau-hinh/xac-minh", label: "Sổ xác minh căn cứ" },
-          ],
-        }]
-      : []),
-    {
-      title: "Tra cứu & tiền",
-      items: [
-        { href: "/tra-cuu", label: "Tra cứu" },
-        ...(has("tai_chinh.cong_no") ? [{ href: "/cong-no", label: "Công nợ" }] : []),
-      ],
-    },
-    ...(has("chat_luong.bao_khong_phu_hop") || has("cau_hinh.sua_bang") || has("ket_qua.duyet") || has("chat_luong.hau_kiem")
-      ? [{
-          title: "Chất lượng",
-          items: [
-            ...(has("cau_hinh.sua_bang") || has("ket_qua.duyet") ? [{ href: "/chat-luong/truy-vet", label: "Truy vết ảnh hưởng" }] : []),
+            ...(has("cau_hinh.xem") ? [{ href: "/cau-hinh", label: "Cấu hình phép thử" }, { href: "/cau-hinh/xac-minh", label: "Sổ xác minh" }] : []),
+            ...(has("cau_hinh.sua_bang") || has("ket_qua.duyet") ? [{ href: "/chat-luong/truy-vet", label: "Truy vết" }] : []),
             ...(has("chat_luong.bao_khong_phu_hop") ? [{ href: "/chat-luong/khong-phu-hop", label: "Sự không phù hợp" }] : []),
             ...(has("chat_luong.hau_kiem") ? [{ href: "/chat-luong/hau-kiem", label: "Hậu kiểm" }] : []),
             ...(has("ket_qua.duyet") || has("cau_hinh.sua_bang") ? [{ href: "/chat-luong/bao-cao-nam", label: "Báo cáo năm (Sở XD)" }] : []),
           ],
         }]
       : []),
-    ...(has("he_thong.nguoi_dung") || has("he_thong.vai_tro") || has("he_thong.uy_quyen") || has("he_thong.nhat_ky") || has("ket_qua.duyet")
+    ...(has("he_thong.nguoi_dung") || has("he_thong.vai_tro") || has("he_thong.uy_quyen") || has("he_thong.nhat_ky") || has("ket_qua.duyet") || has("ket_qua.cap_lam_tron")
       ? [{
           title: "Quản trị",
           items: [
             ...(has("he_thong.nguoi_dung") ? [{ href: "/quan-tri/nguoi-dung", label: "Người dùng" }] : []),
-            ...(has("he_thong.vai_tro") ? [{ href: "/quan-tri/vai-tro", label: "Vai trò & phân quyền" }] : []),
+            ...(has("he_thong.vai_tro") ? [{ href: "/quan-tri/vai-tro", label: "Vai trò" }] : []),
             ...(has("he_thong.uy_quyen") ? [{ href: "/quan-tri/uy-quyen", label: "Ủy quyền" }] : []),
-            ...(has("he_thong.nhat_ky") ? [{ href: "/quan-tri/nhat-ky", label: "Nhật ký hệ thống" }] : []),
             ...(has("he_thong.nguoi_dung") || has("ket_qua.duyet") ? [{ href: "/quan-tri/cau-hinh-chung", label: "Cấu hình chung" }] : []),
             ...(has("ket_qua.cap_lam_tron") ? [{ href: "/quan-tri/lam-tron", label: "Làm trọn quy trình" }] : []),
+            ...(has("he_thong.nhat_ky") ? [{ href: "/quan-tri/nhat-ky", label: "Nhật ký" }] : []),
           ],
         }]
       : []),
-    { title: "Tài khoản", items: [{ href: "/bao-mat", label: "Bảo mật & mật khẩu" }, { href: "/huong-dan", label: "Hướng dẫn sử dụng" }] },
   ];
   return <SideNav groups={groups} />;
 }

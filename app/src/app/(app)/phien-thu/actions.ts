@@ -39,7 +39,7 @@ export async function stageAction(_: ActionResult, fd: FormData): Promise<Action
   await audit(c.user, { action: op === "start" ? "bat_dau_cong_doan" : "xong_cong_doan", entity: "chi_dinh_thu", entityId: ids[0], after: { soMau: done, ids }, reason });
   refresh();
   if (errs.length && !done) return { error: errs[0] };
-  return { ok: `${op === "start" ? "Đã bắt đầu" : "Đã kết thúc"} công đoạn cho ${done} mẫu.${errs.length ? ` ${errs.length} mẫu không làm được: ${errs[0]}` : ""}` };
+  return { ok: `${op === "start" ? "Đã bắt đầu" : "Đã kết thúc"} chuẩn bị cho ${done} mẫu.${errs.length ? ` ${errs.length} mẫu không làm được: ${errs[0]}` : ""}` };
 }
 
 /* ===== Điều kiện môi trường (S08) ===== */
@@ -190,7 +190,7 @@ export async function finishSessionAction(_: ActionResult, fd: FormData): Promis
   const c = await checkPermission("thu_nghiem.nhap");
   if ("error" in c) return c;
   const ss = await db.query.testSession.findFirst({ where: eq(testSession.id, s(fd, "sessionId")) });
-  if (!ss || ss.status !== "mo") return { error: "Phiên thử không mở." };
+  if (!ss || ss.status !== "mo") return { error: "Mẻ thử không mở." };
   const list = await db.select().from(assignment).where(eq(assignment.sessionId, ss.id));
   const open = list.filter((a) => a.status === "den_han");
   if (open.length && fd.get("force") !== "on") return { error: `Còn ${open.length} mẫu chưa “Xong mẫu”. Tick ô xác nhận nếu để việc đó sang mẻ sau.` };
@@ -209,7 +209,7 @@ export async function uploadPaperAction(_: ActionResult, fd: FormData): Promise<
   const c = await checkPermission("thu_nghiem.nhap");
   if ("error" in c) return c;
   const ss = await db.query.testSession.findFirst({ where: eq(testSession.id, s(fd, "sessionId")) });
-  if (!ss) return { error: "Không tìm thấy phiên thử." };
+  if (!ss) return { error: "Không tìm thấy mẻ thử." };
   const f = fd.get("file");
   if (!(f instanceof File) || !f.size) return { error: "Chọn ảnh phiếu giấy." };
   if (f.size > MAX_FILE) return { error: "Tệp quá 8 MB." };

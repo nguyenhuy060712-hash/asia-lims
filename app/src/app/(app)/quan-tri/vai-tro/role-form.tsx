@@ -18,7 +18,7 @@ export function RoleForm({ r }: { r: R }) {
         </div>
         <div className="field"><label htmlFor="description">Mô tả</label><input id="description" name="description" className="inp" defaultValue={r?.description} /></div>
       </div>
-      <label className="check"><input type="checkbox" name="requires2fa" defaultChecked={r?.requires2fa} /> <span><b style={{ fontWeight: 500 }}>Bắt buộc xác thực 2 lớp</b><span className="sm muted" style={{ display: "block" }}>Khuyến nghị cho vai trò duyệt phiếu, soát xét, quản trị.</span></span></label>
+      <label className="check"><input type="checkbox" name="requires2fa" defaultChecked={r?.requires2fa} /> <span><b style={{ fontWeight: 500 }}>Bắt buộc xác thực 2 lớp</b><span className="sm muted" style={{ display: "block" }}>Khuyến nghị cho vai trò duyệt phiếu, kiểm, quản trị.</span></span></label>
       <div className="perm-grid">
         {groups.map((g) => (
           <fieldset key={g.group} className="perm-grp">

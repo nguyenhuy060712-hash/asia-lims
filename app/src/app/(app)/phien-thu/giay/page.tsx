@@ -21,7 +21,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
     <div className="page">
       <Crumb items={[["Việc của tôi", "/viec"], ["Phiếu ghi số liệu"]]} />
       <div className="phead no-print">
-        <div className="t"><h1>Phiếu ghi số liệu · {list[0]?.p.name ?? ""}</h1><p>In ra, ghi khi thử; sau đó mở phiên thử chế độ “từ phiếu giấy”, nhập lại và chụp ảnh phiếu đính kèm.</p></div>
+        <div className="t"><h1>Phiếu ghi số liệu · {list[0]?.p.name ?? ""}</h1><p>In ra, ghi khi thử; sau đó mở mẻ thử chế độ “từ phiếu giấy”, nhập lại và chụp ảnh phiếu đính kèm.</p></div>
         <div className="acts"><PrintButton /></div>
       </div>
       {!list.length ? <section className="card"><Empty>Không có mẫu.</Empty></section> : (

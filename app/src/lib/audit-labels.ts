@@ -47,6 +47,7 @@ const LABELS: Record<string, string> = {
   tao_phieu_yc: "Tạo phiếu yêu cầu",
   bao_hong_thiet_bi: "Báo hỏng / ngừng dùng thiết bị (tạm dừng việc chờ máy)",
   dung_lai_thiet_bi: "Thiết bị dùng lại được",
+  xuat_nhat_ky: "Xuất nhật ký ra Excel",
   tao_dot_nhan: "Tạo đợt nhận (nhiều phiếu, một mã đợt)",
   tai_goi_dot: "Tải gói PDF phiếu kết quả của đợt nhận",
   sua_phieu_yc: "Sửa thông tin phiếu yêu cầu",
@@ -58,8 +59,8 @@ const LABELS: Record<string, string> = {
   bo_mau_nhap: "Bỏ mẫu khỏi phiếu nháp",
   xac_nhan_tiep_nhan: "Xác nhận tiếp nhận",
   huy_phieu_yc: "Hủy phiếu yêu cầu",
-  bat_dau_cong_doan: "Bắt đầu công đoạn",
-  xong_cong_doan: "Kết thúc công đoạn",
+  bat_dau_cong_doan: "Bắt đầu chuẩn bị",
+  xong_cong_doan: "Kết thúc chuẩn bị",
   mo_phien_thu: "Mở mẻ thử",
   luu_so_lieu: "Lưu số liệu thử",
   xong_mau: "Xong việc (chờ kiểm)",
@@ -76,8 +77,8 @@ const LABELS: Record<string, string> = {
   ghi_moi_truong: "Ghi điều kiện môi trường",
   phan_cong: "Phân công thử nghiệm viên",
   tai_tep: "Tải tệp đính kèm",
-  soat_xet: "Soát xét – chấp nhận",
-  tra_lai_tnv: "Soát xét – trả lại thử nghiệm viên",
+  soat_xet: "Kiểm – chấp nhận",
+  tra_lai_tnv: "Kiểm – trả lại thử nghiệm viên",
   duyet_phat_hanh: "Duyệt & phát hành phiếu",
   kiem_viec: "Kiểm việc",
   tu_kiem: "Tự kiểm (làm trọn quy trình)",
@@ -122,3 +123,12 @@ export function actionLabel(code: string) {
 export function isFailure(code: string) {
   return code.endsWith("_that_bai");
 }
+
+/** Tên đối tượng trong nhật ký (lọc và xuất Excel cho đánh giá viên – D09) */
+export const ENTITY_LABELS: Record<string, string> = {
+  phieu_yc: "Phiếu yêu cầu", request: "Phiếu yêu cầu", dot_nhan: "Đợt nhận", mau: "Mẫu", sample: "Mẫu", chi_dinh_thu: "Việc (chỉ tiêu của mẫu)", phien_thu: "Mẻ thử",
+  phieu_kq: "Phiếu kết quả", thiet_bi: "Thiết bị", cau_hinh: "Cấu hình phép thử", xac_minh: "Sổ xác minh", khong_phu_hop: "Sự không phù hợp", khach_hang: "Khách hàng",
+  chi_tieu: "Chỉ tiêu và giá", phong: "Phòng", van_ban: "Văn bản", thau_phu: "Thầu phụ", nguoi_dung: "Người dùng", vai_tro: "Vai trò", uy_quyen: "Ủy quyền",
+  tai_khoan: "Tài khoản", session: "Đăng nhập", he_thong: "Hệ thống", tra_cuu: "Tra cứu", cong_no: "Công nợ", nhat_ky: "Nhật ký",
+};
+export const entityLabel = (e: string) => ENTITY_LABELS[e] ?? e;

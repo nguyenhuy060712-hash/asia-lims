@@ -253,7 +253,7 @@ export async function cancelRequestAction(_: ActionResult, fd: FormData): Promis
   if (!r || r.status === "huy") return { error: "Phiếu không tồn tại hoặc đã hủy." };
   const samples = await db.select().from(sample).where(eq(sample.requestId, id));
   const started = samples.length ? await db.select().from(assignment).where(and(inArray(assignment.sampleId, samples.map((x) => x.id)), inArray(assignment.status, ["da_nhap", "da_soat_xet"]))) : [];
-  if (started.length) return { error: "Đã có số liệu thử nghiệm – không hủy cả phiếu được; hủy từng chỉ tiêu ở bước soát xét." };
+  if (started.length) return { error: "Đã có số liệu thử nghiệm – không hủy cả phiếu được; hủy từng chỉ tiêu ở bước kiểm." };
   await db.update(request).set({ status: "huy", cancelReason: reason }).where(eq(request.id, id));
   if (samples.length) {
     await db.update(sample).set({ status: "huy" }).where(eq(sample.requestId, id));

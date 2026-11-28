@@ -31,7 +31,7 @@ export async function grantFullProcess(db: Db, d: { userId: string; groupNos: nu
   if (d.toOn && d.toOn < d.fromOn) throw new LabError("Ngày kết thúc phải sau ngày bắt đầu.");
   const acc = await getAccess(db, d.userId);
   const miss = (["thu_nghiem.nhap", "ket_qua.soat_xet", "ket_qua.duyet"] as const).filter((p) => !acc.permissions.has(p));
-  if (miss.length) throw new LabError("Chỉ cấp cho người có đồng thời quyền nhập số liệu, soát xét (kiểm) và duyệt phát hành – gán vai trò trước.");
+  if (miss.length) throw new LabError("Chỉ cấp cho người có đồng thời quyền nhập số liệu, kiểm và duyệt phát hành – gán vai trò trước.");
   const [g] = await db.insert(fullProcessGrant).values({ userId: d.userId, groupNos: d.groupNos?.length ? d.groupNos : null, fromOn: d.fromOn, toOn: d.toOn, reason: d.reason.trim(), grantedBy: byUserId }).returning();
   return g;
 }

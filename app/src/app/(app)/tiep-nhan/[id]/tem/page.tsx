@@ -23,7 +23,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   if (!r || !r.no) notFound();
   return (
     <div className="page">
-      <Crumb items={[["Tiếp nhận", "/tiep-nhan"], [r.no, `/tiep-nhan/${r.id}`], ["In tem"]]} />
+      <Crumb items={[["Phiếu yêu cầu", "/tiep-nhan"], [r.no, `/tiep-nhan/${r.id}`], ["In tem"]]} />
       <div className="phead no-print">
         <div className="t"><h1>Tem mẫu · {r.no}</h1><p>Khổ 50 × 30 mm. Chọn máy in tem trong hộp thoại in, tắt lề, tỷ lệ 100 %. Viết “mã ngắn” lên từng viên bằng bút sơn chịu nhiệt (tem giấy không chịu được sấy/ngâm).</p></div>
         <div className="acts"><PrintButton /></div>

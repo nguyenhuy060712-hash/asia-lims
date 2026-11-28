@@ -7,16 +7,22 @@ import { materialGroup } from "@/db/schema";
 import { requireUser } from "@/lib/dal";
 import { fmtDate } from "@/lib/catalog-core";
 import { SAMPLE_STATUS } from "@/lib/lab-core";
-import { searchSamples, type SearchFilter } from "@/lib/search-core";
+import { quickJump, searchSamples, type SearchFilter } from "@/lib/search-core";
+import { redirect } from "next/navigation";
 import { PageLoading } from "@/components/page-loading";
 import { Crumb, Empty } from "@/components/catalog-ui";
 
 export const metadata: Metadata = { title: "Tra cứu" };
 
 /** S12 – Tra cứu & xuất Excel */
-async function Content({ searchParams }: { searchParams: Promise<SearchFilter> }) {
+async function Content({ searchParams }: { searchParams: Promise<SearchFilter & { nhay?: string }> }) {
   await requireUser();
-  const f = await searchParams;
+  const { nhay, ...f } = await searchParams;
+  // Ctrl+K: gõ đúng một mã (mẫu, tem, phiếu, đợt) thì mở thẳng hồ sơ
+  if (nhay === "1" && f.q) {
+    const to = await quickJump(db, f.q);
+    if (to) redirect(to);
+  }
   const groups = await db.select().from(materialGroup).orderBy(asc(materialGroup.no));
   const searched = Object.values(f).some(Boolean);
   const rows = searched ? await searchSamples(db, f, 300) : [];
@@ -65,6 +71,6 @@ async function Content({ searchParams }: { searchParams: Promise<SearchFilter> }
   );
 }
 
-export default function Page(props: { searchParams: Promise<SearchFilter> }) {
+export default function Page(props: { searchParams: Promise<SearchFilter & { nhay?: string }> }) {
   return <Suspense fallback={<PageLoading />}><Content {...props} /></Suspense>;
 }

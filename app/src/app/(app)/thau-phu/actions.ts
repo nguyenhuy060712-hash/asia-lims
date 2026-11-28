@@ -46,7 +46,7 @@ export async function receiveSubAction(_: ActionResult, fd: FormData): Promise<A
     await receiveFromSubcontractor(db, s(fd, "assignmentId"), { result: s(fd, "result"), unit: s(fd, "unit"), reportNo: s(fd, "reportNo"), receivedOn, filePath, fileSha256 }, c.user.id);
     await audit(c.user, { action: "nhan_thau_phu", entity: "chi_dinh_thu", entityId: s(fd, "assignmentId"), after: { ketQua: s(fd, "result"), phieuGoc: s(fd, "reportNo"), fileSha256 } });
     refresh();
-    return { ok: "Đã nhận kết quả thầu phụ – chuyển soát xét." };
+    return { ok: "Đã nhận kết quả thầu phụ – chuyển sang chờ kiểm." };
   } catch (e) { return lab(e); }
 }
 

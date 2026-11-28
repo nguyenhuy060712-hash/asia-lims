@@ -17,7 +17,7 @@ export async function capabilityReview(db: Db, requestId: string, today: string)
   const setup = await groupSetup(db, r.groupNo);
   for (const l of r.lines) {
     if (!l.outsourced && !l.parameter.selfDeclared) out.push({ level: "canh_bao", text: `${l.parameter.name}: chưa có trong danh mục tự công bố năng lực (NĐ 14/2026) – cân nhắc thuê ngoài hoặc báo khách` });
-    if (!l.outsourced && !setup.forms.has(l.parameter.code)) out.push({ level: "thong_tin", text: `${l.parameter.name}: chưa có biểu mẫu tính – kết quả nhập trực tiếp, soát xét kỹ` });
+    if (!l.outsourced && !setup.forms.has(l.parameter.code)) out.push({ level: "thong_tin", text: `${l.parameter.name}: chưa có biểu mẫu tính – kết quả nhập trực tiếp, kiểm kỹ` });
     if (l.outsourced && !l.parameter.subcontractorId) out.push({ level: "thong_tin", text: `${l.parameter.name}: thuê ngoài – chọn nhà thầu phụ khi gửi mẫu` });
   }
   const grp = await db.query.materialGroup.findFirst({ where: eq(materialGroup.no, r.groupNo) });

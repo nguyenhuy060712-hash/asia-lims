@@ -292,13 +292,13 @@ export async function createAssignment(db: Db, ctx: IssueCtx, sampleId: string, 
 /** Bắt đầu công đoạn chuẩn bị kế tiếp (sấy, ngâm…) */
 export async function startStage(db: Db, assignmentId: string, at = new Date()) {
   const a = await db.query.assignment.findFirst({ where: eq(assignment.id, assignmentId) });
-  if (!a) throw new LabError("Không tìm thấy chỉ định thử.");
+  if (!a) throw new LabError("Không tìm thấy việc.");
   if (a.pause) throw new LabError(`Việc đang tạm dừng (${(a.pause as PauseInfo).label}) – bấm Tiếp tục trước.`);
   const st = a.stages as StageState[];
   const prep = st.slice(0, -1);
   const i = prep.findIndex((s) => !s.doneAt);
-  if (i < 0) throw new LabError("Đã xong các công đoạn chuẩn bị.");
-  if (prep[i].startedAt) throw new LabError(`Công đoạn "${prep[i].name}" đang chạy.`);
+  if (i < 0) throw new LabError("Đã xong các bước chuẩn bị.");
+  if (prep[i].startedAt) throw new LabError(`Bước chuẩn bị "${prep[i].name}" đang chạy.`);
   st[i] = { ...st[i], startedAt: at.toISOString() };
   await db.update(assignment).set({ stages: st, status: "dang_chuan_bi" }).where(eq(assignment.id, assignmentId));
   return st[i];
@@ -307,11 +307,11 @@ export async function startStage(db: Db, assignmentId: string, at = new Date()) 
 /** Kết thúc công đoạn: xong sớm hơn thời gian quy định phải có lý do → ghi SAI LỆCH PHƯƠNG PHÁP (K08) */
 export async function finishStage(db: Db, assignmentId: string, userName: string, reason: string | null, at = new Date()) {
   const a = await db.query.assignment.findFirst({ where: eq(assignment.id, assignmentId) });
-  if (!a) throw new LabError("Không tìm thấy chỉ định thử.");
+  if (!a) throw new LabError("Không tìm thấy việc.");
   const st = a.stages as StageState[];
   const prep = st.slice(0, -1);
   const i = prep.findIndex((s) => s.startedAt && !s.doneAt);
-  if (i < 0) throw new LabError("Không có công đoạn nào đang chạy.");
+  if (i < 0) throw new LabError("Không có bước chuẩn bị nào đang chạy.");
   const need = stageHours(prep[i]) * 3600_000;
   const elapsed = at.getTime() - new Date(prep[i].startedAt!).getTime();
   const devs = a.deviations as { text: string; by: string; at: string; print: boolean }[];
@@ -359,8 +359,8 @@ export type RunInputs = Record<string, number | string | (number | null)[] | nul
  */
 export async function saveAssignmentData(db: Db, assignmentId: string, userId: string, inputs: RunInputs, opts: { final?: boolean; sessionId?: string | null; directResult?: { value: string; unit?: string } | null; reason?: string | null } = {}) {
   const a = await db.query.assignment.findFirst({ where: eq(assignment.id, assignmentId), with: { sample: { with: { request: true } } } });
-  if (!a) throw new LabError("Không tìm thấy chỉ định thử.");
-  if (a.status === "cho_chuan_bi" || a.status === "dang_chuan_bi") throw new LabError("Chưa xong công đoạn chuẩn bị – chưa đến lúc thử.");
+  if (!a) throw new LabError("Không tìm thấy việc.");
+  if (a.status === "cho_chuan_bi" || a.status === "dang_chuan_bi") throw new LabError("Chưa xong chuẩn bị – chưa đến lúc thử.");
   if (a.status === "da_soat_xet") throw new LabError("Đã kiểm – muốn sửa phải được người kiểm trả lại hoặc bỏ kiểm.");
   if (a.status === "da_phat_hanh") throw new LabError("Việc đã phát hành – sửa chỉ qua bản thay thế.");
   if (a.pause) throw new LabError(`Việc đang tạm dừng (${(a.pause as PauseInfo).label}) – bấm Tiếp tục trước.`);
@@ -375,7 +375,7 @@ export async function saveAssignmentData(db: Db, assignmentId: string, userId: s
   } else {
     // Chỉ tiêu chưa có biểu mẫu tính: nhập kết quả đọc trực tiếp, gắn cờ để soát xét kỹ
     const v = opts.directResult?.value?.trim() ?? "";
-    stored = { complete: !!v, retest: false, rowLabels: [], rows: {}, rejected: [], results: v ? [{ key: "kq", label: "Kết quả", unit: opts.directResult?.unit, full: v, published: v, step: 0 }] : [], checks: [], pass: null, flags: [{ level: "canh_bao", code: "KHONG_BM", message: "Chỉ tiêu chưa có biểu mẫu tính – kết quả nhập trực tiếp, soát xét kỹ" }], errors: [], direct: true };
+    stored = { complete: !!v, retest: false, rowLabels: [], rows: {}, rejected: [], results: v ? [{ key: "kq", label: "Kết quả", unit: opts.directResult?.unit, full: v, published: v, step: 0 }] : [], checks: [], pass: null, flags: [{ level: "canh_bao", code: "KHONG_BM", message: "Chỉ tiêu chưa có biểu mẫu tính – kết quả nhập trực tiếp, kiểm kỹ" }], errors: [], direct: true };
   }
   const blocking = stored.flags.some((f) => f.level === "chan" && f.code !== "THU_LAI");
   // K10 – sửa số liệu đã chốt: bắt buộc lý do, giữ lại bản trước (không ghi đè mất số gốc)

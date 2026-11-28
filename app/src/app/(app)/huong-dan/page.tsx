@@ -23,24 +23,24 @@ const GUIDES: Guide[] = [
   ] },
   { id: "thu-nghiem", title: "Thử nghiệm hằng ngày", who: "Thử nghiệm viên", need: ["thu_nghiem.nhap"], steps: [
     ["Mở Việc của tôi: việc tới hạn thử gom theo phép thử (bấm Thử cùng lúc), mẫu cần chuẩn bị (sấy, ngâm…), việc chờ bạn kiểm/duyệt.", "/viec"],
-    ["Chuẩn bị: tick mẫu → Bắt đầu công đoạn. Đủ thời gian thì Kết thúc. Kết thúc sớm phải ghi lý do (in là sai lệch phương pháp – K08)."],
+    ["Chuẩn bị: tick mẫu → Bắt đầu chuẩn bị. Đủ thời gian thì Kết thúc. Kết thúc sớm phải ghi lý do (in là sai lệch phương pháp – K08)."],
     ["Ghi nhiệt độ – độ ẩm phòng mỗi sáng (K07)."],
-    ["Đến hạn thử: Mở phiên thử → chọn mẫu, thiết bị (chỉ thiết bị còn hiệu chuẩn – K06), cách nhập trực tiếp hoặc từ phiếu giấy."],
+    ["Đến hạn thử: Mở mẻ thử → chọn mẫu, thiết bị (chỉ thiết bị còn hiệu chuẩn – K06), cách nhập trực tiếp hoặc từ phiếu giấy."],
     ["Nhập số đo gốc: máy tính ngay từng viên, loại viên lệch, so mức yêu cầu. Ô đỏ = nghi gõ nhầm đơn vị (K01) – kiểm tra lại."],
     ["Bấm Xong ✓. Nếu ≥ 2 viên lệch → phần mềm tự tạo lần thử lại với viên dự phòng (hiện ở Việc của tôi)."],
     ["Nhập từ phiếu giấy: In phiếu ghi giấy ở Việc của tôi, ghi khi thử, nhập lại và tải ảnh phiếu (K13). Xong mẻ ▶ khi hết mẫu."],
     ["Số liệu xuất từ máy thử/Excel: chép cả cột (hoặc khối nhiều cột) rồi dán vào ô đầu – phần mềm tự điền xuống/sang phải."],
   ] },
-  { id: "soat-xet", title: "Soát xét", who: "Trưởng phòng", need: ["ket_qua.soat_xet"], steps: [
-    ["Mở Soát xét: mẫu chia 3 nhóm – toàn đạt / có cảnh báo / không đạt.", "/soat-xet"],
+  { id: "soat-xet", title: "Kiểm (soát xét)", who: "Trưởng phòng", need: ["ket_qua.soat_xet"], steps: [
+    ["Mở Kiểm: mẫu chia 3 nhóm – toàn đạt / có cảnh báo / không đạt.", "/soat-xet"],
     ["Nhóm toàn đạt đã chọn sẵn → Chấp nhận tất cả. Nhóm còn lại xem từng mẫu (viên bị loại, sai lệch phương pháp, cấu hình dùng có điều kiện – tick K09)."],
-    ["Sai thì Trả lại thử nghiệm viên kèm lý do. Người nhập không tự soát xét được (bốn mắt)."],
+    ["Sai thì Trả lại thử nghiệm viên kèm lý do. Người nhập không tự kiểm được (bốn mắt)."],
   ] },
   { id: "duyet", title: "Duyệt & phát hành phiếu", who: "Giám đốc (hoặc người được ủy quyền)", need: ["ket_qua.duyet"], steps: [
     ["Mở Duyệt (dùng được trên điện thoại): phiếu toàn đạt đã chọn sẵn → Duyệt & phát hành.", "/duyet"],
     ["Phần mềm khóa số liệu, tạo PDF (chữ ký 3 cấp, QR xác thực, mã băm). Duyệt theo ủy quyền tự in “KT. GIÁM ĐỐC”."],
     ["Phiếu bị chặn khi cấu hình dựa vào căn cứ chưa xác minh 🔴 – QLKT cập nhật Sổ xác minh."],
-    ["Sai sót sau phát hành: mở mẫu › Phát hành bản thay thế (ghi lý do) → soát xét, duyệt lại → phiếu -R1; phiếu cũ tự báo “đã bị thay thế” khi quét QR."],
+    ["Sai sót sau phát hành: mở mẫu › Phát hành bản thay thế (ghi lý do) → kiểm, duyệt lại → phiếu -R1; phiếu cũ tự báo “đã bị thay thế” khi quét QR."],
     ["Cấu hình chờ duyệt, sự không phù hợp: xem Việc cần làm ở Tổng quan."],
   ] },
   { id: "cau-hinh", title: "Cấu hình kỹ thuật", who: "Quản lý kỹ thuật", need: ["cau_hinh.sua_bang"], steps: [

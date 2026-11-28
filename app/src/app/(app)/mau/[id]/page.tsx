@@ -19,6 +19,7 @@ import { ActivityPanel } from "@/components/activity-panel";
 import { SegBar } from "@/components/workbench-ui";
 import { PageLoading } from "@/components/page-loading";
 import { Crumb } from "@/components/catalog-ui";
+import { ScanDrawer } from "./scan-drawer";
 
 export const metadata: Metadata = { title: "Mẫu" };
 type St = { name: string; hours?: number; days?: number; startedAt?: string | null; doneAt?: string | null };
@@ -30,9 +31,10 @@ const cell = (v: unknown) => (Array.isArray(v) ? v.map(vn).join(" · ") : vn(v))
 const dt = (d: Date | string) => new Date(d).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" });
 
 /** S11 – Chi tiết mẫu: thông tin, chỉ tiêu, kết quả, công đoạn, dòng thời gian (quét QR trên tem tới đây) */
-async function Content({ params }: { params: Promise<{ id: string }> }) {
+async function Content({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ quet?: string }> }) {
   const u = await requireUser();
   const { id } = await params;
+  const scanned = (await searchParams).quet === "1";
   const s = await db.query.sample.findFirst({ where: eq(sample.id, id), with: { request: { with: { customer: { columns: { name: true } } } } } });
   if (!s) notFound();
   const asg = await db.query.assignment.findMany({ where: eq(assignment.sampleId, id), with: { parameter: { columns: { code: true, name: true, unit: true } }, technician: { columns: { name: true } } }, orderBy: [asc(assignment.createdAt)] });
@@ -253,10 +255,11 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         </section>
         </div>
       </div>
+      {scanned && <ScanDrawer sampleId={s.id} requestId={s.requestId} code={s.code ?? ""} u={u} closeHref={`/mau/${s.id}`} />}
     </div>
   );
 }
 
-export default function Page(props: { params: Promise<{ id: string }> }) {
+export default function Page(props: { params: Promise<{ id: string }>; searchParams: Promise<{ quet?: string }> }) {
   return <Suspense fallback={<PageLoading />}><Content {...props} /></Suspense>;
 }

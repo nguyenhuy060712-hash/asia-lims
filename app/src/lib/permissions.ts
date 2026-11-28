@@ -20,12 +20,12 @@ export const PERMISSIONS = {
   "tiep_nhan.sua_gia": { group: "Tiếp nhận", label: "Sửa đơn giá trên phiếu (trong giới hạn)" },
 
   "thu_nghiem.phan_cong": { group: "Thử nghiệm", label: "Phân công (điều chỉnh)" },
-  "thu_nghiem.nhap": { group: "Thử nghiệm", label: "Nhập số liệu, phiên thử" },
+  "thu_nghiem.nhap": { group: "Thử nghiệm", label: "Nhập kết quả, mẻ thử" },
   "thu_nghiem.moi_truong": { group: "Thử nghiệm", label: "Ghi điều kiện môi trường" },
   "thu_nghiem.thue_ngoai": { group: "Thử nghiệm", label: "Bật/tắt thuê ngoài" },
   "thu_nghiem.tam_dung": { group: "Thử nghiệm", label: "Tạm dừng / tiếp tục việc" },
 
-  "ket_qua.soat_xet": { group: "Kết quả", label: "Soát xét" },
+  "ket_qua.soat_xet": { group: "Kết quả", label: "Kiểm (soát xét)" },
   "ket_qua.duyet": { group: "Kết quả", label: "Duyệt & phát hành phiếu" },
   "ket_qua.ban_thay_the": { group: "Kết quả", label: "Phát hành bản thay thế" },
   "ket_qua.phat_hanh_tung_phan": { group: "Kết quả", label: "Phát hành phiếu từng phần" },
@@ -73,7 +73,7 @@ export const DEFAULT_ROLES: DefaultRole[] = [
     permissions: ["he_thong.uy_quyen", "he_thong.nhat_ky", "danh_muc.khach_hang", "danh_muc.khach_hang.xem", "danh_muc.thiet_bi", "danh_muc.thiet_bi.xem", "danh_muc.chi_tieu", "danh_muc.chi_tieu.xem", "tiep_nhan.tao", "tiep_nhan.sua_gia", "thu_nghiem.phan_cong", "thu_nghiem.thue_ngoai", "ket_qua.soat_xet", "ket_qua.duyet", "ket_qua.ban_thay_the", "cau_hinh.xem", "cau_hinh.duyet", "tai_chinh.cong_no", "tai_chinh.gia_thi_truong", "chat_luong.bao_khong_phu_hop", "thu_nghiem.tam_dung", "ket_qua.phat_hanh_tung_phan", "ket_qua.cap_lam_tron", "ket_qua.cach_kiem", "chat_luong.hau_kiem"],
   },
   {
-    code: "truong_phong", name: "Trưởng phòng", description: "Phân công, soát xét", requires2fa: true,
+    code: "truong_phong", name: "Trưởng phòng", description: "Phân công, kiểm", requires2fa: true,
     permissions: ["danh_muc.khach_hang", "danh_muc.khach_hang.xem", "danh_muc.thiet_bi", "danh_muc.thiet_bi.xem", "danh_muc.chi_tieu.xem", "tiep_nhan.tao", "thu_nghiem.phan_cong", "thu_nghiem.nhap", "thu_nghiem.moi_truong", "thu_nghiem.thue_ngoai", "ket_qua.soat_xet", "cau_hinh.xem", "chat_luong.bao_khong_phu_hop", "thu_nghiem.tam_dung"],
   },
   {

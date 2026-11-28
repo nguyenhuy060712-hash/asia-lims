@@ -31,7 +31,7 @@ async function Content({ searchParams }: { searchParams: Promise<{ q?: string; l
     <div className="page">
       <Crumb items={[["Danh mục"], ["Thiết bị & hiệu chuẩn"]]} />
       <div className="phead">
-        <div className="t"><h1>Thiết bị &amp; hiệu chuẩn</h1><p>Thiết bị quá hạn, không đạt hoặc chưa có hồ sơ hiệu chuẩn sẽ <b>bị chặn</b> khi chọn trong phiên thử (từ B5).</p></div>
+        <div className="t"><h1>Thiết bị &amp; hiệu chuẩn</h1><p>Thiết bị quá hạn, không đạt hoặc chưa có hồ sơ hiệu chuẩn sẽ <b>bị chặn</b> khi chọn trong mẻ thử (từ B5).</p></div>
         <div className="acts">
           {canEdit && <Link href="/danh-muc/phong" className="btn">Phòng thử nghiệm</Link>}
           {canEdit && <Link href="/danh-muc/thiet-bi/moi" className="btn pri">Thêm thiết bị</Link>}

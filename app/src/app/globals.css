@@ -340,3 +340,8 @@ a.st:hover { filter: brightness(0.96); outline: 1px solid var(--line-2); }
 .kb-lane-h { font-size: 13px; margin-bottom: 4px; }
 .kb-lane .kb-col { min-height: 40px; }
 @media (pointer: coarse) { .kb-card { font-size: 16px; } .kb-chk { min-width: 44px; min-height: 44px; } }
+.nav-n { margin-left: auto; min-width: 22px; padding: 0 6px; border-radius: 11px; background: var(--bad); color: #fff; font-size: 12px; font-weight: 600; text-align: center; line-height: 20px; }
+.nav { display: flex; align-items: center; gap: 6px; }
+.help-btn, .qr-btn { min-width: 36px; font-weight: 700; }
+@media (pointer: coarse) { .help-btn, .qr-btn { min-width: 44px; min-height: 44px; } }
+a.who { text-decoration: none; color: inherit; }

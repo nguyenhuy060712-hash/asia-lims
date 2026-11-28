@@ -70,7 +70,7 @@ export async function buildRecord(db: Db, sampleId: string): Promise<RecordData 
       session: ss?.code ?? "–", mode: ss ? (ss.mode === "giay" ? "Ghi giấy rồi nhập lại" : "Nhập trực tiếp") : "–",
       equipment: ss ? (ss.equipment as { code: string; name: string }[]).map((e) => `${e.name} (${e.code})`).join("; ") : "–",
       environment: ss?.temperature != null ? `${num(ss.temperature)} °C${ss.humidity != null ? `; ${num(ss.humidity)} %` : ""}` : "–",
-      tester: name(a.enteredBy), enteredAt: dt(a.enteredAt), reviewer: a.reviewedBy ? `${name(a.reviewedBy)} · ${dt(a.reviewedAt)}` : "Chưa soát xét",
+      tester: name(a.enteredBy), enteredAt: dt(a.enteredAt), reviewer: a.reviewedBy ? `${name(a.reviewedBy)} · ${dt(a.reviewedAt)}` : "Chưa kiểm",
       rowLabel: spec?.rows.label ?? "", columns: [...rowIn.map((f) => `${f.label}${f.unit ? ` (${f.unit})` : ""}`), ...rowCalc.map((f) => `${f.label}${f.unit ? ` (${f.unit})` : ""} *`)],
       rows: labels.map((l, i) => ({ label: l, rejected: res?.rejected.includes(i) ?? false, values: [...rowIn.map((f) => num((inp[f.key] as unknown[] | undefined)?.[i])), ...rowCalc.map((f) => { const v = res?.rows[f.key]?.[i]; return v == null ? "–" : Number(v).toLocaleString("vi-VN", { maximumFractionDigits: 4 }); })] })),
       singles: (spec?.inputs.filter((f) => !f.perRow) ?? []).map((f) => ({ label: `${f.label}${f.unit ? ` (${f.unit})` : ""}`, value: num(inp[f.key]) })),
@@ -119,11 +119,11 @@ function RecordDoc({ d }: { d: RecordData }) {
               <Text style={S.sec}>{i + 1}. {b.title}{b.attempt > 1 ? ` – thử lại lần ${b.attempt}` : ""} · {b.status}</Text>
               <KV k="Phương pháp:" v={b.standard} />
               <KV k="Biểu mẫu tính:" v={b.formVersion} />
-              <KV k="Phiên thử:" v={`${b.session} · ${b.mode}`} />
+              <KV k="Mẻ thử:" v={`${b.session} · ${b.mode}`} />
               <KV k="Thiết bị:" v={b.equipment} />
               <KV k="Môi trường:" v={b.environment} />
               <KV k="Người thử / lúc:" v={`${b.tester} · ${b.enteredAt}`} />
-              <KV k="Soát xét:" v={b.reviewer} />
+              <KV k="Kiểm:" v={b.reviewer} />
               {b.singles.map((x) => <KV key={x.label} k={`${x.label}:`} v={x.value} />)}
               {b.rows.length > 0 && (
                 <View style={S.table}>

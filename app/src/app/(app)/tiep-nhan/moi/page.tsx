@@ -18,7 +18,7 @@ async function Content() {
   const groups = await db.select().from(materialGroup).orderBy(asc(materialGroup.no));
   return (
     <div className="page" style={{ maxWidth: 880 }}>
-      <Crumb items={[["Tiếp nhận", "/tiep-nhan"], ["Phiếu mới"]]} />
+      <Crumb items={[["Phiếu yêu cầu", "/tiep-nhan"], ["Phiếu mới"]]} />
       <div className="phead"><div className="t"><h1>Phiếu yêu cầu mới</h1><p>Chọn khách – phần mềm tự điền mục đích, có in kết luận hay không, câu ghi chú in theo cài đặt của khách.</p></div></div>
       <section className="card card-b">
         {customers.length === 0 ? <p className="muted">Chưa có khách hàng – thêm ở Danh mục › Khách hàng.</p> : (

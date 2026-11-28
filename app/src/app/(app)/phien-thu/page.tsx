@@ -17,10 +17,10 @@ async function Content() {
     .from(testSession).leftJoin(user, eq(user.id, testSession.technicianId)).orderBy(desc(testSession.startedAt)).limit(100);
   return (
     <div className="page">
-      <Crumb items={[["Phiên thử"]]} />
+      <Crumb items={[["Mẻ thử"]]} />
       <div className="phead"><div className="t"><h1>Mẻ thử</h1><p>Mỗi mẻ là các việc cùng phép thử thử cùng lúc: ghi thiết bị, môi trường, số đo gốc. Mẻ tự tạo khi bấm “Thử cùng lúc” ở Việc của tôi.</p></div><div className="acts"><Link className="btn pri" href="/viec">Việc của tôi →</Link></div></div>
       <section className="card tbl-wrap">
-        {rows.length === 0 ? <Empty>Chưa có phiên thử.</Empty> : (
+        {rows.length === 0 ? <Empty>Chưa có mẻ thử.</Empty> : (
           <table>
             <thead><tr><th>Số phiên</th><th>Phép thử</th><th>Thử nghiệm viên</th><th className="num">Mẫu</th><th>Cách nhập</th><th>Bắt đầu</th><th>Trạng thái</th></tr></thead>
             <tbody>{rows.map(({ s, tech, n }) => (

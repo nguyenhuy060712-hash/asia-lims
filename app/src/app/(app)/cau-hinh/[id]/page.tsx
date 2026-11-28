@@ -65,7 +65,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       {row.status === "nhap" && row.reviewNote && <div className="banner bad"><b>Bị trả lại</b><span>{row.reviewNote}</span></div>}
       {row.status === "ngung" && <div className="banner info"><span>Phiên bản cũ – đã được thay thế. Phiếu kết quả lập trước đây vẫn ghi nhận phiên bản này.</span></div>}
       {usage.usage === "chay_thu" && <div className="banner bad"><b>⛔ {row.status === "phat_hanh" ? "Chưa dùng để phát hành phiếu" : "Duyệt xong cũng chỉ chạy thử"}</b><span>Căn cứ {usage.blocking.join(", ")} chưa được xác minh bản gốc. QLKT cập nhật trong <Link href="/cau-hinh/xac-minh">Sổ xác minh</Link>.</span></div>}
-      {usage.usage === "co_dieu_kien" && <div className="banner warn"><b>◐ {row.status === "phat_hanh" ? "Dùng có điều kiện" : "Duyệt xong sẽ dùng có điều kiện"}</b><span>Căn cứ {usage.blocking.join(", ")} mới từ nguồn thứ cấp hoặc chờ Giám đốc xác nhận – phiếu vẫn qua soát xét bắt buộc.</span></div>}
+      {usage.usage === "co_dieu_kien" && <div className="banner warn"><b>◐ {row.status === "phat_hanh" ? "Dùng có điều kiện" : "Duyệt xong sẽ dùng có điều kiện"}</b><span>Căn cứ {usage.blocking.join(", ")} mới từ nguồn thứ cấp hoặc chờ Giám đốc xác nhận – phiếu vẫn qua kiểm bắt buộc.</span></div>}
 
       <div className="grid g-2-1" style={{ alignItems: "start" }}>
         <div className="grid" style={{ alignContent: "start" }}>
@@ -244,7 +244,7 @@ function FormView({ spec, id }: { spec: FormSpec; id: string }) {
       </section>
       {spec.stages?.length ? (
         <section className="card">
-          <div className="card-h"><h2>Công đoạn &amp; thời gian</h2><span className="r sm muted">dùng cho lịch “Hôm nay” ở B5</span></div>
+          <div className="card-h"><h2>Chuẩn bị &amp; thời gian</h2><span className="r sm muted">dùng cho lịch “Hôm nay” ở B5</span></div>
           <div className="card-b"><ol style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 6 }}>{spec.stages.map((s, i) => <li key={i}>{s.name}{stageText(s) && <span className="badge" style={{ marginLeft: 8 }}>{stageText(s)}</span>}</li>)}</ol></div>
         </section>
       ) : null}

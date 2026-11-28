@@ -13,8 +13,9 @@ import { PageLoading } from "@/components/page-loading";
 import { Crumb, Empty } from "@/components/catalog-ui";
 import { assignAction } from "../phien-thu/actions";
 
-export const metadata: Metadata = { title: "Mẫu & giao việc" };
-type SP = { q?: string; tt?: string; tnv?: string };
+export const metadata: Metadata = { title: "Danh sách việc" };
+type SP = { q?: string; tt?: string; tnv?: string; trang?: string };
+const PAGE = 100;
 
 const VIEWS: Record<string, { label: string; statuses: string[]; paused?: boolean }> = {
   dang_lam: { label: "Đang làm", statuses: ["cho_chuan_bi", "dang_chuan_bi", "den_han"], paused: false },
@@ -30,6 +31,7 @@ const VIEWS: Record<string, { label: string; statuses: string[]; paused?: boolea
 async function Content({ searchParams }: { searchParams: Promise<SP> }) {
   const u = await requireUser();
   const sp = await searchParams;
+  const page = Math.max(1, Number(sp.trang) || 1);
   const view = VIEWS[sp.tt ?? ""] ? sp.tt! : "dang_lam";
   const q = (sp.q ?? "").trim().slice(0, 60);
   const canAssign = u.access.permissions.has("thu_nghiem.phan_cong");
@@ -50,19 +52,21 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
     .leftJoin(user, eq(user.id, assignment.technicianId))
     .where(and(...conds))
     .orderBy(asc(request.dueOn), asc(sample.code), asc(testParameter.name))
-    .limit(400);
+    .limit(PAGE + 1).offset((page - 1) * PAGE);
+  const hasNext = rows.length > PAGE;
+  if (hasNext) rows.pop();
   const today = todayVN();
   const unassigned = rows.filter((r) => !r.a.technicianId && !r.a.outsourced).length;
   const href = (o: Partial<SP>) => {
     const p = new URLSearchParams();
-    const m = { q, tt: view, tnv: sp.tnv ?? "", ...o };
+    const m = { q, tt: view, tnv: sp.tnv ?? "", trang: "", ...o };
     for (const [k, v] of Object.entries(m)) if (v) p.set(k, v);
     return `/mau?${p.toString()}`;
   };
 
   return (
     <div className="page">
-      <Crumb items={[["Mẫu & giao việc"]]} />
+      <Crumb items={[["Danh sách việc"]]} />
       <div className="phead">
         <div className="t"><h1>Mẫu &amp; giao việc</h1><p>Mỗi dòng là một chỉ tiêu của một mẫu. Lọc theo trạng thái, người làm; chọn nhiều dòng để giao cho thử nghiệm viên.</p></div>
       </div>
@@ -80,7 +84,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
       <ActionForm action={assignAction} className="">
         <section className="card">
           <div className="card-h">
-            <h2>{rows.length}{rows.length === 400 ? "+" : ""} chỉ tiêu</h2>
+            <h2>{rows.length} việc{page > 1 || hasNext ? ` · trang ${page}` : ""}</h2>
             {unassigned > 0 && <span className="badge warn">{unassigned} chưa giao</span>}
             {canAssign && rows.length > 0 && (
               <span className="r acts" style={{ alignItems: "center" }}>
@@ -110,6 +114,12 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
           )}
         </section>
       </ActionForm>
+      {(page > 1 || hasNext) && (
+        <nav className="acts" aria-label="Phân trang" style={{ marginTop: 10 }}>
+          {page > 1 && <Link className="btn sm" href={href({ trang: String(page - 1) })}>‹ Trang trước</Link>}
+          {hasNext && <Link className="btn sm" href={href({ trang: String(page + 1) })}>Trang sau ›</Link>}
+        </nav>
+      )}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { and, desc, eq, gte, ilike, inArray, lte, or, sql, type SQL } from "drizzle-orm";
 import type { Db } from "@/db/create";
-import { assignment, contact, customer, report, request, sample, testParameter } from "@/db/schema";
+import { assignment, contact, customer, intakeBatch, report, request, sample, testParameter } from "@/db/schema";
 import type { StoredResult } from "./lab-core";
 
 export type SearchFilter = { q?: string; from?: string; to?: string; nhom?: string; tt?: string; kq?: string };
@@ -28,7 +28,8 @@ export async function searchSamples(db: Db, f: SearchFilter, limit = 300) {
   for (const w of (f.q ?? "").trim().split(/\s+/).filter(Boolean).slice(0, 6)) {
     const like = `%${w}%`;
     const rIds = (await db.select({ s: report.sampleId }).from(report).where(ilike(report.no, like))).map((x) => x.s);
-    conds.push(or(ilike(sample.code, like), ilike(sample.nameRaw, like), ilike(sample.sealNo, like), ilike(sample.origin, like), ilike(request.no, like), ilike(request.customerRef, like), ilike(customer.name, like), ilike(customer.code, like), ...(rIds.length ? [inArray(sample.id, rIds)] : []))!);
+    const bIds = /^dn/i.test(w) ? (await db.select({ id: intakeBatch.id }).from(intakeBatch).where(ilike(intakeBatch.code, like))).map((x) => x.id) : [];
+    conds.push(or(...(bIds.length ? [inArray(request.batchId, bIds)] : []), ilike(sample.code, like), ilike(sample.nameRaw, like), ilike(sample.sealNo, like), ilike(sample.origin, like), ilike(request.no, like), ilike(request.customerRef, like), ilike(customer.name, like), ilike(customer.code, like), ...(rIds.length ? [inArray(sample.id, rIds)] : []))!);
   }
   const rows = await db
     .select({ s: sample, reqNo: request.no, reqId: request.id, receivedOn: request.receivedOn, dueOn: request.dueOn, groupNo: request.groupNo, cust: customer.name })
@@ -46,4 +47,24 @@ export async function searchSamples(db: Db, f: SearchFilter, limit = 300) {
     return { ...r, results, pass, report: reps.find((x) => x.sampleId === r.s.id) ?? null };
   });
   return f.kq === "dat" ? out.filter((x) => x.pass === true) : f.kq === "khong_dat" ? out.filter((x) => x.pass === false) : out;
+}
+
+/**
+ * Ctrl+K nhảy thẳng (Tài liệu 09 mục 10.2): gõ ĐÚNG một mã → mở luôn hồ sơ, không qua danh sách.
+ * Mã đợt DN26-0001 → đợt nhận · mã mẫu / số tem niêm phong / số phiếu kết quả → trang mẫu · số phiếu yêu cầu → bàn làm việc phiếu.
+ */
+export async function quickJump(db: Db, q: string): Promise<string | null> {
+  const k = q.trim();
+  if (!k || k.length > 60 || /\s/.test(k)) return null;
+  if (/^DN\d{2}-\d{3,}$/i.test(k)) {
+    const [b] = await db.select({ id: intakeBatch.id }).from(intakeBatch).where(eq(intakeBatch.code, k.toUpperCase())).limit(1);
+    return b ? `/tiep-nhan/dot/${b.id}` : null;
+  }
+  const s1 = await db.select({ id: sample.id }).from(sample).where(or(eq(sample.code, k.toUpperCase()), eq(sample.sealNo, k))).limit(2);
+  if (s1.length === 1) return `/mau/${s1[0].id}`;
+  const [r] = await db.select({ s: report.sampleId }).from(report).where(eq(report.no, k.toUpperCase())).limit(1);
+  if (r) return `/mau/${r.s}`;
+  const rq = await db.select({ id: request.id }).from(request).where(or(eq(request.no, k), ilike(request.no, `${k}.%`))).limit(2);
+  if (rq.length === 1) return `/tiep-nhan/${rq[0].id}`;
+  return null;
 }
