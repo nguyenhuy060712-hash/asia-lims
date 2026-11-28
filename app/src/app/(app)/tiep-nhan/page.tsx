@@ -25,7 +25,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
     const sIds = (await db.select({ r: sample.requestId }).from(sample).where(or(ilike(sample.code, like), ilike(sample.nameRaw, like), ilike(sample.sealNo, like)))).map((x) => x.r);
     conds.push(or(ilike(request.no, like), ilike(request.customerRef, like), ilike(request.deliveryRecord, like), ...(custIds.length ? [inArray(request.customerId, custIds)] : []), ...(sIds.length ? [inArray(request.id, sIds)] : []))!);
   }
-  const rows = await db.query.request.findMany({ where: conds.length ? and(...conds) : undefined, orderBy: [desc(request.createdAt)], limit: 100, with: { customer: { columns: { name: true, code: true } }, samples: { columns: { id: true, status: true } } } });
+  const rows = await db.query.request.findMany({ where: conds.length ? and(...conds) : undefined, orderBy: [desc(request.createdAt)], limit: 100, with: { customer: { columns: { name: true, code: true } }, samples: { columns: { id: true, status: true } }, batch: { columns: { id: true, code: true } } } });
   const groups = new Map((await db.select().from(materialGroup)).map((g) => [g.no, g.name]));
   const today = todayVN();
   // Thanh tiến độ nhỏ theo việc (M2 – Tài liệu 09 mục 11.2): một truy vấn cho cả trang
@@ -37,7 +37,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
       <Crumb items={[["Phiếu yêu cầu"]]} />
       <div className="phead">
         <div className="t"><h1>Phiếu yêu cầu</h1><p>Nhận yêu cầu qua email, phần mềm, trực tiếp hoặc Grab – khai mẫu hàng loạt, kiểm đủ số lượng, phân viên, in tem.</p></div>
-        {u.access.permissions.has("tiep_nhan.tao") && <div className="acts"><Link href="/tiep-nhan/moi" className="btn pri">+ Phiếu mới</Link></div>}
+        {u.access.permissions.has("tiep_nhan.tao") && <div className="acts"><Link href="/tiep-nhan/dot/moi" className="btn">Nhận cùng đợt</Link><Link href="/tiep-nhan/moi" className="btn pri">+ Phiếu mới</Link></div>}
       </div>
       <SearchBar q={q} placeholder="Số phiếu, khách hàng, mã mẫu, tên mẫu, số tem, biên bản giao mẫu" extra={
         <div className="field"><label htmlFor="tt">Trạng thái</label>
@@ -50,7 +50,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td className="mono sm"><Link href={`/tiep-nhan/${r.id}`}>{r.no ?? "(nháp)"}</Link>{r.customerRef && <div className="muted">KH: {r.customerRef}</div>}</td>
+                  <td className="mono sm"><Link href={`/tiep-nhan/${r.id}`}>{r.no ?? "(nháp)"}</Link>{r.customerRef && <div className="muted">KH: {r.customerRef}</div>}{r.batch && <div><Link href={`/tiep-nhan/dot/${r.batch.id}`} className="muted">Đợt {r.batch.code}</Link></div>}</td>
                   <td className="wrap">{r.customer.name}</td>
                   <td className="sm">{groups.get(r.groupNo)}</td>
                   <td className="num">{r.samples.length}</td>

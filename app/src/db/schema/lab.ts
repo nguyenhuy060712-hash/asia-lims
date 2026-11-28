@@ -13,6 +13,21 @@ export const counter = pgTable("counter", {
   value: integer("value").notNull().default(0),
 });
 
+/* ===== ĐỢT NHẬN (Tài liệu 09 mục 6.12): nhiều phiếu yêu cầu cùng khách/cùng lần gửi, một mã đợt ===== */
+export const intakeBatch = pgTable(
+  "intake_batch",
+  {
+    id: id(),
+    code: text("code").notNull(), // DN26-0001
+    customerId: text("customer_id").notNull().references(() => customer.id),
+    project: text("project"), // công trình
+    note: text("note"),
+    createdBy: text("created_by").references(() => user.id),
+    createdAt: created(),
+  },
+  (t) => [uniqueIndex("intake_batch_code_uq").on(t.code)],
+);
+
 /* ===== PHIẾU YÊU CẦU ===== */
 export const request = pgTable(
   "request",
@@ -40,12 +55,13 @@ export const request = pgTable(
     note: text("note"),
     cancelReason: text("cancel_reason"),
     capabilityNote: text("capability_note"), // xem xét năng lực khi nhận (ISO/IEC 17025 mục 7.1)
+    batchId: text("batch_id"), // đợt nhận (intake_batch.id) – null nếu nhận lẻ
     createdBy: text("created_by").references(() => user.id),
     createdAt: created(),
     confirmedBy: text("confirmed_by").references(() => user.id),
     confirmedAt: timestamp("confirmed_at"),
   },
-  (t) => [uniqueIndex("request_no_uq").on(t.no), index("request_customer_idx").on(t.customerId), index("request_status_idx").on(t.status)],
+  (t) => [uniqueIndex("request_no_uq").on(t.no), index("request_customer_idx").on(t.customerId), index("request_status_idx").on(t.status), index("request_batch_idx").on(t.batchId)],
 );
 
 /** Dòng chỉ tiêu & giá trên phiếu – giá áp dụng sửa được (có lý do) */
@@ -193,7 +209,12 @@ export const attachment = pgTable("attachment", {
   createdAt: created(),
 });
 
+export const intakeBatchRelations = relations(intakeBatch, ({ one, many }) => ({
+  customer: one(customer, { fields: [intakeBatch.customerId], references: [customer.id] }),
+  requests: many(request),
+}));
 export const requestRelations = relations(request, ({ one, many }) => ({
+  batch: one(intakeBatch, { fields: [request.batchId], references: [intakeBatch.id] }),
   customer: one(customer, { fields: [request.customerId], references: [customer.id] }),
   contact: one(contact, { fields: [request.contactId], references: [contact.id] }),
   lines: many(requestLine),

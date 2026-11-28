@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
-import { assignment, contact, materialGroup, payment, report, request, sample, testParameter, testPrice, user } from "@/db/schema";
+import { assignment, contact, intakeBatch, materialGroup, payment, report, request, sample, testParameter, testPrice, user } from "@/db/schema";
 import { billedSamples, requestMoney } from "@/lib/money-core";
 import { capabilityReview } from "@/lib/b13-core";
 import { usersWithPermission } from "@/lib/admin-core";
@@ -130,6 +130,7 @@ async function Content({ params: routeParams, searchParams }: { params: Promise<
               {flags.partial && <StatusTag tone="green" sym="◑" text="Phát hành một phần" />}
               {flags.paused > 0 && <StatusTag tone="orange" sym="⏸" text={`${flags.paused} việc tạm dừng`} />}
               {r.status === "huy" && <StatusTag tone="red" sym="✕" text={`Đã hủy: ${r.cancelReason ?? ""}`} />}
+              {r.batchId && <BatchTag id={r.batchId} />}
             </div>
             <p>{r.customer.name} · {grp?.name} · nhận {fmtDate(r.receivedOn)}{r.dueOn ? <> · hạn {dueTone ? <span className={`st ${dueTone}`}><b aria-hidden="true">{dueTone === "t-red" ? "!" : "◷"}</b>{fmtDate(r.dueOn)}{dueTone === "t-red" ? " – quá hạn" : dueTone === "t-orange" ? " – hôm nay" : ""}</span> : fmtDate(r.dueOn)}</> : null}</p>
           </div>
@@ -223,6 +224,12 @@ async function Content({ params: routeParams, searchParams }: { params: Promise<
       )}
     </div>
   );
+}
+
+/** Nhãn đợt nhận – bấm về màn hình tiến độ chung của đợt */
+async function BatchTag({ id }: { id: string }) {
+  const b = await db.query.intakeBatch.findFirst({ where: eq(intakeBatch.id, id), columns: { code: true } });
+  return b ? <StatusTag tone="blue" sym="▦" text={`Đợt ${b.code}`} href={`/tiep-nhan/dot/${id}`} /> : null;
 }
 
 export default function Page(props: { params: Promise<{ id: string }>; searchParams: Promise<SP> }) {

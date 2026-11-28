@@ -8,7 +8,7 @@ import { activateDueConfigs, contextFor, pickVersionAt, resolveConfig, usageOf }
 import { addDays, calibrationState, todayVN } from "./catalog-core";
 
 /* ===================== ĐÁNH SỐ TỰ ĐỘNG (Tài liệu 03 mục 8) ===================== */
-export type NumberKind = "phieu_yc" | "mau" | "phien_thu" | "phieu_kq";
+export type NumberKind = "phieu_yc" | "mau" | "phien_thu" | "phieu_kq" | "dot_nhan";
 const pad = (n: number, w: number) => String(n).padStart(w, "0");
 
 /** Cấp số tiếp theo – nguyên tử trong CSDL; không bao giờ trùng */
@@ -28,6 +28,7 @@ export function formatNumber(kind: NumberKind, n: number, year: number, customer
     case "mau": return `M${yy}-${pad(n, 6)}`;
     case "phien_thu": return `PT${yy}-${pad(n, 5)}`;
     case "phieu_kq": return `KQ${yy}-${pad(n, 6)}`;
+    case "dot_nhan": return `DN${yy}-${pad(n, 4)}`;
   }
 }
 
