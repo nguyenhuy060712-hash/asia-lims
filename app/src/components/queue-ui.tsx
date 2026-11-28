@@ -37,7 +37,7 @@ export function SampleResultCard({ r, check, itemCheck, children, preview }: { r
                   return <div key={x.key}><span className="muted">{x.label}:</span> <b style={{ color: bad ? "var(--bad)" : undefined }}>{x.published}</b> {x.unit} {ch.map((c) => <span key={c.key} className="muted"> · YC {c.print}{c.pass === false ? " ✗" : c.pass ? " ✓" : ""}</span>)}</div>;
                 }) ?? <span className="muted">Chưa có kết quả</span>}
               </td>
-              <td className="sm muted">{it.enteredName}{it.sessionId && <> · <Link href={`/phien-thu/${it.sessionId}`}>mẻ thử</Link></>}{it.result && <> · <Link href={`/tiep-nhan/${r.s.requestId}?the=tien-do&viec=${it.id}`}>số đo gốc</Link></>}</td>
+              <td className="wrap sm muted">{it.enteredName}{it.sessionId && <> · <Link href={`/phien-thu/${it.sessionId}`}>mẻ thử</Link></>}{it.result && <> · <Link href={`/tiep-nhan/${r.s.requestId}?the=tien-do&viec=${it.id}`}>số đo gốc</Link></>}</td>
             </tr>
           ))}
         </tbody>

@@ -287,6 +287,7 @@ a.st:hover { filter: brightness(0.96); outline: 1px solid var(--line-2); }
 .drawer-h { display: flex; gap: 10px; align-items: flex-start; padding: 14px 16px; border-bottom: 1px solid var(--line); }
 .drawer-h .t { flex: 1; min-width: 0; }
 .drawer-b { padding: 16px; overflow: auto; display: grid; gap: 14px; align-content: start; }
+.drawer-b > * { min-width: 0; } /* phần tử con của lưới không tự nở rộng hơn khung bên (bảng dài thì cuộn trong .tbl-wrap) */
 .kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin: 0; font-size: 13px; }
 .kv dt { color: var(--fg-3); }
 .kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
@@ -344,4 +345,5 @@ a.st:hover { filter: brightness(0.96); outline: 1px solid var(--line-2); }
 .nav { display: flex; align-items: center; gap: 6px; }
 .help-btn, .qr-btn { min-width: 36px; font-weight: 700; }
 @media (pointer: coarse) { .help-btn, .qr-btn { min-width: 44px; min-height: 44px; } }
+.help-sec:target { outline: 2px solid var(--brand); outline-offset: 2px; opacity: 1 !important; } /* phần mở từ nút "?" */
 a.who { text-decoration: none; color: inherit; }

@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite", "pg", "@react-pdf/renderer"],
   poweredByHeader: false,
   async redirects() {
-    return [{ source: "/", destination: "/tong-quan", permanent: false }];
+    return [{ source: "/", destination: "/viec", permanent: false }];
   },
   // Tiêu đề bảo mật cho mọi trang (rà soát B8). HSTS chỉ khi chạy chính thức sau HTTPS.
   async headers() {

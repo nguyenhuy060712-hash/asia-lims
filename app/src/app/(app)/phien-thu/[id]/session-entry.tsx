@@ -94,6 +94,9 @@ function Card({ it, sessionId, open, forms, reqs, tables, extras, nextHref }: Pr
   const [pending, start] = useTransition();
   const router = useRouter();
   const dirty = useRef(false);
+  // Đang gửi "Xong" – chặn gửi trùng; KHÔNG chặn vì lần lưu nháp khi rời ô (bấm "Xong tất cả" ngay sau khi gõ ô cuối)
+  const finalSending = useRef(false);
+  const [finalBusy, setFinalBusy] = useState(false);
   // K10: mẫu đã "Xong" thì khóa; muốn sửa phải ghi lý do (máy chủ lưu lại bản trước)
   const [editReason, setEditReason] = useState<string | null>(null);
   const [reasonDraft, setReasonDraft] = useState<string | null>(null);
@@ -135,14 +138,17 @@ function Card({ it, sessionId, open, forms, reqs, tables, extras, nextHref }: Pr
 
   function save(final: boolean) {
     if (bad.length) { setMsg({ error: bad[0] }); return; }
+    if (final) { finalSending.current = true; setFinalBusy(true); }
     start(async () => {
       let r: Awaited<ReturnType<typeof saveDataAction>>;
       try {
         r = await saveDataAction({ assignmentId: it.id, sessionId, inputs: payload(), final, direct: spec ? null : { value: direct, unit: it.paramUnit }, reason: editReason });
       } catch {
+        if (final) { finalSending.current = false; setFinalBusy(false); }
         setMsg({ error: "Không gửi được lên máy chủ (mất mạng?). Số liệu vẫn giữ tạm trên máy này – có mạng sẽ tự gửi, hoặc bấm lại." });
         return;
       }
+      if (final) { finalSending.current = false; setFinalBusy(false); }
       if ("error" in r) { setMsg({ error: r.error }); return; }
       dirty.current = false;
       clearDraft(it.id);
@@ -156,7 +162,7 @@ function Card({ it, sessionId, open, forms, reqs, tables, extras, nextHref }: Pr
   // "Xong tất cả mẫu đủ số": chỉ mẫu đủ số liệu, không lỗi, không cờ chặn
   useEffect(() => {
     const on = () => {
-      if (locked || pending || bad.length) return;
+      if (locked || finalSending.current || bad.length) return;
       const ready = spec ? !!local?.complete && !local.errors.length && !local.flags.some((f) => f.level === "chan" && f.code !== "THU_LAI") : direct.trim() !== "";
       if (ready) save(true);
     };
@@ -276,7 +282,7 @@ function Card({ it, sessionId, open, forms, reqs, tables, extras, nextHref }: Pr
           {msg?.error && <span className="err" role="alert">{msg.error}</span>}
           {msg?.ok && <span className="okmsg" role="status">{msg.ok}</span>}
           {pending && <span className="sm muted">Đang lưu…</span>}
-          {!locked && <button type="button" className="btn pri" style={{ marginLeft: "auto" }} disabled={pending} onClick={() => save(true)}>{editReason != null ? "Lưu sửa & xong ✓" : "Xong ✓"}</button>}
+          {!locked && <button type="button" className="btn pri" style={{ marginLeft: "auto" }} disabled={finalBusy} onClick={() => save(true)}>{editReason != null ? "Lưu sửa & xong ✓" : "Xong ✓"}</button>}
           {open && isDone && editReason == null && reasonDraft == null && <button type="button" className="btn" style={{ marginLeft: "auto" }} onClick={() => setReasonDraft("")}>Sửa số liệu…</button>}
         </div>
         {open && isDone && editReason == null && reasonDraft != null && (

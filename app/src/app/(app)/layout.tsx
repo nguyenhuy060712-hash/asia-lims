@@ -9,6 +9,7 @@ import { SideNav, type NavGroup } from "@/components/nav";
 import { SignOutButton } from "@/components/sign-out";
 import { QuickSearch } from "@/components/quick-search";
 import { QrScan } from "@/components/qr-scan";
+import { HelpButton } from "@/components/help-button";
 
 /**
  * Khung ứng dụng – phần tĩnh (logo, khung) hiện ngay; menu theo quyền và tên người dùng
@@ -34,7 +35,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <Suspense fallback={null}>
             <UserBadge />
           </Suspense>
-          <Link href="/huong-dan" className="btn ghost help-btn" aria-label="Hướng dẫn sử dụng" title="Hướng dẫn sử dụng">?</Link>
+          <Suspense fallback={<Link href="/huong-dan" className="btn ghost help-btn" aria-label="Hướng dẫn sử dụng">?</Link>}><HelpButton /></Suspense>
           <SignOutButton />
         </div>
       </header>
