@@ -6,6 +6,7 @@ import { db } from "@/db/client";
 import { todayVN } from "@/lib/catalog-core";
 import { noticesFor } from "@/lib/notify-core";
 import type { Permission } from "@/lib/permissions";
+import { LAB_VIEW } from "@/lib/dal";
 import { SideNav, type NavGroup } from "@/components/nav";
 import { SignOutButton } from "@/components/sign-out";
 import { QuickSearch } from "@/components/quick-search";
@@ -81,7 +82,7 @@ async function UserNav() {
       items: [
         { href: "/viec", label: "Việc của tôi" },
         ...(has("thu_nghiem.nhap") || has("thu_nghiem.phan_cong") || has("tiep_nhan.tao") ? [{ href: "/mau", label: "Mẫu & giao việc" }] : []),
-        ...(has("tiep_nhan.tao") ? [{ href: "/tiep-nhan", label: "Phiếu yêu cầu" }] : []),
+        ...(LAB_VIEW.some(has) ? [{ href: "/tiep-nhan", label: "Phiếu yêu cầu" }] : []),
         ...(has("thu_nghiem.nhap") ? [{ href: "/phien-thu", label: "Mẻ thử" }] : []),
         ...(has("ket_qua.soat_xet") ? [{ href: "/soat-xet", label: "Kiểm" }] : []),
         ...(has("ket_qua.duyet") ? [{ href: "/duyet", label: "Duyệt phát hành" }] : []),
