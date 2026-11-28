@@ -6,7 +6,9 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db/client";
 import { calibration, contact, customer, equipment, room, staffCertificate, standardDoc, subcontractor, testParameter, testPrice } from "@/db/schema";
-import { audit, checkPermission } from "@/lib/dal";
+import { audit, checkAnyPermission, checkPermission } from "@/lib/dal";
+import { LabError } from "@/lib/lab-core";
+import { equipmentBackInUse, reportEquipmentDown } from "@/lib/workflow-core";
 import { addMonths, todayVN } from "@/lib/catalog-core";
 import type { ActionResult } from "@/components/action-form";
 
@@ -167,7 +169,7 @@ export async function saveEquipmentAction(_: ActionResult, fd: FormData): Promis
     maker: opt(fd, "maker"),
     measuringRange: opt(fd, "measuringRange"),
     roomId: opt(fd, "roomId"),
-    status: ["dang_dung", "tam_ngung", "thanh_ly"].includes(s(fd, "status")) ? s(fd, "status") : "dang_dung",
+    status: ["dang_dung", "tam_ngung", "hong", "thanh_ly"].includes(s(fd, "status")) ? s(fd, "status") : "dang_dung",
     needsEnvLog: bool(fd, "needsEnvLog"),
     calibrationMonths: Math.max(1, Math.round(num(fd, "calibrationMonths") ?? 12)),
     note: opt(fd, "note"),
@@ -273,4 +275,38 @@ export async function deleteCertificateAction(_: ActionResult, fd: FormData): Pr
   await audit(c.user, { action: "xoa_chung_chi", entity: "nguoi_dung", entityId: row.userId, before: row });
   refresh();
   return { ok: "Đã xóa chứng chỉ." };
+}
+
+/* ===== M13 – Báo hỏng / Ngừng dùng → tạm dừng hàng loạt; Dùng lại → tiếp tục (X03, S14) ===== */
+export async function equipmentDownAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const c = await checkAnyPermission(["danh_muc.thiet_bi", "thu_nghiem.tam_dung"]);
+  if ("error" in c) return c;
+  const kind = s(fd, "kind") === "tam_ngung" ? "tam_ngung" : "hong";
+  try {
+    const r = await reportEquipmentDown(db, s(fd, "equipmentId"), { kind, note: s(fd, "note") || null, watcherId: s(fd, "watcherId") || c.user.id }, c.user.id);
+    await audit(c.user, { action: "bao_hong_thiet_bi", entity: "thiet_bi", entityId: r.equipment.id, before: { trangThai: r.before }, after: { trangThai: kind, soViecTamDung: r.paused.length }, reason: s(fd, "note") || null });
+    for (const id of r.paused) await audit(c.user, { action: "tam_dung", entity: "chi_dinh_thu", entityId: id, after: { lyDo: "Thiết bị hỏng / hết hạn hiệu chuẩn", thietBi: r.equipment.code } });
+    refresh();
+    return { ok: `Đã ghi ${r.equipment.code} ${kind === "hong" ? "hỏng" : "ngừng dùng"} – tạm dừng ${r.paused.length} việc đang chờ máy này (đồng hồ trễ hạn dừng lại).` };
+  } catch (e) {
+    if (e instanceof LabError) return { error: e.message };
+    throw e;
+  }
+}
+export async function equipmentBackAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const c = await checkAnyPermission(["danh_muc.thiet_bi", "thu_nghiem.tam_dung"]);
+  if ("error" in c) return c;
+  const resume = fd.get("resume") === "on";
+  if (resume && !c.user.access.permissions.has("thu_nghiem.tam_dung")) return { error: "Bạn không có quyền tiếp tục việc – bỏ tick “Tiếp tục” hoặc nhờ Trưởng phòng." };
+  try {
+    const r = await equipmentBackInUse(db, s(fd, "equipmentId"), resume, c.user.id);
+    await audit(c.user, { action: "dung_lai_thiet_bi", entity: "thiet_bi", entityId: r.equipment.id, before: { trangThai: r.before }, after: { trangThai: "dang_dung", soViecTiepTuc: r.resumed.length } });
+    for (const x of r.resumed) await audit(c.user, { action: "tiep_tuc", entity: "chi_dinh_thu", entityId: x.id, after: { soNgayDung: x.days, thietBi: r.equipment.code } });
+    refresh();
+    const days = Math.max(0, ...r.resumed.map((x) => x.days));
+    return { ok: `${r.equipment.code} dùng lại được.${resume ? ` Đã tiếp tục ${r.resumed.length} việc${days ? ` – hạn lùi ${days} ngày làm việc` : ""}.` : ""}${r.warnings.length ? " ⚠ " + r.warnings.join(" ") : ""}` };
+  } catch (e) {
+    if (e instanceof LabError) return { error: e.message };
+    throw e;
+  }
 }

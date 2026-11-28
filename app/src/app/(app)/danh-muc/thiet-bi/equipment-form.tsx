@@ -18,7 +18,7 @@ export function EquipmentForm({ e, rooms, readOnly }: { e: E; rooms: { id: strin
             <select id="roomId" name="roomId" className="inp" defaultValue={e?.roomId ?? ""}><option value="">— Chưa chọn —</option>{rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></div>
           <div className="field"><label htmlFor="calibrationMonths">Chu kỳ hiệu chuẩn (tháng)</label><input id="calibrationMonths" name="calibrationMonths" className="inp num" inputMode="numeric" defaultValue={e?.calibrationMonths ?? 12} /></div>
           <div className="field"><label htmlFor="status">Tình trạng sử dụng</label>
-            <select id="status" name="status" className="inp" defaultValue={e?.status ?? "dang_dung"}><option value="dang_dung">Đang dùng</option><option value="tam_ngung">Tạm ngừng</option><option value="thanh_ly">Thanh lý</option></select></div>
+            <select id="status" name="status" className="inp" defaultValue={e?.status ?? "dang_dung"}><option value="dang_dung">Đang dùng</option><option value="tam_ngung">Tạm ngừng</option><option value="hong">Hỏng</option><option value="thanh_ly">Thanh lý</option></select></div>
           <div className="field" style={{ gridColumn: "1 / -1" }}><label htmlFor="note">Ghi chú</label><input id="note" name="note" className="inp" defaultValue={e?.note ?? ""} /></div>
         </div>
         <label className="check"><input type="checkbox" name="needsEnvLog" defaultChecked={e?.needsEnvLog ?? false} /><span><b style={{ fontWeight: 500 }}>Phải ghi nhiệt độ hằng ngày</b><span className="sm muted" style={{ display: "block" }}>Dùng cho tủ sấy, bể ngâm, buồng dưỡng hộ.</span></span></label>

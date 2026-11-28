@@ -10,7 +10,7 @@ import { PageLoading } from "@/components/page-loading";
 import { CalibBadge, Crumb, Empty, SearchBar } from "@/components/catalog-ui";
 
 export const metadata: Metadata = { title: "Thiết bị & hiệu chuẩn" };
-const STATUS: Record<string, string> = { dang_dung: "Đang dùng", tam_ngung: "Tạm ngừng", thanh_ly: "Thanh lý" };
+const STATUS: Record<string, string> = { dang_dung: "Đang dùng", tam_ngung: "Tạm ngừng", hong: "Hỏng", thanh_ly: "Thanh lý" };
 
 async function Content({ searchParams }: { searchParams: Promise<{ q?: string; loc?: string }> }) {
   const u = await requirePermission("danh_muc.thiet_bi.xem");

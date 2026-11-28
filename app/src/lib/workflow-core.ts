@@ -4,7 +4,7 @@
  */
 import { and, desc, eq, gte, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { Db } from "@/db/create";
-import { assignment, fullProcessGrant, nonconformity, report, request, sample, testSession, user } from "@/db/schema";
+import { assignment, equipment, fullProcessGrant, nonconformity, report, request, sample, testSession, user } from "@/db/schema";
 import { getAccess } from "./rbac-core";
 import {
   LabError, PAUSABLE, PAUSE_REASONS, addWorkingDays, holidaysOf, labSettings, refreshRequestDue, refreshSampleStatus, todayVN, workingDaysBetween,
@@ -216,6 +216,30 @@ export async function resumeByEquipment(db: Db, equipmentId: string, userId: str
   const list = await pausedForEquipment(db, equipmentId);
   if (!list.length) return { resumed: [], warnings: [] };
   return resumeAssignments(db, list.map((a) => a.id), userId, { now });
+}
+
+/**
+ * M13 – Báo hỏng / Ngừng dùng thiết bị (X03, S14): đổi trạng thái thiết bị + tạm dừng MỘT LẦN mọi việc đang chờ máy đó
+ * (lý do "Thiết bị hỏng", người theo dõi điền sẵn). Mẻ thử mới sẽ không chọn được máy này.
+ */
+export async function reportEquipmentDown(db: Db, equipmentId: string, d: { kind: "hong" | "tam_ngung"; note?: string | null; watcherId: string }, userId: string, now = new Date()) {
+  const e = await db.query.equipment.findFirst({ where: eq(equipment.id, equipmentId) });
+  if (!e) throw new LabError("Không tìm thấy thiết bị.");
+  if (e.status !== "dang_dung") throw new LabError("Thiết bị đã ở trạng thái ngừng dùng.");
+  await db.update(equipment).set({ status: d.kind, updatedAt: now }).where(eq(equipment.id, equipmentId));
+  const label = d.kind === "hong" ? "Hỏng" : "Ngừng dùng";
+  const r = await pauseByEquipment(db, equipmentId, d.watcherId, `${e.code} ${label.toLowerCase()}${d.note?.trim() ? `: ${d.note.trim()}` : ""}`, userId, now);
+  return { equipment: e, before: e.status, paused: r.paused };
+}
+/** Dùng lại được (sửa xong / hiệu chuẩn lại): đổi trạng thái; tùy chọn tiếp tục các việc đang chờ (hạn lùi theo số ngày dừng) */
+export async function equipmentBackInUse(db: Db, equipmentId: string, resume: boolean, userId: string, now = new Date()) {
+  const e = await db.query.equipment.findFirst({ where: eq(equipment.id, equipmentId) });
+  if (!e) throw new LabError("Không tìm thấy thiết bị.");
+  if (e.status === "dang_dung") throw new LabError("Thiết bị đang dùng.");
+  if (e.status === "thanh_ly") throw new LabError("Thiết bị đã thanh lý – không dùng lại.");
+  await db.update(equipment).set({ status: "dang_dung", updatedAt: now }).where(eq(equipment.id, equipmentId));
+  const r = resume ? await resumeByEquipment(db, equipmentId, userId, now) : { resumed: [], warnings: [] as string[] };
+  return { equipment: e, before: e.status, ...r };
 }
 
 /** Việc dừng quá ngưỡng (mặc định 3 ngày làm việc) – nhắc người theo dõi và Trưởng phòng (đỏ) */
