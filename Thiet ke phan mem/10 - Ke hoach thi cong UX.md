@@ -144,7 +144,7 @@ Dữ liệu giả lập một năm: 24.030 mẫu · 120.300 việc · 22.684 phi
 |---|---|---|---|---|
 | 1 | ✓ Xong 27/11/2026 | Phiên Đợt 1 | 8a9f276 → 011fffe | 230 kiểm thử đạt (184 cũ + 46 mới, tệp `tests/dot1-*.test.ts`); migration 0011; S10, S11, S36 chạy trên trình duyệt. Chưa làm (để Đợt 2–3 theo kế hoạch): màn hình M3/M5/M14 đầy đủ, khóa mềm khi nhập (E07), "Vẫn trả" trên màn hình M10 |
 | 2 | ✓ Xong 28/11/2026 | Phiên Đợt 2 | aadafda → 1f0e444 | 250 kiểm thử đạt (+20 mới, tệp `tests/dot2-*.test.ts`); migration 0012 (nhật ký trao đổi, người nhận khi trả); S01, S04, S21, S29, S30 chạy trên trình duyệt (cả khổ máy tính bảng/điện thoại). Chưa làm (Đợt 3): kanban M6, M7/M8/M14 hoàn chỉnh, đợt nhận M11, menu 7 mục + đổi từ ngữ toàn bộ, Ctrl+K mở rộng (tem, đợt) |
-| 3 | ✓ Xong 28/11/2026 | Phiên Đợt 3 | c98f745 → (mốc cuối Đợt 3) | 267 kiểm thử đạt + bài đo hiệu năng riêng (`npm run perf`, 19/19 màn hình < 1 giây với 24.000 mẫu); migration 0013 (đợt nhận); rà mục 15 Tài liệu 09: không thiếu màn hình/thao tác nào. Để Đợt 4: viết lại nội dung trang Hướng dẫn theo giao diện mới |
+| 3 | ✓ Xong 28/11/2026 | Phiên Đợt 3 | c98f745 → 1cfa9cd | 267 kiểm thử đạt + bài đo hiệu năng riêng (`npm run perf`, 19/19 màn hình < 1 giây với 24.000 mẫu); migration 0013 (đợt nhận); rà mục 15 Tài liệu 09: không thiếu màn hình/thao tác nào. Để Đợt 4: viết lại nội dung trang Hướng dẫn theo giao diện mới |
 | 4 | Chưa bắt đầu | | | |
 
 ## Nhật ký thay đổi thiết kế
