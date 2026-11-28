@@ -19,7 +19,8 @@ export function PrimaryHotkey() {
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-        const el = document.querySelector<HTMLElement>("[data-primary]");
+        // Khung bên đang mở là "màn hình" hiện tại → ưu tiên nút chính trong khung
+        const el = (document.querySelector(".drawer") ?? document).querySelector<HTMLElement>("[data-primary]");
         if (el) { e.preventDefault(); el.click(); }
       }
     };

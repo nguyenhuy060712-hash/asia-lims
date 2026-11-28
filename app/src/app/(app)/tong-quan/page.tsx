@@ -26,6 +26,7 @@ const STEPS = [
   ["B13", "Hoàn thiện GĐ 1b: xem xét năng lực khi nhận (ISO 17025 7.1), gửi/nhận thầu phụ + phiếu gốc, giới hạn môi trường theo phép thử (K07), dán khối số liệu từ máy/Excel, giao nhận mẫu", "done"],
   ["Đợt A", "Sau phản biện: đọc số kiểu Việt Nam, lịch sử số liệu gốc + lý do sửa (K10), ngày hiệu lực cấu hình, Mẫu & giao việc, thêm/hủy mẫu–chỉ tiêu sau tiếp nhận, lưới khai mẫu kiểu Excel, nháp tạm khi mất mạng, phiếu có logo/chữ ký/hợp đồng/quy tắc quyết định, biên bản thử nghiệm, báo cáo năm Sở XD, phiếu đối chiếu căn cứ, kiểm tra sức khỏe & sao lưu ngoài (chưa làm: gửi email – A8)", "done"],
   ["Đợt 1", "Giao diện mới – lõi theo việc (Tài liệu 09/10): kiểm từng việc, bốn mắt theo việc (cách A/B), phát hành đủ/từng phần/bổ sung -B1/thay thế, quyền Làm trọn quy trình + tự kiểm + hậu kiểm, tạm dừng – chờ…, thử lại giới hạn 3 lần, hạn/ưu tiên theo việc, cảnh báo sớm lúc nhận, PDF chạy nền, chuyển đổi dữ liệu cũ có kiểm đếm", "done"],
+  ["Đợt 2", "Giao diện mới để ASIA dùng thử: Việc của tôi (gom theo phép thử, Thử cùng lúc, Chờ tôi, chỉ số), bàn làm việc phiếu (thanh tiến trình, một nút chính, ma trận mẫu × chỉ tiêu, khung chi tiết việc, nhật ký – ghi chú – nhắc tên – tệp), mẻ thử tự điền thiết bị/môi trường, khóa mềm + tiếp quản, chặn Xong khi thiết bị hết hạn, Trả kết quả nhiều phiếu, tìm theo số điện thoại, giao diện máy tính bảng/điện thoại", "done"],
 ] as const;
 
 async function OverviewPageContent() {

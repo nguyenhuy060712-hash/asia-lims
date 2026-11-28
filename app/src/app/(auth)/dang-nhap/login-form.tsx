@@ -35,7 +35,7 @@ export function LoginForm() {
     setBusy(false);
     if (error) return setError(toMsg(error));
     if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) return setStep("totp");
-    router.replace("/tong-quan");
+    router.replace("/viec"); // mở ra là biết làm gì tiếp (Tài liệu 09 mục 11.1)
     router.refresh();
   }
 
@@ -52,7 +52,7 @@ export function LoginForm() {
         : await authClient.twoFactor.verifyBackupCode({ code, trustDevice: trust });
     setBusy(false);
     if (res.error) return setError(toMsg(res.error));
-    router.replace("/tong-quan");
+    router.replace("/viec"); // mở ra là biết làm gì tiếp (Tài liệu 09 mục 11.1)
     router.refresh();
   }
 

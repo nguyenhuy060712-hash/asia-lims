@@ -302,4 +302,5 @@ a.st:hover { filter: brightness(0.96); outline: 1px solid var(--line-2); }
   .btn, .btn.sm, .inp, .smart, .tabs a, .more .menu a, .more .menu button { min-height: 44px; }
   .check input { width: 20px; height: 20px; }
   .st { min-height: 30px; }
+  a.st { min-height: 44px; padding: 0 12px; }
 }

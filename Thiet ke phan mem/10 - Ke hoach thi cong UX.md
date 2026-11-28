@@ -21,11 +21,15 @@
 | Hàng đợi soát xét/duyệt | `app/src/lib/queue-data.ts`; trang `app/src/app/(app)/soat-xet`, `duyet`; actions `app/src/app/(app)/ket-qua/actions.ts` |
 | Nhập số liệu | `app/src/app/(app)/phien-thu/[id]/session-entry.tsx`, `phien-thu/actions.ts`, `app/src/lib/session-data.ts` |
 | Phiếu yêu cầu | `app/src/app/(app)/tiep-nhan/[id]/page.tsx` (+ `sample-grid.tsx`), `tiep-nhan/actions.ts` |
-| Hôm nay, Mẫu & giao việc, mẫu | `app/src/app/(app)/hom-nay`, `mau`, `mau/[id]` |
+| Việc của tôi (M1), Mẫu & giao việc, mẫu (M12) | `app/src/app/(app)/viec` + lõi `app/src/lib/mywork-core.ts`; `mau`, `mau/[id]` (`/hom-nay` chỉ chuyển hướng) |
+| Bàn làm việc phiếu (M3) + khung việc (M4) + Trả kết quả (M10) | `app/src/app/(app)/tiep-nhan/[id]/page.tsx`, `tabs.tsx`, `task-drawer.tsx`, `tra/page.tsx`; lõi thuần `app/src/lib/workbench-core.ts` (bước phiếu, nút chính, nhãn việc) |
+| Mẻ thử tự tạo (M5), khóa mềm, tiếp quản, thiết bị hết hạn giữa mẻ | `app/src/lib/batch-core.ts`; trang `phien-thu/[id]` (M5), `phien-thu/moi` (chọn thiết bị khi chưa tự điền được) |
+| Thành phần giao diện dùng chung | `app/src/components/workbench-ui.tsx` (StepBar, SegBar, StatusTag/TaskTag, Tabs, MoreMenu, Drawer, PauseForm), `wb-client.tsx` (Esc, Ctrl+Enter), CSS cuối `globals.css` |
+| Nhật ký và trao đổi (ghi chú, nhắc tên, tệp) | `app/src/lib/activity-core.ts`, `components/activity-panel.tsx`, `ket-qua/activity-actions.ts`, `lib/upload.ts`, tải tệp `api/tep/[id]` |
 | PDF phiếu, biên bản | `app/src/lib/pdf/report-pdf.tsx`, `record-pdf.tsx` |
 | Menu, chuông | `app/src/app/(app)/layout.tsx`, `app/src/lib/notify-core.ts` |
 | Quyền | `app/src/lib/permissions.ts` (thêm quyền mới ở đây + vai trò mặc định) |
-| Bảng dữ liệu | `app/src/db/schema/lab.ts`, `finance.ts`, `config.ts`, `rbac.ts`; migration trong `app/drizzle/` (mới nhất 0010) |
+| Bảng dữ liệu | `app/src/db/schema/lab.ts`, `finance.ts`, `config.ts`, `rbac.ts`; migration trong `app/drizzle/` (mới nhất 0012) |
 | Kiểm thử | `app/tests/*.test.ts` dùng `freshDb()` trong `tests/test-db.ts` |
 | Tài khoản thử | `npm run seed:demo` (có `demo.toan_quyen@asia.local`); tắt/bật 2 lớp: `npm run dev:2fa -- tat|bat` |
 
@@ -85,7 +89,7 @@
 | Đợt | Trạng thái | Phiên | Mốc Git | Ghi chú |
 |---|---|---|---|---|
 | 1 | ✓ Xong 27/11/2026 | Phiên Đợt 1 | 8a9f276 → 011fffe | 230 kiểm thử đạt (184 cũ + 46 mới, tệp `tests/dot1-*.test.ts`); migration 0011; S10, S11, S36 chạy trên trình duyệt. Chưa làm (để Đợt 2–3 theo kế hoạch): màn hình M3/M5/M14 đầy đủ, khóa mềm khi nhập (E07), "Vẫn trả" trên màn hình M10 |
-| 2 | Chưa bắt đầu | | | |
+| 2 | ✓ Xong 28/11/2026 | Phiên Đợt 2 | aadafda → (mốc cuối Đợt 2) | 250 kiểm thử đạt (+20 mới, tệp `tests/dot2-*.test.ts`); migration 0012 (nhật ký trao đổi, người nhận khi trả); S01, S04, S21, S29, S30 chạy trên trình duyệt (cả khổ máy tính bảng/điện thoại). Chưa làm (Đợt 3): kanban M6, M7/M8/M14 hoàn chỉnh, đợt nhận M11, menu 7 mục + đổi từ ngữ toàn bộ, Ctrl+K mở rộng (tem, đợt) |
 | 3 | Chưa bắt đầu | | | |
 | 4 | Chưa bắt đầu | | | |
 
@@ -98,3 +102,9 @@
 | 27/11/2026 | "Việc chờ thiết bị" (X03, N09) suy ra từ các phiên thử đã ghi thiết bị cho cùng biểu mẫu (chưa có bảng gắn phép thử – thiết bị) | 6.2, 8.1 N09 |
 | 27/11/2026 | Cấp quyền Làm trọn là trang riêng Quản trị › Làm trọn quy trình (Giám đốc không có quyền quản lý người dùng) | 11.16 |
 | 27/11/2026 | Trả kết quả khi chưa thu đủ (R07): làm luôn phần lõi + ô lý do trên trang mẫu ở Đợt 1 | 6.11, 8.5 |
+| 28/11/2026 | Tab của bàn làm việc phiếu dùng đường dẫn `?the=…`, khung việc `?viec=…`, hộp thoại ⋯ `?mo=…` (gửi link cho đồng nghiệp được, quay lại đúng chỗ) | 11.3, 11.4 |
+| 28/11/2026 | "Thông tin phiếu (in trên phiếu)" đặt trong thẻ Mẫu (thu gọn sau khi nhận) | 11.3 |
+| 28/11/2026 | Người được giao "vắng" = không đăng nhập trọn ≥ 1 ngày làm việc (chưa vào hôm nay và cũng không vào ngày làm việc trước) | 6.10 |
+| 28/11/2026 | Mẻ thử giữ đường dẫn `/phien-thu/…` (đổi tên hiển thị thành "Mẻ thử"); trang chọn thiết bị chỉ mở khi không tự điền được | 6.4, 11.5 |
+| 28/11/2026 | Đăng nhập xong vào thẳng "Việc của tôi" (thay Tổng quan); cảnh báo sớm lúc nhận mẫu ghi luôn vào nhật ký phiếu | 11.1, 8.1 |
+| 28/11/2026 | Tìm theo số điện thoại khách/người liên hệ đưa vào Tra cứu + ô tìm nhanh ngay Đợt 2 (S21) | 10.2 |

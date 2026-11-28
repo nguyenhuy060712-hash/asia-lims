@@ -1,4 +1,5 @@
 "use server";
+import { addNote } from "@/lib/activity-core";
 
 import { and, eq, inArray } from "drizzle-orm";
 import { parseVN } from "@/lib/vn-number";
@@ -231,6 +232,8 @@ export async function confirmRequestAction(_: ActionResult, fd: FormData): Promi
     early = out.warnings.map((w) => w.text);
     await db.update(request).set({ capabilityNote: capNote || (issues.length ? "Đã xem xét – không có vấn đề cần xử lý" : null) }).where(eq(request.id, id));
     await audit(c.user, { action: "xac_nhan_tiep_nhan", entity: "phieu_yc", entityId: id, after: out, reason: fd.get("allowShort") === "on" ? "Nhận thiếu mẫu – khách đồng ý" : null });
+    // Cảnh báo sớm lưu vào nhật ký phiếu – nút chính đổi ngay sau khi nhận nên thông báo tạm có thể bị khuất
+    if (early.length) await addNote(db, { entity: "request", entityId: id, body: `⚠ Cảnh báo lúc nhận mẫu: ${early.join(" · ")}`, userId: c.user.id });
   } catch (e) {
     if (e instanceof LabError) return { error: e.message };
     throw e;
