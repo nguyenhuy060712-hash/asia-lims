@@ -83,6 +83,7 @@ async function UserNav() {
         { href: "/viec", label: "Việc của tôi" },
         ...(has("thu_nghiem.nhap") || has("thu_nghiem.phan_cong") || has("tiep_nhan.tao") ? [{ href: "/mau", label: "Mẫu & giao việc" }] : []),
         ...(LAB_VIEW.some(has) ? [{ href: "/tiep-nhan", label: "Phiếu yêu cầu" }] : []),
+        ...(has("thu_nghiem.nhap") || has("thu_nghiem.phan_cong") || has("ket_qua.soat_xet") || has("ket_qua.duyet") || has("tiep_nhan.tao") ? [{ href: "/bang-cong-viec", label: "Bảng công việc" }] : []),
         ...(has("thu_nghiem.nhap") ? [{ href: "/phien-thu", label: "Mẻ thử" }] : []),
         ...(has("ket_qua.soat_xet") ? [{ href: "/soat-xet", label: "Kiểm" }] : []),
         ...(has("ket_qua.duyet") ? [{ href: "/duyet", label: "Duyệt phát hành" }] : []),
