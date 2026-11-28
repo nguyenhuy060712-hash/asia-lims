@@ -281,6 +281,14 @@ export type Renderer = (snap: ReportSnapshot) => Promise<Buffer>;
 export type Storer = (sub: string[], ext: string, buf: Buffer) => Promise<{ path: string; sha256: string }>;
 export type ReportKind = "du" | "tung_phan" | "bo_sung";
 export const REPORT_KIND: Record<ReportKind, string> = { du: "Đủ", tung_phan: "Từng phần", bo_sung: "Bổ sung" };
+/** Lý do phát hành từng phần (M8 – Tài liệu 09 mục 11.8) */
+export const PARTIAL_REASONS = { khach_yeu_cau: "Khách yêu cầu (cần gấp phần đã xong)", cho_thau_phu: "Chờ thầu phụ", phep_thu_dai: "Phép thử dài (ví dụ nén 28 ngày)", khac: "Khác" } as const;
+export function partialReasonText(code: string, note: string) {
+  const label = PARTIAL_REASONS[code as keyof typeof PARTIAL_REASONS];
+  if (!label) return note.trim();
+  if (code === "khac") return note.trim();
+  return note.trim() ? `${label} – ${note.trim()}` : label;
+}
 export type IssueOpts = {
   /** Chỉ phát hành các việc này (mặc định: mọi việc đã kiểm) */
   assignmentIds?: string[];
@@ -311,6 +319,32 @@ export async function issuePlan(db: Db, sampleId: string, only?: string[]) {
   const pending = active.filter((a) => a.status !== "da_phat_hanh" && !ready.includes(a));
   const kind: ReportKind = reps.length ? "bo_sung" : pending.length ? "tung_phan" : "du";
   return { s, kind, ready, notReady: [] as Asg[], pending, replacing: null, reps, all };
+}
+
+/** Phần nội dung phiếu theo loại (từng phần / bổ sung / chỉ tiêu không thực hiện / kết luận chung) – dùng chung cho phát hành và xem trước */
+async function snapExtras(db: Db, plan: Awaited<ReturnType<typeof issuePlan>>, partialReason: string, overallConclusion: boolean) {
+  const { kind, ready, pending, replacing, reps } = plan;
+  const first = reps.find((r) => r.supplementNo === 0 && r.revision === 0) ?? null;
+  const pnames = await db.select({ id: testParameter.id, name: testParameter.name }).from(testParameter).where(inArray(testParameter.id, plan.all.map((a) => a.parameterId).concat("_")));
+  const pn = (a: Asg) => pnames.find((p) => p.id === a.parameterId)?.name ?? "";
+  const isFinal = !pending.length;
+  const partialNote = pending.length ? `Phiếu kết quả từng phần. Các chỉ tiêu ${[...new Set(pending.map(pn))].join(", ")} sẽ được báo tại phiếu bổ sung.${partialReason ? ` Lý do: ${partialReason}.` : ""}` : null;
+  const firstEff = first ? reps.filter((r) => r.supplementNo === 0 && r.status === "hieu_luc")[0] ?? first : null;
+  const supplementOf = kind === "bo_sung" && firstEff ? { no: firstEff.no, issuedOn: dayOf(firstEff.issuedAt) } : null;
+  const notPerformed = isFinal && !replacing ? plan.all.filter((a) => a.status === "huy" && a.cancelReason).map((a) => `Chỉ tiêu ${pn(a)} không thực hiện – ${a.cancelReason!.replace(/^Hủy mẫu: /, "")}`) : [];
+  const issuedBefore = plan.all.filter((a) => a.status === "da_phat_hanh");
+  const overall = isFinal && overallConclusion && issuedBefore.length ? [...issuedBefore, ...ready] : null;
+  return { assignmentIds: ready.map((a) => a.id), kind, partialNote, supplementOf, notPerformed, overallAssignments: overall };
+}
+
+/** Xem trước PDF (M8, M14): dựng đúng nội dung sẽ in nhưng KHÔNG đánh số, không lưu, không đổi trạng thái */
+export async function previewSnapshot(db: Db, sampleId: string, approver: { id: string; name: string; title: string }, o: { partialReason?: string | null; overallConclusion?: boolean } = {}) {
+  const plan = await issuePlan(db, sampleId);
+  if (!plan.ready.length) throw new LabError("Mẫu chưa có việc nào đã kiểm để xem trước.");
+  return buildSnapshot(db, sampleId, {
+    no: "XEM TRƯỚC – CHƯA PHÁT HÀNH", revision: 0, replaces: plan.replacing ? { no: plan.replacing.no, reason: plan.s.reopenReason ?? "" } : null, approverName: approver.name, approverTitle: approver.title,
+    verifyUrl: "https://xem-truoc.invalid", issuedOn: todayVN(), approverId: approver.id, ...(await snapExtras(db, plan, o.partialReason?.trim() ?? "", !!o.overallConclusion)),
+  });
 }
 
 /**
@@ -356,19 +390,9 @@ export async function issueReport(db: Db, sampleId: string, approver: { id: stri
   } else no = formatNumber("phieu_kq", await nextNumber(db, "phieu_kq", year), year);
   const token = randomBytes(18).toString("base64url");
   const verifyUrl = `${deps.baseUrl.replace(/\/$/, "")}/xac-thuc/${token}`;
-  // Nội dung thêm theo loại phiếu
-  const pnames = await db.select({ id: testParameter.id, name: testParameter.name }).from(testParameter).where(inArray(testParameter.id, plan.all.map((a) => a.parameterId).concat("_")));
-  const pn = (a: Asg) => pnames.find((p) => p.id === a.parameterId)?.name ?? "";
-  const isFinal = !pending.length;
-  const partialNote = pending.length ? `Phiếu kết quả từng phần. Các chỉ tiêu ${[...new Set(pending.map(pn))].join(", ")} sẽ được báo tại phiếu bổ sung.${partialReason ? ` Lý do: ${partialReason}.` : ""}` : null;
-  const firstEff = first ? reps.filter((r) => r.supplementNo === 0 && r.status === "hieu_luc")[0] ?? first : null;
-  const supplementOf = kind === "bo_sung" && firstEff ? { no: firstEff.no, issuedOn: dayOf(firstEff.issuedAt) } : null;
-  const notPerformed = isFinal && !replacing ? plan.all.filter((a) => a.status === "huy" && a.cancelReason).map((a) => `Chỉ tiêu ${pn(a)} không thực hiện – ${a.cancelReason!.replace(/^Hủy mẫu: /, "")}`) : [];
-  const issuedBefore = plan.all.filter((a) => a.status === "da_phat_hanh");
-  const overall = isFinal && opts.overallConclusion && issuedBefore.length ? [...issuedBefore, ...ready] : null;
   const snapshot = await buildSnapshot(db, sampleId, {
     no, revision, replaces: replacing ? { no: replacing.no, reason: s.reopenReason ?? "" } : null, approverName: approver.name, approverTitle: approver.title, verifyUrl, issuedOn: today, approverId: approver.id,
-    assignmentIds: ready.map((a) => a.id), kind, partialNote, supplementOf, notPerformed, overallAssignments: overall,
+    ...(await snapExtras(db, plan, partialReason, !!opts.overallConclusion)),
   });
   const pdf = await deps.render(snapshot);
   const stored = await deps.store(["phieu-ket-qua", no], ".pdf", pdf);

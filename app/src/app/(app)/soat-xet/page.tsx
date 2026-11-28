@@ -3,45 +3,64 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/db/client";
 import { requirePermission } from "@/lib/dal";
-import { queue, type QueueRow } from "@/lib/queue-data";
-import { labSettings, todayVN } from "@/lib/lab-core";
+import { queue, queueCounts, type QueueRow } from "@/lib/queue-data";
+import { inArray } from "drizzle-orm";
+import { assignment } from "@/db/schema";
+import { PARTIAL_REASONS } from "@/lib/report-core";
+
+import { Drawer } from "@/components/workbench-ui";
+import { PartialReason, SelfCheckGate } from "@/components/review-client";
+import { labSettings, revisionsOf, todayVN } from "@/lib/lab-core";
 import { SELF_TICKS, grantActive, grantsOf } from "@/lib/workflow-core";
 import { PageLoading } from "@/components/page-loading";
 import { ActionForm } from "@/components/action-form";
 import { Crumb, Empty } from "@/components/catalog-ui";
-import { SampleResultCard } from "@/components/queue-ui";
+import { ReviewTabs, SampleResultCard } from "@/components/queue-ui";
 import { returnAction } from "../ket-qua/actions";
 import { checkAction, retestRequestAction, selfIssueAction, uncheckAction } from "../ket-qua/workflow-actions";
 
 export const metadata: Metadata = { title: "Kiểm" };
 
-/** Ô tick tự kiểm bắt buộc (M14 tối thiểu) */
-function SelfIssueForm({ r, waitMin, canPartial }: { r: QueueRow; waitMin: number; canPartial: boolean }) {
+/**
+ * M14 – Tự kiểm và phát hành (người có quyền "Làm trọn quy trình"): kết quả cạnh mức yêu cầu, số đo gốc, cờ, sai lệch, lịch sử sửa;
+ * 3 ô tick bắt buộc; đồng hồ chờ tối thiểu; xem trước PDF. Nút chính Tự kiểm và phát hành · phụ Gửi người khác kiểm · tùy chọn từng phần.
+ */
+async function SelfIssueDialog({ r, waitMin, canPartial, closeHref }: { r: QueueRow; waitMin: number; canPartial: boolean; closeHref: string }) {
+  const mineIds = r.items.filter((i) => i.status === "da_nhap").map((i) => i.id);
+  const revs = (await revisionsOf(db, mineIds)).filter((x) => x.kind === "sua");
+  const asgs = mineIds.length ? await db.select({ id: assignment.id, deviations: assignment.deviations }).from(assignment).where(inArray(assignment.id, mineIds)) : [];
+  const devs = asgs.flatMap((a) => (a.deviations as { text: string }[]).map((d) => ({ id: a.id, text: d.text })));
   const last = Math.max(0, ...r.items.filter((i) => i.status === "da_nhap" && i.enteredAt).map((i) => new Date(i.enteredAt!).getTime()));
-  const readyAt = new Date(last + waitMin * 60_000);
+  const readyAt = waitMin > 0 && last ? new Date(last + waitMin * 60_000).toISOString() : null;
+  const pending = r.items.some((i) => !["da_nhap", "da_soat_xet", "da_phat_hanh"].includes(i.status));
+  const name = (id: string) => r.items.find((i) => i.id === id)?.name ?? "";
   return (
-    <ActionForm action={selfIssueAction}>
-      <input type="hidden" name="sampleId" value={r.s.id} />
-      <div className="card-b" style={{ display: "grid", gap: 6, borderTop: "1px solid var(--line)" }}>
-        <b className="sm">Tự kiểm bắt buộc – xem lại toàn bộ kết quả, cảnh báo ở trên rồi tick đủ 3 ô:</b>
-        {Object.entries(SELF_TICKS).map(([k, v]) => <label key={k} className="check sm"><input type="checkbox" name={`tick_${k}`} /> {v}</label>)}
-        {waitMin > 0 && <span className="hint">Được tự kiểm từ {readyAt.toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit" })} (chờ tối thiểu {waitMin} phút sau khi bấm Xong).</span>}
-        {r.plan?.pending.length || r.items.some((i) => !["da_nhap", "da_soat_xet", "da_phat_hanh"].includes(i.status)) ? (
-          canPartial
-            ? <div className="field"><label htmlFor={`pr-${r.s.id}`}>Còn việc chưa xong – lý do phát hành từng phần</label><input id={`pr-${r.s.id}`} name="partialReason" className="inp" placeholder="Khách cần gấp phần đã xong" /></div>
-            : <span className="hint">Mẫu còn việc chưa xong – chỉ tự kiểm được; phát hành khi đủ (hoặc người có quyền phát hành từng phần).</span>
-        ) : <label className="check sm"><input type="checkbox" name="overall" /> In kết luận chung cho cả mẫu (phiếu cuối)</label>}
-        <div className="acts"><button type="submit" className="btn pri">Tự kiểm và phát hành</button><span className="sm muted">Hoặc để nguyên cho người khác kiểm (cách A) – không cần bấm gì.</span></div>
-      </div>
-    </ActionForm>
+    <Drawer closeHref={closeHref} title={`Tự kiểm và phát hành ${r.s.code}`} sub={`${r.cust} · ${r.reqNo ?? ""} – bạn có quyền “Làm trọn quy trình”`}>
+      <SampleResultCard r={r} />
+      {devs.length > 0 && <section className="sm"><b>Sai lệch phương pháp</b>{devs.map((d, k) => <div key={k}>⚠ {name(d.id)}: {d.text}</div>)}</section>}
+      {revs.length > 0 && <section className="sm"><b>Lịch sử sửa số sau khi Xong</b>{revs.map((x) => <div key={x.id}>✎ {name(x.assignmentId)} – {x.userName}, {new Date(x.at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}{x.reason ? `: ${x.reason}` : ""}</div>)}</section>}
+      <ActionForm action={selfIssueAction}>
+        <input type="hidden" name="sampleId" value={r.s.id} />
+        <b className="sm">Tự kiểm bắt buộc – xem lại kết quả, cảnh báo ở trên rồi tick đủ 3 ô:</b>
+        {pending ? (canPartial ? <><span className="hint">Mẫu còn việc chưa xong – phát hành từng phần (phần còn lại ra phiếu bổ sung):</span><PartialReason reasons={PARTIAL_REASONS} /></> : <span className="hint">Mẫu còn việc chưa xong – chỉ tự kiểm được; phát hành khi đủ (hoặc người có quyền phát hành từng phần).</span>)
+          : <label className="check sm"><input type="checkbox" name="overall" /> In kết luận chung cho cả mẫu (phiếu cuối)</label>}
+        <SelfCheckGate ticks={SELF_TICKS} readyAt={readyAt} submitLabel="Tự kiểm và phát hành" />
+        <div className="acts">
+          {r.items.some((i) => i.status === "da_soat_xet" || i.status === "da_nhap") && <a href={`/api/xem-truoc/${r.s.id}`} target="_blank" rel="noopener" className="sm">📄 Xem trước PDF (phần đã kiểm)</a>}
+          <Link href={closeHref} className="btn" scroll={false}>Gửi người khác kiểm</Link>
+        </div>
+        <span className="hint">“Gửi người khác kiểm”: việc ở lại danh sách Kiểm cho người khác (cách A) – không cần làm gì thêm.</span>
+      </ActionForm>
+    </Drawer>
   );
 }
 
 /** Kiểm theo VIỆC (gỡ T1, T2): việc nào xong là kiểm được; người kiểm ≠ người thử chính việc đó */
-async function Content({ searchParams }: { searchParams: Promise<{ chi?: string }> }) {
+async function Content({ searchParams }: { searchParams: Promise<{ chi?: string; mo?: string; mau?: string }> }) {
   const u = await requirePermission("ket_qua.soat_xet");
   // ?chi=<mã mẫu,…>: chỉ các mẫu vừa xong ở mẻ thử (đi thẳng từ M5 sang Tự kiểm – M14)
-  const only = ((await searchParams).chi ?? "").split(",").filter(Boolean);
+  const sp = await searchParams;
+  const only = (sp.chi ?? "").split(",").filter(Boolean);
   const rows = (await queue("kiem")).filter((r) => !only.length || only.includes(r.s.id));
   const today = todayVN();
   const hasGrant = (await grantsOf(db, u.id)).some((g) => grantActive(g, today)) && u.access.permissions.has("ket_qua.duyet");
@@ -54,15 +73,21 @@ async function Content({ searchParams }: { searchParams: Promise<{ chi?: string 
     { key: "khong_dat", title: "❌ Có chỉ tiêu không đạt" },
   ] as const;
   const mineRows = hasGrant ? rows.filter(own) : [];
+  const counts = await queueCounts();
+  const base = only.length ? `/soat-xet?chi=${only.join(",")}` : "/soat-xet";
+  const open = (sid: string) => `${base}${only.length ? "&" : "?"}mo=tu-kiem&mau=${sid}`;
+  // M14 mở được cả cho mẫu đã kiểm (người khác kiểm) mà bạn đã thử – vào từ trang Duyệt phát hành
+  const dlg = sp.mo === "tu-kiem" && hasGrant ? mineRows.find((r) => r.s.id === sp.mau) ?? (await queue("phat_hanh")).find((r) => r.s.id === sp.mau && !r.blocking.length) : undefined;
   return (
     <div className="page">
-      <Crumb items={[["Kiểm"]]} />
+      <Crumb items={[["Kiểm và duyệt"], ["Kiểm"]]} />
+      <ReviewTabs current="kiem" canCheck canApprove={u.access.permissions.has("ket_qua.duyet")} counts={counts} />
       {only.length > 0 && <div className="banner info"><span>Đang xem {rows.length} mẫu vừa xong ở mẻ thử. <Link href="/soat-xet">Xem tất cả việc chờ kiểm</Link></span></div>}
       <div className="phead"><div className="t"><h1>Kiểm · {rows.length} mẫu có việc chờ kiểm</h1><p>Kiểm từng việc ngay khi việc đó có kết quả – không chờ cả mẫu. Người kiểm phải khác người thử chính việc đó (bốn mắt theo việc).</p></div></div>
       {mineRows.length > 0 && (
         <section style={{ marginBottom: 24 }}>
           <h2>🧑‍🔬 Việc bạn tự thử – bạn có quyền “Làm trọn quy trình”</h2>
-          <div className="grid">{mineRows.map((r) => <SampleResultCard key={r.s.id + "self"} r={r}><SelfIssueForm r={r} waitMin={selfCheckWaitMin} canPartial={canPartial} /></SampleResultCard>)}</div>
+          <div className="grid">{mineRows.map((r) => <SampleResultCard key={r.s.id + "self"} r={r}><div className="card-b acts" style={{ borderTop: "1px solid var(--line)" }}><Link href={open(r.s.id)} className="btn pri sm" scroll={false}>Tự kiểm và phát hành…</Link><span className="sm muted">Hoặc để nguyên cho người khác kiểm.</span></div></SampleResultCard>)}</div>
         </section>
       )}
       {rows.length === 0 ? <section className="card"><Empty>Không có việc chờ kiểm.</Empty></section> : groups.map((g) => {
@@ -115,10 +140,11 @@ async function Content({ searchParams }: { searchParams: Promise<{ chi?: string 
           </section>
         );
       })}
+      {dlg && <SelfIssueDialog r={dlg} waitMin={selfCheckWaitMin} canPartial={canPartial} closeHref={base} />}
     </div>
   );
 }
 
-export default function Page(props: { searchParams: Promise<{ chi?: string }> }) {
+export default function Page(props: { searchParams: Promise<{ chi?: string; mo?: string; mau?: string }> }) {
   return <Suspense fallback={<PageLoading />}><Content {...props} /></Suspense>;
 }

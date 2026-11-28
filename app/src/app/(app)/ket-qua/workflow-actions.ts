@@ -12,7 +12,7 @@ import { audit, checkPermission } from "@/lib/dal";
 import { storeFile } from "@/lib/files";
 import { renderReportPdf } from "@/lib/pdf/report-pdf";
 import { LAB_SETTING_DEFAULTS, LabError, PAUSE_REASONS, markNotTestable, requestRetest, setAssignmentDue, setRequestPriority, type PauseCode } from "@/lib/lab-core";
-import { approverTitle, checkAssignments, issuePlan, issueReport, uncheckAssignments } from "@/lib/report-core";
+import { approverTitle, checkAssignments, issuePlan, issueReport, partialReasonText, uncheckAssignments } from "@/lib/report-core";
 import { SELF_TICKS, grantFullProcess, pauseAssignments, recordPostReview, resumeAssignments, revokeFullProcess } from "@/lib/workflow-core";
 import type { ActionResult } from "@/components/action-form";
 import { saveUpload } from "@/lib/upload";
@@ -24,6 +24,8 @@ const lab = (e: unknown): ActionResult => {
   if (e instanceof LabError) return { error: e.message };
   throw e;
 };
+/** Lý do phát hành từng phần: chọn sẵn (M8) hoặc ô chữ cũ */
+const partialOf = (fd: FormData) => (fd.get("reasonCode") ? partialReasonText(s(fd, "reasonCode"), s(fd, "reasonNote")) : s(fd, "partialReason") || s(fd, "reason"));
 const ticksOf = (fd: FormData) => Object.keys(SELF_TICKS).filter((k) => fd.get(`tick_${k}`) === "on");
 const baseUrl = () => process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
 async function titleFor(access: { roles: { id: string; via: string }[] }) {
@@ -64,7 +66,7 @@ export async function selfIssueAction(_: ActionResult, fd: FormData): Promise<Ac
     }
     const plan = await issuePlan(db, sid);
     if (plan.pending.length && !c.user.access.permissions.has("ket_qua.phat_hanh_tung_phan")) return { error: "Đã tự kiểm. Mẫu còn việc chưa xong – phát hành từng phần cần quyền “Phát hành phiếu từng phần”." };
-    const r = await issueReport(db, sid, { id: c.user.id, name: c.user.name, title: await titleFor(c.user.access) }, { render: renderReportPdf, store: storeFile, baseUrl: baseUrl() }, { selfIssue: { ticks }, partialReason: s(fd, "partialReason") || null, overallConclusion: fd.get("overall") === "on" });
+    const r = await issueReport(db, sid, { id: c.user.id, name: c.user.name, title: await titleFor(c.user.access) }, { render: renderReportPdf, store: storeFile, baseUrl: baseUrl() }, { selfIssue: { ticks }, partialReason: partialOf(fd) || null, overallConclusion: fd.get("overall") === "on" });
     await audit(c.user, { action: r.selfIssued ? "tu_phat_hanh" : "duyet_phat_hanh", entity: "mau", entityId: sid, after: { phieu: r.no, loai: r.kind, sha256: r.sha256, hauKiem: r.postReview?.selected ? r.postReview.reasons : null } });
     refresh();
     return { ok: `Đã phát hành ${r.no}${r.selfIssued ? " (tự kiểm, tự phát hành" + (r.postReview?.selected ? " – phiếu vào danh sách hậu kiểm" : "") + ")" : ""}.` };
@@ -78,10 +80,29 @@ export async function partialIssueAction(_: ActionResult, fd: FormData): Promise
   if (!c.user.access.permissions.has("ket_qua.duyet")) return { error: "Bạn chưa có quyền duyệt phát hành." };
   const sid = s(fd, "sampleId");
   try {
-    const r = await issueReport(db, sid, { id: c.user.id, name: c.user.name, title: await titleFor(c.user.access) }, { render: renderReportPdf, store: storeFile, baseUrl: baseUrl() }, { partialReason: s(fd, "reason"), assignmentIds: ids(fd).length ? ids(fd) : undefined });
-    await audit(c.user, { action: "phat_hanh_tung_phan", entity: "mau", entityId: sid, after: { phieu: r.no, loai: r.kind, sha256: r.sha256 }, reason: s(fd, "reason") });
+    const r = await issueReport(db, sid, { id: c.user.id, name: c.user.name, title: await titleFor(c.user.access) }, { render: renderReportPdf, store: storeFile, baseUrl: baseUrl() }, { partialReason: partialOf(fd), assignmentIds: ids(fd).length ? ids(fd) : undefined });
+    await audit(c.user, { action: "phat_hanh_tung_phan", entity: "mau", entityId: sid, after: { phieu: r.no, loai: r.kind, sha256: r.sha256 }, reason: partialOf(fd) });
     refresh();
     return { ok: `Đã phát hành ${r.no} (${r.kind === "bo_sung" ? "bổ sung" : "từng phần"}).` };
+  } catch (e) { return lab(e); }
+}
+
+/**
+ * Hộp thoại phát hành (M8): một mẫu – đủ thì duyệt phát hành (kết luận chung tùy chọn); còn việc chưa xong thì phát hành
+ * từng phần (quyền riêng + lý do chọn sẵn). Bốn mắt, chốt kỹ thuật kiểm trong issueReport.
+ */
+export async function issueDialogAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const c = await checkPermission("ket_qua.duyet");
+  if ("error" in c) return c;
+  const sid = s(fd, "sampleId");
+  try {
+    const plan = await issuePlan(db, sid);
+    const reason = plan.pending.length ? partialOf(fd) : null;
+    if (plan.pending.length && !c.user.access.permissions.has("ket_qua.phat_hanh_tung_phan")) return { error: "Mẫu còn việc chưa xong – phát hành từng phần cần quyền “Phát hành phiếu từng phần” (mặc định Giám đốc). Hoặc chọn “Chờ đủ”." };
+    const r = await issueReport(db, sid, { id: c.user.id, name: c.user.name, title: await titleFor(c.user.access) }, { render: renderReportPdf, store: storeFile, baseUrl: baseUrl() }, { partialReason: reason, overallConclusion: fd.get("overall") === "on" });
+    await audit(c.user, { action: r.kind === "du" || !plan.pending.length ? "duyet_phat_hanh" : "phat_hanh_tung_phan", entity: "mau", entityId: sid, after: { phieu: r.no, loai: r.kind, sha256: r.sha256 }, reason });
+    refresh();
+    return { ok: `Đã phát hành ${r.no}${plan.pending.length ? " (từng phần – phần còn lại ra phiếu bổ sung)" : ""}.` };
   } catch (e) { return lab(e); }
 }
 

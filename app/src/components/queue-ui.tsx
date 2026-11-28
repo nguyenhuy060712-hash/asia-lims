@@ -8,7 +8,7 @@ const LATE: Record<string, string> = { xanh: "ok", cam: "warn", do: "bad" };
 /**
  * itemCheck: ô chọn TỪNG VIỆC (kiểm theo việc) – show(it) có ô chọn; disabled(it) khóa (ví dụ việc chính mình thử).
  */
-export function SampleResultCard({ r, check, itemCheck, children }: { r: QueueRow; check?: { name: string; disabled?: boolean; defaultChecked?: boolean }; itemCheck?: { name: string; show: (it: Item) => boolean; disabled?: (it: Item) => boolean; checked?: (it: Item) => boolean }; children?: React.ReactNode }) {
+export function SampleResultCard({ r, check, itemCheck, children, preview }: { r: QueueRow; preview?: boolean; check?: { name: string; disabled?: boolean; defaultChecked?: boolean }; itemCheck?: { name: string; show: (it: Item) => boolean; disabled?: (it: Item) => boolean; checked?: (it: Item) => boolean }; children?: React.ReactNode }) {
   const tone = r.bucket === "khong_dat" ? "bad" : r.bucket === "canh_bao" ? "warn" : "ok";
   return (
     <div className="card" style={{ borderLeft: `4px solid var(--${tone})` }}>
@@ -37,7 +37,7 @@ export function SampleResultCard({ r, check, itemCheck, children }: { r: QueueRo
                   return <div key={x.key}><span className="muted">{x.label}:</span> <b style={{ color: bad ? "var(--bad)" : undefined }}>{x.published}</b> {x.unit} {ch.map((c) => <span key={c.key} className="muted"> · YC {c.print}{c.pass === false ? " ✗" : c.pass ? " ✓" : ""}</span>)}</div>;
                 }) ?? <span className="muted">Chưa có kết quả</span>}
               </td>
-              <td className="sm muted">{it.enteredName}{it.sessionId && <> · <Link href={`/phien-thu/${it.sessionId}`}>phiên</Link></>}</td>
+              <td className="sm muted">{it.enteredName}{it.sessionId && <> · <Link href={`/phien-thu/${it.sessionId}`}>mẻ thử</Link></>}{it.result && <> · <Link href={`/tiep-nhan/${r.s.requestId}?the=tien-do&viec=${it.id}`}>số đo gốc</Link></>}</td>
             </tr>
           ))}
         </tbody>
@@ -47,7 +47,18 @@ export function SampleResultCard({ r, check, itemCheck, children }: { r: QueueRo
           {r.issues.map((i, k) => <div key={k} className="sm" style={{ color: i.level === "chan" ? "var(--bad)" : i.level === "canh_bao" ? "var(--warn)" : "var(--fg-2)" }}>{i.level === "chan" ? "⛔" : i.level === "canh_bao" ? "⚠" : "ℹ"} {i.code}: {i.text}</div>)}
         </div>
       )}
+      {preview && r.items.some((i) => i.status === "da_soat_xet") && <div className="card-b sm" style={{ borderTop: "1px solid var(--line)" }}><a href={`/api/xem-truoc/${r.s.id}`} target="_blank" rel="noopener">📄 Xem trước PDF</a></div>}
       {children}
     </div>
+  );
+}
+
+/** Kiểm và duyệt (M7): một màn hình, hai thẻ – Kiểm · Duyệt phát hành (theo quyền) */
+export function ReviewTabs({ current, canCheck, canApprove, counts }: { current: "kiem" | "duyet"; canCheck: boolean; canApprove: boolean; counts: { kiem: number; duyet: number } }) {
+  return (
+    <nav className="tabs" aria-label="Kiểm và duyệt" style={{ marginBottom: 12 }}>
+      {canCheck && <Link href="/soat-xet" aria-current={current === "kiem" ? "page" : undefined}>◆ Kiểm ({counts.kiem})</Link>}
+      {canApprove && <Link href="/duyet" aria-current={current === "duyet" ? "page" : undefined}>● Duyệt phát hành ({counts.duyet})</Link>}
+    </nav>
   );
 }

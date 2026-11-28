@@ -3,30 +3,81 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { appMeta } from "@/db/schema";
+import { appMeta, request } from "@/db/schema";
 import { requirePermission } from "@/lib/dal";
-import { queue, type QueueRow } from "@/lib/queue-data";
-import { PROGRESS_KEY } from "@/lib/report-core";
-import { labSettings, todayVN } from "@/lib/lab-core";
-import { SELF_TICKS, grantActive, grantsOf } from "@/lib/workflow-core";
+import { queue, queueCounts, type QueueRow } from "@/lib/queue-data";
+import { PARTIAL_REASONS, PROGRESS_KEY, issuePlan } from "@/lib/report-core";
+import { dueOf, labSettings, pauseText, todayVN } from "@/lib/lab-core";
+import { fmtDate } from "@/lib/catalog-core";
+import { grantActive, grantsOf } from "@/lib/workflow-core";
 import { PageLoading } from "@/components/page-loading";
 import { ActionForm } from "@/components/action-form";
 import { Crumb, Empty } from "@/components/catalog-ui";
-import { SampleResultCard } from "@/components/queue-ui";
+import { ReviewTabs, SampleResultCard } from "@/components/queue-ui";
+import { Drawer } from "@/components/workbench-ui";
+import { PartialReason, ProgressRefresher } from "@/components/review-client";
 import { approveAction } from "../ket-qua/actions";
-import { partialIssueAction, selfIssueAction } from "../ket-qua/workflow-actions";
+import { issueDialogAction } from "../ket-qua/workflow-actions";
 
-export const metadata: Metadata = { title: "Duyệt & phát hành" };
+export const metadata: Metadata = { title: "Duyệt phát hành" };
+type SP = { phieu?: string; mo?: string; mau?: string };
 
 /**
- * Duyệt phát hành theo việc: phiếu ĐỦ / BỔ SUNG (-B1) duyệt hàng loạt; còn việc chưa xong → PHÁT HÀNH TỪNG PHẦN (lý do, quyền riêng).
- * Bốn mắt cách A: người duyệt ≠ người thử các việc trên phiếu (được là người kiểm). Cách B thêm ≠ người kiểm.
+ * M8 – Hộp thoại phát hành một mẫu: việc sẽ in ✔ · việc chưa xong ✘ (lý do, dự kiến xong) · Phát hành từng phần (lý do) hoặc Chờ đủ
+ * · in kết luận chung · xem trước PDF · Duyệt phát hành.
  */
-async function Content({ searchParams }: { searchParams: Promise<{ phieu?: string }> }) {
+async function IssueDialog({ r, closeHref, canPartial, mine }: { r: QueueRow; closeHref: string; canPartial: boolean; mine: boolean }) {
+  const plan = await issuePlan(db, r.s.id);
+  const req = await db.query.request.findFirst({ where: eq(request.id, r.s.requestId), columns: { printConclusion: true } });
+  const name = (id: string) => r.items.find((i) => i.id === id)?.name ?? "";
+  const pending = plan.pending;
+  return (
+    <Drawer closeHref={closeHref} title={`Duyệt phát hành ${r.s.code}`} sub={`${r.cust} · ${r.reqNo ?? ""} · phiếu ${r.plan?.kindLabel.toLowerCase() ?? ""}`}>
+      <section>
+        <h3 style={{ margin: "0 0 6px" }}>Sẽ in trên phiếu ({plan.ready.length})</h3>
+        <ul className="sm" style={{ margin: 0, paddingLeft: 18 }}>{plan.ready.map((a) => <li key={a.id}>✔ {name(a.id)}</li>)}</ul>
+      </section>
+      {pending.length > 0 && (
+        <section>
+          <h3 style={{ margin: "0 0 6px" }}>Chưa xong ({pending.length})</h3>
+          <ul className="sm" style={{ margin: 0, paddingLeft: 18 }}>{pending.map((a) => {
+            const it = r.items.find((i) => i.id === a.id);
+            return <li key={a.id}>✘ {name(a.id) || "Việc"} – {it?.statusLabel ?? a.status}{a.pause ? ` · ${pauseText(it?.pause)}` : ""}{dueOf(a) ? ` · dự kiến xong ${fmtDate(dueOf(a))}` : ""}</li>;
+          })}</ul>
+        </section>
+      )}
+      {mine ? <div className="banner warn"><span>Bạn đã thử việc trên phiếu này – cần người khác duyệt, hoặc <Link href={`/soat-xet?mo=tu-kiem&mau=${r.s.id}`}>Tự kiểm và phát hành</Link> nếu có quyền Làm trọn quy trình.</span></div> : (
+        <ActionForm action={issueDialogAction}>
+          <input type="hidden" name="sampleId" value={r.s.id} />
+          {pending.length > 0 ? (
+            canPartial ? (
+              <>
+                <b className="sm">Còn việc chưa xong: chọn <u>Phát hành từng phần</u> (phần còn lại ra phiếu bổ sung -B1) hoặc <Link href={closeHref} scroll={false}>Chờ đủ</Link>.</b>
+                <PartialReason reasons={PARTIAL_REASONS} />
+              </>
+            ) : <div className="banner info"><span>Còn việc chưa xong – phát hành từng phần cần quyền riêng (mặc định Giám đốc). <Link href={closeHref} scroll={false}>Chờ đủ</Link>.</span></div>
+          ) : <label className="check"><input type="checkbox" name="overall" defaultChecked={req?.printConclusion ?? false} /> In kết luận chung cho cả mẫu (theo phiếu yêu cầu)</label>}
+          <div className="acts">
+            <a href={`/api/xem-truoc/${r.s.id}`} target="_blank" rel="noopener" className="btn">📄 Xem trước PDF</a>
+            {(!pending.length || canPartial) && <button type="submit" className="btn pri" data-primary>{pending.length ? "Phát hành từng phần" : "Duyệt phát hành"}</button>}
+          </div>
+          <span className="hint">Phát hành xong: khóa số liệu, tạo PDF có QR xác thực và mã băm. Sửa sau phát hành = bản thay thế.</span>
+        </ActionForm>
+      )}
+    </Drawer>
+  );
+}
+
+/**
+ * M7 – Duyệt phát hành theo mẫu: phiếu ĐỦ / BỔ SUNG duyệt hàng loạt (nhiều phiếu → tạo PDF chạy nền, có tiến độ);
+ * còn việc chưa xong → hộp thoại M8 (phát hành từng phần). Bốn mắt cách A: người duyệt ≠ người thử; cách B thêm ≠ người kiểm.
+ */
+async function Content({ searchParams }: { searchParams: Promise<SP> }) {
   const u = await requirePermission("ket_qua.duyet");
-  // ?phieu=<id phiếu yêu cầu>: vào từ nút chính của bàn làm việc phiếu – chỉ các mẫu của phiếu đó
-  const only = (await searchParams).phieu ?? "";
+  const sp = await searchParams;
+  const only = sp.phieu ?? "";
   const rows = (await queue("phat_hanh")).filter((r) => !only || r.s.requestId === only);
+  const counts = await queueCounts();
   const { reviewMode } = await labSettings(db);
   const delegated = u.access.roles.some((r) => r.via === "uy_quyen");
   const canPartial = u.access.permissions.has("ket_qua.phat_hanh_tung_phan");
@@ -38,59 +89,47 @@ async function Content({ searchParams }: { searchParams: Promise<{ phieu?: strin
   const full = rows.filter((r) => !r.blocking.length && !r.plan?.pending.length);
   const partial = rows.filter((r) => !r.blocking.length && r.plan?.pending.length);
   const blocked = rows.filter((r) => r.blocking.length);
+  const base = only ? `/duyet?phieu=${only}` : "/duyet";
+  const open = (sid: string) => `${base}${only ? "&" : "?"}mo=phat-hanh&mau=${sid}`;
+  const dlg = sp.mo === "phat-hanh" ? rows.find((r) => r.s.id === sp.mau) : undefined;
   return (
     <div className="page" style={{ maxWidth: 1000 }}>
-      <Crumb items={[["Duyệt"]]} />
+      <Crumb items={[["Kiểm và duyệt"], ["Duyệt phát hành"]]} />
+      <ReviewTabs current="duyet" canCheck={u.access.permissions.has("ket_qua.soat_xet")} canApprove counts={counts} />
+      <ProgressRefresher running={!!pg && pg.done < pg.total} />
       <div className="phead">
         <div className="t"><h1>Chờ phát hành · {rows.length} mẫu</h1><p>Duyệt xong phần mềm khóa số liệu, tạo PDF có mã QR xác thực và mã băm. Cách kiểm đang dùng: <b>{reviewMode}</b>. {delegated ? "Bạn đang duyệt theo ủy quyền – phiếu in “KT. GIÁM ĐỐC”." : ""}</p></div>
       </div>
       {only && <div className="banner info"><span>Đang xem các mẫu của phiếu {rows[0]?.reqNo ?? ""}. <Link href={`/tiep-nhan/${only}`}>Về bàn làm việc phiếu</Link> · <Link href="/duyet">Xem tất cả</Link></span></div>}
-      {pg && pg.done < pg.total && <div className="banner info"><b>Đang tạo {pg.done}/{pg.total} phiếu</b><span>Tạo PDF chạy nền – tải lại trang để xem tiến độ.</span></div>}
+      {pg && pg.done < pg.total && <div className="banner info" role="status"><b>Đang tạo {pg.done}/{pg.total} phiếu</b><span>Tạo PDF chạy nền – trang tự cập nhật; bạn làm việc khác được.</span></div>}
       {pg && pg.done === pg.total && pg.total > 0 && <div className={`banner ${pg.errors.length ? "warn" : "ok"}`}><b>Lần duyệt gần nhất: {pg.ok.length}/{pg.total} phiếu đã phát hành</b>{pg.errors.length > 0 && <span>{pg.errors.length} phiếu lỗi (vẫn chờ duyệt, làm lại được): {pg.errors[0]}</span>}</div>}
-      {rows.length === 0 ? <section className="card"><Empty>Không có mẫu chờ phát hành.</Empty></section> : (
+      {rows.length === 0 ? <section className="card"><Empty>Không có mẫu chờ phát hành. Việc đã kiểm sẽ hiện ở đây.</Empty></section> : (
         <>
           {full.length > 0 && (
             <ActionForm action={approveAction} className="">
               <div className="card card-b acts" style={{ alignItems: "center", marginBottom: 12, position: "sticky", top: 0, zIndex: 2 }}>
-                <span><b>{full.length}</b> mẫu đủ việc để ra phiếu đủ/bổ sung · {full.filter((r) => r.bucket === "dat").length} toàn đạt (đã chọn sẵn)</span>
-                <button type="submit" className="btn pri" style={{ marginLeft: "auto" }}>Duyệt & phát hành phiếu đã chọn</button>
+                <span><b>{full.length}</b> mẫu đủ việc · {full.filter((r) => r.bucket === "dat").length} bình thường – duyệt một lần (đã chọn sẵn)</span>
+                <button type="submit" className="btn pri" data-primary style={{ marginLeft: "auto" }}>Duyệt phát hành phiếu đã chọn</button>
               </div>
-              <div className="grid">{full.map((r) => <SampleResultCard key={r.s.id} r={r} check={{ name: "sampleId", disabled: mine(r), defaultChecked: r.bucket === "dat" && !mine(r) }}>{mine(r) && <div className="card-b sm muted">Bạn đã thử{reviewMode === "B" ? "/kiểm" : ""} việc trên phiếu này – cần người khác duyệt{hasGrant ? " hoặc tự phát hành (dưới đây)" : ""}.</div>}</SampleResultCard>)}</div>
+              <div className="grid">{full.map((r) => (
+                <SampleResultCard key={r.s.id} r={r} preview check={{ name: "sampleId", disabled: mine(r), defaultChecked: r.bucket === "dat" && !mine(r) }}>
+                  <div className="card-b sm acts" style={{ borderTop: "1px solid var(--line)" }}>
+                    {mine(r) ? <span className="muted">Bạn đã thử{reviewMode === "B" ? "/kiểm" : ""} việc trên phiếu này – cần người khác duyệt{hasGrant ? <> hoặc <Link href={`/soat-xet?mo=tu-kiem&mau=${r.s.id}`}>tự kiểm và phát hành</Link></> : ""}.</span> : <Link href={open(r.s.id)} scroll={false}>Mở hộp thoại phát hành (kết luận chung, xem trước)</Link>}
+                  </div>
+                </SampleResultCard>
+              ))}</div>
             </ActionForm>
           )}
           {partial.length > 0 && (
             <section style={{ marginTop: 24 }}>
-              <h2>◐ Còn việc chưa xong – phát hành từng phần ({partial.length})</h2>
-              <p className="sm muted">Khách cần gấp phần đã xong, hoặc có việc chậm/thầu phụ trễ. Phiếu in dòng “Phiếu kết quả từng phần…”; phần còn lại ra phiếu bổ sung -B1. Tiền không đổi.</p>
+              <h2>◐ Còn việc chưa xong – phát hành từng phần hoặc chờ đủ ({partial.length})</h2>
+              <p className="sm muted">Phiếu in dòng “Phiếu kết quả từng phần…”; phần còn lại ra phiếu bổ sung -B1. Tiền không đổi.</p>
               <div className="grid">{partial.map((r) => (
-                <SampleResultCard key={r.s.id} r={r}>
-                  <div className="card-b sm">Còn chờ: {r.plan!.pending.join(", ")}</div>
-                  {canPartial && !mine(r) ? (
-                    <ActionForm action={partialIssueAction}>
-                      <input type="hidden" name="sampleId" value={r.s.id} />
-                      <div className="card-b acts" style={{ alignItems: "end" }}>
-                        <div className="field" style={{ flex: 1 }}><label htmlFor={`pr-${r.s.id}`}>Lý do phát hành từng phần</label><input id={`pr-${r.s.id}`} name="reason" className="inp" required placeholder="Khách cần gấp kết quả nén" /></div>
-                        <button type="submit" className="btn">Phát hành từng phần</button>
-                      </div>
-                    </ActionForm>
-                  ) : <div className="card-b sm muted">{canPartial ? "Bạn đã thử việc trên phiếu – cần người khác duyệt." : "Cần quyền “Phát hành phiếu từng phần” (mặc định: Giám đốc)."}</div>}
-                </SampleResultCard>
-              ))}</div>
-            </section>
-          )}
-          {hasGrant && rows.filter((r) => !r.blocking.length && mine(r)).length > 0 && (
-            <section style={{ marginTop: 24 }}>
-              <h2>🧑‍🔬 Tự phát hành (bạn có quyền “Làm trọn quy trình”)</h2>
-              <div className="grid">{rows.filter((r) => !r.blocking.length && mine(r)).map((r) => (
-                <SampleResultCard key={r.s.id + "self"} r={r}>
-                  <ActionForm action={selfIssueAction}>
-                    <input type="hidden" name="sampleId" value={r.s.id} />
-                    <div className="card-b" style={{ display: "grid", gap: 6 }}>
-                      {Object.entries(SELF_TICKS).map(([k, v]) => <label key={k} className="check sm"><input type="checkbox" name={`tick_${k}`} /> {v}</label>)}
-                      {r.plan?.pending.length ? (canPartial ? <div className="field"><label htmlFor={`sp-${r.s.id}`}>Lý do phát hành từng phần</label><input id={`sp-${r.s.id}`} name="partialReason" className="inp" /></div> : null) : <label className="check sm"><input type="checkbox" name="overall" /> In kết luận chung cho cả mẫu</label>}
-                      <button type="submit" className="btn pri">Tự kiểm và phát hành</button>
-                    </div>
-                  </ActionForm>
+                <SampleResultCard key={r.s.id} r={r} preview>
+                  <div className="card-b sm acts" style={{ borderTop: "1px solid var(--line)" }}>
+                    <span>Còn chờ: {r.plan!.pending.join(", ")}</span>
+                    <Link href={open(r.s.id)} className="btn sm" scroll={false} style={{ marginLeft: "auto" }}>Duyệt phát hành…</Link>
+                  </div>
                 </SampleResultCard>
               ))}</div>
             </section>
@@ -104,10 +143,11 @@ async function Content({ searchParams }: { searchParams: Promise<{ phieu?: strin
           )}
         </>
       )}
+      {dlg && !dlg.blocking.length && <IssueDialog r={dlg} closeHref={base} canPartial={canPartial} mine={mine(dlg)} />}
     </div>
   );
 }
 
-export default function Page(props: { searchParams: Promise<{ phieu?: string }> }) {
+export default function Page(props: { searchParams: Promise<SP> }) {
   return <Suspense fallback={<PageLoading />}><Content {...props} /></Suspense>;
 }

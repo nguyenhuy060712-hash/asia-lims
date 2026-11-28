@@ -67,7 +67,7 @@ describe("3.1 Bảng công việc – quy tắc kéo thả", () => {
 
 describe("3.1 Bảng công việc – tải bảng", () => {
   it("Cột theo việc, đếm đúng, giới hạn thẻ mỗi cột, lọc Gấp và Của tôi, cột Tạm dừng", async () => {
-    const xs = [];
+    const xs: Awaited<ReturnType<typeof newSample>>[] = [];
     for (let i = 0; i < 4; i++) xs.push(await newSample(db, cust, ["CT-07-02"]));
     await pauseAssignments(db, [xs[0].id("CT-07-02")], { code: "vat_tu", watcherId: "tp" }, "tp");
     await db.update(assignment).set({ technicianId: "tnv2" }).where(eq(assignment.id, xs[1].id("CT-07-02")));

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, countDistinct, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import { assignment, customer, materialGroup, request, sample, testParameter, user } from "@/db/schema";
 import { ASG_STATUS, dueOf, lateState, priorityOf, todayVN, type PauseInfo, type StoredResult } from "./lab-core";
@@ -43,3 +43,10 @@ export async function queue(mode: "kiem" | "phat_hanh") {
   return out;
 }
 export type QueueRow = Awaited<ReturnType<typeof queue>>[number];
+
+/** Số mẫu chờ kiểm / chờ phát hành – một truy vấn mỗi hàng đợi (cho thẻ Kiểm và duyệt) */
+export async function queueCounts() {
+  const [k] = await db.select({ n: countDistinct(assignment.sampleId) }).from(assignment).where(and(eq(assignment.status, "da_nhap"), isNull(assignment.pause)));
+  const [d] = await db.select({ n: countDistinct(assignment.sampleId) }).from(assignment).where(eq(assignment.status, "da_soat_xet"));
+  return { kiem: Number(k?.n ?? 0), duyet: Number(d?.n ?? 0) };
+}

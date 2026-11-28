@@ -95,6 +95,7 @@ const LABELS: Record<string, string> = {
   huy_mau_luu: "Hủy mẫu lưu",
   vi_tri_mau_luu: "Cập nhật vị trí mẫu lưu",
   tai_phieu: "Tải phiếu kết quả PDF",
+  xem_truoc_phieu: "Xem trước phiếu kết quả (chưa phát hành)",
   thu_tien: "Ghi thu tiền",
   cau_hinh_chung: "Sửa cấu hình chung",
   gui_thau_phu: "Gửi mẫu thầu phụ",
