@@ -16,7 +16,7 @@ export const HELP: HelpSection[] = [
     steps: [
       ["Đăng nhập xong vào thẳng Việc của tôi – trang làm việc hằng ngày. Bấm logo ASIA LIMS để quay về đây bất cứ lúc nào.", "/viec"],
       ["Menu bên trái đi theo đúng thứ tự công việc, cùng tên với thanh bước trên phiếu: Việc của tôi → 1 · Nhận mẫu → 2 · Thử nghiệm → 3 · Kiểm và duyệt → 4 · Trả kết quả và thu tiền → Tra cứu. Mỗi người chỉ thấy bước mình làm."],
-      ["Trong một bước có nhiều trang thì chuyển bằng thẻ ở đầu trang (ví dụ 2 · Thử nghiệm: Bảng công việc · Giao việc · Mẻ thử · Thuê ngoài). Việc tạo mới là nút trong trang (ví dụ + Phiếu mới, Nhận cùng đợt ở 1 · Nhận mẫu)."],
+      ["Trong một bước có nhiều trang thì chuyển bằng thẻ ở đầu trang (ví dụ 2 · Thử nghiệm: Bảng công việc · Giao việc · Mẻ thử · Kết quả · Thuê ngoài). Việc tạo mới là nút trong trang (ví dụ + Phiếu mới, Nhận cùng đợt ở 1 · Nhận mẫu)."],
       ["Phần cài đặt (Chất lượng · Kỹ thuật · Danh mục · Quản trị) gom ở khối Quản lý cuối menu – bấm để mở; chỉ hiện với người có quyền."],
       ["Số đỏ cạnh Việc của tôi = số việc cần làm ngay. 🔔 trên thanh trên = tổng việc cần xử lý theo vai trò (có thể trễ tối đa 30 giây)."],
       ["Ô tìm nhanh (Ctrl + K): gõ đúng một mã mẫu, số tem, số phiếu, số phiếu kết quả hoặc mã đợt thì mở thẳng; gõ tên khách hoặc số điện thoại thì ra danh sách."],
@@ -62,7 +62,8 @@ export const HELP: HelpSection[] = [
   {
     id: "nhap-ket-qua", title: "Nhập kết quả (mẻ thử)", who: "Thử nghiệm viên", need: ["thu_nghiem.nhap"], match: [/^\/phien-thu/],
     steps: [
-      ["Không cần “mở phiên”: bấm Thử cùng lúc ▶ ở Việc của tôi (hoặc Nhập kết quả trong khung việc) → phần mềm tự tạo mẻ thử, tự điền thiết bị và môi trường đã dùng trong ngày.", "/viec"],
+      ["Nhập kết quả ở đâu: (1) Việc của tôi › Làm ngay › Nhập kết quả ▶ / Thử cùng lúc ▶ – việc đã giao cho bạn và tới hạn; (2) 2 · Thử nghiệm › Bảng công việc › cột Tới hạn thử › nút Nhập kết quả ▶ ngay trên thẻ (bấm vào chỗ khác trên thẻ để mở khung việc).", "/viec"],
+      ["Không cần “mở phiên”: bấm nút là phần mềm tự tạo mẻ thử, tự điền thiết bị và môi trường đã dùng trong ngày."],
       ["Lần đầu trong ngày của một phép thử: chọn thiết bị (chỉ thiết bị còn hiệu chuẩn) và cách ghi (nhập trực tiếp hoặc ghi giấy rồi nhập) – các mẻ sau tự điền."],
       ["Nhập số đo gốc từng viên: máy tính ngay, loại viên lệch, so mức yêu cầu. Ô đỏ = nghi gõ nhầm đơn vị – kiểm tra lại. 78,96 hay 78.96 đều được. Số liệu từ máy thử/Excel: dán cả cột vào ô đầu."],
       ["Bấm Xong ✓ từng mẫu, hoặc Xong tất cả mẫu đủ số ✓ ở cuối trang. Mẻ tự đóng khi mọi việc đã Xong hoặc bỏ ra."],
@@ -72,9 +73,19 @@ export const HELP: HelpSection[] = [
     ],
   },
   {
+    id: "ket-qua", title: "Xem kết quả đã nhập", who: "Mọi người làm thí nghiệm", need: [], match: [/^\/ket-qua/],
+    steps: [
+      ["2 · Thử nghiệm › thẻ Kết quả: mọi kết quả đã nhập ở một chỗ, mới nhất lên đầu – mẫu, chỉ tiêu, giá trị, Đạt/Không đạt, cờ cảnh báo, ai nhập, lúc nào, đang ở bước nào (chờ kiểm / đã kiểm / đã phát hành).", "/ket-qua"],
+      ["Tìm theo mã mẫu, số phiếu, khách hàng, tên chỉ tiêu; lọc theo bước và Đạt/Không đạt."],
+      ["Bấm mã mẫu hoặc Xem → mở phiếu đúng ô việc đó: số đo gốc từng viên, mức yêu cầu, nút Kiểm, Sửa số liệu… (bắt buộc lý do)."],
+      ["Kết quả theo cả mẫu (kèm số phiếu kết quả, xuất Excel): dùng Tra cứu.", "/tra-cuu"],
+    ],
+  },
+  {
     id: "bang-cong-viec", title: "Thử nghiệm: bảng công việc và giao việc", who: "Trưởng phòng", need: ["thu_nghiem.phan_cong"], match: [/^\/bang-cong-viec/, /^\/mau\/?$/],
     steps: [
       ["2 · Thử nghiệm › thẻ Bảng công việc: mỗi thẻ là một việc (một chỉ tiêu của một mẫu), xếp 7 cột theo bước. Lọc nhanh: Của tôi · Gấp · Sắp trễ · Người được giao vắng · Gom theo phiếu; lọc theo phép thử, khách, số phiếu.", "/bang-cong-viec"],
+      ["Bấm vào thẻ (chỗ nào cũng được) để mở khung việc của thẻ đó trên phiếu. Thẻ ở cột Tới hạn thử có nút Nhập kết quả ▶ ngay trên thẻ."],
       ["Kéo thẻ sang cột kế tiếp để làm bước đó (bàn phím: Space nhấc thẻ, ← → chọn cột, Enter thả). Kéo sai (nhảy bước, kéo lùi…) thì thẻ bật về và nói rõ lý do."],
       ["Thả vào Tạm dừng → mở hộp thoại tạm dừng; thả vào Có kết quả → mở màn hình nhập."],
       ["Giao việc: tick nhiều thẻ → Giao cho… thử nghiệm viên; hoặc thẻ Giao việc – danh sách dạng bảng, lọc theo trạng thái/người làm, chọn nhiều dòng để giao.", "/mau"],

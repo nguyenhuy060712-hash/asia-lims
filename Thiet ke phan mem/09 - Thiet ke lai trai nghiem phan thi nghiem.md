@@ -548,7 +548,7 @@ Menu 7 mục cũ chia theo *loại màn hình* nên các bước nằm rải rá
 |---|---|---|
 | **Việc của tôi** | Trang mở đầu; số trên menu = việc cần làm ngay | Mọi người |
 | **1 · Nhận mẫu** | Danh sách phiếu yêu cầu (lọc: đang làm, chờ phát hành, chờ trả, nợ, tạm dừng); nút **+ Phiếu mới**, **Nhận cùng đợt** trong trang | Tiếp nhận, Trưởng phòng, Giám đốc |
-| **2 · Thử nghiệm** | Thẻ: Bảng công việc · Giao việc (bảng danh sách) · Mẻ thử · Thuê ngoài | Thử nghiệm viên, Trưởng phòng |
+| **2 · Thử nghiệm** | Thẻ: Bảng công việc · Giao việc (bảng danh sách) · Mẻ thử · Kết quả (mọi kết quả đã nhập, sửa 01/12/2026) · Thuê ngoài. Bấm vào thẻ việc chỗ nào cũng mở khung việc; thẻ ở cột Tới hạn thử có nút Nhập kết quả ▶ | Thử nghiệm viên, Trưởng phòng |
 | **3 · Kiểm và duyệt** | Thẻ: Kiểm · Duyệt phát hành | Trưởng phòng, Giám đốc |
 | **4 · Trả kết quả và thu tiền** | Thẻ: Chờ trả (`/tra-ket-qua` – mọi phiếu có phiếu KQ chưa trả) · Công nợ · Mẫu lưu | Tiếp nhận, Kế toán, Trưởng phòng, Giám đốc |
 | **Tra cứu** | Tìm mẫu, phiếu kết quả; xuất Excel | Mọi người |

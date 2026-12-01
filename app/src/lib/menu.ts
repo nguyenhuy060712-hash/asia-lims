@@ -22,6 +22,7 @@ export function stepTabs(step: "thu" | "tra", has: Has): Tab[] {
       { href: "/bang-cong-viec", label: "Bảng công việc" },
       ...(has("thu_nghiem.nhap") || has("thu_nghiem.phan_cong") ? [{ href: "/mau", label: "Giao việc" }] : []),
       ...(has("thu_nghiem.nhap") ? [{ href: "/phien-thu", label: "Mẻ thử" }] : []),
+      { href: "/ket-qua", label: "Kết quả" },
       ...(has("thu_nghiem.thue_ngoai") ? [{ href: "/thau-phu", label: "Thuê ngoài" }] : []),
     ];
   }

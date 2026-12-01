@@ -121,6 +121,11 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
                 </div>
               </ActionForm>
             ))}
+            {(canEnter || has("thu_nghiem.phan_cong")) && (
+              <p className="card-b sm muted" style={{ margin: 0, borderTop: "1px solid var(--line)" }}>
+                Ở đây chỉ có việc của bạn. Nhập kết quả việc khác (chưa giao, người làm vắng): <Link href="/bang-cong-viec">Bảng công việc</Link> › nút <b>Nhập kết quả ▶</b> trên thẻ ở cột Tới hạn thử. Xem kết quả đã nhập: <Link href="/ket-qua">2 · Thử nghiệm › Kết quả</Link>.
+              </p>
+            )}
           </section>
 
           {/* ===== 2. ĐANG CHẠY ===== */}

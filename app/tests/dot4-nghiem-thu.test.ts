@@ -6,12 +6,13 @@ import { eq } from "drizzle-orm";
 import type { Db } from "../src/db/create";
 import { calibration, envLog, equipment, room, testSession } from "../src/db/schema";
 import { openBatch, saveInBatch } from "../src/lib/batch-core";
+import { listResults } from "../src/lib/results-core";
 import { addDays, todayVN } from "../src/lib/catalog-core";
 import { HELP, helpSectionFor } from "../src/lib/help";
 import { buildMenu, stepTabs } from "../src/lib/menu";
 import { ALL_PERMISSIONS, DEFAULT_ROLES, type Permission } from "../src/lib/permissions";
 import nextConfig from "../next.config";
-import { GOOD, asgOf, newSample, setupLab } from "./dot1-fixture";
+import { FAIL, GOOD, asgOf, newSample, setupLab } from "./dot1-fixture";
 
 const APP = join(__dirname, "../src/app/(app)");
 /** Đường dẫn tĩnh có trang thật (bỏ phần #, ?) */
@@ -37,7 +38,7 @@ describe("Hướng dẫn và nút “?”", () => {
       ["/chat-luong/truy-vet", "chat-luong"], ["/danh-muc/thiet-bi/x", "thiet-bi"], ["/thau-phu", "thue-ngoai"],
       ["/tra-cuu", "tra-cuu"], ["/cong-no", "tra-ket-qua"], ["/quan-tri/nguoi-dung", "quan-tri"], ["/huong-dan", "bat-dau"],
     ];
-    cases.push(["/tra-ket-qua", "tra-ket-qua"], ["/mau-luu", "mau"]);
+    cases.push(["/tra-ket-qua", "tra-ket-qua"], ["/mau-luu", "mau"], ["/ket-qua", "ket-qua"]);
     for (const [p, id] of cases) expect(helpSectionFor(p), p).toBe(id);
   });
 
@@ -113,5 +114,28 @@ describe("S04 – Xong tất cả ngay sau khi gõ ô cuối", () => {
     expect(last.closed).toBe(true);
     for (const id of ids) expect((await asgOf(db, id))?.status).toBe("da_nhap");
     expect((await db.query.testSession.findFirst({ where: eq(testSession.id, m.id) }))?.status).not.toBe("mo");
+  });
+
+  it("thẻ Kết quả: mọi kết quả đã nhập ở một chỗ, có giá trị, Đạt/Không đạt, người nhập; lọc theo bước, đạt/không, mã mẫu", async () => {
+    const good = await newSample(db, cust, ["CT-07-02"]), bad = await newSample(db, cust, ["CT-07-02"]);
+    const ids = [good.id("CT-07-02"), bad.id("CT-07-02")];
+    const m = await openBatch(db, { ids, userId: "tnv", userName: "TNV", equipmentIds: [eqId], roomId });
+    await saveInBatch(db, { assignmentId: ids[0], sessionId: m.id, userId: "tnv", inputs: GOOD, final: true });
+    await saveInBatch(db, { assignmentId: ids[1], sessionId: m.id, userId: "tnv", inputs: FAIL, final: true });
+    const all = await listResults(db, {});
+    const g = all.rows.find((r) => r.id === ids[0])!, f = all.rows.find((r) => r.id === ids[1])!;
+    expect(g.values.length).toBeGreaterThan(0);
+    expect(g.pass).toBe(true);
+    expect(f.pass).toBe(false);
+    expect(g.status).toBe("da_nhap");
+    expect(g.at).toBeTruthy();
+    // việc chưa nhập không hiện
+    expect(all.rows.every((r) => ["da_nhap", "da_soat_xet", "da_phat_hanh"].includes(r.status))).toBe(true);
+    const fails = await listResults(db, { kq: "khong_dat" });
+    expect(fails.rows.map((r) => r.id)).toContain(ids[1]);
+    expect(fails.rows.map((r) => r.id)).not.toContain(ids[0]);
+    expect((await listResults(db, { tt: "da_phat_hanh" })).rows.find((r) => r.id === ids[0])).toBeUndefined();
+    const byCode = await listResults(db, { q: g.code ?? "" });
+    expect(byCode.rows.map((r) => r.id)).toEqual([ids[0]]);
   });
 });

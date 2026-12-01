@@ -40,6 +40,7 @@ export function Board({ cols, me, perms, staff, back, group, moreHref }: {
   const [over, setOver] = useState<ColKey | null>(null);
   const [pending, start] = useTransition();
   const drag = useRef<{ id: string; x: number; y: number; ghost: HTMLElement | null; el: HTMLElement } | null>(null);
+  const dragged = useRef(false);
   const has = (p: string) => permSet.has(p);
 
   useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(null), 8000); return () => clearTimeout(t); }, [msg]);
@@ -66,6 +67,7 @@ export function Board({ cols, me, perms, staff, back, group, moreHref }: {
   function onPointerDown(e: React.PointerEvent<HTMLElement>, id: string) {
     if ((e.target as HTMLElement).closest("a,input,button,label")) return;
     if (e.button !== 0) return;
+    dragged.current = false;
     drag.current = { id, x: e.clientX, y: e.clientY, ghost: null, el: e.currentTarget };
   }
   useEffect(() => {
@@ -93,6 +95,7 @@ export function Board({ cols, me, perms, staff, back, group, moreHref }: {
       const d = drag.current;
       drag.current = null;
       if (!d?.ghost) return;
+      dragged.current = true; // vừa kéo xong → cú bấm kèm theo không coi là mở thẻ
       d.ghost.style.visibility = "hidden";
       const col = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest<HTMLElement>("[data-col]")?.dataset.col as ColKey | undefined;
       d.ghost.remove();
@@ -119,6 +122,16 @@ export function Board({ cols, me, perms, staff, back, group, moreHref }: {
       return;
     }
     if (e.key === " ") { e.preventDefault(); setHeld({ id: c.id, target: c.col }); }
+    else if (e.key === "Enter" && e.target === e.currentTarget) { e.preventDefault(); open(c); }
+  }
+
+  /* ===== Bấm vào thẻ (chỗ nào cũng được) → mở khung việc trên phiếu ===== */
+  const cardHref = (c: Card) => `/tiep-nhan/${c.requestId}?the=tien-do&viec=${c.id}`;
+  const open = (c: Card) => router.push(cardHref(c));
+  function onCardClick(e: React.MouseEvent, c: Card) {
+    if ((e.target as HTMLElement).closest("a,input,button,label,select,form")) return;
+    if (dragged.current) { dragged.current = false; return; }
+    open(c);
   }
 
   const toggle = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
@@ -131,11 +144,12 @@ export function Board({ cols, me, perms, staff, back, group, moreHref }: {
     const target = held?.id === c.id ? held.target : null;
     return (
       <article key={c.id} className={`kb-card${bounce === c.id ? " kb-bounce" : ""}${target ? " kb-held" : ""}${sel.includes(c.id) ? " kb-sel" : ""}`}
-        style={{ borderLeftColor: `hsl(${hue(c.sampleId)} 60% 45%)` }} tabIndex={0} onPointerDown={(e) => onPointerDown(e, c.id)} onKeyDown={(e) => onKey(e, c)}
-        aria-label={`${c.sampleCode} ${c.param}, ${c.cust}. Nhấn Space để nhấc thẻ, mũi tên trái phải chọn cột, Enter để thả.`} aria-grabbed={!!target}>
+        style={{ borderLeftColor: `hsl(${hue(c.sampleId)} 60% 45%)` }} tabIndex={0} onPointerDown={(e) => onPointerDown(e, c.id)} onKeyDown={(e) => onKey(e, c)} onClick={(e) => onCardClick(e, c)}
+        title="Bấm để mở việc · kéo sang cột khác để làm bước tiếp"
+        aria-label={`${c.sampleCode} ${c.param}, ${c.cust}. Enter để mở việc. Nhấn Space để nhấc thẻ, mũi tên trái phải chọn cột, Enter để thả.`} aria-grabbed={!!target}>
         <div className="kb-top">
           <label className="kb-chk"><input type="checkbox" checked={sel.includes(c.id)} onChange={() => toggle(c.id)} aria-label={`Chọn ${c.sampleCode} ${c.param}`} /></label>
-          <Link href={`/tiep-nhan/${c.requestId}?the=tien-do&viec=${c.id}`} className="mono kb-code">{c.sampleCode}</Link>
+          <Link href={cardHref(c)} className="mono kb-code">{c.sampleCode}</Link>
           {c.due && <span className={`st ${lateCls}`} title={c.late === "do" ? "Quá hạn" : c.late === "cam" ? "Hạn hôm nay" : "Còn hạn"}>{c.late === "do" ? "⚠ " : ""}{fmt(c.due)}</span>}
         </div>
         <div className="kb-param">{c.param}</div>
@@ -147,6 +161,9 @@ export function Board({ cols, me, perms, staff, back, group, moreHref }: {
           {c.pause && <span className="st t-orange" title={c.pause.note ?? undefined}>⏸ {c.pause.label}</span>}
           {c.tech ? <span className={`kb-who${c.absent ? " absent" : ""}`} title={`${c.tech}${c.absent ? " – vắng" : ""}`}>{initials(c.tech)}{c.absent ? " · vắng" : ""}</span> : <span className="kb-who none" title="Chưa giao – ai có quyền cũng làm được">Chưa giao</span>}
         </div>
+        {c.col === "den_han" && !c.pause && !c.outsourced && has("thu_nghiem.nhap") && (
+          <ActionForm action={startBatchAction} className="kb-go"><input type="hidden" name="assignmentId" value={c.id} /><button className="btn sm pri">Nhập kết quả ▶</button></ActionForm>
+        )}
         {target && <div className="kb-hint" role="status">Thả vào: <b>{BOARD_COLS.find((x) => x.key === target)!.label}</b> (Enter)</div>}
       </article>
     );
