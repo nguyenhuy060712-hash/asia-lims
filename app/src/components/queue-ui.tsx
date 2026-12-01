@@ -57,7 +57,7 @@ export function SampleResultCard({ r, check, itemCheck, children, preview }: { r
 export function ReviewTabs({ current, canCheck, canApprove, counts }: { current: "kiem" | "duyet"; canCheck: boolean; canApprove: boolean; counts: { kiem: number; duyet: number } }) {
   return (
     <nav className="tabs" aria-label="Kiểm và duyệt" style={{ marginBottom: 12 }}>
-      {canCheck && <Link href="/soat-xet" aria-current={current === "kiem" ? "page" : undefined}>◆ Kiểm ({counts.kiem})</Link>}
+      {canCheck && <Link href="/cho-kiem" aria-current={current === "kiem" ? "page" : undefined}>◆ Kiểm ({counts.kiem})</Link>}
       {canApprove && <Link href="/duyet" aria-current={current === "duyet" ? "page" : undefined}>● Duyệt phát hành ({counts.duyet})</Link>}
     </nav>
   );

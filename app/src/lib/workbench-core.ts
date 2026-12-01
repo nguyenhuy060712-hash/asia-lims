@@ -7,14 +7,14 @@ import { lateState, type PauseInfo } from "./lab-core";
 export type Tone = "gray" | "purple" | "blue" | "yellow" | "green" | "orange" | "red";
 export type TaskLike = { status: string; pause?: unknown; attempt: number; reviewNote?: string | null; outsourced?: boolean; dueOn: string | null; expectedOn: string | null; priority: string };
 
-/** 6 bước của việc (mục 6.1) */
-export const TASK_STEPS = ["Chờ chuẩn bị", "Đang chuẩn bị", "Tới hạn thử", "Có kết quả", "Đã kiểm", "Đã phát hành"] as const;
-const TASK_STEP_OF: Record<string, number> = { cho_chuan_bi: 0, dang_chuan_bi: 1, den_han: 2, cho_gui: 2, da_gui: 2, da_nhap: 3, da_soat_xet: 4, da_phat_hanh: 5 };
+/** 4 bước của việc (Tài liệu 12 mục 2.1) – chờ/đang chuẩn bị cũ thuộc Chờ thử */
+export const TASK_STEPS = ["Chờ thử", "Có kết quả", "Đã kiểm", "Đã phát hành"] as const;
+const TASK_STEP_OF: Record<string, number> = { cho_chuan_bi: 0, dang_chuan_bi: 0, den_han: 0, cho_gui: 0, da_gui: 0, da_nhap: 1, da_soat_xet: 2, da_phat_hanh: 3 };
 export const taskStepIndex = (status: string) => TASK_STEP_OF[status] ?? -1;
 
 /** Chú giải ma trận (mục 11.3) – luôn kèm ký hiệu và chữ */
 export const LEGEND: { tone: Tone; sym: string; text: string }[] = [
-  { tone: "gray", sym: "○", text: "Chờ chuẩn bị" }, { tone: "purple", sym: "◐", text: "Đang chuẩn bị" }, { tone: "blue", sym: "▲", text: "Tới hạn thử" },
+  { tone: "blue", sym: "▲", text: "Chờ thử" }, { tone: "purple", sym: "🚚", text: "Thuê ngoài" },
   { tone: "yellow", sym: "◆", text: "Có kết quả – chờ kiểm" }, { tone: "green", sym: "●", text: "Đã kiểm" }, { tone: "green", sym: "✓", text: "Đã phát hành" },
   { tone: "orange", sym: "⏸", text: "Tạm dừng" }, { tone: "red", sym: "⚠", text: "Thử lại / bị trả lại" }, { tone: "gray", sym: "✕", text: "Đã hủy" },
 ];
@@ -29,9 +29,7 @@ export function taskView(a: TaskLike, today?: string): { tone: Tone; sym: string
   if (a.status === "den_han" && a.reviewNote) return { tone: "red", sym: "⚠", text: "Bị trả lại – nhập lại", late };
   if (a.status === "den_han" && a.attempt > 1) return { tone: "red", sym: "⚠", text: `Thử lại lần ${a.attempt}`, late };
   switch (a.status) {
-    case "cho_chuan_bi": return { tone: "gray", sym: "○", text: "Chờ chuẩn bị", late };
-    case "dang_chuan_bi": return { tone: "purple", sym: "◐", text: "Đang chuẩn bị", late };
-    case "den_han": return { tone: "blue", sym: "▲", text: "Tới hạn thử", late };
+    case "cho_chuan_bi": case "dang_chuan_bi": case "den_han": return { tone: "blue", sym: "▲", text: "Chờ thử", late };
     case "cho_gui": return { tone: "blue", sym: "🚚", text: "Chờ gửi thầu phụ", late };
     case "da_gui": return { tone: "purple", sym: "🚚", text: "Đã gửi thầu phụ", late };
     case "da_nhap": return { tone: "yellow", sym: "◆", text: "Có kết quả – chờ kiểm", late };
@@ -43,7 +41,7 @@ export function taskView(a: TaskLike, today?: string): { tone: Tone; sym: string
 
 /** Các đoạn của thanh nhiều đoạn: đếm việc theo nhóm màu (bỏ lần thử không dùng) */
 export function segments(list: TaskLike[]) {
-  const order: [Tone, string][] = [["green", "Xong"], ["yellow", "Chờ kiểm"], ["blue", "Tới hạn"], ["purple", "Đang chuẩn bị"], ["gray", "Chờ"], ["orange", "Tạm dừng"], ["red", "Thử lại"]];
+  const order: [Tone, string][] = [["green", "Xong"], ["yellow", "Chờ kiểm"], ["blue", "Chờ thử"], ["purple", "Thuê ngoài"], ["gray", "Chờ"], ["orange", "Tạm dừng"], ["red", "Thử lại"]];
   const live = list.filter((a) => a.status !== "huy" && a.status !== "thu_lai");
   return order.map(([tone, label]) => ({ tone, label, count: live.filter((a) => taskView(a).tone === tone).length })).filter((x) => x.count > 0);
 }
@@ -102,20 +100,12 @@ export function primaryFor(d: {
   return null;
 }
 
-type StageLike = { name: string; hours?: number; days?: number; startedAt?: string | null; doneAt?: string | null };
-const hm = (d: Date) => d.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
-/** Dòng tóm tắt: "7/9 việc xong · 1 đang ngâm (xong 15:00 28/11) · 1 tạm dừng: chờ khách gửi mẫu" */
+/** Dòng tóm tắt: "7/9 việc xong · 1 tạm dừng: chờ khách gửi mẫu · 1 thử lại" */
 export function progressSummary(list: (TaskLike & { stages?: unknown })[]) {
   const live = list.filter((a) => a.status !== "huy" && a.status !== "thu_lai");
   if (!live.length) return "";
   const done = live.filter((a) => ["da_nhap", "da_soat_xet", "da_phat_hanh"].includes(a.status)).length;
   const parts = [`${done}/${live.length} việc xong`];
-  const running = live.filter((a) => a.status === "dang_chuan_bi" && !a.pause).map((a) => {
-    const cur = ((a.stages ?? []) as StageLike[]).slice(0, -1).find((s) => s.startedAt && !s.doneAt);
-    const end = cur ? new Date(new Date(cur.startedAt!).getTime() + ((cur.hours ?? 0) + (cur.days ?? 0) * 24) * 3600_000) : null;
-    return { name: cur?.name.toLowerCase() ?? "chuẩn bị", end };
-  }).sort((x, y) => (x.end?.getTime() ?? 0) - (y.end?.getTime() ?? 0));
-  if (running.length) parts.push(`${running.length} đang ${running[0].name}${running[0].end ? ` (xong ${hm(running[0].end)})` : ""}`);
   const paused = live.filter((a) => a.pause);
   if (paused.length) parts.push(`${paused.length} tạm dừng: ${[...new Set(paused.map((a) => (a.pause as PauseInfo).label.toLowerCase()))].join(", ")}`);
   const retest = live.filter((a) => a.status === "den_han" && a.attempt > 1 && !a.pause).length;

@@ -1,45 +1,33 @@
 "use server";
 
-import { and, eq, inArray } from "drizzle-orm";
-import { usersWithPermission } from "@/lib/admin-core";
+import { eq, inArray } from "drizzle-orm";
 import { parseVN } from "@/lib/vn-number";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db/client";
-import { assignment, attachment, envLog, request, room, sample, testSession } from "@/db/schema";
-import { reviewerWarning } from "@/lib/workflow-core";
+import { assignment, attachment, envLog, room, testSession } from "@/db/schema";
 import { audit, checkPermission } from "@/lib/dal";
 import { storeFile } from "@/lib/files";
-import { LabError, finishStage, startStage, type RunInputs } from "@/lib/lab-core";
+import { LabError, savePrepNotes, type RunInputs } from "@/lib/lab-core";
 import { NeedSetup, changeBatchEquipment, openBatch, removeFromBatch, saveInBatch } from "@/lib/batch-core";
 import type { ActionResult } from "@/components/action-form";
 
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const numVN = (v: string) => parseVN(v);
 
-/* ===== Công đoạn chuẩn bị (sấy, ngâm, dưỡng hộ…) – làm hàng loạt ===== */
-export async function stageAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+/* ===== Ghi chú chuẩn bị (sấy, ngâm, dưỡng hộ…) – Tài liệu 12: chỉ ghi lại, phần mềm không bấm giờ ===== */
+export async function prepNoteAction(input: { assignmentId: string; notes: string[] }): Promise<{ ok: true } | { error: string }> {
   const c = await checkPermission("thu_nghiem.nhap");
   if ("error" in c) return c;
-  const ids = fd.getAll("assignmentId").map(String).slice(0, 200);
-  if (!ids.length) return { error: "Chọn ít nhất một mẫu." };
-  const op = s(fd, "op");
-  const reason = s(fd, "reason") || null;
-  let done = 0;
-  const errs: string[] = [];
-  for (const id of ids) {
-    try {
-      if (op === "start") await startStage(db, id);
-      else await finishStage(db, id, c.user.name, reason);
-      done++;
-    } catch (e) {
-      if (e instanceof LabError) errs.push(e.message); else throw e;
-    }
+  if (!Array.isArray(input.notes) || input.notes.length > 10) return { error: "Dữ liệu không hợp lệ." };
+  try {
+    const r = await savePrepNotes(db, String(input.assignmentId), input.notes.map(String));
+    if (JSON.stringify(r.before) !== JSON.stringify(r.after)) await audit(c.user, { action: "ghi_chuan_bi", entity: "chi_dinh_thu", entityId: String(input.assignmentId), before: { chuanBi: r.before }, after: { chuanBi: r.after } });
+    return { ok: true };
+  } catch (e) {
+    if (e instanceof LabError) return { error: e.message };
+    throw e;
   }
-  await audit(c.user, { action: op === "start" ? "bat_dau_cong_doan" : "xong_cong_doan", entity: "chi_dinh_thu", entityId: ids[0], after: { soMau: done, ids }, reason });
-  refresh();
-  if (errs.length && !done) return { error: errs[0] };
-  return { ok: `${op === "start" ? "Đã bắt đầu" : "Đã kết thúc"} chuẩn bị cho ${done} mẫu.${errs.length ? ` ${errs.length} mẫu không làm được: ${errs[0]}` : ""}` };
 }
 
 /* ===== Điều kiện môi trường (S08) ===== */
@@ -55,26 +43,6 @@ export async function logEnvAction(_: ActionResult, fd: FormData): Promise<Actio
   await audit(c.user, { action: "ghi_moi_truong", entity: "phong", entityId: r.id, after: { t, h } });
   refresh();
   return { ok: `Đã ghi ${r.name}: ${String(t).replace(".", ",")} °C${h != null ? ` · ${String(h).replace(".", ",")} %` : ""}.` };
-}
-
-/* ===== Phân công (TP điều chỉnh) ===== */
-export async function assignAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
-  const c = await checkPermission("thu_nghiem.phan_cong");
-  if ("error" in c) return c;
-  const ids = fd.getAll("assignmentId").map(String);
-  const tech = s(fd, "technicianId") || null;
-  if (!ids.length) return { error: "Chọn mẫu." };
-  if (tech && !(await usersWithPermission(db, "thu_nghiem.nhap")).some((x) => x.id === tech)) return { error: "Người được giao không có quyền nhập số liệu thử nghiệm." };
-  await db.update(assignment).set({ technicianId: tech }).where(and(inArray(assignment.id, ids), inArray(assignment.status, ["cho_chuan_bi", "dang_chuan_bi", "den_han", "da_nhap"])));
-  await audit(c.user, { action: "phan_cong", entity: "chi_dinh_thu", entityId: ids[0], after: { ids, technicianId: tech } });
-  // K-03 / O02: báo sớm nếu không còn ai khác kiểm được việc của người này
-  let warn: string | null = null;
-  if (tech) {
-    const g = await db.select({ groupNo: request.groupNo }).from(assignment).innerJoin(sample, eq(sample.id, assignment.sampleId)).innerJoin(request, eq(request.id, sample.requestId)).where(inArray(assignment.id, ids)).limit(1);
-    if (g[0]) warn = await reviewerWarning(db, tech, g[0].groupNo);
-  }
-  refresh();
-  return { ok: `Đã phân công ${ids.length} mẫu.${warn ? ` ⚠ ${warn}` : ""}` };
 }
 
 /* ===== Mẻ thử (Tài liệu 09 mục 6.4): tự tạo, tự điền thiết bị/môi trường; chỉ bắt chọn khi cần ===== */

@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import type { Db } from "../src/db/create";
 import { appMeta, assignment, calibration, equipment, materialGroup, report, request, sample, staffCertificate, testSession } from "../src/db/schema";
-import { addWorkingDays, dueOf, earlyWarnings, lateState, markNotTestable, saveAssignmentData, setAssignmentDue, setRequestPriority, startStage, workOrder, type PauseInfo } from "../src/lib/lab-core";
+import { addWorkingDays, dueOf, earlyWarnings, lateState, markNotTestable, saveAssignmentData, setAssignmentDue, setRequestPriority, workOrder, type PauseInfo } from "../src/lib/lab-core";
 import { checkAssignments } from "../src/lib/report-core";
 import { longPaused, pauseAssignments, pauseByEquipment, pauseRequest, pauseSample, pausedForEquipment, resumeAssignments, resumeByEquipment } from "../src/lib/workflow-core";
 import { receiveFromSubcontractor, sendToSubcontractor } from "../src/lib/b13-core";
@@ -50,15 +50,13 @@ describe("1.5 Tạm dừng – chờ …", () => {
     expect((await db.query.request.findFirst({ where: eq(request.id, x.rid) }))?.dueOn).toBe(dueOf(a!));
   });
 
-  it("dừng đang chuẩn bị: ghi “thời gian ngâm vẫn chạy”; tạm dừng cả mẫu / cả phiếu", async () => {
+  it("tạm dừng cả mẫu / cả phiếu; tiếp tục về Chờ thử (Tài liệu 12: không còn đếm giờ chuẩn bị)", async () => {
     const x = await newSample(db, cust, ["CT-07-02", "CT-07-05"]);
-    await db.update(assignment).set({ status: "cho_chuan_bi" }).where(eq(assignment.id, x.id("CT-07-02")));
-    await startStage(db, x.id("CT-07-02"));
     await pauseSample(db, x.sid, { code: "vat_tu", watcherId: "tp" }, "tp");
-    expect(((await asgOf(db, x.id("CT-07-02")))?.pause as PauseInfo).running).toBe(true);
+    expect((await asgOf(db, x.id("CT-07-02")))?.pause).not.toBeNull();
     expect((await asgOf(db, x.id("CT-07-05")))?.pause).not.toBeNull();
-    const r = await resumeAssignments(db, [x.id("CT-07-02"), x.id("CT-07-05")], "tp");
-    expect(r.warnings.join()).toMatch(/vẫn chạy/);
+    await resumeAssignments(db, [x.id("CT-07-02"), x.id("CT-07-05")], "tp");
+    expect((await asgOf(db, x.id("CT-07-02")))?.status).toBe("den_han");
     const y = await newSample(db, cust, ["CT-07-01", "CT-07-05"]);
     const out = await pauseRequest(db, y.rid, { code: "khach_dung", watcherId: "tn" }, "tn");
     expect(out.paused).toHaveLength(2);

@@ -10,7 +10,7 @@ import { ActionForm } from "@/components/action-form";
 import { markSentAction, reopenAction } from "../../ket-qua/actions";
 import { transferAction } from "../../thau-phu/actions";
 import { fmtDate } from "@/lib/catalog-core";
-import { ASG_STATUS, PAUSABLE, PAUSE_REASONS, dueOf, groupSetup, lateState, revisionsOf, stageStatus, todayVN, type PauseInfo, type StoredResult } from "@/lib/lab-core";
+import { ASG_STATUS, PAUSABLE, PAUSE_REASONS, dueOf, groupSetup, lateState, prepStages, revisionsOf, stageRequirement, todayVN, type PauseInfo, type StoredResult } from "@/lib/lab-core";
 import { REPORT_KIND, type ReportKind } from "@/lib/report-core";
 import { dueAction, notTestableAction, pauseAction, priorityAction, resumeAction } from "../../ket-qua/workflow-actions";
 import type { FormSpec } from "@/engine/types";
@@ -98,16 +98,16 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
           <section className="card">
             <div className="card-h" id="chi-tieu"><h2>Chỉ tiêu &amp; kết quả</h2></div>
             <div className="tbl-wrap"><table>
-              <thead><tr><th>Chỉ tiêu</th><th>Phân</th><th>Lần</th><th>Trạng thái</th><th>Kết quả</th><th>TNV</th></tr></thead>
+              <thead><tr><th>Chỉ tiêu</th><th>Phân</th><th>Lần</th><th>Trạng thái</th><th>Kết quả</th><th>Người làm</th></tr></thead>
               <tbody>{asg.map((a) => {
                 const res = a.result as StoredResult | null;
-                const st = stageStatus(a.stages as St[]);
+                const prep = prepStages(a.stages as St[]);
                 return (
                   <tr key={a.id}>
-                    <td className="wrap sm"><span className="mono">{a.parameter.code}</span> {a.parameter.name}{a.formCode && <div className="muted mono">{a.formCode}</div>}</td>
+                    <td className="wrap sm"><span className="mono">{a.parameter.code}</span> <Link href={`/chi-tieu/${a.id}`}>{a.parameter.name}</Link>{a.formCode && <div className="muted mono">{a.formCode}</div>}{prep.map((x, i) => <div key={i} className="muted">Chuẩn bị: {stageRequirement(x)}{x.note ? <> – <b style={{ fontWeight: 500 }}>{x.note}</b></> : ""}</div>)}</td>
                     <td className="sm">{a.allocation ?? "—"}</td>
                     <td className="sm">{a.attempt}</td>
-                    <td className="sm"><span className={`badge ${a.status === "da_nhap" ? "ok" : a.status === "thu_lai" ? "warn" : a.status === "dang_chuan_bi" ? "purple" : ""}`}>{ASG_STATUS[a.status] ?? a.status}</span>{a.status === "dang_chuan_bi" && st.endsAt && <div className="muted">{st.name} – xong {dt(st.endsAt)}</div>}
+                    <td className="sm"><span className={`badge ${a.status === "da_nhap" ? "ok" : a.status === "thu_lai" ? "warn" : ""}`}>{ASG_STATUS[a.status] ?? a.status}</span>
                       {a.pause ? <div><span className="badge warn">⏸ {(a.pause as PauseInfo).label}</span>{(a.pause as PauseInfo).note && <span className="muted"> {(a.pause as PauseInfo).note}</span>}</div> : null}
                       {a.unusedReason && <div className="muted">{a.unusedReason}</div>}
                       {a.priority === "gap" && <span className="badge bad">Gấp</span>}
@@ -208,10 +208,10 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
           <section className="card">
             <div className="card-h"><h2>Thao tác trên việc</h2></div>
             <div className="card-b" style={{ display: "grid", gap: 12 }}>
-              {can("thu_nghiem.nhap") && live.some((a) => a.status === "den_han" && !a.pause) && (
+              {can("thu_nghiem.nhap") && live.some((a) => ["cho_chuan_bi", "dang_chuan_bi", "den_han"].includes(a.status) && !a.pause) && (
                 <ActionForm action={notTestableAction}>
                   <b className="sm">Không thử được (mẫu vỡ, hỏng khi thử)</b>
-                  <select name="assignmentId" className="inp" aria-label="Việc không thử được">{live.filter((a) => a.status === "den_han" && !a.pause).map((a) => <option key={a.id} value={a.id}>{a.parameter.name}</option>)}</select>
+                  <select name="assignmentId" className="inp" aria-label="Việc không thử được">{live.filter((a) => ["cho_chuan_bi", "dang_chuan_bi", "den_han"].includes(a.status) && !a.pause).map((a) => <option key={a.id} value={a.id}>{a.parameter.name}</option>)}</select>
                   <input name="reason" className="inp" aria-label="Lý do không thử được" placeholder="Viên 3 vỡ khi đặt lên máy" required />
                   <button type="submit" className="btn sm">Ghi “Không thử được” – thử lại bằng dự phòng</button>
                 </ActionForm>

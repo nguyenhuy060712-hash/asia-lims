@@ -97,3 +97,18 @@ Mỗi đợt: kiểm thử tự động 100 % · typecheck · lint · build · c
 | Kiểm thử | `app/tests/dot0-nen.test.ts` | 281/281 đạt; typecheck, lint, build sạch |
 
 Luồng công việc chưa đổi. Các đợt sau dùng lại các phần này cho danh sách Mẫu, Chỉ tiêu và trang Chỉ tiêu.
+
+### Đợt 1 – Tầng chỉ tiêu (xong 01/12/2026)
+| Thay đổi | Ở đâu trong code |
+|---|---|
+| 4 bước Chờ thử → Có kết quả → Đã kiểm → Đã phát hành; việc mới vào thẳng Chờ thử | `lab-core.ts` (`createAssignment`, `ASG_STATUS`), `workbench-core.ts` (`TASK_STEPS`, `taskView`, chú giải) |
+| Chuyển dữ liệu một lần: chờ/đang chuẩn bị → Chờ thử, kiểm đếm trước/sau, lệch thì hoàn tác (đã sao lưu trước khi chạy) | `migrate-tasks.ts` (`convertPrepToWaiting`), gọi trong `bootstrap.ts` khi `npm run db:migrate` |
+| Không bấm giờ: bỏ Bắt đầu/Kết thúc chuẩn bị, "đủ giờ", "Đang chạy"; chuẩn bị = ghi chú trong màn hình nhập (tự lưu, có nhật ký); "Thử từ" = ngày nhận + số ngày chuẩn bị (chỉ để xếp, không chặn) | `lab-core.ts` (`prepStages`, `stageRequirement`, `readyOn`, `savePrepNotes`), `phien-thu/actions.ts` (`prepNoteAction`), `phien-thu/[id]/session-entry.tsx` (`PrepNotes`) |
+| Không giao việc: bỏ Giao cho…, Giao việc, Của tôi/Cả phòng, người vắng; ai bấm Xong được ghi là người làm | `lab-core.ts` (`saveAssignmentData` ghi `technicianId`), `mywork-core.ts`, `viec/page.tsx` |
+| Danh sách chỉ tiêu dùng chung khung Đợt 0: 2 · Chờ thử (tick cùng phép thử → Nhập kết quả), 3 · Chờ kiểm (tick → Kiểm, kết quả cạnh mức yêu cầu), Tra cứu chỉ tiêu (mọi bước) | `lib/task-list.ts`, `components/task-list-view.tsx`, trang `cho-thu`, `cho-kiem`, `chi-tieu` |
+| Trang Chỉ tiêu theo khuôn chung (↑ Phiếu, ↑ Mẫu, mẻ thử, lần thử khác); khung việc trên phiếu dùng chung nội dung | `chi-tieu/[id]/page.tsx`, `tiep-nhan/[id]/task-drawer.tsx` (`TaskBody`) |
+| Menu: 1 Nhận mẫu · 2 Chờ thử · 3 Chờ kiểm · 4 Chờ duyệt · 5 Trả kết quả và thu tiền · Tra cứu | `lib/menu.ts` |
+| Bỏ Bảng công việc kéo thả, Giao việc, danh sách Mẻ thử, thẻ Kết quả; đường dẫn cũ chuyển hướng | `next.config.ts`; `/soat-xet` chỉ còn cho Tự kiểm và phát hành |
+| Hướng dẫn và nút "?" viết lại; kiểm thử mới `tests/t12-dot1-chi-tieu.test.ts`, sửa kiểm thử cũ theo cách làm mới | 281/281 đạt; typecheck, lint, build sạch |
+
+Còn ghi nhận (chưa sửa, có từ trước): trang chọn thiết bị cho mẻ thử (`/phien-thu/moi`) xóa trắng các ô đã điền sau khi báo lỗi.

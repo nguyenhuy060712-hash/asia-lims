@@ -186,7 +186,7 @@ export function nameConflicts(name: string, attrs: Record<string, unknown>): str
 /* ===================== XÁC NHẬN TIẾP NHẬN ===================== */
 export class LabError extends Error {}
 
-type StageState = { name: string; hours?: number; days?: number; note?: string; startedAt?: string | null; doneAt?: string | null };
+export type StageState = { name: string; hours?: number; days?: number; note?: string | null; startedAt?: string | null; doneAt?: string | null };
 const stageHours = (s: { hours?: number; days?: number }) => (s.hours ?? 0) + (s.days ?? 0) * 24;
 
 /** Hạn trả = ngày nhận + max(thời gian chuẩn danh mục, tổng công đoạn) + 1 ngày soát xét/duyệt, tính theo ngày làm việc */
@@ -270,7 +270,6 @@ export async function createAssignment(db: Db, ctx: IssueCtx, sampleId: string, 
   const priority = ctx.priority ?? (await db.select({ p: request.priority }).from(request).innerJoin(sample, eq(sample.requestId, request.id)).where(eq(sample.id, sampleId)))[0]?.p ?? "thuong";
   const req2 = f?.spec.requirementSet ? await resolveConfig(db, "muc_yeu_cau", f.spec.requirementSet, ctx.receivedOn) : null;
   const stages: StageState[] = (f?.spec.stages ?? []).map((x) => ({ ...x, startedAt: null, doneAt: null }));
-  const prep = stages.slice(0, -1);
   const [row] = await db.insert(assignment).values({
     sampleId,
     parameterId: l.parameterId,
@@ -279,7 +278,8 @@ export async function createAssignment(db: Db, ctx: IssueCtx, sampleId: string, 
     formCode: f?.row.code ?? null,
     allocation,
     outsourced: l.outsourced,
-    status: l.outsourced ? "cho_gui" : prep.length ? "cho_chuan_bi" : "den_han",
+    // Tài liệu 12: không còn bước chuẩn bị riêng – việc mới vào thẳng "Chờ thử"; chuẩn bị chỉ là ghi chú khi nhập kết quả
+    status: l.outsourced ? "cho_gui" : "den_han",
     stages,
     expectedOn,
     priority,
@@ -288,40 +288,27 @@ export async function createAssignment(db: Db, ctx: IssueCtx, sampleId: string, 
 }
 
 
-/* ===================== CÔNG ĐOẠN ===================== */
-/** Bắt đầu công đoạn chuẩn bị kế tiếp (sấy, ngâm…) */
-export async function startStage(db: Db, assignmentId: string, at = new Date()) {
-  const a = await db.query.assignment.findFirst({ where: eq(assignment.id, assignmentId) });
-  if (!a) throw new LabError("Không tìm thấy việc.");
-  if (a.pause) throw new LabError(`Việc đang tạm dừng (${(a.pause as PauseInfo).label}) – bấm Tiếp tục trước.`);
-  const st = a.stages as StageState[];
-  const prep = st.slice(0, -1);
-  const i = prep.findIndex((s) => !s.doneAt);
-  if (i < 0) throw new LabError("Đã xong các bước chuẩn bị.");
-  if (prep[i].startedAt) throw new LabError(`Bước chuẩn bị "${prep[i].name}" đang chạy.`);
-  st[i] = { ...st[i], startedAt: at.toISOString() };
-  await db.update(assignment).set({ stages: st, status: "dang_chuan_bi" }).where(eq(assignment.id, assignmentId));
-  return st[i];
+/* ===================== CHUẨN BỊ MẪU (Tài liệu 12 mục 2.1) ===================== */
+/**
+ * Phần mềm KHÔNG bấm giờ / đếm giờ chuẩn bị (người làm thường làm xong hết rồi mới vào phần mềm).
+ * Mỗi bước chuẩn bị (sấy, ngâm, dưỡng hộ…) chỉ hiện yêu cầu theo tiêu chuẩn + ô ghi chú thực tế (không bắt buộc), lưu trong stages[i].note.
+ */
+export const prepStages = (stages: StageState[]) => stages.slice(0, -1);
+export const stageRequirement = (s: { name: string; hours?: number; days?: number }) => `${s.name}${s.days ? ` · ${s.days} ngày` : s.hours ? ` · ${String(s.hours).replace(".", ",")} giờ` : ""}`;
+/** Ngày thử sớm nhất theo kế hoạch: ngày nhận + số NGÀY chuẩn bị (dưỡng hộ 28 ngày…); bước tính bằng giờ coi như trong ngày. Chỉ để xếp/lọc, không chặn. */
+export function readyOn(receivedOn: string, stages: { days?: number }[]) {
+  const d = prepStages(stages as StageState[]).reduce((t, x) => t + (x.days ?? 0), 0);
+  return d ? addDays(receivedOn, d) : receivedOn;
 }
-
-/** Kết thúc công đoạn: xong sớm hơn thời gian quy định phải có lý do → ghi SAI LỆCH PHƯƠNG PHÁP (K08) */
-export async function finishStage(db: Db, assignmentId: string, userName: string, reason: string | null, at = new Date()) {
+export async function savePrepNotes(db: Db, assignmentId: string, notes: string[]) {
   const a = await db.query.assignment.findFirst({ where: eq(assignment.id, assignmentId) });
   if (!a) throw new LabError("Không tìm thấy việc.");
+  if (["da_soat_xet", "da_phat_hanh", "huy", "thu_lai"].includes(a.status)) throw new LabError("Việc đã kiểm/đã khóa – không sửa ghi chú chuẩn bị.");
   const st = a.stages as StageState[];
-  const prep = st.slice(0, -1);
-  const i = prep.findIndex((s) => s.startedAt && !s.doneAt);
-  if (i < 0) throw new LabError("Không có bước chuẩn bị nào đang chạy.");
-  const need = stageHours(prep[i]) * 3600_000;
-  const elapsed = at.getTime() - new Date(prep[i].startedAt!).getTime();
-  const devs = a.deviations as { text: string; by: string; at: string; print: boolean }[];
-  if (need && elapsed < need) {
-    if (!reason?.trim()) throw new LabError(`"${prep[i].name}" mới được ${(elapsed / 3600_000).toFixed(1).replace(".", ",")} giờ / ${stageHours(prep[i])} giờ quy định – ghi lý do (sẽ in là sai lệch phương pháp).`);
-    devs.push({ text: `${prep[i].name}: ${(elapsed / 3600_000).toFixed(1).replace(".", ",")} giờ thay vì ${stageHours(prep[i])} giờ – ${reason.trim()}`, by: userName, at: at.toISOString(), print: true });
-  }
-  st[i] = { ...st[i], doneAt: at.toISOString() };
-  const allDone = prep.every((s, j) => j === i || s.doneAt);
-  await db.update(assignment).set({ stages: st, deviations: devs, status: allDone ? "den_han" : "cho_chuan_bi" }).where(eq(assignment.id, assignmentId));
+  const before = prepStages(st).map((x) => x.note ?? "");
+  const next = st.map((x, i) => (i < st.length - 1 ? { ...x, note: (notes[i] ?? "").trim().slice(0, 300) || null } : x));
+  await db.update(assignment).set({ stages: next }).where(eq(assignment.id, assignmentId));
+  return { before, after: prepStages(next).map((x) => x.note ?? "") };
 }
 
 /** Thời điểm công đoạn đang chạy xong (để đếm ngược) */
@@ -360,7 +347,6 @@ export type RunInputs = Record<string, number | string | (number | null)[] | nul
 export async function saveAssignmentData(db: Db, assignmentId: string, userId: string, inputs: RunInputs, opts: { final?: boolean; sessionId?: string | null; directResult?: { value: string; unit?: string } | null; reason?: string | null } = {}) {
   const a = await db.query.assignment.findFirst({ where: eq(assignment.id, assignmentId), with: { sample: { with: { request: true } } } });
   if (!a) throw new LabError("Không tìm thấy việc.");
-  if (a.status === "cho_chuan_bi" || a.status === "dang_chuan_bi") throw new LabError("Chưa xong chuẩn bị – chưa đến lúc thử.");
   if (a.status === "da_soat_xet") throw new LabError("Đã kiểm – muốn sửa phải được người kiểm trả lại hoặc bỏ kiểm.");
   if (a.status === "da_phat_hanh") throw new LabError("Việc đã phát hành – sửa chỉ qua bản thay thế.");
   if (a.pause) throw new LabError(`Việc đang tạm dừng (${(a.pause as PauseInfo).label}) – bấm Tiếp tục trước.`);
@@ -400,7 +386,8 @@ export async function saveAssignmentData(db: Db, assignmentId: string, userId: s
       spareShort = r.spareShort;
     } else status = "da_nhap";
   }
-  await db.update(assignment).set({ inputs, result: stored, status, enteredBy: userId, enteredAt: new Date(), sessionId: opts.sessionId ?? a.sessionId }).where(eq(assignment.id, assignmentId));
+  // Không giao việc (Tài liệu 12): ai bấm Xong là người làm
+  await db.update(assignment).set({ inputs, result: stored, status, enteredBy: userId, enteredAt: new Date(), sessionId: opts.sessionId ?? a.sessionId, ...(opts.final ? { technicianId: userId } : {}) }).where(eq(assignment.id, assignmentId));
   if (opts.final) await db.insert(dataRevision).values({ assignmentId: a.id, kind: "hoan_tat", inputs, results: briefResults(stored), reason: status === "thu_lai" ? "Lệch quá giới hạn – phải thử lại" : null, userId });
   await refreshSampleStatus(db, a.sampleId);
   return { stored, status, retestCreated, spareShort, revised: a.status === "da_nhap" && changed };
@@ -461,7 +448,7 @@ async function loadAsg(db: Db, id: string) {
 export async function markNotTestable(db: Db, assignmentId: string, reason: string, userId: string) {
   if (reason.trim().length < 5) throw new LabError("Ghi lý do không thử được (ít nhất 5 ký tự).");
   const a = await loadAsg(db, assignmentId);
-  if (a.status !== "den_han") throw new LabError("Chỉ ghi “Không thử được” khi việc đang ở bước Tới hạn thử.");
+  if (a.status !== "den_han") throw new LabError("Chỉ ghi “Không thử được” khi việc đang ở bước Chờ thử.");
   if (a.pause) throw new LabError("Việc đang tạm dừng – bấm Tiếp tục trước.");
   await db.update(assignment).set({ status: "thu_lai", unusedReason: `Không thử được – ${reason.trim()}` }).where(eq(assignment.id, a.id));
   await db.insert(dataRevision).values({ assignmentId: a.id, kind: "khong_thu_duoc", inputs: a.inputs, results: [], reason: reason.trim(), userId });
@@ -576,7 +563,7 @@ export async function earlyWarnings(db: Db, requestId: string, today: string): P
 export async function refreshSampleStatus(db: Db, sampleId: string) {
   const s = await db.query.sample.findFirst({ where: eq(sample.id, sampleId) });
   if (!s || s.status === "nhap" || s.status === "huy") return s?.status;
-  const list = await db.select({ status: assignment.status, pause: assignment.pause }).from(assignment).where(eq(assignment.sampleId, sampleId));
+  const list = await db.select({ status: assignment.status, pause: assignment.pause, inputs: assignment.inputs }).from(assignment).where(eq(assignment.sampleId, sampleId));
   const active = list.filter((x) => x.status !== "huy" && x.status !== "thu_lai");
   if (!active.length) return s.status;
   const open = active.filter((x) => x.status !== "da_phat_hanh");
@@ -589,7 +576,7 @@ export async function refreshSampleStatus(db: Db, sampleId: string) {
   else if (open.every((x) => x.status === "da_soat_xet")) next = "cho_duyet";
   else if (work.length && work.every((x) => x.pause)) next = "tam_dung";
   else if (!work.length) next = "cho_soat_xet";
-  else if (list.some((x) => x.status !== "cho_chuan_bi" && x.status !== "cho_gui")) next = "dang_thuc_hien";
+  else if (list.some((x) => !["cho_chuan_bi", "dang_chuan_bi", "den_han", "cho_gui"].includes(x.status) || x.inputs != null)) next = "dang_thuc_hien";
   else next = "da_tiep_nhan";
   if (next !== s.status) await db.update(sample).set({ status: next }).where(eq(sample.id, sampleId));
   return next;
@@ -599,9 +586,10 @@ export const SAMPLE_STATUS: Record<string, string> = {
   nhap: "Nháp", da_tiep_nhan: "Đã nhận", dang_thuc_hien: "Đang làm", cho_soat_xet: "Đang làm – chờ kiểm", cho_duyet: "Chờ phát hành", tam_dung: "Tạm dừng",
   phat_hanh_mot_phan: "Phát hành một phần", da_phat_hanh: "Đã phát hành đủ", da_tra: "Đã trả", huy: "Đã hủy",
 };
-/** Nhãn 6 bước của việc (Tài liệu 09 mục 6.1) */
+/** Nhãn bước của việc (Tài liệu 12 mục 2.1) */
 export const ASG_STATUS: Record<string, string> = {
-  cho_chuan_bi: "① Chờ chuẩn bị", dang_chuan_bi: "② Đang chuẩn bị", den_han: "③ Tới hạn thử", da_nhap: "④ Có kết quả", da_soat_xet: "⑤ Đã kiểm", da_phat_hanh: "⑥ Đã phát hành",
+  // Tài liệu 12: 4 bước – Chờ thử → Có kết quả → Đã kiểm → Đã phát hành (chờ/đang chuẩn bị cũ = Chờ thử)
+  cho_chuan_bi: "① Chờ thử", dang_chuan_bi: "① Chờ thử", den_han: "① Chờ thử", da_nhap: "② Có kết quả", da_soat_xet: "③ Đã kiểm", da_phat_hanh: "④ Đã phát hành",
   thu_lai: "Lần thử không dùng", cho_gui: "🚚 Chờ gửi thầu phụ", da_gui: "🚚 Đã gửi thầu phụ", huy: "Đã hủy",
 };
 export { todayVN };

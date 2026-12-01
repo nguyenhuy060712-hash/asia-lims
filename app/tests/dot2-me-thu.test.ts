@@ -48,11 +48,14 @@ describe("2.4 Mẻ thử tự tạo", () => {
     for (const id of [b1, b2, b3]) expect((await asgOf(db, id))?.sessionId).toBe(m2.id);
   });
 
-  it("E01 – không trộn hai phép thử trong một mẻ; việc chưa tới hạn hoặc đang tạm dừng bị chặn", async () => {
+  it("E01 – không trộn hai phép thử trong một mẻ; việc đã kiểm bị chặn; chờ chuẩn bị cũ nhập được", async () => {
     const x = await newSample(db, cust, ["CT-07-01", "CT-07-02"]);
     await expect(openBatch(db, { ids: [x.id("CT-07-01"), x.id("CT-07-02")], ...user("tnv"), equipmentIds: [eqGood], roomId })).rejects.toThrow(/cùng một phép thử/);
+    // Việc đã kiểm không đưa vào mẻ được; chờ chuẩn bị cũ coi như Chờ thử (Tài liệu 12)
+    await db.update(assignment).set({ status: "da_soat_xet" }).where(eq(assignment.id, x.id("CT-07-02")));
+    await expect(openBatch(db, { ids: [x.id("CT-07-02")], ...user("tnv"), equipmentIds: [eqGood], roomId })).rejects.toThrow(/đã kiểm/);
     await db.update(assignment).set({ status: "cho_chuan_bi" }).where(eq(assignment.id, x.id("CT-07-02")));
-    await expect(openBatch(db, { ids: [x.id("CT-07-02")], ...user("tnv"), equipmentIds: [eqGood], roomId })).rejects.toThrow(/chưa tới hạn/);
+    expect((await openBatch(db, { ids: [x.id("CT-07-02")], ...user("tnv"), equipmentIds: [eqGood], roomId })).id).toBeTruthy();
   });
 
   it("E07/S15 – người thứ hai mở cùng việc: bị khóa mềm (thấy ai đang nhập); Tiếp quản thì chuyển sang mẻ của mình, mẻ cũ tự đóng", async () => {

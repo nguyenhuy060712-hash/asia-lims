@@ -18,7 +18,7 @@ export async function noticeCounts(db: Db, userId: string, today: string) {
   const week = new Date(Date.parse(addDays(today, -7) + "T00:00:00+07:00")).toISOString();
   const r = await db.execute(sql`select
     (select count(*) from ${assignment} where status = 'den_han' and review_note is not null and (technician_id = ${userId} or entered_by = ${userId})) as back,
-    (select count(*) from ${assignment} where status = 'den_han' and outsourced = false and (technician_id = ${userId} or technician_id is null)) as due,
+    (select count(*) from ${assignment} where status = 'den_han' and outsourced = false and pause is null) as due,
     (select count(*) from ${assignment} where status = 'da_nhap' and pause is null and (entered_by is null or entered_by <> ${userId})) as to_check,
     (select count(distinct sample_id) from ${assignment} where status = 'da_soat_xet') as ready,
     (select count(*) from ${nonconformity} where status = 'mo') as nc,
@@ -45,19 +45,19 @@ export async function noticesFor(db: Db, userId: string, perms: Set<Permission>,
   const c = await noticeCounts(db, userId, today);
   if (perms.has("thu_nghiem.nhap")) {
     add({ level: "bad", text: "chỉ tiêu bị trả lại cần nhập/thử lại", href: "/viec", count: c.back });
-    add({ level: "info", text: "chỉ tiêu đến hạn thử", href: "/viec", count: c.due });
+    add({ level: "info", text: "chỉ tiêu chờ thử", href: "/cho-thu", count: c.due });
   }
   // Được nhắc tên trong nhật ký phiếu/mẫu (mục 13) – bấm vào mở đúng hồ sơ
   const men = await unreadMentions(db, userId);
   if (men.length) add({ level: "warn", text: `tin nhắn nhắc tên bạn (mới nhất: ${men[0].who})`, href: men[0].href, count: men.length });
   // Kiểm theo việc; không tự báo cho mình việc chính mình vừa thử (O09)
-  if (perms.has("ket_qua.soat_xet")) add({ level: "warn", text: "việc chờ kiểm", href: "/soat-xet", count: c.toCheck });
+  if (perms.has("ket_qua.soat_xet")) add({ level: "warn", text: "việc chờ kiểm", href: "/cho-kiem", count: c.toCheck });
   if (perms.has("ket_qua.duyet")) {
     add({ level: "warn", text: "mẫu có việc chờ phát hành", href: "/duyet", count: c.ready });
     // O07/O08: người hết quyền làm trọn còn việc tự thử chờ kiểm → cần người khác kiểm
     const grants = await db.select().from(fullProcessGrant);
     const lost = [...new Set(grants.filter((g) => !grantActive(g, today) && !grants.some((h) => h.userId === g.userId && grantActive(h, today))).map((g) => g.userId))];
-    if (lost.length) add({ level: "bad", text: "việc chờ kiểm của người đã hết quyền “Làm trọn quy trình” – cần người khác kiểm", href: "/soat-xet", count: (await db.select({ id: assignment.id }).from(assignment).where(and(eq(assignment.status, "da_nhap"), inArray(assignment.enteredBy, lost)))).length });
+    if (lost.length) add({ level: "bad", text: "việc chờ kiểm của người đã hết quyền “Làm trọn quy trình” – cần người khác kiểm", href: "/cho-kiem", count: (await db.select({ id: assignment.id }).from(assignment).where(and(eq(assignment.status, "da_nhap"), inArray(assignment.enteredBy, lost)))).length });
     add({ level: "bad", text: "sự không phù hợp chờ quyết định", href: "/chat-luong/khong-phu-hop", count: c.nc });
   }
   if (perms.has("chat_luong.hau_kiem")) {
@@ -67,7 +67,7 @@ export async function noticesFor(db: Db, userId: string, perms: Set<Permission>,
   // Tạm dừng quá ngưỡng / đến ngày hẹn xem lại: nhắc người theo dõi và Trưởng phòng (đỏ)
   const lp = await longPaused(db, today);
   const lpMine = lp.filter((x) => (x.a.pause as PauseInfo).watcherId === userId || perms.has("thu_nghiem.phan_cong"));
-  add({ level: "bad", text: "việc tạm dừng quá lâu / đến hẹn xem lại", href: "/bang-cong-viec", count: lpMine.length });
+  add({ level: "bad", text: "việc tạm dừng quá lâu / đến hẹn xem lại", href: "/cho-thu?loc=tam_dung", count: lpMine.length });
   if (perms.has("cau_hinh.duyet")) add({ level: "warn", text: "cấu hình chờ duyệt", href: "/cau-hinh", count: c.cfg });
   if (perms.has("cau_hinh.sua_bang")) add({ level: "warn", text: "căn cứ kỹ thuật chưa xác minh 🔴", href: "/cau-hinh/xac-minh", count: c.red });
   if (perms.has("tiep_nhan.tao")) {

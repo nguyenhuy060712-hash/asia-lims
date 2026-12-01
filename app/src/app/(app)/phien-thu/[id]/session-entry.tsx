@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { rowLabelsOf, runForm, type RunOut } from "@/engine/run";
 import type { FormSpec, LookupTable, RequirementSet } from "@/engine/types";
 import type { StoredResult } from "@/lib/lab-core";
-import { saveDataAction } from "../actions";
+import { prepNoteAction, saveDataAction } from "../actions";
 
 export type EntryItem = {
   id: string;
@@ -25,6 +25,8 @@ export type EntryItem = {
   paramUnit: string;
   decisionRule: string;
   reviewNote: string | null; // soát xét trả lại: lý do để TNV sửa
+  /** Bước chuẩn bị theo tiêu chuẩn (sấy, ngâm, dưỡng hộ…) + ghi chú thực tế – Tài liệu 12: chỉ ghi lại, không bấm giờ */
+  prep: { label: string; note: string }[];
 };
 type Props = {
   sessionId: string; open: boolean; items: EntryItem[]; forms: Record<string, FormSpec>; reqs: Record<string, RequirementSet>; tables: Record<string, LookupTable>;
@@ -219,6 +221,7 @@ function Card({ it, sessionId, open, forms, reqs, tables, extras, nextHref }: Pr
       )}
       {it.reviewNote && <div className="banner bad" style={{ margin: "10px 16px 0" }}><b>Người kiểm trả lại:</b><span>{it.reviewNote}</span></div>}
       <div className="card-b sm muted" style={{ paddingBottom: 0 }}>{it.name}</div>
+      {it.prep.length > 0 && <PrepNotes it={it} locked={locked || !open} />}
       {!spec ? (
         <div className="card-b acts" style={{ alignItems: "flex-end" }}>
           <div className="field" style={{ width: 260 }}><label htmlFor={`d-${it.id}`}>Kết quả {it.paramName} ({it.paramUnit})</label><input id={`d-${it.id}`} className="inp" value={direct} disabled={locked} onChange={(e) => { dirty.current = true; setDirect(e.target.value); }} onBlur={blur} /></div>
@@ -300,5 +303,36 @@ function Card({ it, sessionId, open, forms, reqs, tables, extras, nextHref }: Pr
         {server && isDone && server.results.length > 0 && <div className="sm muted">Máy chủ đã tính: {server.results.map((r) => `${r.label} ${r.published}`).join(" · ")}{server.configVersion ? ` (biểu mẫu phiên bản ${server.configVersion})` : ""}</div>}
       </div>
     </section>
+  );
+}
+
+/** Ghi chú chuẩn bị: hiện yêu cầu theo tiêu chuẩn, người làm ghi thực tế (không bắt buộc) – tự lưu khi rời ô */
+function PrepNotes({ it, locked }: { it: EntryItem; locked: boolean }) {
+  const [notes, setNotes] = useState(() => it.prep.map((x) => x.note));
+  const [state, setState] = useState<"" | "dang" | "ok" | string>("");
+  const [, start] = useTransition();
+  const saved = useRef(it.prep.map((x) => x.note).join("\u0001"));
+  function save() {
+    const key = notes.join("\u0001");
+    if (key === saved.current) return;
+    setState("dang");
+    start(async () => {
+      const r = await prepNoteAction({ assignmentId: it.id, notes });
+      if ("error" in r) setState(r.error);
+      else { saved.current = key; setState("ok"); }
+    });
+  }
+  return (
+    <div className="card-b" style={{ display: "grid", gap: 6, paddingBottom: 0 }}>
+      {it.prep.map((x, i) => (
+        <div key={i} className="acts" style={{ gap: 8, alignItems: "center" }}>
+          <label htmlFor={`pp-${it.id}-${i}`} className="sm" style={{ minWidth: 220 }}><span className="muted">Chuẩn bị:</span> {x.label}</label>
+          <input id={`pp-${it.id}-${i}`} className="inp" style={{ flex: 1, minWidth: 200, height: 34 }} value={notes[i] ?? ""} disabled={locked} maxLength={300}
+            placeholder="Ghi thực tế (không bắt buộc), ví dụ: sấy từ 8h ngày 28/11, đủ 24 giờ, 105 °C"
+            onChange={(e) => setNotes((n) => n.map((v, j) => (j === i ? e.target.value : v)))} onBlur={save} />
+        </div>
+      ))}
+      {state === "dang" ? <span className="sm muted">Đang lưu ghi chú…</span> : state === "ok" ? <span className="sm" style={{ color: "var(--ok)" }}>✓ Đã lưu ghi chú chuẩn bị</span> : state ? <span className="err" style={{ margin: 0 }}>{state}</span> : null}
+    </div>
   );
 }

@@ -7,7 +7,7 @@ import { db } from "@/db/client";
 import { assignment, calibration, equipment, request, room, sample, testParameter, testSession, user } from "@/db/schema";
 import { requirePermission } from "@/lib/dal";
 import { CALIB_LABEL, calibrationState, fmtDate, todayVN, usable } from "@/lib/catalog-core";
-import { groupSetup, type StoredResult } from "@/lib/lab-core";
+import { groupSetup, prepStages, stageRequirement, type StageState, type StoredResult } from "@/lib/lab-core";
 import { batchEquipmentProblem, type EqSnap } from "@/lib/batch-core";
 import { activeGrant } from "@/lib/workflow-core";
 import { specsFor } from "@/lib/session-data";
@@ -41,6 +41,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
     id: r.a.id, code: r.s.code ?? "", name: `${r.s.nameRaw} · phiếu ${r.reqNo ?? ""}`, attrs: r.s.attrs as Record<string, string | number>, attrText: attrText(r.s.attrs as Record<string, unknown>),
     allocation: r.a.allocation, attempt: r.a.attempt, status: r.a.status, formConfigId: r.a.formConfigId, reqConfigId: r.a.requirementConfigId,
     inputs: r.a.inputs as Record<string, unknown> | null, result: r.a.result as StoredResult | null, paramName: r.p.name, paramUnit: r.p.unit, decisionRule: r.rule, reviewNote: r.a.status === "den_han" ? r.a.reviewNote : null,
+    prep: prepStages(r.a.stages as StageState[]).map((x) => ({ label: stageRequirement(x), note: x.note ?? "" })),
   }));
   const mineOrLead = ss.technicianId === u.id || u.access.permissions.has("thu_nghiem.phan_cong");
   const open = ss.status === "mo" && mineOrLead;
@@ -78,7 +79,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="page">
       <PrimaryHotkey />
-      <Crumb items={[["Việc của tôi", "/viec"], ["Mẻ thử", "/phien-thu"], [ss.code]]} />
+      <Crumb items={[["2 · Chờ thử", "/cho-thu"], [`Mẻ thử ${ss.code}`]]} />
       <div className="rec-head">
         <div className="row1">
           <div className="t"><h1>Mẻ thử {ss.code} · {spec0?.name ?? rows[0]?.p.name ?? ""}</h1><p>{spec0?.standard ?? ""} · {tech?.name} · mở {ss.startedAt.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}</p></div>

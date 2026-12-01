@@ -78,3 +78,33 @@ export async function convertToTaskModel(db: Db, opts: { force?: boolean } = {})
     return { skipped: false as const, before, after, issued };
   });
 }
+
+/* ===================== TÀI LIỆU 12 – ĐỢT 1: BỎ BƯỚC CHUẨN BỊ RIÊNG ===================== */
+export const PREP_KEY = "chuyen_doi_3_tang_chi_tieu";
+const PREP_OLD = ["cho_chuan_bi", "dang_chuan_bi"];
+
+/**
+ * Một lần: việc "Chờ chuẩn bị" / "Đang chuẩn bị" → "Chờ thử" (den_han). Giữ nguyên số đo, kết quả, giờ bắt đầu/kết thúc đã ghi (lịch sử).
+ * Kiểm đếm: tổng việc không đổi · (chờ + đang chuẩn bị + tới hạn) trước = Chờ thử sau · mọi trạng thái khác không đổi. Lệch → hoàn tác.
+ */
+export async function convertPrepToWaiting(db: Db, opts: { force?: boolean } = {}) {
+  if (!opts.force && (await db.query.appMeta.findFirst({ where: eq(appMeta.key, PREP_KEY) }))) return { skipped: true as const };
+  const before = await countAll(db);
+  return db.transaction(async (txRaw) => {
+    const tx = txRaw as unknown as Db;
+    const moved = await tx.update(assignment).set({ status: "den_han" }).where(inArray(assignment.status, PREP_OLD)).returning({ id: assignment.id, sampleId: assignment.sampleId });
+    for (const sid of new Set(moved.map((x) => x.sampleId))) await refreshSampleStatus(tx, sid);
+    const after = await countAll(tx);
+    const g = (c: Counts, k: string) => c.byStatus[k] ?? 0;
+    const errs: string[] = [];
+    if (before.assignments !== after.assignments) errs.push(`Số việc đổi: ${before.assignments} → ${after.assignments}`);
+    if (before.hashes !== after.hashes) errs.push("Mã băm PDF bị đổi");
+    if (g(before, "cho_chuan_bi") + g(before, "dang_chuan_bi") + g(before, "den_han") !== g(after, "den_han")) errs.push("Số việc Chờ thử không khớp");
+    if (PREP_OLD.some((k) => g(after, k))) errs.push("Còn việc ở bước chuẩn bị cũ");
+    for (const k of new Set([...Object.keys(before.byStatus), ...Object.keys(after.byStatus)])) if (![...PREP_OLD, "den_han"].includes(k) && g(before, k) !== g(after, k)) errs.push(`Số việc "${k}" đổi`);
+    if (errs.length) throw new ConvertError(`Chuyển đổi bước chuẩn bị lệch kiểm đếm – đã hoàn tác: ${errs.join("; ")}`);
+    const value = JSON.stringify({ at: new Date().toISOString(), moved: moved.length, before: before.byStatus, after: after.byStatus });
+    await tx.insert(appMeta).values({ key: PREP_KEY, value }).onConflictDoUpdate({ target: appMeta.key, set: { value } });
+    return { skipped: false as const, moved: moved.length, before, after };
+  });
+}

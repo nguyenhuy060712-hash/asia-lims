@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActionForm, type ActionResult } from "./action-form";
 
-export type BulkAction = { label: string; action: (p: ActionResult, fd: FormData) => Promise<ActionResult>; pri?: boolean; field?: string };
+export type BulkAction = { label: string; action: (p: ActionResult, fd: FormData) => Promise<ActionResult>; pri?: boolean; field?: string; extra?: React.ReactNode; hint?: string };
 
 export function Bulk({ actions, unit = "dòng", children }: { actions: BulkAction[]; unit?: string; children: React.ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
@@ -37,7 +37,9 @@ export function Bulk({ actions, unit = "dòng", children }: { actions: BulkActio
           {actions.map((a) => (
             <ActionForm key={a.label} action={a.action} className="acts">
               {ids.map((id) => <input key={id} type="hidden" name={a.field ?? "id"} value={id} />)}
+              {a.extra}
               <button type="submit" className={`btn sm${a.pri ? " pri" : ""}`}>{a.label}</button>
+              {a.hint && <span className="hint">{a.hint}</span>}
             </ActionForm>
           ))}
           <button type="button" className="btn ghost sm" onClick={clear}>Bỏ chọn</button>

@@ -7,7 +7,6 @@ import { db } from "@/db/client";
 import { assignment, contact, intakeBatch, materialGroup, payment, report, request, sample, testParameter, testPrice, user } from "@/db/schema";
 import { billedSamples, requestMoney } from "@/lib/money-core";
 import { capabilityReview } from "@/lib/b13-core";
-import { usersWithPermission } from "@/lib/admin-core";
 import { LAB_VIEW, requireAnyPermission } from "@/lib/dal";
 import { fmtDate, fmtMoney, todayVN } from "@/lib/catalog-core";
 import { PAUSABLE, checkSufficiency, groupSetup, nameConflicts } from "@/lib/lab-core";
@@ -115,7 +114,6 @@ async function Content({ params: routeParams, searchParams }: { params: Promise<
   const liveSamples = samples.filter((x) => x.code && !["huy", "da_phat_hanh", "da_tra"].includes(x.status));
   const cancellable = asg.filter((a) => a.status !== "huy" && a.status !== "thu_lai" && a.status !== "da_phat_hanh" && liveSamples.some((x) => x.id === a.sampleId));
   const pausableIds = live.filter((a) => PAUSABLE.includes(a.status) && !a.pause).map((a) => a.id);
-  const techs = sp.viec && has("thu_nghiem.phan_cong") ? await usersWithPermission(db, "thu_nghiem.nhap") : [];
 
   return (
     <div className="page" style={{ maxWidth: 1440 }}>
@@ -215,7 +213,7 @@ async function Content({ params: routeParams, searchParams }: { params: Promise<
         <ActivityPanel entity="request" entityId={r.id} items={items} staff={staff} me={u.id} labelOf={labelOf} />
       </div>
 
-      {sp.viec && <TaskDrawer id={sp.viec} u={u} closeHref={here} staff={staff} techs={techs} groupNo={r.groupNo} />}
+      {sp.viec && <TaskDrawer id={sp.viec} u={u} closeHref={here} staff={staff} groupNo={r.groupNo} />}
       {sp.mo && CHANGE_TITLE[sp.mo] && (
         <Drawer closeHref={here} title={CHANGE_TITLE[sp.mo]} sub={<>Phiếu {r.no ?? "nháp"} · mọi thay đổi ghi nhật ký, có lý do, không xóa</>}>
           <ChangeForm kind={sp.mo} r={r} live={liveSamples} cancellable={cancellable} params={params} setup={setup} staff={staff} me={u.id} pausableIds={pausableIds} />

@@ -5,7 +5,7 @@ export const LAB_VIEW: Permission[] = ["tiep_nhan.tao", "thu_nghiem.nhap", "thu_
 
 /**
  * Menu theo quy trình (Tài liệu 09 mục 10.1, sửa 28/11/2026):
- * Việc của tôi → 1 Nhận mẫu → 2 Thử nghiệm → 3 Kiểm và duyệt → 4 Trả kết quả và thu tiền → Tra cứu,
+ * Việc của tôi → 1 Nhận mẫu → 2 Chờ thử → 3 Chờ kiểm → 4 Chờ duyệt → 5 Trả kết quả và thu tiền → Tra cứu (Tài liệu 12),
  * phần cài đặt dồn vào khối "Quản lý" thu gọn ở dưới.
  * Quy tắc: mục menu là NƠI CHỐN (danh từ); việc tạo mới là nút trong trang; trang con của cùng một bước là THẺ trong trang.
  * Ai không có quyền thì không thấy mục/thẻ đó – quyền vẫn kiểm tra ở máy chủ trong từng trang.
@@ -15,17 +15,9 @@ export type NavGroup = { title?: string; items: NavItem[]; fold?: boolean };
 export type Tab = { href: string; label: string };
 type Has = (p: Permission) => boolean;
 
-/** Thẻ trong trang của từng bước (cùng nguồn với menu để không lệch nhau) */
-export function stepTabs(step: "thu" | "tra", has: Has): Tab[] {
-  if (step === "thu") {
-    return [
-      { href: "/bang-cong-viec", label: "Bảng công việc" },
-      ...(has("thu_nghiem.nhap") || has("thu_nghiem.phan_cong") ? [{ href: "/mau", label: "Giao việc" }] : []),
-      ...(has("thu_nghiem.nhap") ? [{ href: "/phien-thu", label: "Mẻ thử" }] : []),
-      { href: "/ket-qua", label: "Kết quả" },
-      ...(has("thu_nghiem.thue_ngoai") ? [{ href: "/thau-phu", label: "Thuê ngoài" }] : []),
-    ];
-  }
+/** Thẻ trong trang của bước Trả kết quả và thu tiền (cùng nguồn với menu để không lệch nhau) */
+export function stepTabs(step: "tra", has: Has): Tab[] {
+  void step;
   return [
     ...(has("tiep_nhan.tao") || has("tai_chinh.cong_no") ? [{ href: "/tra-ket-qua", label: "Chờ trả" }] : []),
     ...(has("tai_chinh.cong_no") ? [{ href: "/cong-no", label: "Công nợ" }] : []),
@@ -38,14 +30,13 @@ const pick = (tabs: Tab[]): NavItem | null => (tabs.length ? { href: tabs[0].hre
 export function buildMenu(has: Has, nowCount = 0): NavGroup[] {
   const any = (...ps: Permission[]) => ps.some(has);
   const flow: NavItem[] = [];
-  // Mỗi vai chỉ thấy bước mình làm (Tiếp nhận: 1, 4 · Thử nghiệm viên: 2 · Trưởng phòng: 1–3 · Kế toán: 4 · Giám đốc: tất cả).
-  // Trang vẫn mở được cho người có quyền xem (ví dụ Tiếp nhận xem Bảng công việc qua đường dẫn) – menu chỉ bớt mục không phải việc của mình.
+  // Tài liệu 12: mỗi bước một danh sách có bộ lọc sẵn; mỗi vai chỉ thấy bước mình làm. Trang vẫn mở được cho người có quyền xem.
   if (any("tiep_nhan.tao", "thu_nghiem.phan_cong", "ket_qua.duyet")) flow.push({ href: "/tiep-nhan", label: "1 · Nhận mẫu" });
-  const thu = any("thu_nghiem.nhap", "thu_nghiem.phan_cong") ? pick(stepTabs("thu", has)) : null;
-  if (thu) flow.push({ ...thu, label: "2 · Thử nghiệm" });
-  if (any("ket_qua.soat_xet", "ket_qua.duyet")) flow.push({ href: has("ket_qua.soat_xet") ? "/soat-xet" : "/duyet", label: "3 · Kiểm và duyệt", also: ["/soat-xet", "/duyet"] });
+  if (any("thu_nghiem.nhap", "thu_nghiem.phan_cong")) flow.push({ href: "/cho-thu", label: "2 · Chờ thử", also: ["/phien-thu", "/thau-phu"] });
+  if (has("ket_qua.soat_xet")) flow.push({ href: "/cho-kiem", label: "3 · Chờ kiểm", also: ["/soat-xet"] });
+  if (has("ket_qua.duyet")) flow.push({ href: "/duyet", label: "4 · Chờ duyệt" });
   const tra = pick(stepTabs("tra", has));
-  if (tra) flow.push({ ...tra, label: "4 · Trả kết quả và thu tiền" });
+  if (tra) flow.push({ ...tra, label: "5 · Trả kết quả và thu tiền" });
 
   const quality: NavItem[] = [
     ...(has("chat_luong.bao_khong_phu_hop") ? [{ href: "/chat-luong/khong-phu-hop", label: "Sự không phù hợp" }] : []),
@@ -71,7 +62,7 @@ export function buildMenu(has: Has, nowCount = 0): NavGroup[] {
 
   const groups: NavGroup[] = [{ items: [{ href: "/viec", label: "Việc của tôi", count: nowCount }] }];
   if (flow.length) groups.push({ title: "Quy trình", items: flow });
-  groups.push({ items: [{ href: "/tra-cuu", label: "Tra cứu" }] });
+  groups.push({ items: [{ href: "/tra-cuu", label: "Tra cứu", also: ["/chi-tieu"] }] });
   for (const [title, items] of [["Chất lượng", quality], ["Kỹ thuật", tech], ["Danh mục", catalog], ["Quản trị", admin]] as const) {
     if (items.length) groups.push({ title, items, fold: true });
   }

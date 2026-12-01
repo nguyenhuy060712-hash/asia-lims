@@ -8,7 +8,7 @@ import { savedFilter } from "@/db/schema";
 
 export const SAVED_MAX = 20;
 /** Các danh sách có bộ lọc lưu được (thêm dần theo từng đợt) */
-export const LISTS = { phieu: "/tiep-nhan" } as const;
+export const LISTS = { phieu: "/tiep-nhan", cho_thu: "/cho-thu", cho_kiem: "/cho-kiem", chi_tieu: "/chi-tieu" } as const;
 export type ListKey = keyof typeof LISTS;
 export const isList = (x: string): x is ListKey => x in LISTS;
 

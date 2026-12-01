@@ -1,7 +1,8 @@
 /**
- * M4 – KHUNG CHI TIẾT VIỆC (Tài liệu 09 mục 11.4): mở bên phải khi bấm một ô của ma trận.
- * Một nút chính đúng bước: Bắt đầu sấy / Kết thúc công đoạn / Nhập kết quả / Kiểm / Duyệt phát hành;
- * phụ: Tạm dừng · Hủy việc · Giao cho … · Trả lại · Yêu cầu thử lại · Không thử được · Đổi hạn · Lịch sử số liệu · Phiếu ghi giấy.
+ * CHI TIẾT MỘT CHỈ TIÊU (một chỉ tiêu của một mẫu = một việc) – Tài liệu 12 mục 2.1.
+ * TaskBody dùng chung cho: khung bên phải trên phiếu (TaskDrawer) và trang Chỉ tiêu /chi-tieu/[id].
+ * Một nút chính đúng bước: Nhập kết quả / Kiểm / Duyệt phát hành; phụ: Tạm dừng · Không thử được · Trả lại · Yêu cầu thử lại ·
+ * Đổi hạn · Hủy việc · Phiếu ghi giấy. Không giao việc, không bấm giờ chuẩn bị (chuẩn bị chỉ là ghi chú).
  */
 import Link from "next/link";
 import { eq } from "drizzle-orm";
@@ -9,7 +10,7 @@ import { db } from "@/db/client";
 import { assignment, configVersion, testSession, user } from "@/db/schema";
 import type { CurrentUser } from "@/lib/dal";
 import { fmtDate, todayVN } from "@/lib/catalog-core";
-import { PAUSABLE, dueOf, stageStatus, type PauseInfo, type StoredResult } from "@/lib/lab-core";
+import { PAUSABLE, dueOf, prepStages, stageRequirement, type PauseInfo, type StageState, type StoredResult } from "@/lib/lab-core";
 import { TASK_STEPS, taskStepIndex } from "@/lib/workbench-core";
 import { activeGrant } from "@/lib/workflow-core";
 import type { FormSpec } from "@/engine/types";
@@ -17,17 +18,31 @@ import { ActionForm } from "@/components/action-form";
 import { Drawer, PauseForm, StepBar, TaskTag } from "@/components/workbench-ui";
 import { returnAction } from "../../ket-qua/actions";
 import { checkAction, dueAction, notTestableAction, pauseAction, resumeAction, retestRequestAction, uncheckAction } from "../../ket-qua/workflow-actions";
-import { assignAction, stageAction, startBatchAction, takeoverAction } from "../../phien-thu/actions";
+import { startBatchAction, takeoverAction } from "../../phien-thu/actions";
 import { cancelAssignmentsAction } from "../actions";
 
-type St = { name: string; hours?: number; days?: number; startedAt?: string | null; doneAt?: string | null };
 type Eq = { code: string; name: string; dueOn: string | null };
 const dt = (d: Date | string) => new Date(d).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
 const Hidden = ({ id }: { id: string }) => <input type="hidden" name="assignmentId" value={id} />;
 
-export async function TaskDrawer({ id, u, closeHref, staff, techs, groupNo }: { id: string; u: CurrentUser; closeHref: string; staff: { id: string; name: string }[]; techs: { id: string; name: string }[]; groupNo: number }) {
-  const a = await db.query.assignment.findFirst({ where: eq(assignment.id, id), with: { sample: true, parameter: true, technician: { columns: { name: true } } } });
+export const loadTask = (id: string) => db.query.assignment.findFirst({ where: eq(assignment.id, id), with: { sample: true, parameter: true, technician: { columns: { name: true } } } });
+export type LoadedTask = NonNullable<Awaited<ReturnType<typeof loadTask>>>;
+
+export async function TaskDrawer({ id, u, closeHref, staff, groupNo }: { id: string; u: CurrentUser; closeHref: string; staff: { id: string; name: string }[]; groupNo: number }) {
+  const a = await loadTask(id);
   if (!a) return <Drawer closeHref={closeHref} title="Không tìm thấy việc"><p className="muted">Việc không còn tồn tại.</p></Drawer>;
+  const form = a.formConfigId ? await db.query.configVersion.findFirst({ where: eq(configVersion.id, a.formConfigId) }) : null;
+  const spec = form?.content as FormSpec | undefined;
+  return (
+    <Drawer closeHref={closeHref} title={`${a.sample.code} · ${a.parameter.name}`} sub={<>{a.attempt > 1 ? `Lần thử ${a.attempt} · ` : ""}{spec?.standard ?? a.parameter.code} · <Link href={`/chi-tieu/${a.id}`}>mở trang chỉ tiêu ↗</Link></>}
+      head={<><StepBar steps={TASK_STEPS} current={taskStepIndex(a.status)} small label="Bước của chỉ tiêu" /><div className="acts" style={{ gap: 6 }}><TaskTag a={a} today={todayVN()} />{a.priority === "gap" && <span className="st t-red"><b aria-hidden="true">!</b>Gấp</span>}</div></>}>
+      <TaskBody a={a} u={u} staff={staff} groupNo={groupNo} />
+    </Drawer>
+  );
+}
+
+/** Nội dung chỉ tiêu: nút đúng bước, thông tin, chuẩn bị, kết quả, thao tác khác */
+export async function TaskBody({ a, u, staff, groupNo }: { a: LoadedTask; u: CurrentUser; staff: { id: string; name: string }[]; groupNo: number }) {
   const has = (p: Parameters<typeof u.access.permissions.has>[0]) => u.access.permissions.has(p);
   const today = todayVN();
   const form = a.formConfigId ? await db.query.configVersion.findFirst({ where: eq(configVersion.id, a.formConfigId) }) : null;
@@ -37,8 +52,8 @@ export async function TaskDrawer({ id, u, closeHref, staff, techs, groupNo }: { 
   const enteredBy = a.enteredBy ? await db.query.user.findFirst({ where: eq(user.id, a.enteredBy), columns: { name: true } }) : null;
   const res = a.result as StoredResult | null;
   const pause = a.pause as PauseInfo | null;
-  const st = stageStatus(a.stages as St[]);
-  const step = taskStepIndex(a.status);
+  const prep = prepStages(a.stages as StageState[]);
+  const waiting = ["cho_chuan_bi", "dang_chuan_bi", "den_han"].includes(a.status);
   const grant = a.status === "da_nhap" && a.enteredBy === u.id && has("ket_qua.duyet") ? await activeGrant(db, u.id, groupNo, today) : null;
   const live = a.status !== "huy" && a.status !== "thu_lai";
 
@@ -46,33 +61,25 @@ export async function TaskDrawer({ id, u, closeHref, staff, techs, groupNo }: { 
   let primary: React.ReactNode = null;
   if (!live) primary = null;
   else if (pause) primary = has("thu_nghiem.tam_dung") ? <ActionForm action={resumeAction}><Hidden id={a.id} /><button className="btn pri" data-primary>Tiếp tục</button><span className="hint">Việc về đúng bước trước khi dừng; hạn lùi theo số ngày đã dừng.</span></ActionForm> : null;
-  else if (a.status === "cho_chuan_bi" && has("thu_nghiem.nhap")) primary = <ActionForm action={stageAction}><Hidden id={a.id} /><input type="hidden" name="op" value="start" /><button className="btn pri" data-primary>Bắt đầu {st.name.toLowerCase()}</button></ActionForm>;
-  else if (a.status === "dang_chuan_bi" && has("thu_nghiem.nhap")) primary = (
-    <ActionForm action={stageAction}><Hidden id={a.id} /><input type="hidden" name="op" value="finish" />
-      {!st.ready && <div className="field"><label htmlFor="st-r">Chưa đủ giờ – lý do kết thúc sớm (in là sai lệch phương pháp, K08)</label><input id="st-r" name="reason" className="inp" /></div>}
-      <button className="btn pri" data-primary>Kết thúc {st.name.toLowerCase()}</button>{st.endsAt && <span className="hint">{st.ready ? "✓ Đã đủ thời gian." : `Đủ giờ lúc ${dt(st.endsAt)}.`}</span>}
-    </ActionForm>);
-  else if (a.status === "den_han" && !a.outsourced && has("thu_nghiem.nhap")) primary = sessUser
+  else if (waiting && !a.outsourced && has("thu_nghiem.nhap")) primary = sessUser
     ? <div className="banner warn" style={{ margin: 0 }}><span>🔒 Đang được <b>{sessUser.name}</b> nhập trong mẻ <Link href={`/phien-thu/${sess!.id}`}>{sess!.code}</Link> – bạn chỉ xem.</span><ActionForm action={takeoverAction} className=""><Hidden id={a.id} /><button className="btn sm">Tiếp quản (ghi nhật ký)</button></ActionForm></div>
-    : <ActionForm action={startBatchAction}><Hidden id={a.id} /><button className="btn pri" data-primary>Nhập kết quả</button><span className="hint">Thiết bị và môi trường tự điền theo mẻ gần nhất trong ngày. Thử nhiều mẫu cùng lúc: dùng Việc của tôi.</span></ActionForm>;
+    : <ActionForm action={startBatchAction}><Hidden id={a.id} /><button className="btn pri" data-primary>Nhập kết quả</button><span className="hint">Thiết bị và môi trường tự điền theo mẻ gần nhất trong ngày. Nhập nhiều mẫu cùng phép thử một lượt: 2 · Chờ thử → tick các mẫu.</span></ActionForm>;
   else if (a.status === "da_nhap" && has("ket_qua.soat_xet")) primary = a.enteredBy === u.id
     ? (grant ? <Link className="btn pri" data-primary href={`/soat-xet?chi=${a.sampleId}`}>Tự kiểm và phát hành</Link> : <span className="hint">Việc bạn tự thử – cần người khác kiểm (bốn mắt theo việc).</span>)
     : <ActionForm action={checkAction}><Hidden id={a.id} />{(res?.flags ?? []).some((f) => f.level === "canh_bao") && <label className="check sm"><input type="checkbox" name="ack" /> Đã xem các cảnh báo</label>}<button className="btn pri" data-primary>Kiểm</button></ActionForm>;
   else if (a.status === "da_soat_xet" && has("ket_qua.duyet")) primary = <Link className="btn pri" data-primary href={`/duyet?phieu=${a.sample.requestId}`}>Duyệt phát hành</Link>;
 
   return (
-    <Drawer closeHref={closeHref} title={`${a.sample.code} · ${a.parameter.name}`} sub={<>{a.attempt > 1 ? `Lần thử ${a.attempt} · ` : ""}{spec?.standard ?? a.parameter.code}</>}
-      head={<><StepBar steps={TASK_STEPS} current={step} small label="Bước của việc" /><div className="acts" style={{ gap: 6 }}><TaskTag a={a} today={today} />{a.priority === "gap" && <span className="st t-red"><b aria-hidden="true">!</b>Gấp</span>}</div></>}>
+    <>
       {primary && <div>{primary}</div>}
       {pause && <div className="banner warn" style={{ margin: 0 }}><span>⏸ {pause.label}{pause.note ? ` – ${pause.note}` : ""} · từ {dt(pause.since)}{pause.reviewOn ? ` · hẹn xem lại ${fmtDate(pause.reviewOn)}` : ""}</span></div>}
-      {a.reviewNote && a.status === "den_han" && <div className="banner bad" style={{ margin: 0 }}><span><b>Người kiểm trả lại:</b> {a.reviewNote}</span></div>}
+      {a.reviewNote && waiting && <div className="banner bad" style={{ margin: 0 }}><span><b>Người kiểm trả lại:</b> {a.reviewNote}</span></div>}
       {a.unusedReason && <div className="banner info" style={{ margin: 0 }}><span>{a.unusedReason}</span></div>}
       <dl className="kv">
         <dt>Phân viên</dt><dd>{a.allocation ?? "—"}</dd>
         <dt>Biểu mẫu</dt><dd>{spec ? `${spec.name} (phiên bản ${form!.version})` : "Chưa có biểu mẫu tính – nhập trực tiếp"}</dd>
         <dt>Hạn</dt><dd>{fmtDate(dueOf(a))}{a.dueOn ? ` (hạn riêng: ${a.dueReason ?? ""})` : ""}</dd>
-        <dt>Người làm</dt><dd>{a.technician?.name ?? <span className="muted">Chưa giao – ai có quyền thử đều nhận được</span>}</dd>
-        {a.status === "dang_chuan_bi" && st.endsAt && <><dt>{st.name}</dt><dd>xong lúc {dt(st.endsAt)}</dd></>}
+        {prep.map((x, i) => <span key={i} style={{ display: "contents" }}><dt>Chuẩn bị</dt><dd>{stageRequirement(x)}{x.note ? <> – <b style={{ fontWeight: 500 }}>{x.note}</b></> : <span className="muted"> – ghi thực tế khi nhập kết quả</span>}</dd></span>)}
         {sess && <><dt>Mẻ thử</dt><dd><Link href={`/phien-thu/${sess.id}`} className="mono">{sess.code}</Link> {sess.status === "mo" ? "(đang mở)" : ""}</dd>
           <dt>Thiết bị</dt><dd>{(sess.equipment as Eq[]).map((e) => `${e.code} ${e.name}`).join(", ") || "—"}</dd>
           <dt>Môi trường</dt><dd>{sess.temperature != null ? `${String(sess.temperature).replace(".", ",")} °C` : "—"}{sess.humidity != null ? ` · ${String(sess.humidity).replace(".", ",")} %` : ""}</dd></>}
@@ -98,14 +105,7 @@ export async function TaskDrawer({ id, u, closeHref, staff, techs, groupNo }: { 
           {has("thu_nghiem.tam_dung") && !pause && PAUSABLE.includes(a.status) && (
             <details><summary className="btn sm">⏸ Tạm dừng…</summary><div className="card card-b" style={{ marginTop: 6 }}><PauseForm action={pauseAction} hidden={{ assignmentId: a.id }} staff={staff} me={u.id} /></div></details>
           )}
-          {has("thu_nghiem.phan_cong") && ["cho_chuan_bi", "dang_chuan_bi", "den_han", "da_nhap"].includes(a.status) && (
-            <details><summary className="btn sm">👤 Giao cho…</summary>
-              <ActionForm action={assignAction}><Hidden id={a.id} />
-                <select name="technicianId" className="inp" aria-label="Người làm" defaultValue={a.technicianId ?? ""}><option value="">— Không giao (cả phòng nhận) —</option>{techs.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
-                <button className="btn sm pri">Giao</button>
-              </ActionForm></details>
-          )}
-          {has("thu_nghiem.nhap") && a.status === "den_han" && !pause && (
+          {has("thu_nghiem.nhap") && waiting && !pause && (
             <details><summary className="btn sm">Không thử được…</summary>
               <ActionForm action={notTestableAction}><Hidden id={a.id} /><input name="reason" className="inp" aria-label="Lý do không thử được" placeholder="Viên 3 vỡ khi đặt lên máy" required minLength={5} /><button className="btn sm">Ghi “Không thử được” – thử lại bằng dự phòng</button></ActionForm></details>
           )}
@@ -131,6 +131,6 @@ export async function TaskDrawer({ id, u, closeHref, staff, techs, groupNo }: { 
         <Link href={`/mau/${a.sampleId}`}>Xem mẫu và lịch sử số liệu →</Link>
         {a.formCode && <Link href={`/phien-thu/giay?pt=${encodeURIComponent(a.formCode)}`}>In phiếu ghi giấy</Link>}
       </div>
-    </Drawer>
+    </>
   );
 }

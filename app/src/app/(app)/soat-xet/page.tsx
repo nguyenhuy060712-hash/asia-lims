@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/db/client";
@@ -60,6 +61,8 @@ async function Content({ searchParams }: { searchParams: Promise<{ chi?: string;
   const u = await requirePermission("ket_qua.soat_xet");
   // ?chi=<mã mẫu,…>: chỉ các mẫu vừa xong ở mẻ thử (đi thẳng từ M5 sang Tự kiểm – M14)
   const sp = await searchParams;
+  // Tài liệu 12: danh sách chờ kiểm chính là 3 · Chờ kiểm; trang này chỉ còn cho "Tự kiểm và phát hành" (Làm trọn quy trình)
+  if (!sp.chi && !sp.mau) redirect("/cho-kiem");
   const only = (sp.chi ?? "").split(",").filter(Boolean);
   const page = Math.max(1, Number(sp.trang) || 1);
   const rows = await queue("kiem", only.length ? { samples: only } : { page });
@@ -82,9 +85,9 @@ async function Content({ searchParams }: { searchParams: Promise<{ chi?: string;
   const total = only.length ? rows.length : counts.kiem;
   return (
     <div className="page">
-      <Crumb items={[["Kiểm và duyệt"], ["Kiểm"]]} />
+      <Crumb items={[["3 · Chờ kiểm", "/cho-kiem"], ["Tự kiểm và phát hành"]]} />
       <ReviewTabs current="kiem" canCheck canApprove={u.access.permissions.has("ket_qua.duyet")} counts={counts} />
-      {only.length > 0 && <div className="banner info"><span>Đang xem {rows.length} mẫu vừa xong ở mẻ thử. <Link href="/soat-xet">Xem tất cả việc chờ kiểm</Link></span></div>}
+      {only.length > 0 && <div className="banner info"><span>Đang xem {rows.length} mẫu vừa xong ở mẻ thử. <Link href="/cho-kiem">Xem tất cả việc chờ kiểm</Link></span></div>}
       <div className="phead"><div className="t"><h1>Kiểm · {total} mẫu có việc chờ kiểm</h1><p>Kiểm từng việc ngay khi việc đó có kết quả – không chờ cả mẫu. Người kiểm phải khác người thử chính việc đó (bốn mắt theo việc).</p></div></div>
       {mineRows.length > 0 && (
         <section style={{ marginBottom: 24 }}>

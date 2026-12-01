@@ -4,7 +4,7 @@ import type { Db } from "@/db/create";
 import { ensureDefaultRoles } from "./seed-core";
 import { seedVerification } from "./config-core";
 import { importConfigFiles } from "./config-import";
-import { convertToTaskModel } from "./migrate-tasks";
+import { convertPrepToWaiting, convertToTaskModel } from "./migrate-tasks";
 import { importCatalog, seedRooms, seedStandards, syncNewPermissions, todayVN, type CatalogJson } from "./catalog-core";
 
 /**
@@ -26,5 +26,7 @@ export async function bootstrapData(db: Db, catalogPath = join(process.cwd(), "d
   const configs = await importConfigFiles(db, configRoot);
   // Một lần: chuyển dữ liệu cũ sang mô hình "theo việc" (kiểm đếm trước/sau, lệch thì hoàn tác)
   const converted = await convertToTaskModel(db);
-  return { roles, newPerms, rooms, standards, catalog, verification, configs, converted };
+  // Một lần (Tài liệu 12 – Đợt 1): bỏ bước chuẩn bị riêng → Chờ thử
+  const prepConverted = await convertPrepToWaiting(db);
+  return { roles, newPerms, rooms, standards, catalog, verification, configs, converted, prepConverted };
 }

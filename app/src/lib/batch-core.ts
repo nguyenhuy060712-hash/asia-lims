@@ -74,8 +74,9 @@ export async function openBatch(db: Db, d: OpenBatchInput) {
   const list = await db.select().from(assignment).where(inArray(assignment.id, ids));
   if (list.length !== ids.length) throw new LabError("Có việc không còn tồn tại.");
   if (new Set(list.map(keyOf)).size > 1) throw new LabError("Một mẻ chỉ gồm các việc cùng một phép thử – chọn lại theo từng phép thử.");
-  const notReady = list.filter((a) => a.status !== "den_han" && a.status !== "da_nhap");
-  if (notReady.length) throw new LabError(`${notReady.length} việc chưa tới hạn thử (chưa xong chuẩn bị) hoặc đã kiểm/phát hành.`);
+  // Chờ/đang chuẩn bị cũ coi như Chờ thử (Tài liệu 12 – không còn bước chuẩn bị riêng)
+  const notReady = list.filter((a) => !["cho_chuan_bi", "dang_chuan_bi", "den_han", "da_nhap"].includes(a.status));
+  if (notReady.length) throw new LabError(`${notReady.length} việc đã kiểm, đã phát hành hoặc đã hủy – không nhập được.`);
   const paused = list.filter((a) => a.pause);
   if (paused.length) throw new LabError(`${paused.length} việc đang tạm dừng (${(paused[0].pause as PauseInfo).label}) – bấm Tiếp tục trước.`);
   if (list.some((a) => a.outsourced)) throw new LabError("Việc thuê ngoài không nhập ở mẻ thử.");

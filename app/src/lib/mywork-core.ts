@@ -1,23 +1,23 @@
 /**
  * VIỆC CỦA TÔI (Tài liệu 09 mục 11.1, 6.10, 13): mở ra là biết làm gì tiếp.
- * Làm ngay (gom theo phép thử) · Đang chạy · Chờ tôi · Sắp tới · chỉ số (Giám đốc/Trưởng phòng).
- * Không bắt buộc giao: việc chưa giao hiện cho mọi người có quyền thử; người được giao vắng (≥ 1 ngày làm việc) mà việc đã tới hạn
- * → hiện lại cho cả phòng (S24). Không tự báo cho mình bước mình vừa làm (O09).
+ * Làm ngay (gom theo phép thử) · Chờ tôi · Sắp tới · chỉ số (Giám đốc/Trưởng phòng).
+ * Tài liệu 12: không giao việc (ai rảnh thì làm), không đếm giờ chuẩn bị. Không tự báo cho mình bước mình vừa làm (O09).
  */
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/db/create";
 import { assignment, calibration, customer, equipment, request, sample, session as authSession, testParameter, user } from "@/db/schema";
 import type { Permission } from "./permissions";
-import { addWorkingDays, dueOf, holidaysOf, lateState, priorityOf, stageStatus, workOrder, workingDaysBetween, type PauseInfo } from "./lab-core";
+import { addWorkingDays, dueOf, holidaysOf, lateState, priorityOf, readyOn, workOrder, workingDaysBetween, type PauseInfo } from "./lab-core";
 import { calibrationState } from "./catalog-core";
 import { debtByCustomer } from "./money-core";
 import { activeGrant } from "./workflow-core";
 
-type Row = { a: typeof assignment.$inferSelect; s: { id: string; code: string | null; nameRaw: string; requestId: string; receivedQty: number | null; requiredQty: number | null }; reqNo: string | null; groupNo: number; cust: string; p: { name: string; code: string }; tech: string | null };
+type Row = { a: typeof assignment.$inferSelect; s: { id: string; code: string | null; nameRaw: string; requestId: string; receivedQty: number | null; requiredQty: number | null }; reqNo: string | null; receivedOn: string; groupNo: number; cust: string; p: { name: string; code: string }; tech: string | null };
 type St = { name: string; hours?: number; days?: number; startedAt?: string | null; doneAt?: string | null };
 export type WorkItem = Row & { due: string | null; late: "xanh" | "cam" | "do" | null; absent: boolean; priority: "gap" | "thu_lai" | "thuong" };
 export type TestGroup = { key: string; name: string; items: WorkItem[]; samples: number; requests: number; retests: number; returned: number; late: number; urgent: number; firstDue: string | null };
-export type StageGroup = { key: string; name: string; stage: string; op: "start" | "finish"; items: (WorkItem & { endsAt: Date | null; ready: boolean })[] };
+/** Chờ thử (gồm chờ/đang chuẩn bị cũ) */
+const WAITING = ["cho_chuan_bi", "dang_chuan_bi", "den_han"];
 
 const vnDay = (d: Date) => new Date(d.getTime() + 7 * 3600_000).toISOString().slice(0, 10);
 
@@ -34,7 +34,6 @@ export async function absentUsers(db: Db, today: string, holidays?: string[]) {
 export type MyWorkOpts = { scope?: "toi" | "phong"; key?: string | null; now?: Date };
 
 export async function myWork(db: Db, me: { id: string; perms: Set<Permission> }, today: string, o: MyWorkOpts = {}) {
-  const now = o.now ?? new Date();
   const scope = o.scope ?? "toi";
   const holidays = await holidaysOf(db);
   const has = (p: Permission) => me.perms.has(p);
@@ -44,19 +43,21 @@ export async function myWork(db: Db, me: { id: string; perms: Set<Permission> },
 
   // Việc mở (①②③ + có kết quả/đã kiểm cho phần Chờ tôi)
   const rows: Row[] = await db
-    .select({ a: assignment, s: { id: sample.id, code: sample.code, nameRaw: sample.nameRaw, requestId: sample.requestId, receivedQty: sample.receivedQty, requiredQty: sample.requiredQty }, reqNo: request.no, groupNo: request.groupNo, cust: customer.name, p: { name: testParameter.name, code: testParameter.code }, tech: user.name })
+    .select({ a: assignment, s: { id: sample.id, code: sample.code, nameRaw: sample.nameRaw, requestId: sample.requestId, receivedQty: sample.receivedQty, requiredQty: sample.requiredQty }, reqNo: request.no, receivedOn: request.receivedOn, groupNo: request.groupNo, cust: customer.name, p: { name: testParameter.name, code: testParameter.code }, tech: user.name })
     .from(assignment).innerJoin(sample, eq(sample.id, assignment.sampleId)).innerJoin(request, eq(request.id, sample.requestId)).innerJoin(customer, eq(customer.id, request.customerId))
     .innerJoin(testParameter, eq(testParameter.id, assignment.parameterId)).leftJoin(user, eq(user.id, assignment.technicianId))
-    .where(and(inArray(assignment.status, ["cho_chuan_bi", "dang_chuan_bi", "den_han", "da_nhap", "da_soat_xet"]), eq(request.status, "da_tiep_nhan")));
+    .where(and(inArray(assignment.status, [...WAITING, "da_nhap", "da_soat_xet"]), eq(request.status, "da_tiep_nhan")));
   const items: WorkItem[] = rows.map((r) => ({ ...r, due: dueOf(r.a), late: lateState(r.a, today), absent: !!r.a.technicianId && absent.has(r.a.technicianId), priority: priorityOf(r.a) }));
   const keyOf = (x: WorkItem) => x.a.formCode ?? `p:${x.a.parameterId}`;
-  // Phạm vi "Của tôi": được giao cho tôi · chưa giao · người được giao vắng mà việc đã tới hạn (S24)
-  const mineScope = (x: WorkItem) => scope === "phong" || !x.a.technicianId || x.a.technicianId === me.id || (x.absent && !!x.due && x.due <= today);
-  const work = canTest || scope === "phong" ? items.filter((x) => ["cho_chuan_bi", "dang_chuan_bi", "den_han"].includes(x.a.status) && !x.a.outsourced && !x.a.pause && mineScope(x) && (!o.key || keyOf(x) === o.key)) : [];
+  // Tài liệu 12: không giao việc – ai rảnh thì làm, mọi người có quyền thử cùng thấy một danh sách Chờ thử.
+  // "Làm ngay" chỉ gồm việc đã tới ngày thử theo kế hoạch (ngày nhận + số ngày chuẩn bị như dưỡng hộ 28 ngày); phần mềm không đếm giờ.
+  const ready = (x: WorkItem) => readyOn(x.receivedOn, x.a.stages as St[]) <= today;
+  const waiting = (x: WorkItem) => WAITING.includes(x.a.status) && !x.a.outsourced && !x.a.pause;
+  const work = canTest || scope === "phong" ? items.filter((x) => waiting(x) && ready(x) && (!o.key || keyOf(x) === o.key)) : [];
   const ordered = workOrder(work.map((x) => ({ ...x, ...x.a })), today).map((x) => work.find((w) => w.a.id === x.id)!);
 
   /* ===== 1. LÀM NGAY ===== */
-  const due = ordered.filter((x) => x.a.status === "den_han");
+  const due = ordered;
   const tests = new Map<string, TestGroup>();
   for (const x of due) {
     const k = keyOf(x);
@@ -76,20 +77,6 @@ export async function myWork(db: Db, me: { id: string; perms: Set<Permission> },
   const testGroups = [...tests.values()].sort((a, b) => b.late - a.late || b.urgent - a.urgent || (a.firstDue ?? "9").localeCompare(b.firstDue ?? "9"));
   const returned = due.filter((x) => x.a.reviewNote);
   const retests = due.filter((x) => x.a.attempt > 1 && !x.a.reviewNote);
-  const stageGroups = new Map<string, StageGroup>();
-  for (const x of ordered.filter((y) => y.a.status !== "den_han")) {
-    const st = stageStatus(x.a.stages as St[], now);
-    if (st.kind === "dang" && !st.ready) continue; // còn đang chạy → phần Đang chạy
-    const op = st.kind === "dang" ? "finish" : "start";
-    const k = `${x.a.parameterId}|${st.name}|${op}`;
-    const g = stageGroups.get(k) ?? { key: k, name: x.p.name, stage: st.name, op, items: [] };
-    g.items.push({ ...x, endsAt: st.endsAt, ready: st.ready });
-    stageGroups.set(k, g);
-  }
-
-  /* ===== 2. ĐANG CHẠY (đếm ngược, theo giờ xong) ===== */
-  const running = ordered.filter((x) => x.a.status === "dang_chuan_bi").map((x) => ({ ...x, st: stageStatus(x.a.stages as St[], now) })).filter((x) => x.st.kind === "dang" && !x.st.ready).sort((a, b) => a.st.endsAt!.getTime() - b.st.endsAt!.getTime());
-
   /* ===== 3. CHỜ TÔI ===== */
   const open = items.filter((x) => !x.a.pause);
   // Việc cần tôi kiểm – không gồm việc chính tôi thử (O09, bốn mắt theo việc)
@@ -134,12 +121,13 @@ export async function myWork(db: Db, me: { id: string; perms: Set<Permission> },
 
   /* ===== 4. SẮP TỚI: việc tới hạn ngày làm việc kế tiếp ===== */
   const tomorrow = addWorkingDays(today, 1, holidays);
-  const upcoming = (canTest || scope === "phong" ? items : []).filter((x) => ["cho_chuan_bi", "dang_chuan_bi", "den_han"].includes(x.a.status) && !x.a.pause && !x.a.outsourced && mineScope(x) && x.due && x.due > today && x.due <= tomorrow);
+  // Sắp tới: việc tới ngày thử vào ngày làm việc kế tiếp (ví dụ mẫu dưỡng hộ đủ ngày)
+  const upcoming = (canTest || scope === "phong" ? items : []).filter((x) => waiting(x) && !ready(x) && readyOn(x.receivedOn, x.a.stages as St[]) <= tomorrow);
 
   /* ===== 5. CHỈ SỐ (Giám đốc, Trưởng phòng) ===== */
   let kpi: { latePct: number; late: number; openTasks: number; paused: number; waitApprove: number; debt30: number } | null = null;
   if (lead) {
-    const openTasks = items.filter((x) => ["cho_chuan_bi", "dang_chuan_bi", "den_han", "da_nhap"].includes(x.a.status));
+    const openTasks = items.filter((x) => [...WAITING, "da_nhap"].includes(x.a.status));
     const late = openTasks.filter((x) => x.late === "do").length;
     const debts = has("tai_chinh.cong_no") || has("ket_qua.duyet") ? await debtByCustomer(db, today) : [];
     kpi = {
@@ -150,10 +138,10 @@ export async function myWork(db: Db, me: { id: string; perms: Set<Permission> },
     };
   }
   // Việc tới hạn tiếp theo (cho trạng thái rỗng)
-  const next = items.filter((x) => ["cho_chuan_bi", "dang_chuan_bi"].includes(x.a.status) && mineScope(x)).map((x) => x.due).filter((d): d is string => !!d).sort()[0] ?? null;
-  const testKeys = [...new Map(items.filter((x) => ["cho_chuan_bi", "dang_chuan_bi", "den_han"].includes(x.a.status) && !x.a.outsourced).map((x) => [keyOf(x), x.p.name])).entries()];
+  const next = items.filter((x) => waiting(x) && !ready(x)).map((x) => readyOn(x.receivedOn, x.a.stages as St[])).sort()[0] ?? null;
+  const testKeys = [...new Map(items.filter((x) => WAITING.includes(x.a.status) && !x.a.outsourced).map((x) => [keyOf(x), x.p.name])).entries()];
 
-  return { testGroups, returned, retests, stageGroups: [...stageGroups.values()], running, toCheck, selfCheck, toApprove, paused, eqWarn, delay, upcoming, kpi, next, testKeys, absentNames: await namesOf(db, [...new Set(items.filter((x) => x.absent).map((x) => x.a.technicianId!))]) };
+  return { testGroups, returned, retests, toCheck, selfCheck, toApprove, paused, eqWarn, delay, upcoming, kpi, next, testKeys, absentNames: await namesOf(db, [...new Set(items.filter((x) => x.absent).map((x) => x.a.technicianId!))]) };
 }
 export type MyWork = Awaited<ReturnType<typeof myWork>>;
 

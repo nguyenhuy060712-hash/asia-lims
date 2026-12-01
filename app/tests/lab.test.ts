@@ -4,7 +4,7 @@ import type { Db } from "../src/db/create";
 import { freshDb } from "./test-db";
 import { assignment, customer, request, requestLine, sample, testParameter, user } from "../src/db/schema";
 import { bootstrapData } from "../src/lib/bootstrap";
-import { LabError, addWorkingDays, checkSufficiency, confirmRequest, finishStage, formatNumber, groupSetup, nameConflicts, nextNumber, revisionsOf, saveAssignmentData, startStage } from "../src/lib/lab-core";
+import { LabError, addWorkingDays, checkSufficiency, confirmRequest, formatNumber, groupSetup, nameConflicts, nextNumber, prepStages, readyOn, revisionsOf, saveAssignmentData, savePrepNotes, stageRequirement, type StageState } from "../src/lib/lab-core";
 import { addDays, todayVN } from "../src/lib/catalog-core";
 
 describe("Đánh số & ngày làm việc", () => {
@@ -70,21 +70,25 @@ describe("Luồng tiếp nhận → công đoạn → nhập số liệu", () =>
     expect(asg).toHaveLength(2);
     const nen = asg.find((a) => a.formCode === "BM-GACH-NEN")!;
     expect(nen.allocation).toBe("viên 1–5");
-    expect(nen.status).toBe("cho_chuan_bi");
+    // Tài liệu 12: không còn bước chuẩn bị riêng – việc mới vào thẳng Chờ thử
+    expect(nen.status).toBe("den_han");
     await expect(confirmRequest(db, r.id, "tn")).rejects.toThrow(LabError);
   });
 
-  it("chưa xong chuẩn bị thì không nhập được; xong sớm phải có lý do (K08)", async () => {
+  it("chuẩn bị chỉ là ghi chú (Tài liệu 12): không bấm giờ, ghi thực tế không bắt buộc, có ngày thử sớm nhất theo kế hoạch", async () => {
     const s = await db.query.sample.findFirst({ where: eq(sample.requestId, reqId) });
     const nen = (await db.select().from(assignment).where(and(eq(assignment.sampleId, s!.id), eq(assignment.formCode, "BM-GACH-NEN"))))[0];
-    await expect(saveAssignmentData(db, nen.id, "tn", {})).rejects.toThrow(/chuẩn bị/);
-    const t0 = new Date("2026-11-26T02:00:00Z");
-    await startStage(db, nen.id, t0);
-    await expect(finishStage(db, nen.id, "TNV", null, new Date("2026-11-27T02:00:00Z"))).rejects.toThrow(/ghi lý do/);
-    await finishStage(db, nen.id, "TNV", "Khách cần gấp, GĐ đồng ý", new Date("2026-11-27T02:00:00Z"));
+    const prep = prepStages(nen.stages as StageState[]);
+    expect(prep.length).toBeGreaterThan(0);
+    expect(stageRequirement({ name: "Sấy", hours: 24 })).toBe("Sấy · 24 giờ");
+    expect(stageRequirement({ name: "Dưỡng hộ", days: 28 })).toBe("Dưỡng hộ · 28 ngày");
+    expect(readyOn("2026-11-26", [{ days: 28 }, {}])).toBe("2026-12-24");
+    expect(readyOn("2026-11-26", [{}, {}])).toBe("2026-11-26");
+    const r = await savePrepNotes(db, nen.id, ["Sấy từ 8h 26/11, đủ 24 giờ, 105 °C"]);
+    expect(r.after[0]).toBe("Sấy từ 8h 26/11, đủ 24 giờ, 105 °C");
     const after = await db.query.assignment.findFirst({ where: eq(assignment.id, nen.id) });
     expect(after?.status).toBe("den_han");
-    expect((after?.deviations as unknown[]).length).toBe(1);
+    expect((after?.deviations as unknown[]).length).toBe(0);
   });
 
   it("nhập số liệu mẫu 67 → đã nhập, máy chủ tự tính; 2 viên lệch → tạo lần thử 2", async () => {
