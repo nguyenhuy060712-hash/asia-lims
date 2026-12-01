@@ -4,6 +4,7 @@ import { LAB_VIEW, requireAnyPermission } from "@/lib/dal";
 import { PageLoading } from "@/components/page-loading";
 import { Crumb } from "@/components/catalog-ui";
 import { TaskListView, type TaskSP } from "@/components/task-list-view";
+import { LookupTabs } from "@/components/step-tabs";
 
 export const metadata: Metadata = { title: "Tra cứu chỉ tiêu" };
 
@@ -15,7 +16,7 @@ async function Content({ searchParams }: { searchParams: Promise<TaskSP> }) {
     <div className="page">
       <Crumb items={[["Tra cứu", "/tra-cuu"], ["Chỉ tiêu"]]} />
       <TaskListView mode="tat_ca" base="/chi-tieu" list="chi_tieu" sp={sp} u={u} actions={[]}
-        intro={<div className="phead"><div className="t"><h1>Tra cứu chỉ tiêu</h1><p>Mọi chỉ tiêu của mọi mẫu, mới nhất lên đầu. Lọc theo bước (chờ thử, có kết quả, đã kiểm, đã phát hành…), theo phép thử hoặc gõ tìm; bấm một dòng để xem chi tiết.</p></div></div>} />
+        intro={<><div className="phead"><div className="t"><h1>Tra cứu</h1><p>Mọi chỉ tiêu của mọi mẫu, mới nhất lên đầu. Lọc theo bước (chờ thử, có kết quả, đã kiểm, đã phát hành…), theo phép thử hoặc gõ tìm; bấm một dòng để xem chi tiết.</p></div></div><LookupTabs current="chi_tieu" /></>} />
     </div>
   );
 }

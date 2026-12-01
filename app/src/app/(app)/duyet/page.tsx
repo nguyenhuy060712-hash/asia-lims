@@ -13,13 +13,13 @@ import { grantActive, grantsOf } from "@/lib/workflow-core";
 import { PageLoading } from "@/components/page-loading";
 import { ActionForm } from "@/components/action-form";
 import { Crumb, Empty } from "@/components/catalog-ui";
-import { QueuePager, ReviewTabs, SampleResultCard } from "@/components/queue-ui";
+import { QueuePager, SampleResultCard } from "@/components/queue-ui";
 import { Drawer } from "@/components/workbench-ui";
 import { PartialReason, ProgressRefresher } from "@/components/review-client";
 import { approveAction } from "../ket-qua/actions";
 import { issueDialogAction } from "../ket-qua/workflow-actions";
 
-export const metadata: Metadata = { title: "Duyệt phát hành" };
+export const metadata: Metadata = { title: "Chờ duyệt" };
 type SP = { phieu?: string; mo?: string; mau?: string; trang?: string };
 
 /**
@@ -96,11 +96,10 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
   const total = only ? rows.length : counts.duyet;
   return (
     <div className="page" style={{ maxWidth: 1000 }}>
-      <Crumb items={[["Kiểm và duyệt"], ["Duyệt phát hành"]]} />
-      <ReviewTabs current="duyet" canCheck={u.access.permissions.has("ket_qua.soat_xet")} canApprove counts={counts} />
+      <Crumb items={[["4 · Chờ duyệt"]]} />
       <ProgressRefresher running={!!pg && pg.done < pg.total} />
       <div className="phead">
-        <div className="t"><h1>Chờ phát hành · {total} mẫu</h1><p>Duyệt xong phần mềm khóa số liệu, tạo PDF có mã QR xác thực và mã băm. Cách kiểm đang dùng: <b>{reviewMode}</b>. {delegated ? "Bạn đang duyệt theo ủy quyền – phiếu in “KT. GIÁM ĐỐC”." : ""}</p></div>
+        <div className="t"><h1>Chờ duyệt · {total} mẫu</h1><p>Mẫu có chỉ tiêu đã kiểm. Mẫu đủ chỉ tiêu đã chọn sẵn – duyệt nhiều mẫu một lần, hoặc mở từng mẫu để xem trước PDF; mẫu còn chỉ tiêu chưa xong thì phát hành từng phần (phần còn lại ra phiếu bổ sung) hoặc chờ đủ. Duyệt xong phần mềm khóa số liệu, tạo PDF có mã QR xác thực và mã băm. Cách kiểm đang dùng: <b>{reviewMode}</b>. {delegated ? "Bạn đang duyệt theo ủy quyền – phiếu in “KT. GIÁM ĐỐC”." : ""}</p></div>
       </div>
       {only && <div className="banner info"><span>Đang xem các mẫu của phiếu {rows[0]?.reqNo ?? ""}. <Link href={`/tiep-nhan/${only}`}>Về bàn làm việc phiếu</Link> · <Link href="/duyet">Xem tất cả</Link></span></div>}
       {pg && pg.done < pg.total && <div className="banner info" role="status"><b>Đang tạo {pg.done}/{pg.total} phiếu</b><span>Tạo PDF chạy nền – trang tự cập nhật; bạn làm việc khác được.</span></div>}

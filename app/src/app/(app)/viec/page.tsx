@@ -35,7 +35,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
   const roomsNoEnv = rooms.filter((r) => !env.some((e) => e.roomId === r.id));
   const openSessions = await db.select().from(testSession).where(and(eq(testSession.status, "mo"), eq(testSession.technicianId, u.id))).orderBy(desc(testSession.startedAt));
   const nothing = !w.testGroups.length && !w.returned.length && !w.retests.length;
-  const waitCount = w.toCheck.length + w.selfCheck.length + w.toApprove.length + w.paused.length + w.eqWarn.length + w.delay.length;
+  const waitCount = w.toCheck.length + w.selfCheck.length + w.toApprove.length + (w.postReview?.wait ?? 0) + w.paused.length + w.eqWarn.length + w.delay.length;
 
   return (
     <div className="page">
@@ -129,7 +129,8 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
               {waitCount === 0 && <span className="muted sm">Không có gì chờ bạn.</span>}
               {w.selfCheck.length > 0 && <Link className="smart" href={`/soat-xet?chi=${[...new Set(w.selfCheck.map((x) => x.s.id))].join(",")}`}><b>{w.selfCheck.length}</b> việc bạn tự thử – tự kiểm (Làm trọn quy trình)</Link>}
               {w.toCheck.length > 0 && <Link className="smart" href="/cho-kiem"><b>{w.toCheck.length}</b> việc cần kiểm ({new Set(w.toCheck.map((x) => x.s.id)).size} mẫu)</Link>}
-              {w.toApprove.length > 0 && <Link className="smart" href="/duyet"><b>{w.toApprove.length}</b> mẫu cần duyệt phát hành{w.toApprove.some((x) => x.warn) ? ` · ${w.toApprove.filter((x) => x.warn).length} có cảnh báo` : ""}</Link>}
+              {w.toApprove.length > 0 && <Link className="smart" href="/duyet"><b>{w.toApprove.length}</b> mẫu chờ duyệt{w.toApprove.some((x) => x.warn) ? ` · ${w.toApprove.filter((x) => x.warn).length} có cảnh báo` : ""}</Link>}
+              {w.postReview && w.postReview.wait > 0 && <Link className={`smart${w.postReview.late ? " bad" : ""}`} href="/chat-luong/hau-kiem"><b>{w.postReview.wait}</b> phiếu tự phát hành chờ hậu kiểm{w.postReview.late ? ` · ${w.postReview.late} quá hạn` : ""}</Link>}
               {w.paused.length > 0 && (
                 <div style={{ display: "grid", gap: 6 }}>
                   <b className="sm">Việc tạm dừng bạn theo dõi · {w.paused.length}</b>

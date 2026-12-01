@@ -4,6 +4,13 @@ import { assignment, contact, customer, intakeBatch, report, request, sample, te
 import type { StoredResult } from "./lab-core";
 
 export type SearchFilter = { q?: string; from?: string; to?: string; nhom?: string; tt?: string; kq?: string };
+/** Lọc theo 3 bước của mẫu (Tài liệu 12 mục 2.2) – mỗi bước gồm các trạng thái lưu trong dữ liệu */
+export const SAMPLE_STEP_FILTER: Record<string, { label: string; statuses: string[] }> = {
+  dang_thu: { label: "Đang thử", statuses: ["da_tiep_nhan", "dang_thuc_hien", "cho_soat_xet", "tam_dung", "phat_hanh_mot_phan"] },
+  cho_duyet: { label: "Chờ duyệt", statuses: ["cho_duyet"] },
+  da_phat_hanh: { label: "Đã phát hành", statuses: ["da_phat_hanh", "da_tra"] },
+  huy: { label: "Đã hủy", statuses: ["huy"] },
+};
 const isDate = (v?: string) => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
 /** S12 – Tra cứu mẫu: theo mã mẫu/số phiếu/khách/tên mẫu/số tem/số phiếu KQ, khoảng ngày nhận, nhóm, trạng thái, đạt/không */
@@ -12,7 +19,7 @@ export async function searchSamples(db: Db, f: SearchFilter, limit = 300) {
   if (isDate(f.from)) conds.push(gte(request.receivedOn, f.from!));
   if (isDate(f.to)) conds.push(lte(request.receivedOn, f.to!));
   if (f.nhom && /^\d+$/.test(f.nhom)) conds.push(eq(request.groupNo, Number(f.nhom)));
-  if (f.tt) conds.push(eq(sample.status, f.tt));
+  if (f.tt) conds.push(f.tt in SAMPLE_STEP_FILTER ? inArray(sample.status, SAMPLE_STEP_FILTER[f.tt].statuses) : eq(sample.status, f.tt));
   // S21 – khách gọi hỏi tiến độ: tìm theo số điện thoại của khách / người liên hệ (gõ liền, có dấu cách hay dấu chấm đều được)
   const q0 = (f.q ?? "").trim();
   const digits = q0.replace(/[\s.\-()+]/g, "");

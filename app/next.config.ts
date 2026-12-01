@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
       { source: "/mau", destination: "/cho-thu", permanent: false },
       { source: "/phien-thu", destination: "/cho-thu", permanent: false },
       { source: "/ket-qua", destination: "/chi-tieu", permanent: false },
+      // Đợt 2: Mẫu lưu bỏ (ASIA ghi sổ ngoài)
+      { source: "/mau-luu", destination: "/tra-ket-qua", permanent: false },
     ];
   },
   // Tiêu đề bảo mật cho mọi trang (rà soát B8). HSTS chỉ khi chạy chính thức sau HTTPS.

@@ -92,6 +92,13 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
         ]}
       >
         {asg.length > 0 && <div className="sum" style={{ maxWidth: 480 }}><SegBar tasks={asg} /></div>}
+        {(() => {
+          // Phát hành từng phần: tự ghi phần còn lại (sẽ ra phiếu bổ sung khi xong) – Tài liệu 12 mục 3 ④
+          const rest = live.filter((a) => a.status !== "da_phat_hanh");
+          return effReports.length > 0 && rest.length > 0 && live.some((a) => a.status === "da_phat_hanh") ? (
+            <div className="sum">◑ Đã phát hành từng phần ({live.length - rest.length}/{live.length} chỉ tiêu). Còn lại: <b>{rest.map((a) => a.parameter.name).join(", ")}</b> – xong và duyệt sẽ ra <b>phiếu bổ sung</b> (-B…), không phải làm gì thêm.</div>
+          ) : null;
+        })()}
       </RecordHead>
       <div className="grid g-2-1" style={{ alignItems: "start" }}>
         <div className="grid" style={{ alignContent: "start" }}>

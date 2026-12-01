@@ -583,8 +583,9 @@ export async function refreshSampleStatus(db: Db, sampleId: string) {
 }
 
 export const SAMPLE_STATUS: Record<string, string> = {
-  nhap: "Nháp", da_tiep_nhan: "Đã nhận", dang_thuc_hien: "Đang làm", cho_soat_xet: "Đang làm – chờ kiểm", cho_duyet: "Chờ phát hành", tam_dung: "Tạm dừng",
-  phat_hanh_mot_phan: "Phát hành một phần", da_phat_hanh: "Đã phát hành đủ", da_tra: "Đã trả", huy: "Đã hủy",
+  // Tài liệu 12 mục 2.2: mẫu 3 bước Đang thử → Chờ duyệt → Đã phát hành (giá trị trong dữ liệu giữ nguyên, chỉ đổi chữ hiển thị)
+  nhap: "Nháp", da_tiep_nhan: "Đang thử", dang_thuc_hien: "Đang thử", cho_soat_xet: "Đang thử – chờ kiểm", cho_duyet: "Chờ duyệt", tam_dung: "Đang thử – tạm dừng",
+  phat_hanh_mot_phan: "Đang thử – đã phát hành một phần", da_phat_hanh: "Đã phát hành", da_tra: "Đã phát hành – đã trả khách", huy: "Đã hủy",
 };
 /** Nhãn bước của việc (Tài liệu 12 mục 2.1) */
 export const ASG_STATUS: Record<string, string> = {

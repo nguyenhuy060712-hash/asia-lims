@@ -89,11 +89,12 @@ export const HELP: HelpSection[] = [
     ],
   },
   {
-    id: "duyet", title: "Duyệt và phát hành phiếu kết quả", who: "Giám đốc (hoặc người được ủy quyền)", need: ["ket_qua.duyet"], match: [/^\/duyet/],
+    id: "duyet", title: "4 · Chờ duyệt – duyệt và phát hành phiếu kết quả", who: "Giám đốc (hoặc người được ủy quyền)", need: ["ket_qua.duyet"], match: [/^\/duyet/],
     steps: [
-      ["4 · Chờ duyệt: mẫu bình thường đã chọn sẵn → Duyệt phát hành phiếu đã chọn (40 mẫu một lúc cũng được). PDF tạo chạy nền có tiến độ – vẫn làm việc khác được; một phiếu lỗi không kéo phiếu khác.", "/duyet"],
+      ["Mẫu có 3 bước, phần mềm tự đổi: Đang thử → Chờ duyệt (mọi chỉ tiêu đã kiểm) → Đã phát hành. Mỗi mẫu ở 4 · Chờ duyệt ghi “x/y chỉ tiêu đã kiểm”."],
+      ["4 · Chờ duyệt: mẫu bình thường đã chọn sẵn → Duyệt phát hành phiếu đã chọn (duyệt nhiều mẫu một lần; 40 mẫu cũng được). PDF tạo chạy nền có tiến độ – vẫn làm việc khác được; một phiếu lỗi không kéo phiếu khác.", "/duyet"],
       ["Mẫu có cảnh báo: bấm Duyệt phát hành… để mở hộp thoại, xem 📄 Xem trước PDF (không đánh số, không lưu) rồi phát hành."],
-      ["Còn việc chưa xong (thầu phụ trễ, F1–F4 28 ngày…): chọn phát hành từng phần, chọn lý do (Khách yêu cầu · Chờ thầu phụ · Phép thử dài · Khác). Phần còn lại sau này ra phiếu bổ sung -B1, QR liên kết hai phiếu, tiền không đổi."],
+      ["Còn chỉ tiêu chưa xong (thầu phụ trễ, mẫu 28 ngày…): chọn phát hành từng phần, chọn lý do (Khách yêu cầu · Chờ thầu phụ · Phép thử dài · Khác). Phần mềm tự ghi phần còn lại trên trang mẫu và trang phiếu; khi phần đó xong và được kiểm, mẫu lại vào 4 · Chờ duyệt và ra phiếu bổ sung -B1 (QR liên kết hai phiếu, tiền không đổi)."],
       ["⛔ Chưa phát hành được: cấu hình chưa xác minh 🔴/chưa duyệt, sự không phù hợp đang giữ… – QLKT hoặc Giám đốc xử lý trước."],
       ["Sai sau phát hành: mở trang mẫu › Phát hành bản thay thế (ghi lý do) → kiểm, duyệt lại → phiếu -R1; quét QR phiếu cũ báo “đã bị thay thế”."],
       ["Đổi cách kiểm (A: người thứ hai kiểm / B: người duyệt kiểm luôn): Quản lý › Quản trị › Cấu hình chung – việc chưa kiểm đi theo cách mới, nhật ký ghi lại.", "/quan-tri/cau-hinh-chung"],
@@ -139,20 +140,19 @@ export const HELP: HelpSection[] = [
     ],
   },
   {
-    id: "mau", title: "Trang mẫu, quét tem, mẫu lưu", who: "Mọi người", need: [], match: [/^\/mau\/[^/]+/, /^\/mau-luu/],
+    id: "mau", title: "Trang mẫu và quét tem", who: "Mọi người", need: [], match: [/^\/mau\/[^/]+/],
     steps: [
-      ["Trang mẫu: thanh nhiều đoạn (mỗi đoạn một việc), kết quả, phiếu kết quả, lịch sử số liệu gốc, nhật ký. Mở bằng Ctrl+K gõ mã mẫu hoặc số tem, hoặc quét QR tem."],
+      ["Trang mẫu: thanh 3 bước Đang thử → Chờ duyệt → Đã phát hành, nút ↑ Phiếu và số chỉ tiêu, phiếu kết quả (đủ / từng phần / bổ sung / thay thế), lịch sử số liệu gốc, nhật ký. Mở bằng Ctrl+K gõ mã mẫu hoặc số tem, hoặc quét QR tem."],
       ["Quét tem (📷 hoặc app camera điện thoại): mở mẫu với các chỉ tiêu còn mở và nút đúng bước (Nhập kết quả, Kiểm, Duyệt…)."],
       ["Giao mẫu giữa bộ phận: Giao nhận mẫu (người giao, người nhận, nơi để). In biên bản thử nghiệm (số liệu gốc) để lưu hồ sơ."],
-      ["Mẫu lưu sau thử: 5 · Trả kết quả và thu tiền › thẻ Mẫu lưu – hạn lưu, hủy mẫu lưu có ghi nhận.", "/mau-luu"],
     ],
   },
   {
     id: "tra-cuu", title: "Tra cứu và trả lời khách", who: "Mọi người", need: [], match: [/^\/tra-cuu/],
     steps: [
       ["Khách gọi hỏi tiến độ: Ctrl+K gõ số điện thoại (gõ liền hay có dấu cách đều được) hoặc mã → mở phiếu, đọc thanh tiến độ và “dự kiến xong”.", "/tra-cuu"],
-      ["Tra cứu: tìm mẫu và phiếu kết quả, lọc theo ngày nhận, nhóm, trạng thái, kết quả; ⬇ Xuất Excel."],
-      ["Tra cứu theo từng chỉ tiêu (mọi bước): Tra cứu chỉ tiêu. Mẫu lưu và công nợ ở 5 · Trả kết quả và thu tiền.", "/chi-tieu"],
+      ["Tra cứu › thẻ Mẫu: tìm mẫu và phiếu kết quả, lọc theo ngày nhận, nhóm, trạng thái, kết quả; ⬇ Xuất Excel."],
+      ["Tra cứu › thẻ Chỉ tiêu: mọi chỉ tiêu ở mọi bước. Công nợ ở 5 · Trả kết quả và thu tiền. Mẫu lưu sau thử ghi sổ ngoài (phần mềm không quản lý).", "/chi-tieu"],
     ],
   },
   {

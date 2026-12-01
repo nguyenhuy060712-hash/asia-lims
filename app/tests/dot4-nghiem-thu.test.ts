@@ -38,7 +38,7 @@ describe("Hướng dẫn và nút “?”", () => {
       ["/chat-luong/truy-vet", "chat-luong"], ["/danh-muc/thiet-bi/x", "thiet-bi"], ["/thau-phu", "thue-ngoai"],
       ["/tra-cuu", "tra-cuu"], ["/cong-no", "tra-ket-qua"], ["/quan-tri/nguoi-dung", "quan-tri"], ["/huong-dan", "bat-dau"],
     ];
-    cases.push(["/tra-ket-qua", "tra-ket-qua"], ["/mau-luu", "mau"], ["/cho-thu", "cho-thu"], ["/cho-kiem", "kiem"], ["/chi-tieu", "chi-tieu"], ["/chi-tieu/abc", "chi-tieu"]);
+    cases.push(["/tra-ket-qua", "tra-ket-qua"], ["/cho-thu", "cho-thu"], ["/cho-kiem", "kiem"], ["/chi-tieu", "chi-tieu"], ["/chi-tieu/abc", "chi-tieu"]);
     for (const [p, id] of cases) expect(helpSectionFor(p), p).toBe(id);
   });
 

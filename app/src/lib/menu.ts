@@ -21,7 +21,6 @@ export function stepTabs(step: "tra", has: Has): Tab[] {
   return [
     ...(has("tiep_nhan.tao") || has("tai_chinh.cong_no") ? [{ href: "/tra-ket-qua", label: "Chờ trả" }] : []),
     ...(has("tai_chinh.cong_no") ? [{ href: "/cong-no", label: "Công nợ" }] : []),
-    ...(has("tiep_nhan.tao") ? [{ href: "/mau-luu", label: "Mẫu lưu" }] : []),
   ];
 }
 

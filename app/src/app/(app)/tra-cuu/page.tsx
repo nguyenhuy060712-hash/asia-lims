@@ -7,10 +7,11 @@ import { materialGroup } from "@/db/schema";
 import { requireUser } from "@/lib/dal";
 import { fmtDate } from "@/lib/catalog-core";
 import { SAMPLE_STATUS } from "@/lib/lab-core";
-import { quickJump, searchSamples, type SearchFilter } from "@/lib/search-core";
+import { SAMPLE_STEP_FILTER, quickJump, searchSamples, type SearchFilter } from "@/lib/search-core";
 import { redirect } from "next/navigation";
 import { PageLoading } from "@/components/page-loading";
 import { Crumb, Empty } from "@/components/catalog-ui";
+import { LookupTabs } from "@/components/step-tabs";
 
 export const metadata: Metadata = { title: "Tra cứu" };
 
@@ -29,18 +30,19 @@ async function Content({ searchParams }: { searchParams: Promise<SearchFilter & 
   const qs = new URLSearchParams(Object.entries(f).filter(([, v]) => v) as [string, string][]).toString();
   return (
     <div className="page">
-      <Crumb items={[["Tra cứu"]]} />
+      <Crumb items={[["Tra cứu"], ["Mẫu"]]} />
       <div className="phead">
         <div className="t"><h1>Tra cứu</h1><p>Tìm mẫu theo mã mẫu, số phiếu yêu cầu/kết quả, khách hàng, tên mẫu, số tem, nguồn gốc; lọc theo ngày nhận, nhóm, trạng thái, đạt/không.</p></div>
         {searched && <div className="acts"><a className="btn" href={`/api/xuat/tra-cuu?${qs}`}>⬇ Xuất Excel ({rows.length})</a></div>}
       </div>
+      <LookupTabs current="mau" />
       <form className="card card-b" role="search" style={{ marginBottom: 16, display: "grid", gap: 12 }}>
         <div className="field"><label htmlFor="q">Từ khóa</label><input id="q" name="q" className="inp" defaultValue={f.q} placeholder="M26-000123, KQ26-…, GreenCert, gạch 6 lỗ, số điện thoại khách…" /></div>
         <div className="grid g-4" style={{ gap: 10 }}>
           <div className="field"><label htmlFor="from">Nhận từ ngày</label><input id="from" name="from" type="date" className="inp" defaultValue={f.from} /></div>
           <div className="field"><label htmlFor="to">Đến ngày</label><input id="to" name="to" type="date" className="inp" defaultValue={f.to} /></div>
           <div className="field"><label htmlFor="nhom">Nhóm vật liệu</label><select id="nhom" name="nhom" className="inp" defaultValue={f.nhom ?? ""}><option value="">Tất cả</option>{groups.map((g) => <option key={g.id} value={g.no}>{g.no}. {g.name}</option>)}</select></div>
-          <div className="field"><label htmlFor="tt">Trạng thái</label><select id="tt" name="tt" className="inp" defaultValue={f.tt ?? ""}><option value="">Tất cả</option>{Object.entries(SAMPLE_STATUS).filter(([k]) => k !== "nhap").map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+          <div className="field"><label htmlFor="tt">Trạng thái</label><select id="tt" name="tt" className="inp" defaultValue={f.tt ?? ""}><option value="">Tất cả</option>{Object.entries(SAMPLE_STEP_FILTER).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select></div>
         </div>
         <div className="acts">
           <div className="field" style={{ width: 200 }}><label htmlFor="kq">Kết quả (nội bộ)</label><select id="kq" name="kq" className="inp" defaultValue={f.kq ?? ""}><option value="">Tất cả</option><option value="dat">Đạt</option><option value="khong_dat">Không đạt</option></select></div>

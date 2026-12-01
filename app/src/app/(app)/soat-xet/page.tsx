@@ -16,7 +16,7 @@ import { SELF_TICKS, grantActive, grantsOf } from "@/lib/workflow-core";
 import { PageLoading } from "@/components/page-loading";
 import { ActionForm } from "@/components/action-form";
 import { Crumb, Empty } from "@/components/catalog-ui";
-import { QueuePager, ReviewTabs, SampleResultCard } from "@/components/queue-ui";
+import { QueuePager, SampleResultCard } from "@/components/queue-ui";
 import { returnAction } from "../ket-qua/actions";
 import { checkAction, retestRequestAction, selfIssueAction, uncheckAction } from "../ket-qua/workflow-actions";
 
@@ -86,7 +86,6 @@ async function Content({ searchParams }: { searchParams: Promise<{ chi?: string;
   return (
     <div className="page">
       <Crumb items={[["3 · Chờ kiểm", "/cho-kiem"], ["Tự kiểm và phát hành"]]} />
-      <ReviewTabs current="kiem" canCheck canApprove={u.access.permissions.has("ket_qua.duyet")} counts={counts} />
       {only.length > 0 && <div className="banner info"><span>Đang xem {rows.length} mẫu vừa xong ở mẻ thử. <Link href="/cho-kiem">Xem tất cả việc chờ kiểm</Link></span></div>}
       <div className="phead"><div className="t"><h1>Kiểm · {total} mẫu có việc chờ kiểm</h1><p>Kiểm từng việc ngay khi việc đó có kết quả – không chờ cả mẫu. Người kiểm phải khác người thử chính việc đó (bốn mắt theo việc).</p></div></div>
       {mineRows.length > 0 && (

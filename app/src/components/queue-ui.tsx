@@ -16,6 +16,7 @@ export function SampleResultCard({ r, check, itemCheck, children, preview }: { r
         {check && <input type="checkbox" name={check.name} value={r.s.id} disabled={check.disabled} defaultChecked={check.defaultChecked} aria-label={`Chọn ${r.s.code}`} style={{ width: 18, height: 18 }} />}
         <Link href={`/mau/${r.s.id}`} className="mono" style={{ fontWeight: 600 }}>{r.s.code}</Link>
         <span className="sm muted wrap">{r.cust} · {r.group} · hạn {fmtDate(r.due)}</span>
+        <span className="badge info" title="Số chỉ tiêu đã kiểm (hoặc đã phát hành) trên tổng số chỉ tiêu của mẫu">{r.items.filter((i) => i.status === "da_soat_xet" || i.status === "da_phat_hanh").length}/{r.items.length} chỉ tiêu đã kiểm</span>
         {r.priority === "gap" && <span className="badge bad">Gấp</span>}
         {r.plan && <span className={`badge ${r.plan.pending.length ? "warn" : "info"}`}>Phiếu {r.plan.kindLabel.toLowerCase()}</span>}
         <span className="r">{r.bucket === "dat" ? <span className="badge ok">✓ Toàn đạt</span> : r.bucket === "khong_dat" ? <span className="badge bad">✗ Có chỉ tiêu không đạt</span> : <span className="badge warn">⚠ Có cảnh báo</span>}</span>
@@ -50,16 +51,6 @@ export function SampleResultCard({ r, check, itemCheck, children, preview }: { r
       {preview && r.items.some((i) => i.status === "da_soat_xet") && <div className="card-b sm" style={{ borderTop: "1px solid var(--line)" }}><a href={`/api/xem-truoc/${r.s.id}`} target="_blank" rel="noopener">📄 Xem trước PDF</a></div>}
       {children}
     </div>
-  );
-}
-
-/** Kiểm và duyệt (M7): một màn hình, hai thẻ – Kiểm · Duyệt phát hành (theo quyền) */
-export function ReviewTabs({ current, canCheck, canApprove, counts }: { current: "kiem" | "duyet"; canCheck: boolean; canApprove: boolean; counts: { kiem: number; duyet: number } }) {
-  return (
-    <nav className="tabs" aria-label="Kiểm và duyệt" style={{ marginBottom: 12 }}>
-      {canCheck && <Link href="/cho-kiem" aria-current={current === "kiem" ? "page" : undefined}>◆ Kiểm ({counts.kiem})</Link>}
-      {canApprove && <Link href="/duyet" aria-current={current === "duyet" ? "page" : undefined}>● Duyệt phát hành ({counts.duyet})</Link>}
-    </nav>
   );
 }
 

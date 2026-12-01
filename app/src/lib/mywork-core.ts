@@ -3,9 +3,9 @@
  * Làm ngay (gom theo phép thử) · Chờ tôi · Sắp tới · chỉ số (Giám đốc/Trưởng phòng).
  * Tài liệu 12: không giao việc (ai rảnh thì làm), không đếm giờ chuẩn bị. Không tự báo cho mình bước mình vừa làm (O09).
  */
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import type { Db } from "@/db/create";
-import { assignment, calibration, customer, equipment, request, sample, session as authSession, testParameter, user } from "@/db/schema";
+import { assignment, calibration, customer, equipment, report, request, sample, session as authSession, testParameter, user } from "@/db/schema";
 import type { Permission } from "./permissions";
 import { addWorkingDays, dueOf, holidaysOf, lateState, priorityOf, readyOn, workOrder, workingDaysBetween, type PauseInfo } from "./lab-core";
 import { calibrationState } from "./catalog-core";
@@ -107,6 +107,12 @@ export async function myWork(db: Db, me: { id: string; perms: Set<Permission> },
     const cals = eqs.length ? await db.select().from(calibration).where(inArray(calibration.equipmentId, eqs.map((e) => e.id))) : [];
     eqWarn = eqs.map((e) => ({ e, st: calibrationState(cals.filter((c) => c.equipmentId === e.id), today) })).filter((x) => x.st.state === "sap_het_han" || x.st.state === "het_han").map((x) => ({ id: x.e.id, code: x.e.code, name: x.e.name, state: x.st.state, daysLeft: x.st.daysLeft }));
   }
+  // Hậu kiểm (Tài liệu 12 mục 2.2): phiếu tự phát hành chờ người khác xem lại – nằm ở Chờ tôi, không cần mục menu riêng
+  let postReview: { wait: number; late: number } | null = null;
+  if (has("chat_luong.hau_kiem")) {
+    const rs = await db.select({ due: report.postReviewDue }).from(report).where(and(eq(report.postReview, "cho"), ne(report.approvedBy, me.id)));
+    postReview = { wait: rs.length, late: rs.filter((x) => x.due && x.due < today).length };
+  }
   // Phiếu cần báo khách lùi hạn: có việc đã tạm dừng (hạn đã lùi) mà chưa phát hành
   let delay: { requestId: string; reqNo: string | null; cust: string; days: number }[] = [];
   if (has("tiep_nhan.tao")) {
@@ -141,7 +147,7 @@ export async function myWork(db: Db, me: { id: string; perms: Set<Permission> },
   const next = items.filter((x) => waiting(x) && !ready(x)).map((x) => readyOn(x.receivedOn, x.a.stages as St[])).sort()[0] ?? null;
   const testKeys = [...new Map(items.filter((x) => WAITING.includes(x.a.status) && !x.a.outsourced).map((x) => [keyOf(x), x.p.name])).entries()];
 
-  return { testGroups, returned, retests, toCheck, selfCheck, toApprove, paused, eqWarn, delay, upcoming, kpi, next, testKeys, absentNames: await namesOf(db, [...new Set(items.filter((x) => x.absent).map((x) => x.a.technicianId!))]) };
+  return { testGroups, returned, retests, toCheck, selfCheck, toApprove, postReview, paused, eqWarn, delay, upcoming, kpi, next, testKeys, absentNames: await namesOf(db, [...new Set(items.filter((x) => x.absent).map((x) => x.a.technicianId!))]) };
 }
 export type MyWork = Awaited<ReturnType<typeof myWork>>;
 

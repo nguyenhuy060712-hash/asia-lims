@@ -21,8 +21,9 @@ describe("Quy ước 3 màu hạn (học Odoo)", () => {
 describe("Thanh trạng thái của mẫu: Đang thử → Chờ duyệt → Đã phát hành (suy từ trạng thái hiện có)", () => {
   it("mỗi trạng thái mẫu cũ rơi đúng một bước", () => {
     expect(SAMPLE_STEPS).toEqual(["Đang thử", "Chờ duyệt", "Đã phát hành"]);
-    for (const s of ["da_tiep_nhan", "dang_thuc_hien", "cho_soat_xet", "tam_dung"]) expect(sampleStep(s), s).toBe(0);
-    for (const s of ["cho_duyet", "phat_hanh_mot_phan"]) expect(sampleStep(s), s).toBe(1);
+    // Phát hành một phần: phần còn lại vẫn đang thử (Đợt 2)
+    for (const s of ["da_tiep_nhan", "dang_thuc_hien", "cho_soat_xet", "tam_dung", "phat_hanh_mot_phan"]) expect(sampleStep(s), s).toBe(0);
+    for (const s of ["cho_duyet"]) expect(sampleStep(s), s).toBe(1);
     for (const s of ["da_phat_hanh", "da_tra"]) expect(sampleStep(s), s).toBe(2);
     for (const s of ["nhap", "huy"]) expect(sampleStep(s), s).toBe(-1);
   });

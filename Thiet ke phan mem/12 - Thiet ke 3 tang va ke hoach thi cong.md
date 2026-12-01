@@ -112,3 +112,16 @@ Luồng công việc chưa đổi. Các đợt sau dùng lại các phần này 
 | Hướng dẫn và nút "?" viết lại; kiểm thử mới `tests/t12-dot1-chi-tieu.test.ts`, sửa kiểm thử cũ theo cách làm mới | 281/281 đạt; typecheck, lint, build sạch |
 
 Còn ghi nhận (chưa sửa, có từ trước): trang chọn thiết bị cho mẻ thử (`/phien-thu/moi`) xóa trắng các ô đã điền sau khi báo lỗi.
+
+### Đợt 2 – Tầng mẫu (xong 01/12/2026)
+| Thay đổi | Ở đâu trong code |
+|---|---|
+| Mẫu 3 bước hiển thị: Đang thử → Chờ duyệt → Đã phát hành (giá trị trạng thái trong dữ liệu giữ nguyên, chỉ đổi chữ); phát hành một phần = vẫn Đang thử cho phần còn lại | `lab-core.ts` (`SAMPLE_STATUS`), `workbench-core.ts` (`sampleStep`) |
+| 4 · Chờ duyệt: giữ phần lõi đã có (duyệt nhiều mẫu một lần, mở từng mẫu xem trước PDF, phát hành từng phần có lý do); đổi tên, bỏ thẻ Kiểm (đã là mục 3 riêng), mỗi mẫu ghi “x/y chỉ tiêu đã kiểm” | `duyet/page.tsx`, `components/queue-ui.tsx` |
+| Tự ghi phần còn lại sau phát hành từng phần (trang mẫu + dòng tóm tắt trang phiếu) | `mau/[id]/page.tsx`, `workbench-core.ts` (`progressSummary`) |
+| Hậu kiểm vào Chờ tôi của Việc của tôi (đếm cả quá hạn) | `mywork-core.ts` (`postReview`), `viec/page.tsx` |
+| Bỏ Mẫu lưu (ASIA ghi sổ ngoài): trang, thẻ, chuông, action; `/mau-luu` chuyển về Chờ trả | `next.config.ts`, `menu.ts`, `notify-core.ts` |
+| Tra cứu có 2 thẻ Mẫu · Chỉ tiêu; lọc trạng thái theo 3 bước của mẫu | `components/step-tabs.tsx` (`LookupTabs`), `search-core.ts` (`SAMPLE_STEP_FILTER`) |
+| Kiểm thử `tests/t12-dot2-mau.test.ts` | |
+
+Không làm danh sách Mẫu riêng: Tra cứu › Mẫu đã là danh sách mẫu (có xuất Excel) – tránh hai chỗ làm cùng một việc.

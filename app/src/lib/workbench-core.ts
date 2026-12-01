@@ -52,7 +52,7 @@ export const REQUEST_STEPS = ["Nháp", "Đã nhận mẫu", "Đang thử", "Ch�
 export const SAMPLE_STEPS = ["Đang thử", "Chờ duyệt", "Đã phát hành"] as const;
 export function sampleStep(status: string): number {
   if (status === "nhap" || status === "huy") return -1;
-  if (status === "cho_duyet" || status === "phat_hanh_mot_phan") return 1;
+  if (status === "cho_duyet") return 1;
   if (status === "da_phat_hanh" || status === "da_tra") return 2;
   return 0;
 }
@@ -106,6 +106,9 @@ export function progressSummary(list: (TaskLike & { stages?: unknown })[]) {
   if (!live.length) return "";
   const done = live.filter((a) => ["da_nhap", "da_soat_xet", "da_phat_hanh"].includes(a.status)).length;
   const parts = [`${done}/${live.length} việc xong`];
+  // Phát hành từng phần (Tài liệu 12 – học "phần giao sau" của Odoo): tự ghi phần còn lại
+  const issued = live.filter((a) => a.status === "da_phat_hanh").length;
+  if (issued && issued < live.length) parts.push(`đã phát hành ${issued}, còn ${live.length - issued} chỉ tiêu – sẽ ra phiếu bổ sung khi xong`);
   const paused = live.filter((a) => a.pause);
   if (paused.length) parts.push(`${paused.length} tạm dừng: ${[...new Set(paused.map((a) => (a.pause as PauseInfo).label.toLowerCase()))].join(", ")}`);
   const retest = live.filter((a) => a.status === "den_han" && a.attempt > 1 && !a.pause).length;

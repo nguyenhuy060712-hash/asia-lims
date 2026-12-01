@@ -134,21 +134,3 @@ export async function reopenAction(_: ActionResult, fd: FormData): Promise<Actio
   return { ok: "Đã mở lại – sau khi kiểm và duyệt sẽ phát hành bản thay thế (-R)." };
 }
 
-/** Mẫu lưu: vị trí, hủy mẫu khi hết hạn */
-export async function retainAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
-  const c = await checkPermission("tiep_nhan.tao");
-  if ("error" in c) return c;
-  const sm = await db.query.sample.findFirst({ where: eq(sample.id, s(fd, "sampleId")) });
-  if (!sm) return { error: "Không tìm thấy mẫu." };
-  if (s(fd, "op") === "dispose") {
-    if (sm.disposedAt) return { error: "Mẫu đã hủy." };
-    if (sm.retainUntil && sm.retainUntil > new Date().toISOString().slice(0, 10) && fd.get("early") !== "on") return { error: "Chưa hết hạn lưu – tick “Hủy trước hạn” nếu khách đồng ý." };
-    await db.update(sample).set({ disposedAt: new Date(), disposedBy: c.user.id }).where(eq(sample.id, sm.id));
-    await audit(c.user, { action: "huy_mau_luu", entity: "mau", entityId: sm.id, reason: fd.get("early") === "on" ? "Hủy trước hạn" : null });
-  } else {
-    await db.update(sample).set({ retainLocation: s(fd, "location") || null }).where(eq(sample.id, sm.id));
-    await audit(c.user, { action: "vi_tri_mau_luu", entity: "mau", entityId: sm.id, after: { viTri: s(fd, "location") } });
-  }
-  refresh();
-  return { ok: "Đã cập nhật mẫu lưu." };
-}
