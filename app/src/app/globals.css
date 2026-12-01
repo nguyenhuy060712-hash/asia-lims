@@ -43,6 +43,7 @@ h2 { font-size: 16px; line-height: 24px; font-weight: 600; }
 h3 { font-size: 14px; line-height: 20px; font-weight: 600; }
 .num { font-variant-numeric: tabular-nums; text-align: right; }
 .mono { font-family: var(--f-mono), ui-monospace, monospace; font-size: 12.5px; }
+h1.mono { font-size: 22px; }
 .muted { color: var(--fg-3); }
 .sm { font-size: 12px; line-height: 16px; }
 .eyebrow { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-3); font-weight: 600; }
@@ -255,6 +256,23 @@ a.st:hover { filter: brightness(0.96); outline: 1px solid var(--line-2); }
 .smart b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .smart:hover { background: var(--surface-2); }
 .smart.bad b { color: var(--bad); }
+.smart.bad { color: var(--bad); border-color: var(--bad-soft); }
+.smart.ok { color: var(--ok); }
+.smart.up { background: var(--surface-2); }
+/* Khung danh sách chung (Tài liệu 12 ③ ②): bộ lọc sẵn, bộ lọc đã lưu, bảng/thẻ, tick nhiều */
+.lfilters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+.lfilters .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+.lfilters .saved { display: inline-flex; align-items: center; gap: 0; }
+.lfilters .saved .btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.lfilters .saved .x { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 0; padding: 0 8px; }
+.lfilters details summary { list-style: none; cursor: pointer; }
+.lfilters details[open] .savebox { display: flex; }
+.savebox { display: none; gap: 6px; margin-top: 6px; }
+.lcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; padding: 10px; }
+.lcard { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 4px; background: var(--surface); position: relative; }
+.lcard:hover { border-color: var(--info); }
+.lcard .pick { position: absolute; top: 8px; right: 8px; }
+.bulkbar { position: sticky; top: 8px; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; margin-bottom: 10px; background: var(--info-soft, var(--surface-2)); border: 1px solid var(--info); border-radius: var(--r); }
 .primary-zone { margin-left: auto; display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; justify-content: flex-end; }
 .primary-zone .err { max-width: 360px; margin: 6px 0 0; }
 /* Menu ⋯ (thao tác ít dùng) */

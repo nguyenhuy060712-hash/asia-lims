@@ -196,6 +196,25 @@ export async function priorityAction(_: ActionResult, fd: FormData): Promise<Act
   return { ok: p === "gap" ? "Đã gắn nhãn Gấp – ưu tiên trên mọi danh sách." : "Đã bỏ nhãn Gấp." };
 }
 
+/** Gắn / bỏ nhãn Gấp cho nhiều phiếu một lần (danh sách phiếu – tick nhiều) */
+async function priorityMany(fd: FormData, p: "gap" | "thuong"): Promise<ActionResult> {
+  const c = await checkPermission("tiep_nhan.tao");
+  if ("error" in c) return c;
+  const ids = [...new Set(fd.getAll("id").map(String).filter(Boolean))].slice(0, 100);
+  if (!ids.length) return { error: "Chưa chọn phiếu nào." };
+  const rows = await db.select({ id: request.id, no: request.no, priority: request.priority, status: request.status }).from(request).where(inArray(request.id, ids));
+  const todo = rows.filter((r) => r.status === "da_tiep_nhan" && r.priority !== p);
+  for (const r of todo) {
+    await setRequestPriority(db, r.id, p);
+    await audit(c.user, { action: "uu_tien", entity: "phieu_yc", entityId: r.id, before: { uuTien: r.priority }, after: { uuTien: p } });
+  }
+  refresh();
+  const skipped = rows.length - todo.length;
+  return { ok: `${p === "gap" ? "Đã gắn nhãn Gấp" : "Đã bỏ nhãn Gấp"} cho ${todo.length} phiếu.${skipped ? ` Bỏ qua ${skipped} phiếu (nháp, đã hủy hoặc đã như vậy).` : ""}` };
+}
+export async function urgentManyAction(_: ActionResult, fd: FormData) { return priorityMany(fd, "gap"); }
+export async function normalManyAction(_: ActionResult, fd: FormData) { return priorityMany(fd, "thuong"); }
+
 /** Hậu kiểm (M15) */
 export async function postReviewAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
   const c = await checkPermission("chat_luong.hau_kiem");

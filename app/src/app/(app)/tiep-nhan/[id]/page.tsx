@@ -17,7 +17,8 @@ import { PageLoading } from "@/components/page-loading";
 import { ActionForm } from "@/components/action-form";
 import { Crumb } from "@/components/catalog-ui";
 import { ActivityPanel } from "@/components/activity-panel";
-import { Drawer, Legend, MoreMenu, SegBar, StatusTag, StepBar, Tabs, TaskTag } from "@/components/workbench-ui";
+import { Drawer, Legend, MoreMenu, SegBar, StatusTag, Tabs, TaskTag } from "@/components/workbench-ui";
+import { DueTag, RecordHead } from "@/components/record";
 import { PrimaryHotkey } from "@/components/wb-client";
 import { confirmRequestAction } from "../actions";
 import { CHANGE_TITLE, ChangeForm, FilesTab, LinesTab, MoneyTab, ReportsTab, SamplesTab, type SampleInfo } from "./tabs";
@@ -101,7 +102,6 @@ async function Content({ params: routeParams, searchParams }: { params: Promise<
     if (entity === "chi_dinh_thu") { const a = asg.find((x) => x.id === eid); return a ? `${codeOf(a.sampleId)} · ${a.parameter.name}` : null; }
     return null;
   };
-  const dueTone = r.dueOn && step >= 1 && step < 4 ? (r.dueOn < today ? "t-red" : r.dueOn === today ? "t-orange" : "t-green") : null;
 
   // Menu ⋯ (thao tác ít dùng) – chỉ hiện mục người dùng có quyền
   const canRecv = has("tiep_nhan.tao") && r.status === "da_tiep_nhan";
@@ -121,50 +121,49 @@ async function Content({ params: routeParams, searchParams }: { params: Promise<
     <div className="page" style={{ maxWidth: 1440 }}>
       <PrimaryHotkey />
       <Crumb items={[["Phiếu yêu cầu", "/tiep-nhan"], [r.no ?? "Phiếu nháp"]]} />
-      <header className="rec-head">
-        <div className="row1">
-          <div className="t">
-            <div className="acts" style={{ gap: 8 }}>
-              <h1>{r.no ?? "Phiếu yêu cầu (nháp)"}</h1>
-              {flags.urgent && <StatusTag tone="red" sym="!" text="Gấp" />}
-              {flags.partial && <StatusTag tone="green" sym="◑" text="Phát hành một phần" />}
-              {flags.paused > 0 && <StatusTag tone="orange" sym="⏸" text={`${flags.paused} việc tạm dừng`} />}
-              {r.status === "huy" && <StatusTag tone="red" sym="✕" text={`Đã hủy: ${r.cancelReason ?? ""}`} />}
-              {r.batchId && <BatchTag id={r.batchId} />}
-            </div>
-            <p>{r.customer.name} · {grp?.name} · nhận {fmtDate(r.receivedOn)}{r.dueOn ? <> · hạn {dueTone ? <span className={`st ${dueTone}`}><b aria-hidden="true">{dueTone === "t-red" ? "!" : "◷"}</b>{fmtDate(r.dueOn)}{dueTone === "t-red" ? " – quá hạn" : dueTone === "t-orange" ? " – hôm nay" : ""}</span> : fmtDate(r.dueOn)}</> : null}</p>
-          </div>
-          <div className="primary-zone">
-            {primary?.key === "nhan" && (
-              <ActionForm action={confirmRequestAction} className="">
-                <input type="hidden" name="requestId" value={r.id} />
-                <div style={{ display: "grid", gap: 6, justifyItems: "end" }}>
-                  {capIssues.some((i) => i.level === "canh_bao") && <input name="capabilityNote" className="inp" style={{ width: 320 }} aria-label="Cách xử lý vấn đề năng lực đã thống nhất với khách" placeholder="Cách xử lý vấn đề năng lực đã thống nhất với khách" />}
-                  {shorts.length > 0 && <label className="check sm"><input type="checkbox" name="allowShort" /> {shorts.length} mẫu thiếu số lượng – khách đồng ý nhận thiếu</label>}
-                  <button type="submit" className="btn pri" data-primary disabled={blocking.length > 0} title={blocking.join(" · ") || "Cấp số phiếu, mã mẫu, chốt biểu mẫu, phân viên, hạn từng việc (Ctrl+Enter)"}>Nhận mẫu</button>
-                  {blocking.length > 0 && <span className="err" style={{ margin: 0, textAlign: "right" }}>Chưa nhận được: {blocking.join(" · ")}</span>}
-                </div>
-              </ActionForm>
-            )}
-            {primary && primary.key !== "nhan" && <Link className="btn pri" data-primary href={primary.href!} title={primary.title}>▶ {primary.label}</Link>}
-            <MoreMenu items={more} />
-          </div>
-        </div>
-        {step >= 0 && <StepBar steps={REQUEST_STEPS} current={step} label="Bước của phiếu yêu cầu" />}
+      <RecordHead
+        title={r.no ?? "Phiếu yêu cầu (nháp)"}
+        tags={<>
+          {flags.urgent && <StatusTag tone="red" sym="!" text="Gấp" />}
+          {flags.partial && <StatusTag tone="green" sym="◑" text="Phát hành một phần" />}
+          {flags.paused > 0 && <StatusTag tone="orange" sym="⏸" text={`${flags.paused} việc tạm dừng`} />}
+          {r.status === "huy" && <StatusTag tone="red" sym="✕" text={`Đã hủy: ${r.cancelReason ?? ""}`} />}
+          {r.batchId && <BatchTag id={r.batchId} />}
+        </>}
+        sub={<>{r.customer.name} · {grp?.name} · nhận {fmtDate(r.receivedOn)}{r.dueOn ? <> · hạn <DueTag date={r.dueOn} today={today} open={step >= 1 && step < 4} /></> : null}</>}
+        actions={<>
+          {primary?.key === "nhan" && (
+            <ActionForm action={confirmRequestAction} className="">
+              <input type="hidden" name="requestId" value={r.id} />
+              <div style={{ display: "grid", gap: 6, justifyItems: "end" }}>
+                {capIssues.some((i) => i.level === "canh_bao") && <input name="capabilityNote" className="inp" style={{ width: 320 }} aria-label="Cách xử lý vấn đề năng lực đã thống nhất với khách" placeholder="Cách xử lý vấn đề năng lực đã thống nhất với khách" />}
+                {shorts.length > 0 && <label className="check sm"><input type="checkbox" name="allowShort" /> {shorts.length} mẫu thiếu số lượng – khách đồng ý nhận thiếu</label>}
+                <button type="submit" className="btn pri" data-primary disabled={blocking.length > 0} title={blocking.join(" · ") || "Cấp số phiếu, mã mẫu, chốt biểu mẫu, phân viên, hạn từng việc (Ctrl+Enter)"}>Nhận mẫu</button>
+                {blocking.length > 0 && <span className="err" style={{ margin: 0, textAlign: "right" }}>Chưa nhận được: {blocking.join(" · ")}</span>}
+              </div>
+            </ActionForm>
+          )}
+          {primary && primary.key !== "nhan" && <Link className="btn pri" data-primary href={primary.href!} title={primary.title}>▶ {primary.label}</Link>}
+          <MoreMenu items={more} />
+        </>}
+        steps={REQUEST_STEPS} current={step} stepLabel="Bước của phiếu yêu cầu"
+        smart={[
+          { count: samples.length, label: "mẫu", href: `${base}?the=mau` },
+          ...(!draft ? [{ count: live.length, label: "chỉ tiêu", href: `${base}?the=tien-do`, title: "Mỗi chỉ tiêu của một mẫu là một việc" }] : [{ count: r.lines.length, label: "chỉ tiêu", href: `${base}?the=chi-tieu` }]),
+          ...(!draft ? [{ count: reports.filter((x) => x.status === "hieu_luc").length, label: `phiếu KQ${unsent ? ` · ${unsent} chưa trả` : ""}`, href: `${base}?the=phieu` }] : []),
+          ...(money ? [money.due > 0 ? { label: `Còn nợ ${fmtMoney(money.due)} đ`, href: `${base}?the=tien`, tone: "bad" as const } : { label: money.billed > 0 ? "✓ Đã thu đủ" : "Không tính tiền", href: `${base}?the=tien`, tone: "ok" as const }] : []),
+          ...(draft ? [{ label: `Thành tiền dự kiến ${fmtMoney(total)} đ`, href: `${base}?the=chi-tieu` }] : []),
+          ...(flags.paused > 0 ? [{ count: flags.paused, label: "việc đang chờ", href: `${base}?the=tien-do` }] : []),
+          { count: files.length, label: "tệp", href: `${base}?the=tep` },
+          { count: items.length, label: "nhật ký", href: "#nhat-ky" },
+        ]}
+      >
         {!draft && <div className="sum">{progressSummary(asg) || "Chưa có việc."}</div>}
         {draft && capIssues.length > 0 && (
           <div className="sum" style={{ display: "grid", gap: 2 }}><b>Xem xét năng lực (ISO/IEC 17025 mục 7.1):</b>{capIssues.map((i, k) => <span key={k} style={{ color: i.level === "canh_bao" ? "var(--warn)" : undefined }}>{i.level === "canh_bao" ? "⚠" : "ℹ"} {i.text}</span>)}</div>
         )}
         {draft && info.some((x) => x.conflicts.length) && <div className="sum" style={{ color: "var(--bad)" }}>⚠ Có tên mẫu mâu thuẫn thuộc tính (K04) – xác nhận với khách trước khi nhận.</div>}
-        <div className="row2">
-          {!draft && <Link className="smart" href={`${base}?the=phieu`}><b>{reports.filter((x) => x.status === "hieu_luc").length}</b> phiếu KQ{unsent ? ` · ${unsent} chưa trả` : ""}</Link>}
-          {money && <Link className={`smart ${money.due > 0 ? "bad" : ""}`} href={`${base}?the=tien`}>{money.due > 0 ? <>Còn nợ <b>{fmtMoney(money.due)}</b> đ</> : money.billed > 0 ? <><b>✓</b> Đã thu đủ</> : "Không tính tiền"}</Link>}
-          <Link className="smart" href={`${base}?the=tep`}><b>{files.length}</b> tệp</Link>
-          <a className="smart" href="#nhat-ky">Nhật ký <b>{items.length}</b></a>
-          {flags.paused > 0 && <Link className="smart" href={`${base}?the=tien-do`}><b>{flags.paused}</b> việc đang chờ</Link>}
-          {draft && <span className="smart" style={{ border: 0 }}>Thành tiền dự kiến <b>{fmtMoney(total)}</b> đ</span>}
-        </div>
-      </header>
+      </RecordHead>
 
       <div className="wb">
         <div style={{ minWidth: 0 }}>

@@ -50,6 +50,14 @@ export function segments(list: TaskLike[]) {
 
 /* ===================== PHIẾU YÊU CẦU: 6 BƯỚC (mục 6.8) ===================== */
 export const REQUEST_STEPS = ["Nháp", "Đã nhận mẫu", "Đang thử", "Chờ phát hành", "Đã phát hành", "Hoàn tất"] as const;
+/** Thanh trạng thái của MẪU (Tài liệu 12 mục 2.2): Đang thử → Chờ duyệt → Đã phát hành – suy từ trạng thái mẫu hiện có, không đổi dữ liệu */
+export const SAMPLE_STEPS = ["Đang thử", "Chờ duyệt", "Đã phát hành"] as const;
+export function sampleStep(status: string): number {
+  if (status === "nhap" || status === "huy") return -1;
+  if (status === "cho_duyet" || status === "phat_hanh_mot_phan") return 1;
+  if (status === "da_phat_hanh" || status === "da_tra") return 2;
+  return 0;
+}
 export type ReqTask = TaskLike & { started: boolean };
 const OPEN = ["cho_chuan_bi", "dang_chuan_bi", "den_han", "da_nhap", "cho_gui", "da_gui"];
 

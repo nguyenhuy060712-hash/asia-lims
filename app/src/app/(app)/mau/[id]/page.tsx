@@ -10,13 +10,15 @@ import { ActionForm } from "@/components/action-form";
 import { markSentAction, reopenAction } from "../../ket-qua/actions";
 import { transferAction } from "../../thau-phu/actions";
 import { fmtDate } from "@/lib/catalog-core";
-import { ASG_STATUS, PAUSABLE, PAUSE_REASONS, SAMPLE_STATUS, dueOf, groupSetup, lateState, revisionsOf, stageStatus, todayVN, type PauseInfo, type StoredResult } from "@/lib/lab-core";
+import { ASG_STATUS, PAUSABLE, PAUSE_REASONS, dueOf, groupSetup, lateState, revisionsOf, stageStatus, todayVN, type PauseInfo, type StoredResult } from "@/lib/lab-core";
 import { REPORT_KIND, type ReportKind } from "@/lib/report-core";
 import { dueAction, notTestableAction, pauseAction, priorityAction, resumeAction } from "../../ket-qua/workflow-actions";
 import type { FormSpec } from "@/engine/types";
 import { markMentionsRead, timeline } from "@/lib/activity-core";
 import { ActivityPanel } from "@/components/activity-panel";
-import { SegBar } from "@/components/workbench-ui";
+import { SegBar, StatusTag } from "@/components/workbench-ui";
+import { DueTag, RecordHead } from "@/components/record";
+import { SAMPLE_STEPS, sampleStep } from "@/lib/workbench-core";
 import { PageLoading } from "@/components/page-loading";
 import { Crumb } from "@/components/catalog-ui";
 import { ScanDrawer } from "./scan-drawer";
@@ -25,7 +27,6 @@ export const metadata: Metadata = { title: "Mẫu" };
 type St = { name: string; hours?: number; days?: number; startedAt?: string | null; doneAt?: string | null };
 type Dev = { text: string; by: string; at: string };
 const REV: Record<string, { label: string; cls: string }> = { hoan_tat: { label: "Chốt số liệu", cls: "ok" }, sua: { label: "Mở sửa (số trước khi sửa)", cls: "warn" }, tra_lai: { label: "Người kiểm trả lại", cls: "bad" }, bo_kiem: { label: "Bỏ kiểm", cls: "warn" }, yeu_cau_thu_lai: { label: "Yêu cầu thử lại", cls: "bad" }, khong_thu_duoc: { label: "Không thử được", cls: "bad" } };
-const LATE: Record<string, [string, string]> = { xanh: ["ok", "Còn hạn"], cam: ["warn", "Hạn hôm nay"], do: ["bad", "Quá hạn"] };
 const vn = (v: unknown) => (v == null || v === "" ? "–" : typeof v === "number" ? v.toLocaleString("vi-VN", { maximumFractionDigits: 6 }) : String(v));
 const cell = (v: unknown) => (Array.isArray(v) ? v.map(vn).join(" · ") : vn(v));
 const dt = (d: Date | string) => new Date(d).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" });
@@ -72,14 +73,30 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
   return (
     <div className="page">
       <Crumb items={[["Phiếu yêu cầu", "/tiep-nhan"], [s.request.no ?? "Phiếu nháp", `/tiep-nhan/${s.requestId}?the=tien-do`], [s.code ?? `Mẫu ${s.seq}`]]} />
-      <div className="phead">
-        <div className="t"><h1 className="mono">{s.code ?? `Mẫu ${s.seq} (nháp)`}</h1><p>{s.nameRaw}</p>{asg.length > 0 && <div style={{ maxWidth: 420, marginTop: 8 }}><SegBar tasks={asg} /></div>}</div>
-        <div className="acts"><span className="badge info">{SAMPLE_STATUS[s.status] ?? s.status}</span>{asg.some((a) => a.inputs || a.result) && <a className="btn" href={`/api/bien-ban/${s.id}`} target="_blank" rel="noopener">In biên bản thử nghiệm</a>}</div>
-      </div>
+      <RecordHead
+        title={s.code ?? `Mẫu ${s.seq} (nháp)`} mono
+        tags={<>
+          {s.request.priority === "gap" && <StatusTag tone="red" sym="!" text="Gấp" />}
+          {s.status === "huy" && <StatusTag tone="red" sym="✕" text="Đã hủy" />}
+          {s.status === "phat_hanh_mot_phan" && <StatusTag tone="green" sym="◑" text="Phát hành một phần" />}
+          {paused.length > 0 && <StatusTag tone="orange" sym="⏸" text={`${paused.length} việc tạm dừng`} />}
+        </>}
+        sub={<>{s.nameRaw} · {s.request.customer.name}{s.request.dueOn ? <> · hạn <DueTag date={s.request.dueOn} today={today} open={sampleStep(s.status) === 0 || sampleStep(s.status) === 1} /></> : null}</>}
+        actions={asg.some((a) => a.inputs || a.result) ? <a className="btn" href={`/api/bien-ban/${s.id}`} target="_blank" rel="noopener">In biên bản thử nghiệm</a> : undefined}
+        steps={SAMPLE_STEPS} current={sampleStep(s.status)} stepLabel="Bước của mẫu"
+        smart={[
+          { up: true, label: `Phiếu ${s.request.no ?? "nháp"}`, href: `/tiep-nhan/${s.requestId}?the=tien-do` },
+          { count: live.length, label: "chỉ tiêu", href: "#chi-tieu" },
+          { count: effReports.length, label: "phiếu KQ", href: "#phieu-kq" },
+          { count: items.length, label: "nhật ký", href: "#nhat-ky" },
+        ]}
+      >
+        {asg.length > 0 && <div className="sum" style={{ maxWidth: 480 }}><SegBar tasks={asg} /></div>}
+      </RecordHead>
       <div className="grid g-2-1" style={{ alignItems: "start" }}>
         <div className="grid" style={{ alignContent: "start" }}>
           <section className="card">
-            <div className="card-h"><h2>Chỉ tiêu &amp; kết quả</h2></div>
+            <div className="card-h" id="chi-tieu"><h2>Chỉ tiêu &amp; kết quả</h2></div>
             <div className="tbl-wrap"><table>
               <thead><tr><th>Chỉ tiêu</th><th>Phân</th><th>Lần</th><th>Trạng thái</th><th>Kết quả</th><th>TNV</th></tr></thead>
               <tbody>{asg.map((a) => {
@@ -94,7 +111,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
                       {a.pause ? <div><span className="badge warn">⏸ {(a.pause as PauseInfo).label}</span>{(a.pause as PauseInfo).note && <span className="muted"> {(a.pause as PauseInfo).note}</span>}</div> : null}
                       {a.unusedReason && <div className="muted">{a.unusedReason}</div>}
                       {a.priority === "gap" && <span className="badge bad">Gấp</span>}
-                      {dueOf(a) && a.status !== "thu_lai" && a.status !== "huy" && <div className="muted">Hạn {fmtDate(dueOf(a))}{a.dueOn ? " (hạn riêng)" : ""}{(() => { const l = lateState(a, today); return l && l !== "xanh" ? <span className={`badge ${LATE[l][0]}`}> {LATE[l][1]}</span> : null; })()}</div>}
+                      {dueOf(a) && a.status !== "thu_lai" && a.status !== "huy" && <div style={{ marginTop: 2 }}><DueTag date={dueOf(a)} today={today} open={!!lateState(a, today)} prefix="Hạn " />{a.dueOn ? <span className="muted"> (hạn riêng)</span> : ""}</div>}
                       {a.reviewKind === "tu_kiem" && <div className="muted">Tự kiểm</div>}</td>
                     <td className="wrap sm">{res?.results.map((r) => <div key={r.key}>{r.label}: <b>{r.published}</b> {r.unit}</div>)}{res?.pass === true && <span className="badge ok">Đạt (nội bộ)</span>}{res?.pass === false && <span className="badge bad">Không đạt (nội bộ)</span>}{(a.deviations as Dev[]).map((d, i) => <div key={i} style={{ color: "var(--warn)" }}>Sai lệch PP: {d.text}</div>)}</td>
                     <td className="sm">{a.technician?.name ?? "—"}{a.sessionId && <div><Link href={`/phien-thu/${a.sessionId}`} className="mono">{sessions.find((x) => x.id === a.sessionId)?.code}</Link></div>}</td>
@@ -133,7 +150,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
           )}
           {reports.length > 0 && (
             <section className="card">
-              <div className="card-h"><h2>Phiếu kết quả</h2></div>
+              <div className="card-h" id="phieu-kq"><h2>Phiếu kết quả</h2></div>
               <div className="tbl-wrap"><table><tbody>{reports.map((r) => (
                 <tr key={r.id}>
                   <td className="mono"><a href={`/api/phieu/${r.id}`} target="_blank" rel="noopener">{r.no}.pdf</a></td>

@@ -84,3 +84,16 @@ Mỗi đợt: kiểm thử tự động 100 % · typecheck · lint · build · c
 - **Quy tắc không đổi**: quyền kiểm ở máy chủ · bốn mắt (nhập ≠ kiểm ≠ duyệt) · số đo gốc bắt buộc, máy tự tính · nhật ký mọi thay đổi · không xóa cứng · phiếu phát hành có ảnh chụp số liệu + mã băm.
 - **Nghiệm thu với ASIA**: bộ nghiệm thu hiện tại (Tài liệu 11) viết theo màn hình cũ → nên **hoãn buổi chạy thử với nhân viên ASIA tới hết Đợt 4**.
 - Phần **tiền** (thu gộp, công nợ) và **duyệt giá** đụng tới tài chính: nên nhờ kế toán ASIA xem lại trước khi dùng thật.
+
+## 7. Tiến độ
+
+### Đợt 0 – Nền (xong 01/12/2026)
+| Phần | Ở đâu trong code | Đã áp vào |
+|---|---|---|
+| Quy ước 3 màu hạn (đỏ quá hạn · vàng hôm nay · xanh còn hạn) | `app/src/lib/due.ts`, `DueTag` trong `app/src/components/record.tsx` | Đầu trang phiếu, đầu trang mẫu, hạn từng chỉ tiêu trên trang mẫu, danh sách phiếu |
+| Khuôn tài liệu chung: tiêu đề + nhãn · nút việc · thanh trạng thái · nút đếm (↑ tầng cha, số tài liệu con) | `RecordHead`, `SmartBar` trong `app/src/components/record.tsx` | Trang phiếu (3 mẫu · 12 chỉ tiêu · phiếu KQ · còn nợ · tệp · nhật ký); trang mẫu (↑ Phiếu · chỉ tiêu · phiếu KQ · nhật ký + thanh Đang thử → Chờ duyệt → Đã phát hành, suy từ trạng thái hiện có, chưa đổi dữ liệu) |
+| Khung danh sách: bộ lọc sẵn · ★ bộ lọc đã lưu của từng người · ☆ Lưu bộ lọc này · Bảng/Thẻ · phân trang | `app/src/components/data-list.tsx`, `app/src/lib/list-core.ts`, bảng `saved_filter` (`drizzle/0014_bo_loc_da_luu.sql`), action `app/src/app/(app)/bo-loc/actions.ts` | Danh sách phiếu `/tiep-nhan` |
+| Tick nhiều → thanh thao tác | `app/src/components/bulk.tsx` | Danh sách phiếu: ❗ Gắn Gấp / Bỏ Gấp nhiều phiếu (có nhật ký từng phiếu) |
+| Kiểm thử | `app/tests/dot0-nen.test.ts` | 281/281 đạt; typecheck, lint, build sạch |
+
+Luồng công việc chưa đổi. Các đợt sau dùng lại các phần này cho danh sách Mẫu, Chỉ tiêu và trang Chỉ tiêu.

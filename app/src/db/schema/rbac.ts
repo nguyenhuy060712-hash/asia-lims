@@ -89,3 +89,17 @@ export const delegationRelations = relations(delegation, ({ one }) => ({
   to: one(user, { fields: [delegation.toUserId], references: [user.id], relationName: "to" }),
   role: one(role, { fields: [delegation.roleId], references: [role.id] }),
 }));
+
+/** Bộ lọc đã lưu của từng người (Tài liệu 12 ② – học Odoo "Yêu thích"): danh sách nào, tên, chuỗi lọc trên đường dẫn */
+export const savedFilter = pgTable(
+  "saved_filter",
+  {
+    id: id(),
+    userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    list: text("list").notNull(), // phieu | mau | chi_tieu …
+    name: text("name").notNull(),
+    query: text("query").notNull(), // q=…&loc=… (không có trang=)
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("saved_filter_user_idx").on(t.userId, t.list)],
+);
