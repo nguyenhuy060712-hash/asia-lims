@@ -41,13 +41,13 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
       <Crumb items={[["Phiếu yêu cầu"]]} />
       <div className="phead">
         <div className="t"><h1>Phiếu yêu cầu · {total.toLocaleString("vi-VN")}</h1><p>Chọn bộ lọc sẵn hoặc gõ tìm; lưu bộ lọc hay dùng bằng ☆. Tick nhiều phiếu để làm một lần.</p></div>
-        {canRecv && <div className="acts"><Link href="/tiep-nhan/dot/moi" className="btn">Nhận cùng đợt</Link><Link href="/tiep-nhan/moi" className="btn pri">+ Phiếu mới</Link></div>}
+        {canRecv && <div className="acts"><Link href="/tiep-nhan/moi" className="btn pri">+ Nhận mẫu mới</Link></div>}
       </div>
       <ListFilters base={BASE} list="phieu" presets={Object.entries(REQUEST_FILTERS).map(([key, label]) => ({ key, label }))} current={loc} query={query} saved={saved} keep={{ xem: sp.xem }} />
       <SearchBar q={q} placeholder="Số phiếu, khách hàng, mã mẫu, tên mẫu, số tem, mã đợt, biên bản giao mẫu" extra={<>{loc && <input type="hidden" name="loc" value={loc} />}{sp.xem && <input type="hidden" name="xem" value={sp.xem} />}<ViewToggle base={BASE} cur={cur} view={view} /></>} />
       <Bulk unit="phiếu" actions={canRecv ? [{ label: "❗ Gắn Gấp", action: urgentManyAction }, { label: "Bỏ Gấp", action: normalManyAction }] : []}>
         <section className="card tbl-wrap">
-          {rows.length === 0 ? <Empty>{q || loc ? "Không có phiếu nào khớp bộ lọc." : "Chưa có phiếu nào – bấm “+ Phiếu mới” hoặc “Nhận cùng đợt”."}</Empty> : view === "the" ? (
+          {rows.length === 0 ? <Empty>{q || loc ? "Không có phiếu nào khớp bộ lọc." : "Chưa có phiếu nào – bấm “+ Nhận mẫu mới”."}</Empty> : view === "the" ? (
             <div className="lcards">
               {rows.map((r) => (
                 <article key={r.id} className="lcard">

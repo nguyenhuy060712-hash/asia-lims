@@ -122,14 +122,14 @@ describe("1.10 Phát hành theo việc", () => {
     await expect(issueReport(db, y.sid, gd, deps, { partialReason: "Khách cần gấp" })).rejects.toThrow(/sự không phù hợp/);
   });
 
-  it("R07 / R08 / R10: trả từng phiếu; chưa thu đủ → cảnh báo, phải ghi lý do; mẫu “đã trả” khi mọi phiếu đã trả", async () => {
+  it("R07 / R08 / R10: trả từng phiếu; chưa thu đủ → nhắc số nợ, vẫn trả được (Tài liệu 12 – linh hoạt); mẫu “đã trả” khi mọi phiếu đã trả", async () => {
     const x = await newSample(db, cust, ["CT-07-01", "CT-07-05"]);
     await enter(db, x.id("CT-07-01"), "tnv", "Đạt");
     await checkAssignments(db, [x.id("CT-07-01")], "tp");
     const p = await issueReport(db, x.sid, gd, deps, { partialReason: "Khách cần gấp" });
-    await expect(markReportSent(db, p.id, "email", "tn")).rejects.toThrow(/chưa thu đủ/);
-    const s1 = await markReportSent(db, p.id, "email", "tn", "Khách cam kết chuyển khoản tuần sau");
+    const s1 = await markReportSent(db, p.id, "email", "tn");
     expect(s1.debt).toBeGreaterThan(0);
+    expect(s1.reason).toBe("Trả khi còn nợ – không ghi lý do");
     await enter(db, x.id("CT-07-05"), "tnv", "Đạt");
     await checkAssignments(db, [x.id("CT-07-05")], "tp");
     const b = await issueReport(db, x.sid, gd, deps);

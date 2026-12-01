@@ -1,13 +1,12 @@
 "use server";
 /** Đợt nhận (M11): tạo đợt nhiều phiếu, thêm nhóm, nhận mẫu tất cả, thu tiền gộp. Quyền kiểm ở máy chủ; mọi thay đổi ghi audit(). */
 import { refresh } from "next/cache";
-import { redirect } from "next/navigation";
 import { db } from "@/db/client";
 import { audit, checkPermission } from "@/lib/dal";
 import { LabError, todayVN } from "@/lib/lab-core";
 import { capabilityReview } from "@/lib/b13-core";
 import { addNote } from "@/lib/activity-core";
-import { addGroupToBatch, batchPayment, confirmBatch, createIntakeBatch } from "@/lib/intake-core";
+import { addGroupToBatch, batchPayment, confirmBatch } from "@/lib/intake-core";
 import type { ActionResult } from "@/components/action-form";
 
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -15,20 +14,6 @@ const lab = (e: unknown): ActionResult => {
   if (e instanceof LabError) return { error: e.message };
   throw e;
 };
-
-export async function createBatchAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
-  const c = await checkPermission("tiep_nhan.tao");
-  if ("error" in c) return c;
-  let id: string;
-  try {
-    const groupNos = fd.getAll("groupNo").map(Number);
-    const r = await createIntakeBatch(db, { customerId: s(fd, "customerId"), project: s(fd, "project"), groupNos, receivedOn: s(fd, "receivedOn"), channel: s(fd, "channel"), purpose: s(fd, "purpose") || null }, c.user.id);
-    await audit(c.user, { action: "tao_dot_nhan", entity: "dot_nhan", entityId: r.batch.id, after: { ma: r.batch.code, congTrinh: r.batch.project, soPhieu: r.requestIds.length, nhom: groupNos } });
-    for (const rid of r.requestIds) await audit(c.user, { action: "tao_phieu_yc", entity: "phieu_yc", entityId: rid, after: { dotNhan: r.batch.code } });
-    id = r.batch.id;
-  } catch (e) { return lab(e); }
-  redirect(`/tiep-nhan/dot/${id}`);
-}
 
 export async function addGroupAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
   const c = await checkPermission("tiep_nhan.tao");

@@ -501,8 +501,8 @@ export async function markReportsSent(db: Db, reportIds: string[], o: { via: str
   const { requestMoney } = await import("./money-core");
   const money = await requestMoney(db, reqIds);
   const debt = reqIds.reduce((t, id) => t + Math.max(0, money.get(id)?.due ?? 0), 0);
-  const reason = o.reasonIfDebt?.trim() ?? "";
-  if (debt && reason.length < 3) throw new LabError(`Phiếu yêu cầu chưa thu đủ tiền (còn ${debt.toLocaleString("vi-VN")} đ) – ghi lý do nếu vẫn trả.`);
+  // Tài liệu 12 mục 2.3: còn nợ vẫn trả được (linh hoạt) – phần mềm nhắc số nợ, lý do không bắt buộc, nhật ký ghi lại số nợ lúc trả
+  const reason = o.reasonIfDebt?.trim() || (debt ? "Trả khi còn nợ – không ghi lý do" : "");
   const via = o.via in SEND_VIA ? o.via : "email";
   const now = new Date();
   await db.update(report).set({ sentAt: now, sentVia: via, sentBy: o.userId, sentTo: o.recipient?.trim() || null }).where(inArray(report.id, ids));

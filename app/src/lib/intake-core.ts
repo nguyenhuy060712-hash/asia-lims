@@ -12,7 +12,8 @@ import { requestMoney } from "./money-core";
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
 
 /** Tạo đợt + một phiếu nháp cho mỗi nhóm vật liệu (tự điền cài đặt của khách như khi tạo phiếu lẻ) */
-export async function createIntakeBatch(db: Db, d: { customerId: string; project?: string | null; groupNos: number[]; receivedOn?: string; channel?: string; purpose?: string | null; note?: string | null }, userId: string) {
+export type IntakeExtras = { customerRef?: string | null; deliveryRecord?: string | null; certNo?: string | null; contractNo?: string | null; urgent?: boolean };
+export async function createIntakeBatch(db: Db, d: { customerId: string; project?: string | null; groupNos: number[]; receivedOn?: string; channel?: string; purpose?: string | null; note?: string | null } & IntakeExtras, userId: string) {
   const cust = await db.query.customer.findFirst({ where: eq(customer.id, d.customerId) });
   if (!cust || !cust.active) throw new LabError("Chọn khách hàng.");
   const groups = d.groupNos.filter((n) => Number.isInteger(n) && n > 0);
@@ -29,11 +30,39 @@ export async function createIntakeBatch(db: Db, d: { customerId: string; project
     const [r] = await db.insert(request).values({
       customerId: cust.id, contactId: ct?.id ?? null, groupNo, receivedOn, channel: d.channel || "truc_tiep",
       purpose: d.purpose?.trim() || cust.defaultPurpose, printConclusion: cust.printConclusion, decisionRule: cust.decisionRule, printNote: cust.defaultPrintNote,
-      note: d.project?.trim() ? `Công trình: ${d.project.trim()}` : null, createdBy: userId, batchId: b.id,
+      note: d.project?.trim() ? `Công trình: ${d.project.trim()}` : null, createdBy: userId, batchId: b.id, ...extrasOf(d),
     }).returning({ id: request.id });
     ids.push(r.id);
   }
   return { batch: b, requestIds: ids };
+}
+
+const t = (v?: string | null) => v?.trim() || null;
+const extrasOf = (d: IntakeExtras) => ({ customerRef: t(d.customerRef), deliveryRecord: t(d.deliveryRecord), certNo: t(d.certNo), contractNo: t(d.contractNo), priority: d.urgent ? "gap" : "thuong" });
+
+/**
+ * MỘT MÀN HÌNH NHẬN MẪU (Tài liệu 12 mục 2.3): một phiếu = một nhóm vật liệu. Khách ghi một tờ nhiều nhóm → tick nhiều nhóm,
+ * phần mềm tự tách mỗi nhóm một phiếu (số phiếu riêng), gắn chung một mã lần nhận (đợt) và cùng số phiếu giấy của khách.
+ * Một nhóm → một phiếu lẻ (không tạo đợt).
+ */
+export async function createIntake(db: Db, d: { customerId: string; groupNos: number[]; receivedOn?: string; purpose?: string | null; project?: string | null } & IntakeExtras, userId: string) {
+  const groups = [...new Set(d.groupNos.filter((n) => Number.isInteger(n) && n > 0))];
+  if (!groups.length) throw new LabError("Chọn nhóm vật liệu khách gửi (tick một hoặc nhiều nhóm).");
+  if (groups.length > 1) {
+    const r = await createIntakeBatch(db, { ...d, groupNos: groups, channel: "truc_tiep" }, userId);
+    return { kind: "dot" as const, id: r.batch.id, code: r.batch.code, requestIds: r.requestIds };
+  }
+  const cust = await db.query.customer.findFirst({ where: eq(customer.id, d.customerId) });
+  if (!cust || !cust.active) throw new LabError("Chọn khách hàng.");
+  const receivedOn = d.receivedOn || todayVN();
+  if (!isDate(receivedOn)) throw new LabError("Ngày nhận không hợp lệ.");
+  const ct = await db.query.contact.findFirst({ where: and(eq(contact.customerId, cust.id), eq(contact.isDefault, true)) });
+  const [r] = await db.insert(request).values({
+    customerId: cust.id, contactId: ct?.id ?? null, groupNo: groups[0], receivedOn, channel: "truc_tiep",
+    purpose: t(d.purpose) ?? cust.defaultPurpose, printConclusion: cust.printConclusion, decisionRule: cust.decisionRule, printNote: cust.defaultPrintNote,
+    note: d.project?.trim() ? `Công trình: ${d.project.trim()}` : null, createdBy: userId, ...extrasOf(d),
+  }).returning({ id: request.id });
+  return { kind: "phieu" as const, id: r.id, code: null, requestIds: [r.id] };
 }
 
 /** Thêm một nhóm vật liệu vào đợt (phiếu nháp mới) */

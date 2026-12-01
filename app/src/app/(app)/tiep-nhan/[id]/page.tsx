@@ -7,6 +7,7 @@ import { db } from "@/db/client";
 import { assignment, contact, intakeBatch, materialGroup, payment, report, request, sample, testParameter, testPrice, user } from "@/db/schema";
 import { billedSamples, requestMoney } from "@/lib/money-core";
 import { capabilityReview } from "@/lib/b13-core";
+import { packagesOf } from "@/lib/package-core";
 import { LAB_VIEW, requireAnyPermission } from "@/lib/dal";
 import { fmtDate, fmtMoney, todayVN } from "@/lib/catalog-core";
 import { PAUSABLE, checkSufficiency, groupSetup, nameConflicts } from "@/lib/lab-core";
@@ -66,7 +67,7 @@ async function Content({ params: routeParams, searchParams }: { params: Promise<
     const missing = lineCodes.flatMap((c) => setup.forms.get(c)?.spec.sampleParams ?? []).filter((p) => attrs[p.key] == null || attrs[p.key] === "").map((p) => p.label);
     return { s, attrs, suf: checkSufficiency(setup.sampling, lineCodes, attrs, s.receivedQty), conflicts: nameConflicts(s.nameRaw, attrs), missing: [...new Set(missing)] };
   });
-  const blocking = draft ? [...(samples.length ? [] : ["Chưa khai mẫu"]), ...(r.lines.length ? [] : ["Chưa chọn chỉ tiêu"]), ...info.filter((x) => x.missing.length).map((x) => `Mẫu ${x.s.seq}: chưa khai ${x.missing.join(", ").toLowerCase()}`)] : [];
+  const blocking = draft ? [...(samples.length ? [] : ["Chưa khai mẫu"]), ...(r.lines.length ? [] : ["Chưa chọn chỉ tiêu"]), ...(r.lines.some((l) => l.pricePending) ? ["Giá chờ Giám đốc duyệt"] : []), ...info.filter((x) => x.missing.length).map((x) => `Mẫu ${x.s.seq}: chưa khai ${x.missing.join(", ").toLowerCase()}`)] : [];
   const shorts = info.filter((x) => x.suf.level === "khong_du");
 
   // Tiến độ, bước, nút chính
@@ -109,6 +110,7 @@ async function Content({ params: routeParams, searchParams }: { params: Promise<
     ...(has("thu_nghiem.tam_dung") && r.status === "da_tiep_nhan" ? [{ label: "⏸ Tạm dừng cả phiếu", href: `${here}&mo=tam-dung` }] : []),
     ...(canRecv ? [{ label: r.priority === "gap" ? "Bỏ nhãn Gấp" : "❗ Khách cần gấp – gắn nhãn Gấp", href: `${here}&mo=gap` }] : []),
     ...(r.status === "da_tiep_nhan" ? ["sep" as const, { label: "🏷 In tem", href: `${base}/tem` }, { label: "Biên bản thử nghiệm (theo mẫu)", href: `${base}?the=mau` }] : []),
+    ...(draft && has("tiep_nhan.tao") ? [{ label: "🧾 In báo giá", href: `${base}/bao-gia` }] : []),
     ...(has("tiep_nhan.tao") && r.status !== "huy" ? ["sep" as const, { label: "Hủy phiếu…", href: `${here}&mo=huy-phieu`, danger: true }] : []),
   ];
   const liveSamples = samples.filter((x) => x.code && !["huy", "da_phat_hanh", "da_tra"].includes(x.status));
@@ -150,7 +152,7 @@ async function Content({ params: routeParams, searchParams }: { params: Promise<
           ...(!draft ? [{ count: live.length, label: "chỉ tiêu", href: `${base}?the=tien-do`, title: "Mỗi chỉ tiêu của một mẫu là một việc" }] : [{ count: r.lines.length, label: "chỉ tiêu", href: `${base}?the=chi-tieu` }]),
           ...(!draft ? [{ count: reports.filter((x) => x.status === "hieu_luc").length, label: `phiếu KQ${unsent ? ` · ${unsent} chưa trả` : ""}`, href: `${base}?the=phieu` }] : []),
           ...(money ? [money.due > 0 ? { label: `Còn nợ ${fmtMoney(money.due)} đ`, href: `${base}?the=tien`, tone: "bad" as const } : { label: money.billed > 0 ? "✓ Đã thu đủ" : "Không tính tiền", href: `${base}?the=tien`, tone: "ok" as const }] : []),
-          ...(draft ? [{ label: `Thành tiền dự kiến ${fmtMoney(total)} đ`, href: `${base}?the=chi-tieu` }] : []),
+          ...(draft ? [{ label: `Thành tiền dự kiến ${fmtMoney(total)} đ`, href: `${base}?the=chi-tieu` }, { label: "🧾 Báo giá", href: `${base}/bao-gia` }] : []),
           ...(flags.paused > 0 ? [{ count: flags.paused, label: "việc đang chờ", href: `${base}?the=tien-do` }] : []),
           { count: files.length, label: "tệp", href: `${base}?the=tep` },
           { count: items.length, label: "nhật ký", href: "#nhat-ky" },
@@ -205,7 +207,7 @@ async function Content({ params: routeParams, searchParams }: { params: Promise<
             )
           )}
           {tab === "mau" && <SamplesTab r={r} info={info} setup={setup} draft={draft} asg={asg} contacts={contacts} />}
-          {tab === "chi-tieu" && <LinesTab r={r} setup={setup} draft={draft} params={params} prices={prices} nOf={nOf} total={total} sampleCount={samples.length} canPrice={has("tiep_nhan.sua_gia")} canOutsource={has("thu_nghiem.thue_ngoai")} today={today} />}
+          {tab === "chi-tieu" && <LinesTab r={r} setup={setup} draft={draft} params={params} prices={prices} nOf={nOf} total={total} sampleCount={samples.length} canPrice={has("tiep_nhan.sua_gia")} canOutsource={has("thu_nghiem.thue_ngoai")} today={today} packages={draft ? await packagesOf(db, r.groupNo) : []} canApprovePrice={has("ket_qua.duyet")} issuedOf={(pid) => new Set(asg.filter((a) => a.parameterId === pid && a.status === "da_phat_hanh").map((a) => a.sampleId)).size} />}
           {tab === "phieu" && <ReportsTab reports={reports} samples={samples} requestId={r.id} canSend={has("tiep_nhan.tao")} />}
           {tab === "tien" && <MoneyTab requestId={r.id} money={money} pays={pays} canMoney={canMoney} today={today} />}
           {tab === "tep" && <FilesTab requestId={r.id} files={files} samples={samples} />}

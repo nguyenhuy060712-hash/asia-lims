@@ -37,15 +37,17 @@ export const HELP: HelpSection[] = [
     ],
   },
   {
-    id: "phieu-yeu-cau", title: "Tạo phiếu và nhận mẫu", who: "Tiếp nhận", need: ["tiep_nhan.tao"], match: [/^\/tiep-nhan\/?$/, /^\/tiep-nhan\/moi/],
+    id: "phieu-yeu-cau", title: "1 · Nhận mẫu", who: "Tiếp nhận", need: ["tiep_nhan.tao"], match: [/^\/tiep-nhan\/?$/, /^\/tiep-nhan\/moi/, /^\/tiep-nhan\/[^/]+\/bao-gia/],
     steps: [
-      ["1 · Nhận mẫu › + Phiếu mới: chọn khách và nhóm vật liệu → Tạo phiếu & khai mẫu.", "/tiep-nhan/moi"],
+      ["1 · Nhận mẫu › + Nhận mẫu mới: chọn khách, gõ số phiếu giấy của khách (nếu có), tick các nhóm vật liệu khách gửi, tick Gấp nếu cần → Tạo phiếu & khai mẫu. Một nhóm = một phiếu; nhiều nhóm thì phần mềm tự tách mỗi nhóm một phiếu (số riêng), chung một mã lần nhận DN26-…. Các ô khác tự điền theo hồ sơ khách; mục đích, hợp đồng, chứng nhận, biên bản giao mẫu nằm trong “Thông tin in thêm”.", "/tiep-nhan/moi"],
       ["Thẻ Mẫu: gõ hoặc dán cả bảng từ Excel/email vào lưới (tên nguyên văn khách khai, mác/cỡ hạt, số lượng nhận, số tem). Enter xuống dòng, Tab sang ô. Bấm Thêm … mẫu."],
-      ["Thẻ Chỉ tiêu và giá: tick chỉ tiêu → Cập nhật chỉ tiêu. Sửa giá áp dụng nếu cần (ghi lý do; vượt giới hạn phải Giám đốc). Tick Thuê ngoài cho chỉ tiêu gửi thầu phụ."],
+      ["Thẻ Chỉ tiêu và giá: bấm một 📦 gói chỉ tiêu (bộ chỉ tiêu hay dùng – lập ở Quản lý › Danh mục › Gói chỉ tiêu) hoặc tick từng chỉ tiêu → Cập nhật chỉ tiêu. Tick Thuê ngoài cho chỉ tiêu gửi thầu phụ.", "/danh-muc/goi-chi-tieu"],
+      ["Sửa giá: bấm giá áp dụng ✎, ghi lý do. Lệch giá danh mục quá giới hạn (mặc định 20 %) vẫn lưu được nhưng hiện ⏳ Chờ Giám đốc duyệt giá – Giám đốc bấm Duyệt giá rồi mới Nhận mẫu được (Giám đốc nhận chuông)."],
+      ["Báo giá: trên phiếu nháp bấm 🧾 Báo giá → In / lưu PDF gửi khách. Khách đồng ý thì khai mẫu và Nhận mẫu trên chính phiếu đó."],
       ["Đọc khối Xem xét năng lực ngay dưới tiêu đề: ⚠ cấu hình chưa xác minh 🔴, không ai có chứng chỉ, thiết bị hết hạn… Có cảnh báo thì thống nhất với khách và ghi cách xử lý vào ô bên cạnh nút Nhận mẫu."],
       ["Bấm Nhận mẫu → phần mềm cấp số phiếu, mã mẫu, hạn từng việc; cảnh báo được ghi vào nhật ký phiếu và báo chuông cho người liên quan."],
       ["In tem: ⋯ › 🏷 In tem. Dán tem QR lên túi/khay, viết mã ngắn lên từng viên."],
-      ["Danh sách phiếu (1 · Nhận mẫu) có lọc nhanh: Đang làm · Chờ phát hành · Chờ trả · Còn nợ · Tạm dừng; mỗi dòng có thanh tiến độ.", "/tiep-nhan"],
+      ["Danh sách phiếu (1 · Nhận mẫu) có bộ lọc sẵn: Đang làm · Chờ phát hành · Chờ trả · Còn nợ · Tạm dừng · Nháp; lưu bộ lọc hay dùng bằng ☆; tick nhiều phiếu để gắn/bỏ Gấp.", "/tiep-nhan"],
     ],
   },
   {
@@ -123,17 +125,17 @@ export const HELP: HelpSection[] = [
   {
     id: "tra-ket-qua", title: "Trả kết quả và thu tiền", who: "Tiếp nhận · Kế toán", need: ["tiep_nhan.tao", "tai_chinh.cong_no"], match: [/^\/tiep-nhan\/[^/]+\/tra/, /^\/tra-ket-qua/, /^\/cong-no/],
     steps: [
-      ["5 · Trả kết quả và thu tiền › thẻ Chờ trả: mọi phiếu yêu cầu có phiếu kết quả đã phát hành mà chưa trả – bấm Trả kết quả.", "/tra-ket-qua"],
+      ["5 · Trả kết quả và thu tiền › thẻ Chờ trả: phiếu yêu cầu có phiếu kết quả đã phát hành mà chưa trả, kèm số còn nợ. Trả một phiếu: bấm Trả kết quả. Trả nhiều phiếu một lần: tick các phiếu → chọn cách trả, người nhận → Trả kết quả ✓.", "/tra-ket-qua"],
       ["Hoặc trên phiếu: khi có phiếu kết quả phát hành, nút chính của phiếu thành Trả kết quả → chọn các phiếu chưa trả, cách trả, người nhận → Ghi nhận đã trả."],
-      ["Còn nợ: phần mềm cảnh báo; muốn vẫn trả phải ghi lý do (lưu nhật ký)."],
-      ["Thu tiền: nút chính Thu tiền hoặc thẻ Tiền của phiếu. Ghi sai thì ghi khoản điều chỉnh âm có lý do – không xóa."],
-      ["Công nợ theo khách, tuổi nợ, xuất Excel: 5 · Trả kết quả và thu tiền › thẻ Công nợ.", "/cong-no"],
+      ["Còn nợ vẫn trả được (linh hoạt): phần mềm nhắc số nợ, ô ghi chú không bắt buộc; nhật ký ghi lại số nợ lúc trả."],
+      ["Thu theo từng phiếu: nút chính Thu tiền hoặc thẻ Tiền của phiếu. Ghi sai thì ghi khoản điều chỉnh âm có lý do – không xóa."],
+      ["Khách trả gộp nhiều phiếu: thẻ Công nợ › bấm tên khách → tick các phiếu → nhập tổng số tiền, ngày, cách thu → Thu gộp. Phần mềm tự chia vào phiếu nợ cũ nhất trước, không cho thu quá số nợ.", "/cong-no"],
     ],
   },
   {
-    id: "dot-nhan", title: "Nhận cùng đợt (nhiều nhóm vật liệu một lần)", who: "Tiếp nhận", need: ["tiep_nhan.tao"], match: [/^\/tiep-nhan\/dot/],
+    id: "dot-nhan", title: "Một lần nhận nhiều nhóm vật liệu (mã lần nhận)", who: "Tiếp nhận", need: ["tiep_nhan.tao"], match: [/^\/tiep-nhan\/dot/],
     steps: [
-      ["Khách mang gạch + cát + đá cùng lúc: 1 · Nhận mẫu › nút Nhận cùng đợt → chọn khách và các nhóm vật liệu → Tạo đợt nhận. Mỗi nhóm một phiếu, chung một mã đợt DN26-….", "/tiep-nhan/dot/moi"],
+      ["Khách mang gạch + cát + đá cùng lúc: 1 · Nhận mẫu › + Nhận mẫu mới → tick cả 3 nhóm. Phần mềm tự tách mỗi nhóm một phiếu (số riêng), chung một mã lần nhận DN26-… và cùng số phiếu giấy của khách.", "/tiep-nhan/moi"],
       ["Khai mẫu, chọn chỉ tiêu ở từng phiếu (bấm tên phiếu trong Các phiếu trong đợt). Cần thêm nhóm: Thêm phiếu vào đợt."],
       ["Nhận mẫu tất cả: phiếu nào thiếu thông tin được báo riêng, không kéo phiếu khác. In tem cả đợt một lần."],
       ["Thu tiền gộp một lần (tự chia vào từng phiếu, phiếu nhận trước trước). Trả kết quả gộp: tải một gói ZIP chứa nguyên các PDF gốc (QR, mã băm vẫn khớp)."],

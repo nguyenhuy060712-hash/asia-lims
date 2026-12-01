@@ -91,3 +91,34 @@ export async function debtByCustomer(db: Db, today: string) {
   }
   return [...by.values()].sort((a, b) => b.due - a.due);
 }
+
+export class MoneyError extends Error {}
+const isDay = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v);
+
+/**
+ * THU GỘP (Tài liệu 12 mục 3 ⑤ – học "tick nhiều hóa đơn → Thanh toán" của Odoo): một khoản khách trả cho nhiều phiếu
+ * → chia vào các phiếu đã chọn (hoặc mọi phiếu còn nợ của khách), phiếu nhận trước trả trước. Không thu quá số còn nợ (tránh tiền treo).
+ * Mỗi phần ghi một phiếu thu riêng (không sửa/xóa phiếu thu cũ).
+ */
+export async function customerPayment(db: Db, d: { customerId: string; amount: number; requestIds?: string[]; paidOn: string; method?: string; note?: string | null }, userId: string) {
+  if (!Number.isInteger(d.amount) || d.amount <= 0) throw new MoneyError("Số tiền không hợp lệ (ví dụ 3.200.000).");
+  if (!isDay(d.paidOn)) throw new MoneyError("Ngày thu không hợp lệ.");
+  const reqs = await db.select({ id: request.id, no: request.no, receivedOn: request.receivedOn }).from(request)
+    .where(and(eq(request.customerId, d.customerId), eq(request.status, "da_tiep_nhan"), ...(d.requestIds?.length ? [inArray(request.id, d.requestIds)] : [])));
+  const money = await requestMoney(db, reqs.map((r) => r.id));
+  const open = reqs.map((r) => ({ ...r, due: money.get(r.id)?.due ?? 0 })).filter((r) => r.due > 0).sort((a, b) => a.receivedOn.localeCompare(b.receivedOn) || (a.no ?? "").localeCompare(b.no ?? ""));
+  const totalDue = open.reduce((t, r) => t + r.due, 0);
+  if (!totalDue) throw new MoneyError("Các phiếu đã chọn không còn nợ.");
+  if (d.amount > totalDue) throw new MoneyError(`Số tiền lớn hơn số còn nợ của các phiếu đã chọn (${totalDue.toLocaleString("vi-VN")} đ).`);
+  const method = ["chuyen_khoan", "tien_mat", "khac"].includes(d.method ?? "") ? d.method! : "chuyen_khoan";
+  let left = d.amount;
+  const parts: { requestId: string; no: string | null; amount: number }[] = [];
+  for (const r of open) {
+    if (!left) break;
+    const amt = Math.min(left, r.due);
+    await db.insert(payment).values({ requestId: r.id, amount: amt, paidOn: d.paidOn, method, note: `Thu gộp ${open.length} phiếu${d.note?.trim() ? ` – ${d.note.trim()}` : ""}`, createdBy: userId });
+    parts.push({ requestId: r.id, no: r.no, amount: amt });
+    left -= amt;
+  }
+  return { parts, method, totalDue };
+}

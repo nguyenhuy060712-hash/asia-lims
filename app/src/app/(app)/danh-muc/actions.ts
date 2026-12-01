@@ -8,6 +8,7 @@ import { db } from "@/db/client";
 import { calibration, contact, customer, equipment, room, staffCertificate, standardDoc, subcontractor, testParameter, testPrice } from "@/db/schema";
 import { audit, checkAnyPermission, checkPermission } from "@/lib/dal";
 import { LabError } from "@/lib/lab-core";
+import { savePackage } from "@/lib/package-core";
 import { equipmentBackInUse, reportEquipmentDown } from "@/lib/workflow-core";
 import { addMonths, todayVN } from "@/lib/catalog-core";
 import type { ActionResult } from "@/components/action-form";
@@ -309,4 +310,20 @@ export async function equipmentBackAction(_: ActionResult, fd: FormData): Promis
     if (e instanceof LabError) return { error: e.message };
     throw e;
   }
+}
+
+/* ===== Gói chỉ tiêu (Tài liệu 12 ⑥) ===== */
+export async function savePackageAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const c = await checkPermission("danh_muc.chi_tieu");
+  if ("error" in c) return c;
+  const id = s(fd, "id") || null;
+  try {
+    const row = await savePackage(db, { id, groupNo: Number(s(fd, "groupNo")), name: s(fd, "name"), codes: fd.getAll("code").map(String), active: id ? bool(fd, "active") : true }, c.user.id);
+    await audit(c.user, { action: id ? "sua_goi_chi_tieu" : "tao_goi_chi_tieu", entity: "goi_chi_tieu", entityId: row.id, after: { ten: row.name, nhom: row.groupNo, chiTieu: row.parameterCodes, dangDung: row.active } });
+  } catch (e) {
+    if (e instanceof LabError) return { error: e.message };
+    throw e;
+  }
+  refresh();
+  return { ok: id ? "Đã lưu gói." : "Đã tạo gói chỉ tiêu." };
 }

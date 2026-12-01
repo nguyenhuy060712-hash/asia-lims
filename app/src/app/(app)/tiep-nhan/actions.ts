@@ -6,10 +6,12 @@ import { parseVN } from "@/lib/vn-number";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db/client";
-import { appMeta, assignment, contact, customer, request, requestLine, sample, testParameter } from "@/db/schema";
+import { appMeta, assignment, request, requestLine, sample, testParameter } from "@/db/schema";
 import { audit, checkPermission } from "@/lib/dal";
 import { priceOn, todayVN } from "@/lib/catalog-core";
 import { LabError, confirmRequest, groupSetup, refreshSampleStatus } from "@/lib/lab-core";
+import { createIntake } from "@/lib/intake-core";
+import { packageParameterIds } from "@/lib/package-core";
 import { capabilityReview } from "@/lib/b13-core";
 import { addParameter, addSampleAfterConfirm, cancelAssignments, cancelSample } from "@/lib/change-core";
 import type { ActionResult } from "@/components/action-form";
@@ -32,27 +34,25 @@ async function draftOnly(id: string) {
 }
 
 /* ===== Tạo phiếu: chọn khách → tự điền cài đặt khách ===== */
+/** Một màn hình nhận mẫu (Tài liệu 12): tick 1 nhóm → 1 phiếu; tick nhiều nhóm → tự tách mỗi nhóm một phiếu, chung mã lần nhận */
 export async function createRequestAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
   const c = await checkPermission("tiep_nhan.tao");
   if ("error" in c) return c;
-  const cust = await db.query.customer.findFirst({ where: eq(customer.id, s(fd, "customerId")) });
-  if (!cust || !cust.active) return { error: "Chọn khách hàng." };
-  const groupNo = Number(s(fd, "groupNo"));
-  if (!Number.isInteger(groupNo) || groupNo < 1) return { error: "Chọn nhóm vật liệu." };
-  const receivedOn = s(fd, "receivedOn") || todayVN();
-  if (!isDate(receivedOn)) return { error: "Ngày nhận không hợp lệ." };
-  const ct = await db.query.contact.findFirst({ where: and(eq(contact.customerId, cust.id), eq(contact.isDefault, true)) });
-  const data = {
-    customerId: cust.id, contactId: ct?.id ?? null, groupNo, receivedOn,
-    channel: CHANNELS.includes(s(fd, "channel")) ? s(fd, "channel") : "email",
-    customerRef: opt(fd, "customerRef"), deliveryRecord: opt(fd, "deliveryRecord"),
-    purpose: opt(fd, "purpose") ?? cust.defaultPurpose, certNo: opt(fd, "certNo"),
-    printConclusion: cust.printConclusion, decisionRule: cust.decisionRule, printNote: cust.defaultPrintNote,
-    note: opt(fd, "note"), createdBy: c.user.id,
-  };
-  const [r] = await db.insert(request).values(data).returning({ id: request.id });
-  await audit(c.user, { action: "tao_phieu_yc", entity: "phieu_yc", entityId: r.id, after: data });
-  redirect(`/tiep-nhan/${r.id}`);
+  let to: string;
+  try {
+    const r = await createIntake(db, {
+      customerId: s(fd, "customerId"), groupNos: fd.getAll("groupNo").map(Number), receivedOn: s(fd, "receivedOn"),
+      customerRef: opt(fd, "customerRef"), urgent: fd.get("urgent") === "on", purpose: opt(fd, "purpose"), certNo: opt(fd, "certNo"),
+      deliveryRecord: opt(fd, "deliveryRecord"), contractNo: opt(fd, "contractNo"), project: opt(fd, "project"),
+    }, c.user.id);
+    if (r.kind === "dot") await audit(c.user, { action: "tao_dot_nhan", entity: "dot_nhan", entityId: r.id, after: { ma: r.code, soPhieu: r.requestIds.length, nhom: fd.getAll("groupNo").map(Number) } });
+    for (const rid of r.requestIds) await audit(c.user, { action: "tao_phieu_yc", entity: "phieu_yc", entityId: rid, after: { khach: s(fd, "customerId"), soPhieuKhach: opt(fd, "customerRef"), gap: fd.get("urgent") === "on", dotNhan: r.code ?? undefined } });
+    to = r.kind === "dot" ? `/tiep-nhan/dot/${r.id}` : `/tiep-nhan/${r.id}`;
+  } catch (e) {
+    if (e instanceof LabError) return { error: e.message };
+    throw e;
+  }
+  redirect(to);
 }
 
 export async function saveRequestHeaderAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
@@ -67,7 +67,7 @@ export async function saveRequestHeaderAction(_: ActionResult, fd: FormData): Pr
     contactId: opt(fd, "contactId"),
     channel: CHANNELS.includes(s(fd, "channel")) ? s(fd, "channel") : r.channel,
     customerRef: opt(fd, "customerRef"), deliveryRecord: opt(fd, "deliveryRecord"), purpose: opt(fd, "purpose"), certNo: opt(fd, "certNo"),
-    contractNo: opt(fd, "contractNo"), sampledBy: opt(fd, "sampledBy"), retainSample: fd.get("retainSample") === "on",
+    contractNo: opt(fd, "contractNo"), sampledBy: opt(fd, "sampledBy"),
     printConclusion: fd.get("printConclusion") === "on", printNote: opt(fd, "printNote"), note: opt(fd, "note"),
     ...(r.status === "nhap" ? { receivedOn } : {}),
   };
@@ -78,6 +78,37 @@ export async function saveRequestHeaderAction(_: ActionResult, fd: FormData): Pr
 }
 
 /* ===== Chỉ tiêu & giá ===== */
+/** Thêm dòng chỉ tiêu với giá danh mục theo ngày nhận */
+async function insertLines(requestId: string, receivedOn: string, paramIds: string[]) {
+  const params = paramIds.length ? await db.query.testParameter.findMany({ where: inArray(testParameter.id, paramIds), with: { prices: true } }) : [];
+  const today = todayVN();
+  for (const p of params) {
+    const price = priceOn(p.prices, receivedOn)?.price ?? priceOn(p.prices, today)?.price ?? null;
+    await db.insert(requestLine).values({ requestId, parameterId: p.id, qty: 1, catalogPrice: price, appliedPrice: price, outsourced: p.outsourced });
+  }
+  return params;
+}
+
+/** Chọn gói chỉ tiêu (Tài liệu 12 ⑥): thêm các chỉ tiêu của gói còn thiếu, không bỏ chỉ tiêu đã chọn */
+export async function applyPackageAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const c = await checkPermission("tiep_nhan.tao");
+  if ("error" in c) return c;
+  const id = s(fd, "requestId");
+  const d = await draftOnly(id);
+  if ("error" in d) return d;
+  try {
+    const { pkg, ids } = await packageParameterIds(db, s(fd, "packageId"), d.r.groupNo);
+    const cur = await db.select({ p: requestLine.parameterId }).from(requestLine).where(eq(requestLine.requestId, id));
+    const params = await insertLines(id, d.r.receivedOn, ids.filter((x) => !cur.some((l) => l.p === x)));
+    await audit(c.user, { action: "chon_goi_chi_tieu", entity: "phieu_yc", entityId: id, after: { goi: pkg.name, them: params.map((p) => p.code) } });
+    refresh();
+    return { ok: params.length ? `Đã thêm ${params.length} chỉ tiêu của gói “${pkg.name}”.` : `Phiếu đã có đủ chỉ tiêu của gói “${pkg.name}”.` };
+  } catch (e) {
+    if (e instanceof LabError) return { error: e.message };
+    throw e;
+  }
+}
+
 export async function setLinesAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
   const c = await checkPermission("tiep_nhan.tao");
   if ("error" in c) return c;
@@ -88,12 +119,7 @@ export async function setLinesAction(_: ActionResult, fd: FormData): Promise<Act
   const cur = await db.select().from(requestLine).where(eq(requestLine.requestId, id));
   const add = chosen.filter((p) => !cur.some((l) => l.parameterId === p));
   const remove = cur.filter((l) => !chosen.includes(l.parameterId));
-  const params = add.length ? await db.query.testParameter.findMany({ where: inArray(testParameter.id, add), with: { prices: true } }) : [];
-  const today = todayVN();
-  for (const p of params) {
-    const price = priceOn(p.prices, d.r.receivedOn)?.price ?? priceOn(p.prices, today)?.price ?? null;
-    await db.insert(requestLine).values({ requestId: id, parameterId: p.id, qty: 1, catalogPrice: price, appliedPrice: price, outsourced: p.outsourced });
-  }
+  const params = await insertLines(id, d.r.receivedOn, add);
   if (remove.length) await db.delete(requestLine).where(inArray(requestLine.id, remove.map((l) => l.id)));
   await audit(c.user, { action: "sua_chi_tieu_phieu", entity: "phieu_yc", entityId: id, after: { them: params.map((p) => p.code), bo: remove.length } });
   refresh();
@@ -113,14 +139,29 @@ export async function savePriceAction(_: ActionResult, fd: FormData): Promise<Ac
   if (price == null) return { error: "Đơn giá không hợp lệ (ví dụ 150.000)." };
   const reason = s(fd, "priceReason");
   if (price !== line.catalogPrice && !reason) return { error: "Ghi lý do điều chỉnh giá." };
+  // Tài liệu 12 mục 2.3: Tiếp nhận tự sửa giá (có lý do); lệch quá giới hạn → vẫn lưu nhưng chờ Giám đốc duyệt trước khi Nhận mẫu
   const lim = Number((await db.query.appMeta.findFirst({ where: eq(appMeta.key, "gioi_han_sua_gia_pct") }))?.value ?? 20);
-  if (line.catalogPrice && Math.abs(price - line.catalogPrice) / line.catalogPrice * 100 > lim && !c.user.access.permissions.has("ket_qua.duyet"))
-    return { error: `Lệch giá danh mục quá ${lim} % – cần Giám đốc điều chỉnh (giới hạn chờ Giám đốc chốt, V21).` };
-  const after = { appliedPrice: price, qty, priceReason: price !== line.catalogPrice ? reason : null };
+  const over = !!line.catalogPrice && Math.abs(price - line.catalogPrice) / line.catalogPrice * 100 > lim;
+  const director = c.user.access.permissions.has("ket_qua.duyet");
+  const after = { appliedPrice: price, qty, priceReason: price !== line.catalogPrice ? reason : null, pricePending: over && !director, priceApprovedBy: over && director ? c.user.id : null };
   await db.update(requestLine).set(after).where(eq(requestLine.id, line.id));
   await audit(c.user, { action: "sua_gia_phieu", entity: "phieu_yc", entityId: line.requestId, before: line, after, reason: reason || null });
   refresh();
-  return { ok: "Đã lưu giá." };
+  return { ok: after.pricePending ? `Đã lưu giá – lệch giá danh mục quá ${lim} %, chờ Giám đốc duyệt giá trước khi Nhận mẫu.` : "Đã lưu giá." };
+}
+
+/** Giám đốc duyệt các giá lệch quá giới hạn của một phiếu nháp */
+export async function approvePriceAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const c = await checkPermission("ket_qua.duyet");
+  if ("error" in c) return c;
+  const id = s(fd, "requestId");
+  const d = await draftOnly(id);
+  if ("error" in d) return d;
+  const rows = await db.update(requestLine).set({ pricePending: false, priceApprovedBy: c.user.id }).where(and(eq(requestLine.requestId, id), eq(requestLine.pricePending, true))).returning();
+  if (!rows.length) return { error: "Không có giá nào chờ duyệt." };
+  await audit(c.user, { action: "duyet_gia_phieu", entity: "phieu_yc", entityId: id, after: { dong: rows.map((r) => ({ id: r.id, gia: r.appliedPrice, giaDanhMuc: r.catalogPrice, lyDo: r.priceReason })) } });
+  refresh();
+  return { ok: `Đã duyệt ${rows.length} giá – Tiếp nhận nhận mẫu được.` };
 }
 
 export async function toggleOutsourceAction(_: ActionResult, fd: FormData): Promise<ActionResult> {

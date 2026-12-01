@@ -1,11 +1,11 @@
 "use server";
 
-import { inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import { after } from "next/server";
 import { db } from "@/db/client";
-import { appMeta, rolePermission } from "@/db/schema";
+import { appMeta, report, rolePermission, sample } from "@/db/schema";
 import { audit, checkPermission } from "@/lib/dal";
 import { storeFile } from "@/lib/files";
 import { renderReportPdf } from "@/lib/pdf/report-pdf";
@@ -119,6 +119,23 @@ export async function sendReportsAction(_: ActionResult, fd: FormData): Promise<
     for (const x of r.sent) await audit(c.user, { action: "tra_ket_qua", entity: "mau", entityId: x.sampleId, after: { phieu: x.no, via: r.via, nguoiNhan: s(fd, "recipient") || undefined, conNo: r.debt || undefined }, reason: r.reason });
     refresh();
     return { ok: `Đã ghi nhận trả ${r.sent.length} phiếu: ${r.sent.map((x) => x.no).join(", ")}.${r.debt ? " (Vẫn trả khi chưa thu đủ tiền – đã ghi lý do.)" : ""}` };
+  } catch (e) { return lab(e); }
+}
+
+/** Trả gộp nhiều phiếu yêu cầu (5 · Chờ trả – tick nhiều): mọi phiếu kết quả hiệu lực chưa trả của các phiếu đã chọn */
+export async function sendManyAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const c = await checkPermission("tiep_nhan.tao");
+  if ("error" in c) return c;
+  const reqIds = [...new Set(fd.getAll("requestId").map(String))].slice(0, 100);
+  if (!reqIds.length) return { error: "Chọn phiếu cần trả." };
+  const reps = await db.select({ id: report.id }).from(report).innerJoin(sample, eq(sample.id, report.sampleId))
+    .where(and(inArray(sample.requestId, reqIds), eq(report.status, "hieu_luc"), isNull(report.sentAt)));
+  if (!reps.length) return { error: "Các phiếu đã chọn không còn phiếu kết quả nào chưa trả." };
+  try {
+    const r = await markReportsSent(db, reps.map((x) => x.id), { via: s(fd, "via"), userId: c.user.id, reasonIfDebt: s(fd, "debtReason") || null, recipient: s(fd, "recipient") || null });
+    for (const x of r.sent) await audit(c.user, { action: "tra_ket_qua", entity: "mau", entityId: x.sampleId, after: { phieu: x.no, via: r.via, nguoiNhan: s(fd, "recipient") || undefined, conNo: r.debt || undefined, traGop: true }, reason: r.reason });
+    refresh();
+    return { ok: `Đã ghi nhận trả ${r.sent.length} phiếu kết quả của ${reqIds.length} phiếu yêu cầu.${r.debt ? ` Lưu ý: còn nợ ${r.debt.toLocaleString("vi-VN")} đ.` : ""}` };
   } catch (e) { return lab(e); }
 }
 

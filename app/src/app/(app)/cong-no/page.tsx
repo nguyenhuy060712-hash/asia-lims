@@ -8,6 +8,8 @@ import { db } from "@/db/client";
 import { PageLoading } from "@/components/page-loading";
 import { StepTabs } from "@/components/step-tabs";
 import { Crumb, Empty } from "@/components/catalog-ui";
+import { ActionForm } from "@/components/action-form";
+import { customerPaymentAction } from "./actions";
 
 export const metadata: Metadata = { title: "Công nợ" };
 
@@ -16,13 +18,14 @@ async function Content() {
   const u = await requirePermission("tai_chinh.cong_no");
   const today = todayVN();
   const rows = await debtByCustomer(db, today);
+  const canPay = u.access.permissions.has("tai_chinh.cong_no");
   const total = rows.reduce((t, c) => t + c.due, 0);
   const sum = (k: string) => rows.reduce((t, c) => t + c.aging[k], 0);
   return (
     <div className="page">
-      <Crumb items={[["Trả kết quả và thu tiền"], ["Công nợ"]]} />
+      <Crumb items={[["5 · Trả kết quả và thu tiền"], ["Công nợ"]]} />
       <div className="phead">
-        <div className="t"><h1>Công nợ</h1><p>Thành tiền theo giá áp dụng trên phiếu; tuổi nợ tính từ ngày nhận mẫu. Ghi thu tiền trong từng phiếu yêu cầu.</p></div>
+        <div className="t"><h1>Công nợ</h1><p>Thành tiền theo giá áp dụng trên phiếu; tuổi nợ tính từ ngày nhận mẫu. Thu theo từng phiếu: thẻ Tiền của phiếu. Khách trả gộp nhiều phiếu: bấm tên khách → tick các phiếu → nhập tổng số tiền → Thu – phần mềm tự chia vào phiếu nợ cũ nhất trước.</p></div>
         <div className="acts"><a className="btn" href="/api/xuat/cong-no">⬇ Xuất Excel</a></div>
       </div>
       <StepTabs step="tra" current="/cong-no" access={u.access} />
@@ -38,7 +41,21 @@ async function Content() {
               <tr key={c.customerId}>
                 <td className="wrap">
                   <details><summary style={{ cursor: "pointer" }}><b style={{ fontWeight: 500 }}>{c.name}</b> <span className="mono sm muted">{c.code}</span></summary>
-                    <div className="sm" style={{ display: "grid", gap: 2, marginTop: 6 }}>{c.requests.sort((a, b) => b.age - a.age).map((r) => <div key={r.id}><Link href={`/tiep-nhan/${r.id}`} className="mono">{r.no}</Link> · {fmtDate(r.receivedOn)} · {r.age} ngày · <b>{fmtMoney(r.due)}</b></div>)}{!c.requests.length && <span className="muted">Không còn nợ.</span>}</div>
+                    {!c.requests.length ? <div className="sm muted" style={{ marginTop: 6 }}>Không còn nợ.</div> : (
+                      <ActionForm action={customerPaymentAction} resetOnOk>
+                        <input type="hidden" name="customerId" value={c.customerId} />
+                        <div className="sm" style={{ display: "grid", gap: 2, marginTop: 6 }}>{c.requests.sort((a, b) => b.age - a.age).map((r) => (
+                          <label key={r.id} className="check sm"><input type="checkbox" name="requestId" value={r.id} defaultChecked /> <span><Link href={`/tiep-nhan/${r.id}`} className="mono">{r.no}</Link> · {fmtDate(r.receivedOn)} · {r.age} ngày · <b>{fmtMoney(r.due)}</b></span></label>
+                        ))}</div>
+                        {canPay && <div className="acts" style={{ marginTop: 6 }}>
+                          <input name="amount" className="inp num" aria-label="Tổng số tiền khách trả" placeholder={`Số tiền (tối đa ${fmtMoney(c.due)})`} style={{ height: 32, width: 190 }} required />
+                          <input name="paidOn" type="date" className="inp" aria-label="Ngày thu" defaultValue={today} style={{ height: 32, width: 150 }} />
+                          <select name="method" className="inp" aria-label="Cách thu" defaultValue="chuyen_khoan" style={{ height: 32, width: 140 }}><option value="chuyen_khoan">Chuyển khoản</option><option value="tien_mat">Tiền mặt</option><option value="khac">Khác</option></select>
+                          <input name="note" className="inp" aria-label="Ghi chú" placeholder="Ghi chú (số UNC…)" style={{ height: 32, width: 160 }} />
+                          <button type="submit" className="btn sm pri">Thu gộp</button>
+                        </div>}
+                      </ActionForm>
+                    )}
                   </details>
                 </td>
                 <td className="num">{fmtMoney(c.billed)}</td>

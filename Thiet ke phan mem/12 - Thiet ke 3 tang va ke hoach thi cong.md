@@ -125,3 +125,19 @@ Còn ghi nhận (chưa sửa, có từ trước): trang chọn thiết bị cho 
 | Kiểm thử `tests/t12-dot2-mau.test.ts` | |
 
 Không làm danh sách Mẫu riêng: Tra cứu › Mẫu đã là danh sách mẫu (có xuất Excel) – tránh hai chỗ làm cùng một việc.
+
+### Đợt 3 – Tầng phiếu (xong 01/12/2026)
+| Thay đổi | Ở đâu trong code |
+|---|---|
+| Một màn hình nhận mẫu: khách · số phiếu giấy của khách · tick các nhóm vật liệu · Gấp; một nhóm → phiếu lẻ, nhiều nhóm → tự tách mỗi nhóm một phiếu (số riêng), chung mã lần nhận DN… và số phiếu giấy của khách. Bỏ nút/trang Nhận cùng đợt (`/tiep-nhan/dot/moi` chuyển hướng) | `intake-core.ts` (`createIntake`), `tiep-nhan/moi/page.tsx`, `tiep-nhan/actions.ts` |
+| Ô nhập gọn: bỏ Kênh nhận, Có lưu mẫu; mục đích, hợp đồng, chứng nhận, biên bản giao mẫu, người lấy mẫu, ghi chú in gom vào “Thông tin in thêm” (đóng sẵn) | `tiep-nhan/[id]/tabs.tsx` |
+| Gói chỉ tiêu: danh mục Quản lý › Danh mục › Gói chỉ tiêu; trên phiếu nháp bấm 📦 gói → thêm chỉ tiêu còn thiếu, giá theo danh mục | bảng `test_package`, `lib/package-core.ts`, `danh-muc/goi-chi-tieu/page.tsx`, `applyPackageAction` |
+| Giá lệch quá giới hạn: Tiếp nhận vẫn lưu, dòng hiện ⏳ chờ Giám đốc duyệt; Nhận mẫu bị chặn tới khi Giám đốc bấm Duyệt giá (có chuông, có nhật ký) | cột `request_line.price_pending/price_approved_by`, `savePriceAction`, `approvePriceAction`, `confirmRequest` |
+| Báo giá in từ phiếu nháp (In / lưu PDF) | `tiep-nhan/[id]/bao-gia/page.tsx` |
+| Dòng chỉ tiêu trên phiếu đã nhận: cột “Đặt / đã phát hành” | `LinesTab` |
+| Trả gộp: 5 · Chờ trả tick nhiều phiếu → cách trả, người nhận → Trả; có cột còn nợ | `sendManyAction`, `tra-ket-qua/page.tsx` |
+| Còn nợ vẫn trả (linh hoạt): nhắc số nợ, lý do không bắt buộc, nhật ký ghi “Trả khi còn nợ” | `report-core.ts` (`markReportsSent`) |
+| Thu gộp: Công nợ › khách › tick phiếu → tổng số tiền → Thu gộp; chia vào phiếu nợ cũ nhất trước, không thu quá số nợ | `money-core.ts` (`customerPayment`), `cong-no/actions.ts`, `cong-no/page.tsx` |
+| Kiểm thử `tests/t12-dot3-phieu.test.ts`; sửa 2 kiểm thử cũ theo quy tắc trả khi còn nợ mới | 291/291 đạt; typecheck, lint, build sạch |
+
+⚠ Phần tiền (thu gộp, công nợ, duyệt giá) nên nhờ kế toán ASIA xem lại trước khi dùng thật.

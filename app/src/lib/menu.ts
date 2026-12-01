@@ -48,7 +48,7 @@ export function buildMenu(has: Has, nowCount = 0): NavGroup[] {
   ];
   const catalog: NavItem[] = [
     ...(has("danh_muc.khach_hang.xem") ? [{ href: "/danh-muc/khach-hang", label: "Khách hàng" }] : []),
-    ...(has("danh_muc.chi_tieu.xem") ? [{ href: "/danh-muc/chi-tieu", label: "Chỉ tiêu và giá" }, { href: "/danh-muc/thau-phu", label: "Thầu phụ" }, { href: "/danh-muc/tieu-chuan", label: "Văn bản" }] : []),
+    ...(has("danh_muc.chi_tieu.xem") ? [{ href: "/danh-muc/chi-tieu", label: "Chỉ tiêu và giá" }, { href: "/danh-muc/goi-chi-tieu", label: "Gói chỉ tiêu" }, { href: "/danh-muc/thau-phu", label: "Thầu phụ" }, { href: "/danh-muc/tieu-chuan", label: "Văn bản" }] : []),
   ];
   const admin: NavItem[] = [
     ...(has("he_thong.nguoi_dung") ? [{ href: "/quan-tri/nguoi-dung", label: "Người dùng" }] : []),

@@ -75,6 +75,9 @@ export const requestLine = pgTable(
     catalogPrice: integer("catalog_price"),
     appliedPrice: integer("applied_price"),
     priceReason: text("price_reason"),
+    // Tài liệu 12 mục 2.3: Tiếp nhận tự sửa giá; lệch quá giới hạn → chờ Giám đốc duyệt trước khi Nhận mẫu
+    pricePending: boolean("price_pending").notNull().default(false),
+    priceApprovedBy: text("price_approved_by").references(() => user.id),
     outsourced: boolean("outsourced").notNull().default(false),
   },
   (t) => [uniqueIndex("rline_req_param_uq").on(t.requestId, t.parameterId)],

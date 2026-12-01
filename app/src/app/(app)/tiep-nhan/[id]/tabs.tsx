@@ -14,14 +14,13 @@ import { PauseForm, SegBar } from "@/components/workbench-ui";
 import { addPaymentAction } from "../../cong-no/actions";
 import { noteAction } from "../../ket-qua/activity-actions";
 import { pauseAction, priorityAction } from "../../ket-qua/workflow-actions";
-import { addExtraSampleAction, addParameterAction, addSamplesAction, cancelAssignmentsAction, cancelRequestAction, cancelSampleAction, removeSampleAction, savePriceAction, saveRequestHeaderAction, saveSampleAction, setLinesAction, toggleOutsourceAction } from "../actions";
+import { addExtraSampleAction, addParameterAction, applyPackageAction, approvePriceAction, addSamplesAction, cancelAssignmentsAction, cancelRequestAction, cancelSampleAction, removeSampleAction, savePriceAction, saveRequestHeaderAction, saveSampleAction, setLinesAction, toggleOutsourceAction } from "../actions";
 import { SampleGrid } from "./sample-grid";
 
 type Req = typeof request.$inferSelect & { lines: (typeof requestLine.$inferSelect & { parameter: typeof testParameter.$inferSelect })[] };
 type Smp = typeof sample.$inferSelect;
 type Asg = typeof assignment.$inferSelect & { parameter: { code: string; name: string } };
 export type SampleInfo = { s: Smp; attrs: Record<string, unknown>; suf: Sufficiency; conflicts: string[]; missing: string[] };
-const CH: Record<string, string> = { email: "Email", phan_mem: "Phần mềm", truc_tiep: "Trực tiếp", grab: "Grab / giao nhận" };
 const SUF: Record<string, [string, string]> = { du: ["✓", "ok"], thieu_luu: ["◐", "warn"], khong_du: ["✗", "bad"], chua_ro: ["?", ""] };
 const VIA: Record<string, string> = { email: "Email", tai_ve: "Khách tải về", ban_in: "Bản in", zalo: "Zalo" };
 const dt = (d: Date) => d.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" });
@@ -93,20 +92,20 @@ export function SamplesTab({ r, info, setup, draft, asg, contacts }: { r: Req; i
               <fieldset disabled={r.status === "huy"} style={{ border: 0, padding: 0, margin: 0, display: "grid", gap: 12 }}>
                 <div className="grid g-2" style={{ gap: 10 }}>
                   <div className="field"><label htmlFor="receivedOn">Ngày nhận</label><input id="receivedOn" name="receivedOn" type="date" className="inp" defaultValue={r.receivedOn} readOnly={!draft} /></div>
-                  <div className="field"><label htmlFor="channel">Kênh nhận</label><select id="channel" name="channel" className="inp" defaultValue={r.channel}>{Object.entries(CH).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+                  <div className="field"><label htmlFor="customerRef">Số phiếu giấy của khách</label><input id="customerRef" name="customerRef" className="inp" defaultValue={r.customerRef ?? ""} /></div>
                 </div>
                 <div className="field"><label htmlFor="contactId">Người liên hệ</label><select id="contactId" name="contactId" className="inp" defaultValue={r.contactId ?? ""}><option value="">—</option>{contacts.map((c) => <option key={c.id} value={c.id}>{c.name}{c.phone ? ` · ${c.phone}` : ""}</option>)}</select></div>
-                <div className="grid g-2" style={{ gap: 10 }}>
-                  <div className="field"><label htmlFor="customerRef">Số tham chiếu của khách</label><input id="customerRef" name="customerRef" className="inp" defaultValue={r.customerRef ?? ""} /></div>
+                <details><summary className="sm" style={{ cursor: "pointer" }}>Thông tin in thêm (mục đích, hợp đồng, chứng nhận, biên bản giao mẫu, người lấy mẫu, ghi chú in)</summary>
+                <div className="grid g-2" style={{ gap: 10, marginTop: 10 }}>
                   <div className="field"><label htmlFor="deliveryRecord">Biên bản giao mẫu</label><input id="deliveryRecord" name="deliveryRecord" className="inp" defaultValue={r.deliveryRecord ?? ""} /></div>
                   <div className="field"><label htmlFor="purpose">Mục đích thử</label><input id="purpose" name="purpose" className="inp" defaultValue={r.purpose ?? ""} /></div>
                   <div className="field"><label htmlFor="certNo">Số chứng nhận</label><input id="certNo" name="certNo" className="inp" defaultValue={r.certNo ?? ""} /></div>
                   <div className="field"><label htmlFor="contractNo">Số hợp đồng / đơn đặt hàng</label><input id="contractNo" name="contractNo" className="inp" defaultValue={r.contractNo ?? ""} /></div>
                   <div className="field"><label htmlFor="sampledBy">Người / đơn vị lấy mẫu</label><input id="sampledBy" name="sampledBy" className="inp" defaultValue={r.sampledBy ?? ""} placeholder="Để trống = Khách hàng lấy và gửi mẫu" /></div>
                 </div>
-                <label className="check"><input type="checkbox" name="retainSample" defaultChecked={r.retainSample} /> Lưu mẫu sau thử (in trên phiếu; bỏ chọn nếu khách nhận lại / không lưu)</label>
                 <div className="field"><label htmlFor="printNote">Dòng ghi chú in trên phiếu</label><input id="printNote" name="printNote" className="inp" defaultValue={r.printNote ?? ""} /></div>
-                <label className="check"><input type="checkbox" name="printConclusion" defaultChecked={r.printConclusion} /> In câu kết luận trên phiếu</label>
+                <label className="check"><input type="checkbox" name="printConclusion" defaultChecked={r.printConclusion} /> In câu kết luận trên phiếu (mặc định theo hồ sơ khách)</label>
+                </details>
                 <div className="field"><label htmlFor="note">Ghi chú nội bộ</label><input id="note" name="note" className="inp" defaultValue={r.note ?? ""} /></div>
                 <div className="acts"><button type="submit" className="btn">Lưu thông tin</button></div>
               </fieldset>
@@ -119,17 +118,25 @@ export function SamplesTab({ r, info, setup, draft, asg, contacts }: { r: Req; i
 }
 
 /* ===================== THẺ CHỈ TIÊU VÀ GIÁ ===================== */
-export function LinesTab({ r, setup, draft, params, prices, nOf, total, sampleCount, canPrice, canOutsource, today }: {
+export function LinesTab({ r, setup, draft, params, prices, nOf, total, sampleCount, canPrice, canOutsource, today, packages, issuedOf, canApprovePrice }: {
   r: Req; setup: GroupSetup; draft: boolean; params: (typeof testParameter.$inferSelect)[]; prices: (typeof testPrice.$inferSelect)[];
   nOf: (l: { parameterId: string }) => number; total: number; sampleCount: number; canPrice: boolean; canOutsource: boolean; today: string;
+  packages: { id: string; name: string; parameterCodes: unknown }[]; canApprovePrice: boolean;
+  /** Số mẫu đã phát hành của từng chỉ tiêu (đếm "đặt / đã phát hành" – học Odoo) */ issuedOf: (parameterId: string) => number;
 }) {
   return (
     <section className="card">
       <div className="card-h"><h2>Chỉ tiêu và giá</h2><span className="r"><b>{fmtMoney(total)} đ</b> <span className="sm muted">({sampleCount} mẫu)</span></span></div>
+      {draft && r.lines.some((l) => l.pricePending) && (
+        <div className="banner warn" style={{ margin: "10px 16px" }}>
+          <span>⏳ Có giá lệch giá danh mục quá giới hạn – cần Giám đốc duyệt trước khi Nhận mẫu.</span>
+          {canApprovePrice && <ActionForm action={approvePriceAction} className=""><input type="hidden" name="requestId" value={r.id} /><button type="submit" className="btn sm pri">Duyệt giá</button></ActionForm>}
+        </div>
+      )}
       {r.capabilityNote && <div className="card-b sm" style={{ borderBottom: "1px solid var(--line)" }}><span className="muted">Xem xét năng lực:</span> {r.capabilityNote}</div>}
       {r.lines.length > 0 && (
         <div className="tbl-wrap"><table>
-          <thead><tr><th>Chỉ tiêu</th><th className="num">Giá danh mục</th><th className="num">Giá áp dụng</th><th className="num">SL</th><th className="num">Thành tiền</th><th>Thuê ngoài</th></tr></thead>
+          <thead><tr><th>Chỉ tiêu</th><th className="num">Giá danh mục</th><th className="num">Giá áp dụng</th><th className="num">SL</th><th className="num">Thành tiền</th>{!draft && <th className="num" title="Số mẫu đặt / đã phát hành phiếu kết quả">Đặt / đã phát hành</th>}<th>Thuê ngoài</th></tr></thead>
           <tbody>
             {r.lines.map((l) => {
               const f = setup.forms.get(l.parameter.code);
@@ -152,9 +159,11 @@ export function LinesTab({ r, setup, draft, params, prices, nOf, total, sampleCo
                       </details>
                     ) : <>{l.appliedPrice == null ? "—" : fmtMoney(l.appliedPrice)}</>}
                     {l.priceReason && <div className="sm muted wrap" style={{ minWidth: 0 }}>{l.priceReason}</div>}
+                    {l.pricePending && <div><span className="st t-orange"><b aria-hidden="true">⏳</b>Chờ Giám đốc duyệt giá</span></div>}
                   </td>
                   <td className="num">{l.qty * nOf(l)}</td>
                   <td className="num">{fmtMoney((l.appliedPrice ?? 0) * l.qty * nOf(l))}</td>
+                  {!draft && <td className="num sm">{nOf(l)} / {issuedOf(l.parameterId)}</td>}
                   <td>{draft && canOutsource ? <ActionForm action={toggleOutsourceAction} className=""><input type="hidden" name="lineId" value={l.id} /><button type="submit" className={`btn sm ${l.outsourced ? "" : "ghost"}`}>{l.outsourced ? "☑ Thuê ngoài" : "☐"}</button></ActionForm> : l.outsourced ? <span className="badge info">Thuê ngoài</span> : ""}</td>
                 </tr>
               );
@@ -162,9 +171,21 @@ export function LinesTab({ r, setup, draft, params, prices, nOf, total, sampleCo
           </tbody>
         </table></div>
       )}
+      {draft && packages.length > 0 && (
+        <div className="card-b acts" style={{ borderTop: r.lines.length ? "1px solid var(--line)" : 0, alignItems: "center" }}>
+          <b className="sm">Chọn gói:</b>
+          {packages.map((p) => (
+            <ActionForm key={p.id} action={applyPackageAction} className="">
+              <input type="hidden" name="requestId" value={r.id} /><input type="hidden" name="packageId" value={p.id} />
+              <button type="submit" className="btn sm" title={`${(p.parameterCodes as string[]).length} chỉ tiêu`}>📦 {p.name}</button>
+            </ActionForm>
+          ))}
+          <span className="hint">Thêm các chỉ tiêu của gói còn thiếu; bỏ bớt ở danh sách dưới.</span>
+        </div>
+      )}
       {draft && (
         <div className="card-b" style={{ borderTop: r.lines.length ? "1px solid var(--line)" : 0 }}>
-          <details open={r.lines.length === 0}>
+          <details open={r.lines.length === 0 && packages.length === 0}>
             <summary style={{ cursor: "pointer", fontWeight: 500 }}>Chọn chỉ tiêu ({params.length} chỉ tiêu của nhóm)</summary>
             <ActionForm action={setLinesAction}>
               <input type="hidden" name="requestId" value={r.id} />

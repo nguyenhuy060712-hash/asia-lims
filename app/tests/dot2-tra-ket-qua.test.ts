@@ -20,10 +20,12 @@ async function issued(codes = ["CT-07-01"]) {
 }
 
 describe("2.6 Trả kết quả", () => {
-  it("R07/S22 – còn nợ: chặn khi chưa ghi lý do (không ghi dở dang), có lý do thì trả được; lưu cách trả + người nhận", async () => {
+  it("R07/S22 – còn nợ: linh hoạt (Tài liệu 12) – không ghi lý do vẫn trả được, nhật ký ghi số nợ; có lý do thì lưu lý do; lưu cách trả + người nhận", async () => {
+    const y = await issued();
+    const r0 = await markReportsSent(db, [y.rp.id], { via: "email", userId: "tn" });
+    expect(r0.debt).toBe(100_000);
+    expect(r0.reason).toBe("Trả khi còn nợ – không ghi lý do");
     const x = await issued();
-    await expect(markReportsSent(db, [x.rp.id], { via: "zalo", userId: "tn", recipient: "Anh Tùng" })).rejects.toThrow(/chưa thu đủ tiền \(còn 100\.000 đ\)/);
-    expect((await db.query.report.findFirst({ where: eq(report.id, x.rp.id) }))?.sentAt).toBeNull();
     const r = await markReportsSent(db, [x.rp.id], { via: "zalo", userId: "tn", recipient: "Anh Tùng – Zalo 0988111222", reasonIfDebt: "Khách quen, thanh toán cuối tháng" });
     expect(r.debt).toBe(100_000);
     expect(r.reason).toBe("Khách quen, thanh toán cuối tháng");

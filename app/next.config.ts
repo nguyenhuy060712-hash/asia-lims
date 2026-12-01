@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
       { source: "/mau", destination: "/cho-thu", permanent: false },
       { source: "/phien-thu", destination: "/cho-thu", permanent: false },
       { source: "/ket-qua", destination: "/chi-tieu", permanent: false },
+      // Đợt 3: một màn hình nhận mẫu (nhiều nhóm tự tách phiếu) thay cho Nhận cùng đợt
+      { source: "/tiep-nhan/dot/moi", destination: "/tiep-nhan/moi", permanent: false },
       // Đợt 2: Mẫu lưu bỏ (ASIA ghi sổ ngoài)
       { source: "/mau-luu", destination: "/tra-ket-qua", permanent: false },
     ];

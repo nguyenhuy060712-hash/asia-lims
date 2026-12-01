@@ -209,6 +209,9 @@ export async function confirmRequest(db: Db, requestId: string, userId: string, 
   if (req.status !== "nhap") throw new LabError("Phiếu đã được tiếp nhận hoặc đã hủy.");
   if (!req.samples.length) throw new LabError("Chưa khai mẫu nào.");
   if (!req.lines.length) throw new LabError("Chưa chọn chỉ tiêu nào.");
+  // Tài liệu 12 mục 2.3: giá lệch quá giới hạn phải được Giám đốc duyệt trước khi nhận mẫu
+  const pendingPrice = req.lines.filter((l) => l.pricePending);
+  if (pendingPrice.length) throw new LabError(`Giá ${pendingPrice.map((l) => l.parameter.name).join(", ")} lệch quá giới hạn – chờ Giám đốc duyệt giá.`);
   // Phiên bản cấu hình theo NGÀY NHẬN MẪU (A3): bản mới hiệu lực sau ngày nhận không áp cho mẫu này
   const setup = await groupSetup(db, req.groupNo, req.receivedOn ?? todayVN());
   const paramCodes = req.lines.map((l) => l.parameter.code);

@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { boolean, date, index, integer, pgTable, primaryKey, real, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, date, index, integer, jsonb, pgTable, primaryKey, real, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { user } from "./auth";
 
 const id = () => text("id").primaryKey().$defaultFn(() => crypto.randomUUID());
@@ -209,3 +209,21 @@ export const equipmentRelations = relations(equipment, ({ one, many }) => ({
 }));
 export const calibrationRelations = relations(calibration, ({ one }) => ({ equipment: one(equipment, { fields: [calibration.equipmentId], references: [equipment.id] }) }));
 export const certRelations = relations(staffCertificate, ({ one }) => ({ user: one(user, { fields: [staffCertificate.userId], references: [user.id] }) }));
+
+/**
+ * GÓI CHỈ TIÊU (Tài liệu 12 mục 3 ⑥ – học "mẫu báo giá" của Odoo 20): bộ chỉ tiêu hay dùng cho một nhóm vật liệu / tiêu chuẩn,
+ * ví dụ "Gạch xây TCVN 6477 – đủ 4 chỉ tiêu". Tiếp nhận chọn 1 gói thay vì tick từng chỉ tiêu.
+ */
+export const testPackage = pgTable(
+  "test_package",
+  {
+    id: id(),
+    groupNo: integer("group_no").notNull(),
+    name: text("name").notNull(),
+    parameterCodes: jsonb("parameter_codes").notNull().default([]), // ["CT-07-01", "CT-07-02", …]
+    active: boolean("active").notNull().default(true),
+    createdBy: text("created_by").references(() => user.id),
+    createdAt: created(),
+  },
+  (t) => [index("package_group_idx").on(t.groupNo)],
+);
