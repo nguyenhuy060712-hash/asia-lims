@@ -1,11 +1,11 @@
 "use server";
 
-import { eq, inArray } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import { after } from "next/server";
 import { db } from "@/db/client";
-import { appMeta, rolePermission, sample } from "@/db/schema";
+import { appMeta, rolePermission } from "@/db/schema";
 import { audit, checkPermission } from "@/lib/dal";
 import { storeFile } from "@/lib/files";
 import { renderReportPdf } from "@/lib/pdf/report-pdf";
