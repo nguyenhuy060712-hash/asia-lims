@@ -7,7 +7,7 @@ export function EquipmentForm({ e, rooms, readOnly }: { e: E; rooms: { id: strin
   return (
     <ActionForm action={saveEquipmentAction}>
       <input type="hidden" name="id" value={e?.id ?? ""} />
-      <fieldset disabled={readOnly} style={{ border: 0, padding: 0, margin: 0, display: "grid", gap: 14 }}>
+      <fieldset className="stack-16 plain" disabled={readOnly}>
         <div className="grid g-3">
           <div className="field"><label htmlFor="code">Mã thiết bị</label><input id="code" name="code" className="inp mono" defaultValue={e?.code} required placeholder="MN01" /></div>
           <div className="field" style={{ gridColumn: "span 2" }}><label htmlFor="name">Tên thiết bị</label><input id="name" name="name" className="inp" defaultValue={e?.name} required placeholder="Máy nén 2000 kN" /></div>
@@ -21,7 +21,7 @@ export function EquipmentForm({ e, rooms, readOnly }: { e: E; rooms: { id: strin
             <select id="status" name="status" className="inp" defaultValue={e?.status ?? "dang_dung"}><option value="dang_dung">Đang dùng</option><option value="tam_ngung">Tạm ngừng</option><option value="hong">Hỏng</option><option value="thanh_ly">Thanh lý</option></select></div>
           <div className="field" style={{ gridColumn: "1 / -1" }}><label htmlFor="note">Ghi chú</label><input id="note" name="note" className="inp" defaultValue={e?.note ?? ""} /></div>
         </div>
-        <label className="check"><input type="checkbox" name="needsEnvLog" defaultChecked={e?.needsEnvLog ?? false} /><span><b style={{ fontWeight: 500 }}>Phải ghi nhiệt độ hằng ngày</b><span className="sm muted" style={{ display: "block" }}>Dùng cho tủ sấy, bể ngâm, buồng dưỡng hộ.</span></span></label>
+        <label className="check"><input type="checkbox" name="needsEnvLog" defaultChecked={e?.needsEnvLog ?? false} /><span><b className="fw-5">Phải ghi nhiệt độ hằng ngày</b><span className="sm muted" style={{ display: "block" }}>Dùng cho tủ sấy, bể ngâm, buồng dưỡng hộ.</span></span></label>
         {!readOnly && <div className="acts"><button type="submit" className="btn pri">{e ? "Lưu thiết bị" : "Tạo thiết bị"}</button></div>}
       </fieldset>
     </ActionForm>

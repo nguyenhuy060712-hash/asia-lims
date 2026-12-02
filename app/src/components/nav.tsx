@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import type { NavGroup, NavItem } from "@/lib/menu";
+import { Icon } from "./icons";
 
 export type { NavGroup, NavItem };
 
@@ -41,7 +42,7 @@ export function SideNav({ groups }: { groups: NavGroup[] }) {
       {fold.length > 0 && (
         // key theo trạng thái để khối tự mở khi chuyển vào một trang quản lý
         <details className="navfold" open={foldOpen || undefined} key={foldOpen ? "o" : "c"}>
-          <summary className="nav">Quản lý</summary>
+          <summary className="nav">Quản lý<Icon name="phai" size={16} /></summary>
           {fold.map((g) => (
             <div key={g.title} style={{ display: "contents" }}>
               <div className="navgrp eyebrow">{g.title}</div>

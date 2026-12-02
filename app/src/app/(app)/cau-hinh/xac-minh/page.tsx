@@ -32,12 +32,12 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
       <Crumb items={[["Cấu hình kỹ thuật", "/cau-hinh"], ["Sổ xác minh căn cứ"]]} />
       <div className="phead">
         <div className="t"><h1>Sổ xác minh căn cứ</h1><p>Mỗi công thức, mức yêu cầu, quy tắc làm tròn phải có căn cứ. Cấu hình dựa vào mục 🔴 chỉ được chạy thử, không phát hành phiếu.</p></div>
-        <div className="acts"><Link className="btn" href="/cau-hinh/xac-minh/phieu">🖨 In phiếu đối chiếu</Link></div>
+        <div className="acts"><Link className="btn" href="/cau-hinh/xac-minh/phieu">In phiếu đối chiếu</Link></div>
       </div>
       <div className="grid g-4" style={{ marginBottom: 16 }}>
         <div className="card kpi"><div className="l">🟢 Đã xác minh bản gốc</div><div className="v">{count("g")}</div></div>
         <div className="card kpi"><div className="l">🟡 Nguồn thứ cấp</div><div className="v">{count("y")}</div></div>
-        <div className="card kpi"><div className="l">🔴 Chưa xác minh</div><div className="v" style={{ color: count("r") ? "var(--bad)" : undefined }}>{count("r")}</div></div>
+        <div className="card kpi"><div className="l">🔴 Chưa xác minh</div><div className="v" style={{ color: count("r") ? "var(--bad-fg)" : undefined }}>{count("r")}</div></div>
         <div className="card kpi"><div className="l">⚫ Quyết định nội bộ</div><div className="v">{count("k")}</div></div>
       </div>
       <div className="grid g-2-1" style={{ alignItems: "start" }}>
@@ -48,7 +48,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
               {rows.map(({ v, who }) => (
                 <tr key={v.code} style={v.code === muc ? { background: "var(--brand-soft)" } : undefined}>
                   <td className="mono sm"><a href={`?muc=${v.code}`}>{v.code}</a></td>
-                  <td className="wrap"><a href={`?muc=${v.code}`} style={{ fontWeight: 400, color: "inherit" }}>{v.title}</a><div className="sm muted">{v.source}{v.verifiedOn ? ` · ${who ?? ""} xác nhận ${fmtDate(v.verifiedOn)}` : ` · cần: ${v.action}`}</div></td>
+                  <td className="wrap"><a className="fw-4" href={`?muc=${v.code}`} style={{ color: "inherit" }}>{v.title}</a><div className="sm muted">{v.source}{v.verifiedOn ? ` · ${who ?? ""} xác nhận ${fmtDate(v.verifiedOn)}` : ` · cần: ${v.action}`}</div></td>
                   <td><LevelBadge level={v.level} /></td>
                   <td className="sm mono">{usedBy(v.code).join(", ") || <span className="muted">—</span>}</td>
                 </tr>
@@ -60,7 +60,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
           {!sel ? <div className="card-b muted">Chọn một mục để xem và cập nhật.</div> : (
             <>
               <div className="card-h"><h2>{sel.v.code}</h2><span className="r"><LevelBadge level={sel.v.level} /></span></div>
-              <div className="card-b" style={{ display: "grid", gap: 12 }}>
+              <div className="card-b stack-12">
                 <p style={{ margin: 0 }}>{sel.v.title}</p>
                 <p className="sm muted" style={{ margin: 0 }}>Việc cần làm: {sel.v.action}</p>
                 {canEdit || canDirector ? (

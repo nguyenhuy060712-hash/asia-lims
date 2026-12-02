@@ -57,7 +57,7 @@ async function AuditPageContent({ searchParams }: { searchParams: Promise<{ q?: 
                 <td className="wrap sm">
                   {r.reason && <div>Lý do: {r.reason}</div>}
                   {(r.before != null || r.after != null) && (
-                    <details><summary className="muted" style={{ cursor: "pointer" }}>Xem trước/sau</summary>
+                    <details><summary className="muted">Xem trước/sau</summary>
                       <pre className="mono" style={{ whiteSpace: "pre-wrap", margin: "6px 0 0", maxWidth: 520 }}>{JSON.stringify({ truoc: r.before, sau: r.after }, null, 2)}</pre>
                     </details>
                   )}

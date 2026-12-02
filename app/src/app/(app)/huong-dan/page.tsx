@@ -35,13 +35,13 @@ async function Content() {
         <div className="acts"><Link href="/tong-quan" className="btn">Tổng quan và tiến độ xây dựng phần mềm</Link></div>
       </div>
       <section className="card card-b" style={{ marginBottom: 16 }}>
-        <div className="grid g-3" style={{ gap: 10 }}>{HELP_TIPS.map(([k, v]) => <div key={k}><b className="mono" style={{ fontWeight: 600 }}>{k}</b><div className="sm muted">{v}</div></div>)}</div>
+        <div className="grid g-3" style={{ gap: 12 }}>{HELP_TIPS.map(([k, v]) => <div key={k}><b className="mono fw-6">{k}</b><div className="sm muted">{v}</div></div>)}</div>
       </section>
       <section className="card" style={{ marginBottom: 16 }}>
         <div className="card-h"><h2>Luồng công việc: Phiếu → Mẫu → Chỉ tiêu</h2><span className="r sm muted">mỗi bước là một mục menu</span></div>
         <div className="tbl-wrap"><table className="stack-sm">
           <thead><tr><th>Mục menu</th><th>Tầng</th><th>Ai làm</th><th>Việc chính</th></tr></thead>
-          <tbody>{HELP_FLOW.map(([m, tier, who, what, href]) => <tr key={m}><td><Link href={href}><b style={{ fontWeight: 600 }}>{m}</b></Link></td><td className="sm">{tier}</td><td className="sm">{who}</td><td className="sm wrap">{what}</td></tr>)}</tbody>
+          <tbody>{HELP_FLOW.map(([m, tier, who, what, href]) => <tr key={m}><td><Link href={href}><b className="fw-6">{m}</b></Link></td><td className="sm">{tier}</td><td className="sm">{who}</td><td className="sm wrap">{what}</td></tr>)}</tbody>
         </table></div>
       </section>
       <nav className="card card-b help-toc" aria-label="Mục lục hướng dẫn" style={{ marginBottom: 16, display: "flex", flexWrap: "wrap", gap: "6px 14px" }}>
@@ -50,7 +50,7 @@ async function Content() {
       {order.map((s) => (
         <section key={s.id} id={s.id} className="card help-sec" style={{ marginBottom: 16, opacity: others.includes(s) ? 0.8 : 1, scrollMarginTop: 72 }}>
           <div className="card-h"><h2>{s.title}</h2><span className="r badge">{s.who}</span></div>
-          <ol className="card-b" style={{ margin: 0, paddingLeft: 36, display: "grid", gap: 8 }}>
+          <ol className="card-b stack-8" style={{ margin: 0, paddingLeft: 36 }}>
             {s.steps.map(([t, href], k) => <li key={k}>{t}{href && <> <Link href={href} className="sm">Mở ›</Link></>}</li>)}
           </ol>
         </section>

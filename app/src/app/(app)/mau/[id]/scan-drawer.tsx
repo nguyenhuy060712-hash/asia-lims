@@ -31,7 +31,7 @@ export async function ScanDrawer({ sampleId, requestId, code, u, closeHref }: { 
         else if (a.status === "da_nhap" && has("ket_qua.soat_xet")) action = <Link href={m4} className="btn pri sm">Kiểm</Link>;
         else if (a.status === "da_soat_xet" && has("ket_qua.duyet")) action = <Link href={`/duyet?phieu=${requestId}`} className="btn pri sm">Duyệt phát hành</Link>;
         return (
-          <section key={a.id} className="card card-b" style={{ display: "grid", gap: 6 }}>
+          <section key={a.id} className="card card-b stack-8">
             <div className="acts" style={{ justifyContent: "space-between" }}><b>{a.name}</b><TaskTag a={a} today={today} /></div>
             <span className="sm muted">{dueOf(a) ? `Hạn ${fmtDate(dueOf(a))}` : ""}</span>
             <div>{action}</div>

@@ -38,9 +38,9 @@ async function Content({ searchParams }: { searchParams: Promise<{ q?: string; l
         </div>
       </div>
       <div className="grid g-4" style={{ marginBottom: 16 }}>
-        <div className="card kpi"><div className="l">Còn hạn</div><div className="v" style={{ color: "var(--ok)" }}>{counts.con_han}</div></div>
-        <div className="card kpi"><div className="l">Sắp hết hạn (≤ 30 ngày)</div><div className="v" style={{ color: "var(--warn)" }}>{counts.sap_het_han}</div></div>
-        <div className="card kpi"><div className="l">Quá hạn / không đạt</div><div className="v" style={{ color: "var(--bad)" }}>{counts.het_han + counts.khong_dat}</div></div>
+        <div className="card kpi"><div className="l">Còn hạn</div><div className="v text-ok">{counts.con_han}</div></div>
+        <div className="card kpi"><div className="l">Sắp hết hạn (≤ 30 ngày)</div><div className="v text-warn">{counts.sap_het_han}</div></div>
+        <div className="card kpi"><div className="l">Quá hạn / không đạt</div><div className="v text-bad">{counts.het_han + counts.khong_dat}</div></div>
         <div className="card kpi"><div className="l">Chưa có hồ sơ</div><div className="v">{counts.chua_co}</div></div>
       </div>
       <SearchBar q={q} placeholder="Mã, tên hoặc số hiệu thiết bị" extra={
@@ -54,7 +54,7 @@ async function Content({ searchParams }: { searchParams: Promise<{ q?: string; l
               {shown.map((r) => (
                 <tr key={r.id}>
                   <td className="mono"><Link href={`/danh-muc/thiet-bi/${r.id}`}>{r.code}</Link></td>
-                  <td className="wrap"><Link href={`/danh-muc/thiet-bi/${r.id}`}>{r.name}</Link>{r.needsEnvLog && <span className="badge info" style={{ marginLeft: 6 }}>Ghi nhiệt độ</span>}</td>
+                  <td className="wrap"><Link href={`/danh-muc/thiet-bi/${r.id}`}>{r.name}</Link>{r.needsEnvLog && <span className="badge info" style={{ marginLeft: 8 }}>Ghi nhiệt độ</span>}</td>
                   <td className="mono sm">{r.serial ?? "—"}</td>
                   <td>{r.room?.name ?? <span className="muted">—</span>}</td>
                   <td className="mono sm">{fmtDate(r.cal.dueOn)}</td>

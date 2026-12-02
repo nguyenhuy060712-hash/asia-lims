@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { Icon } from "./icons";
 
 /** Ô tìm nhanh trên đầu trang – Ctrl+K (⌘K) để nhảy tới; Enter: gõ đúng một mã (mẫu, tem, phiếu, đợt) thì mở thẳng hồ sơ, không thì mở Tra cứu */
 export function QuickSearch() {
@@ -16,7 +17,7 @@ export function QuickSearch() {
   }, []);
   return (
     <form role="search" className="qs" onSubmit={(e) => { e.preventDefault(); const q = ref.current?.value.trim(); if (q) router.push(`/tra-cuu?q=${encodeURIComponent(q)}&nhay=1`); }}>
-      <input ref={ref} className="inp" aria-label="Tìm nhanh mẫu, phiếu, khách hàng, số điện thoại" placeholder="🔍 Mã mẫu, số tem, số phiếu, mã lần nhận, khách, số điện thoại… (Ctrl+K)" />
+      <Icon name="tim" size={16} /><input ref={ref} aria-label="Tìm nhanh mẫu, phiếu, khách hàng, số điện thoại" placeholder="Tìm mã mẫu, số tem, số phiếu, khách, số điện thoại… (Ctrl+K)" />
     </form>
   );
 }

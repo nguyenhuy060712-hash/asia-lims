@@ -1,7 +1,9 @@
 # PHẦN MỀM QUẢN LÝ PHÒNG THÍ NGHIỆM – CÔNG TY ASIA
 ## Tài liệu 05: THIẾT KẾ GIAO DIỆN & TRẢI NGHIỆM (UI/UX)
 
-*Phiên bản 1.0 · 26/11/2026 · Đi kèm Tài liệu 03 v2.2 · Trạng thái: chờ duyệt, CHƯA CODE*
+*Phiên bản 2.0 · 02/12/2026 · Đi kèm Tài liệu 03 v2.2 · Trạng thái: hệ thiết kế bản 2 đã duyệt và đã áp vào phần mềm*
+
+> **Bản 2 (02/12/2026):** học phong cách Salesforce SLDS 2 (Cosmos) nhưng **tự viết bộ màu, chữ và biểu tượng** – không cài thư viện SLDS, không dùng font, biểu tượng hay logo của Salesforce. Mục 2 và mục 4 dưới đây là bản đang dùng; khung trang mục 3 thay bằng mục 2.7. Chỉ đổi phần nhìn, không đổi nghiệp vụ.
 
 > Mục tiêu: một phần mềm **trông và dùng như sản phẩm chuyên nghiệp** – rõ ràng, nhanh, đáng tin – cho người làm thí nghiệm, không phải một "form nhập liệu". Tài liệu này là **chuẩn bắt buộc**: mọi màn hình khi code phải tuân theo; nghiệm thu giao diện theo checklist mục 12.
 
@@ -46,58 +48,68 @@ Mức hoàn thiện ngang các phần mềm doanh nghiệp hiện đại hàng �
 
 ---
 
-## 2. HỆ THỐNG THIẾT KẾ (DESIGN SYSTEM)
-Tất cả giá trị dưới đây là **"token"** (biến dùng chung) – đổi một chỗ, toàn hệ thống đổi theo (ví dụ đổi màu thương hiệu khi có logo ASIA).
+## 2. HỆ THỐNG THIẾT KẾ (DESIGN SYSTEM) – BẢN 2
+Mọi giá trị là **"token"** (biến dùng chung) trong `app/src/app/globals.css` – đổi một chỗ, toàn phần mềm đổi theo. Màn hình mới **không đặt cứng màu hay cỡ chữ**; dùng token hoặc class có sẵn.
 
 ### 2.1. Màu sắc
-**Màu thương hiệu (tạm, sẽ khớp logo ASIA khi có):**
+Quy ước tên: `--x` = màu đặc (nút, vạch, ô) · `--x-soft` = nền nhãn · `--x-fg` = **chữ** (luôn đủ tương phản ≥ 4,5:1 trên nền nhãn, nền thẻ, nền trang).
+
 | Token | Sáng | Tối | Dùng cho |
 |---|---|---|---|
-| `brand-600` | #1F4E8C (xanh lam đậm – kỹ thuật, tin cậy) | #6E9BE0 | Nút chính, liên kết, mục menu đang chọn |
-| `brand-50` | #EEF4FB | #16233A | Nền nhấn nhẹ, hàng đang chọn |
+| `--brand` / `--brand-hover` | #0B5CAB / #014486 | #78B0F2 / #9CC6F7 | Nút chính, liên kết, mục đang chọn, bước đang ở |
+| `--brand-soft` | #EEF4FF | #16304F | Nền nhạt: menu đang chọn, nhãn "Đang thử" |
+| `--bg` / `--surface` | #F3F6F9 / #FFFFFF | #11151A / #1A1F26 | Nền trang / thẻ |
+| `--line` / `--line-2` | #E5E5E5 / #C9C9C9 | #333C47 / #4D5866 | Viền thẻ / viền nút và ô nhập |
+| `--fg` / `--fg-2` / `--fg-3` | #181818 / #444444 / #5C5C5C | #ECEEF1 / #C6CCD4 / #A3ABB6 | Chữ chính / tiêu đề cột, nhãn / chữ phụ |
+| `--todo` | #ECEBEA | #2C333D | Bước chưa tới |
 
-**Màu trung tính (chiếm ~90 % giao diện):** thang 10 mức từ `gray-25` (#FBFCFD, nền trang) đến `gray-900` (#101828, chữ chính). Chữ phụ `gray-600`, đường kẻ `gray-200`.
+**Màu trạng thái và hạn:**
+| Ý nghĩa | Màu đặc | Nhãn (nền / chữ) | Tối: màu đặc · nền / chữ |
+|---|---|---|---|
+| Đạt · xong · còn hạn (`--ok`) | #2E844A | #EBF7E6 / #22683E | #5FCB7F · #153222 / #8FE0A5 |
+| Hôm nay · cảnh báo · có kết quả chờ kiểm (`--warn`) | #DD7A01 | #FEF1D9 / #8C4B02 | #F5A33C · #3A270C / #FFC77D |
+| Quá hạn · không đạt · bị trả lại (`--bad`) | #BA0517 | #FEDED8 / #8E030F | #FF8A82 · #451A1C / #FFB0A9 |
+| Tạm dừng · nháp · đã hủy (`--pause`) | #747474 | #F3F3F3 / #444444 | #A0A6AE · #2C323A / #C9CED5 |
+| Thuê ngoài (`--cure`) | #7F3FD6 | #F3ECFD / #6B2FBF | #A98AF0 · #2D2145 / #CDB4FB |
 
-**Màu ngữ nghĩa – chỉ dùng cho trạng thái:**
-| Ý nghĩa | Token | Ví dụ dùng |
-|---|---|---|
-| Đạt / Hoàn thành | `success` xanh lá #12805C | ✓ cạnh mức yêu cầu, trạng thái "Đã phát hành" |
-| Không đạt / Quá hạn / Chặn | `danger` đỏ #C0362C | Kết quả không đạt, cờ Chặn, quá hạn |
-| Cảnh báo / Sắp hạn | `warning` hổ phách #B54708 | Cờ Cảnh báo, sắp đến hạn, 🟡 xác minh thứ cấp |
-| Thông tin | `info` xanh lam #175CD3 | Ghi chú, cờ Thông tin |
-| **Đang sấy/ngâm/dưỡng hộ** | `curing` tím #6941C6 | Thẻ đếm ngược công đoạn |
-| Chưa làm / Nháp | `neutral` xám | Trạng thái chờ |
+**Màu theo loại hồ sơ** (ô biểu tượng đầu trang, ô số ở thẻ Liên quan): Phiếu `--o-phieu` #3A49DA · Mẫu `--o-mau` #0B827C · Chỉ tiêu `--o-chi-tieu` #C25A00 · Khách `--o-khach` #7F3FD6 (chế độ tối: Phiếu #5867E8, Khách #8D52E0).
 
-**Quy tắc:** mỗi màu trạng thái luôn đi kèm **biểu tượng + chữ** (không dùng màu đơn thuần); độ tương phản chữ/nền ≥ 4,5:1 ở cả chế độ sáng và tối.
+**Quy tắc:** màu trạng thái luôn kèm **ký hiệu + chữ**; chữ dùng `--x-fg`, không dùng màu đặc `--warn` cho chữ.
 
 ### 2.2. Chữ
-- **Phông giao diện:** một phông sans-serif hiện đại **hỗ trợ đầy đủ dấu tiếng Việt** và có **chữ số đều độ rộng** (tabular numbers) – ứng viên: Inter, Be Vietnam Pro (chọn và kiểm tra khi code, ưu tiên phông tự lưu trên máy chủ để chạy nhanh, không phụ thuộc mạng ngoài).
-- **Số liệu trong bảng:** bật chữ số đều độ rộng, căn phải, cùng số chữ số thập phân trong một cột.
-| Cấp | Cỡ / dòng | Đậm | Dùng |
-|---|---|---|---|
-| Tiêu đề trang | 24 / 32 | 600 | "Phiên thử PT26-00321" |
-| Tiêu đề khối | 18 / 28 | 600 | "Kết quả", "Mức yêu cầu" |
-| Nội dung | 14 / 20 | 400 | Mặc định toàn hệ thống |
-| Nhãn, chú thích | 12 / 16 | 500 | Nhãn ô nhập, chú thích bảng |
-| Số lớn (KPI) | 30 / 38 | 600 | Thẻ số liệu tổng quan |
-Cỡ chữ tối thiểu 12; trên máy tính bảng phòng thí nghiệm nội dung 16.
+Phông **Be Vietnam Pro** (400/500/600/700), mã số dùng **JetBrains Mono**; Next.js lưu sẵn trên máy chủ. Chữ số trong bảng đều độ rộng, căn phải.
+
+| Cỡ / dòng | Đậm | Dùng |
+|---|---|---|
+| 28 / 36 | 700 | Con số chỉ số (`.kpi .v`) |
+| 24 / 32 | 700 | Tên trang (`h1`) |
+| 20 / 28 | 700 | Tên / số hồ sơ ở đầu trang hồ sơ |
+| 16 / 24 | 600 | Tiêu đề thẻ (`h2`) |
+| 14 / 20 | 400 | Chữ thân |
+| 13 / 20 | 400 | Bảng, nhãn ô nhập, chữ phụ (`.sm`) |
+| 12 / 16 | 600 | Nhãn nhỏ viết hoa (`.eyebrow`), nhãn trạng thái |
+
+Màn cảm ứng: chữ thân 16, nút và ô nhập cao ≥ 44 px.
 
 ### 2.3. Khoảng cách, bo góc, đổ bóng
-- Lưới **4 px**: 4 · 8 · 12 · 16 · 24 · 32 · 48.
-- Bo góc: 6 px (ô nhập, nút), 10 px (thẻ, hộp thoại).
-- Đổ bóng rất nhẹ, chỉ cho lớp nổi (menu, hộp thoại); thẻ thường dùng viền 1 px.
-- **Hai mật độ hiển thị**: *Thoải mái* (hàng bảng 44 px) và *Gọn* (36 px) – người dùng tự chọn; TNV nhập nhiều thường chọn Gọn.
+- Bước **4 px**: 4 · 8 · 12 · 16 · 20 · 24 · 32. Xếp dọc dùng class `stack-4/8/12/16`.
+- Bo góc: 8 (ô nhập) · 16 (thẻ) · tròn hẳn (nút, nhãn).
+- Thẻ: bóng `0 1px 3px rgba(24,24,24,.08)` + viền 1 px. Menu, khung bên: bóng đậm hơn.
 
-### 2.4. Biểu tượng & hình minh họa
-- Một bộ biểu tượng nét mảnh thống nhất (chọn bộ mã nguồn mở khi code), kích thước 16/20 px.
-- Biểu tượng riêng cho nhóm vật liệu (gạch, đá, cát, keo, ống) để quét mắt nhanh.
-- Không dùng ảnh minh họa trang trí; trạng thái rỗng dùng hình đơn giản một màu.
+### 2.4. Biểu tượng
+SVG nét 2 px **tự vẽ**, một tệp duy nhất `app/src/components/icons.tsx` (`Icon`, `ObjIcon`). Không dùng hình emoji trong nút và menu (riêng 🟢🟡🔴⚫ là tên mức xác minh căn cứ nên giữ trong câu chữ).
 
 ### 2.5. Chuyển động
-Ngắn (150–200 ms), chỉ để báo thay đổi (mở ngăn kéo, xuất hiện thông báo, ô vừa tính xong nháy nhẹ). Tôn trọng cài đặt "giảm chuyển động" của hệ điều hành.
+Ngắn (150 ms), chỉ khi rê chuột / mở nhóm menu. Tôn trọng cài đặt "giảm chuyển động".
 
 ### 2.6. Chế độ sáng/tối
-Có cả hai; mặc định theo hệ điều hành; người dùng đổi được. PDF phiếu luôn in nền trắng.
+Theo hệ điều hành. Bản in (tem, phiếu ghi giấy, báo giá) luôn dùng bộ màu sáng.
+
+### 2.7. Khuôn trang
+- **Khung:** thanh trên 56 px (logo, ô tìm tròn, quét mã, chuông, hướng dẫn, tài khoản, đăng xuất); menu trái 240 px, mục đang chọn nền xanh nhạt + vạch xanh 3 px bên trái.
+- **Trang hồ sơ (Phiếu, Mẫu, Chỉ tiêu) – `RecordHead`:** ô biểu tượng màu theo loại + tên + nhãn · nút việc tiếp theo và ⋯ · hàng thông tin chính · **thanh tiến trình mũi tên** (xanh lá = đã qua, xanh dương = đang ở, xám = chưa tới). **Cột phải:** thẻ **Liên quan** (`RelatedCard` – nút đếm hồ sơ liên quan, thay hàng nút đếm cũ) rồi Nhật ký. Màn hẹp: Liên quan lên trên, Nhật ký xuống dưới; điện thoại chỉ bước đang ở hiện chữ.
+- **Việc của tôi:** 4 ô số (Quá hạn · Hạn hôm nay · Còn hạn · Bị trả lại, thử lại; vai khác xem số của việc chờ mình), dòng việc có vạch màu theo hạn ở mép trái; Chỉ số phòng ở cột phải cho người quản lý.
+- **Danh sách:** tên trang có ô biểu tượng · bộ lọc dạng viên thuốc · bảng có tiêu đề cột đứng yên khi cuộn.
 
 ---
 
@@ -139,11 +151,11 @@ Chuông: việc mới được giao, phiếu bị trả lại, cờ Chặn, sắ
 ## 4. BỘ THÀNH PHẦN GIAO DIỆN
 | Thành phần | Quy chuẩn |
 |---|---|
-| **Nút** | 4 cấp: *Chính* (nền brand, 1 nút/vùng) · *Phụ* (viền) · *Nhẹ* (chữ) · *Nguy hiểm* (đỏ, luôn kèm xác nhận). Cao 36 px (máy tính), 44 px (máy tính bảng). Có trạng thái đang xử lý (vòng quay trong nút, khóa bấm lặp) |
+| **Nút** | Bo tròn hẳn, 4 cấp: *Chính* (nền xanh, 1 nút/vùng) · *Phụ* (viền xám, chữ xanh) · *Nhẹ* (chữ) · *Nguy hiểm* (viền đỏ, chữ đỏ, luôn kèm xác nhận). Cao 36 px (máy tính), 44 px (máy tính bảng). Có trạng thái đang xử lý (vòng quay trong nút, khóa bấm lặp) |
 | **Ô nhập số** | Căn phải, hiện đơn vị phía sau (kN, g, mm); chấp nhận dấu phẩy và chấm; tự định dạng khi rời ô (1.234,5); cảnh báo dải hợp lý ngay dưới ô |
 | **Ô chọn có tìm** | Gõ 2–3 ký tự là gợi ý; mục gần dùng lên đầu; cho tạo mới tại chỗ (khách hàng mới) |
 | **Lưới nhập liệu (data grid)** | Thành phần quan trọng nhất – xem 4.1 |
-| **Thẻ trạng thái (badge)** | Biểu tượng + chữ + màu ngữ nghĩa; 1 bảng màu duy nhất cho toàn hệ thống (mục 2.1) |
+| **Thẻ trạng thái (badge)** | Dạng viên thuốc. Biểu tượng + chữ + màu ngữ nghĩa; 1 bảng màu duy nhất cho toàn hệ thống (mục 2.1) |
 | **Chip cờ nghi ngờ** | 3 mức: ⓘ Thông tin · ⚠ Cảnh báo · ⛔ Chặn; bấm mở ngăn kéo giải thích + nút gỡ cờ (kèm lý do) |
 | **Nhãn xác minh** | 🟢 🟡 🔴 ⚫ cạnh mỗi thành phần cấu hình và trong popover "Nguồn gốc kết quả" |
 | **Dòng thời gian** | Lịch sử mẫu: tiếp nhận → phân công → công đoạn → nhập → soát xét → duyệt → trả; mỗi mốc có người, giờ |

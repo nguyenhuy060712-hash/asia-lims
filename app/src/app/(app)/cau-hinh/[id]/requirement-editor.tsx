@@ -49,7 +49,7 @@ export function RequirementEditor({ id, set, results, canEdit, status }: { id: s
     <ActionForm action={saveRequirementAction} className="">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="content" value={content} />
-      <div className="card-b" style={{ display: "grid", gap: 12 }}>
+      <div className="card-b stack-12">
         <div className="field"><label htmlFor="doc">Căn cứ văn bản</label><input id="doc" className="inp" value={document} readOnly={ro} onChange={(e) => setDocument(e.target.value)} /></div>
         {rules.map((r, i) => {
           const byLabel = r.by ? BY_LABEL[r.by] ?? r.by : "";
@@ -57,7 +57,7 @@ export function RequirementEditor({ id, set, results, canEdit, status }: { id: s
           return (
             <div key={r.key} className="perm-grp">
               <div className="acts" style={{ alignItems: "baseline" }}>
-                <b style={{ fontWeight: 600 }}>{r.label}</b>
+                <b className="fw-6">{r.label}</b>
                 <span className="sm muted">so <span className="mono">{resultLabel(r.result)}</span> {OP_LABEL[r.op]}{r.op !== "envelope" ? " ngưỡng" : ""}{r.by ? ` theo ${byLabel.toLowerCase()}` : ""}{r.printAll ? " · chưa khai thì in đủ các mức" : ""}</span>
               </div>
               {r.op === "envelope" ? (
@@ -90,14 +90,14 @@ export function RequirementEditor({ id, set, results, canEdit, status }: { id: s
               ) : r.op === "between" ? (
                 <div className="acts">
                   <span className="sm">từ</span>
-                  <input aria-label={`${r.label} – cận dưới`} className="inp num" style={{ width: 100, height: 32 }} value={r.lo} readOnly={ro} onChange={(e) => upd(i, { lo: e.target.value })} />
+                  <input aria-label={`${r.label} – cận dưới`} className="inp num sm" style={{ width: 100 }} value={r.lo} readOnly={ro} onChange={(e) => upd(i, { lo: e.target.value })} />
                   <span className="sm">đến</span>
-                  <input aria-label={`${r.label} – cận trên`} className="inp num" style={{ width: 100, height: 32 }} value={r.hi} readOnly={ro} onChange={(e) => upd(i, { hi: e.target.value })} />
+                  <input aria-label={`${r.label} – cận trên`} className="inp num sm" style={{ width: 100 }} value={r.hi} readOnly={ro} onChange={(e) => upd(i, { hi: e.target.value })} />
                 </div>
               ) : (
                 <div className="acts">
                   <span className="sm">{OP_LABEL[r.op]}</span>
-                  <input aria-label={`${r.label} – ngưỡng`} className="inp num" style={{ width: 110, height: 32 }} value={r.val} readOnly={ro} onChange={(e) => upd(i, { val: e.target.value })} />
+                  <input aria-label={`${r.label} – ngưỡng`} className="inp num sm" style={{ width: 110 }} value={r.val} readOnly={ro} onChange={(e) => upd(i, { val: e.target.value })} />
                 </div>
               )}
               <span className="sm muted">In trên phiếu: “{r.print.replace("{v}", "…").replace("{min}", "…").replace("{max}", "…")}”</span>

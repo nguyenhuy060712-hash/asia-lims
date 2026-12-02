@@ -19,13 +19,13 @@ function Fields({ d }: { d?: typeof standardDoc.$inferSelect }) {
   return (
     <>
       <input type="hidden" name="id" value={d?.id ?? ""} />
-      <div className="grid g-3" style={{ gap: 10 }}>
+      <div className="grid g-3" style={{ gap: 12 }}>
         <div className="field"><label htmlFor={`code-${k}`}>Số hiệu</label><input id={`code-${k}`} name="code" className="inp mono" defaultValue={d?.code} required /></div>
         <div className="field"><label htmlFor={`kind-${k}`}>Loại</label><select id={`kind-${k}`} name="kind" className="inp" defaultValue={d?.kind ?? "tcvn"}>{Object.entries(KIND).map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></div>
         <div className="field"><label htmlFor={`st-${k}`}>Tình trạng</label><select id={`st-${k}`} name="status" className="inp" defaultValue={d?.status ?? "hieu_luc"}>{Object.entries(STATUS).map(([v, [t]]) => <option key={v} value={v}>{t}</option>)}</select></div>
       </div>
       <div className="field"><label htmlFor={`title-${k}`}>Tên văn bản</label><input id={`title-${k}`} name="title" className="inp" defaultValue={d?.title} required /></div>
-      <div className="grid g-2" style={{ gap: 10 }}>
+      <div className="grid g-2" style={{ gap: 12 }}>
         <div className="field"><label htmlFor={`rep-${k}`}>Bị thay thế bởi</label><input id={`rep-${k}`} name="replacedBy" className="inp" defaultValue={d?.replacedBy ?? ""} /></div>
         <div className="field"><label htmlFor={`note-${k}`}>Ghi chú</label><input id={`note-${k}`} name="note" className="inp" defaultValue={d?.note ?? ""} /></div>
       </div>
@@ -54,7 +54,7 @@ async function Content() {
               const [label, cls] = STATUS[r.status] ?? [r.status, ""];
               return (
                 <tr key={r.id}>
-                  <td className="mono sm">{canEdit ? <details><summary style={{ cursor: "pointer", color: "var(--brand)" }}>{r.code}</summary><div className="perm-grp" style={{ marginTop: 8, minWidth: 560, whiteSpace: "normal" }}><ActionForm action={saveStandardAction}><Fields d={r} /><div className="acts"><button className="btn sm pri" type="submit">Lưu</button></div></ActionForm></div></details> : r.code}</td>
+                  <td className="mono sm">{canEdit ? <details><summary className="text-brand">{r.code}</summary><div className="perm-grp" style={{ marginTop: 8, minWidth: 560, whiteSpace: "normal" }}><ActionForm action={saveStandardAction}><Fields d={r} /><div className="acts"><button className="btn sm pri" type="submit">Lưu</button></div></ActionForm></div></details> : r.code}</td>
                   <td className="wrap">{r.title}</td>
                   <td>{KIND[r.kind] ?? r.kind}</td>
                   <td><span className={`badge ${cls}`}>{label}</span>{r.replacedBy && <div className="sm muted">→ {r.replacedBy}</div>}</td>

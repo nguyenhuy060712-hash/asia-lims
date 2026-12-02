@@ -9,8 +9,8 @@ export function RoleCheckboxes({ roles, selected = [] }: { roles: R[]; selected?
           <label key={r.id} className="check">
             <input type="checkbox" name="roles" value={r.id} defaultChecked={selected.includes(r.id)} />
             <span>
-              <b style={{ fontWeight: 500 }}>{r.name}</b>
-              {r.requires2fa && <span className="badge warn" style={{ marginLeft: 6 }}>Bắt buộc 2 lớp</span>}
+              <b className="fw-5">{r.name}</b>
+              {r.requires2fa && <span className="badge warn" style={{ marginLeft: 8 }}>Bắt buộc 2 lớp</span>}
               <span className="sm muted" style={{ display: "block" }}>{r.description}</span>
             </span>
           </label>

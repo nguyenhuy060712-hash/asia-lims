@@ -9,6 +9,7 @@ import { requireAnyPermission } from "@/lib/dal";
 import { fmtDate, fmtMoney, todayVN } from "@/lib/catalog-core";
 import { batchOverview } from "@/lib/intake-core";
 import { REQUEST_STEPS, requestStep } from "@/lib/workbench-core";
+import { ObjIcon } from "@/components/icons";
 import { PageLoading } from "@/components/page-loading";
 import { ActionForm } from "@/components/action-form";
 import { Crumb } from "@/components/catalog-ui";
@@ -35,6 +36,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       <PrimaryHotkey />
       <Crumb items={[["Phiếu yêu cầu", "/tiep-nhan"], [`Lần nhận ${ov.b.code}`]]} />
       <div className="phead">
+        <ObjIcon kind="phieu" />
         <div className="t"><h1>Lần nhận {ov.b.code}</h1><p>{ov.b.customer.name}{ov.b.project ? ` · công trình ${ov.b.project}` : ""} · {ov.rows.length} phiếu · tạo {fmtDate(ov.b.createdAt.toISOString().slice(0, 10))}</p></div>
         <div className="acts">
           {drafts.length > 0 && has("tiep_nhan.tao") && (
@@ -59,17 +61,17 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               <tr key={x.r.id}>
                 <td className="mono sm"><Link href={`/tiep-nhan/${x.r.id}`}>{x.r.no ?? "Nháp – khai mẫu"}</Link></td>
                 <td className="sm">{x.r.groupNo}. {gname(x.r.groupNo)}</td>
-                <td className="sm">{x.samples.length || <span style={{ color: "var(--warn)" }}>Chưa khai</span>}</td>
+                <td className="sm">{x.samples.length || <span className="text-warn">Chưa khai</span>}</td>
                 <td className="sm">{step < 0 ? <StatusTag tone="gray" sym="✕" text="Đã hủy" /> : <StatusTag tone={step === 0 ? "gray" : step >= 3 ? "green" : step === 2 ? "yellow" : "blue"} sym={step >= 3 ? "✓" : "■"} text={REQUEST_STEPS[step]} />}</td>
                 <td style={{ minWidth: 140 }}><SegBar tasks={x.tasks} legend={false} /></td>
                 <td className="num sm">{x.money && x.money.due > 0 ? fmtMoney(x.money.due) : "–"}</td>
-                <td className="sm" style={x.r.dueOn && x.r.dueOn < today && step < 4 ? { color: "var(--bad)", fontWeight: 600 } : undefined}>{fmtDate(x.r.dueOn)}</td>
+                <td className="sm" style={x.r.dueOn && x.r.dueOn < today && step < 4 ? { color: "var(--bad-fg)", fontWeight: 600 } : undefined}>{fmtDate(x.r.dueOn)}</td>
               </tr>
             );
           })}</tbody>
         </table></div>
         {has("tiep_nhan.tao") && (
-          <div className="card-b" style={{ borderTop: "1px solid var(--line)" }}>
+          <div className="card-b div-t">
             <ActionForm action={addGroupAction} className="acts">
               <input type="hidden" name="batchId" value={id} />
               <select name="groupNo" className="inp" aria-label="Nhóm vật liệu thêm vào lần nhận" defaultValue="" style={{ width: 280 }}><option value="" disabled>— Thêm nhóm vật liệu —</option>{groups.map((g) => <option key={g.id} value={g.no}>{g.no}. {g.name}</option>)}</select>

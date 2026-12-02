@@ -64,7 +64,7 @@ async function UserDetailContent({ params, searchParams }: { params: Promise<{ i
         <div className="grid" style={{ alignContent: "start" }}>
           <section className="card">
             <div className="card-h"><h2>Quyền hiệu lực</h2><span className="r sm muted">{access.permissions.size} quyền</span></div>
-            <div className="card-b sm" style={{ display: "grid", gap: 6 }}>
+            <div className="card-b sm stack-8">
               {access.roles.length === 0 && <span className="muted">Chưa có vai trò nào.</span>}
               {access.roles.map((r, i) => (
                 <div key={i}>{r.name} {r.via === "uy_quyen" ? <span className="badge info">Ủy quyền từ {r.fromName} đến {r.until?.toLocaleString("vi-VN")}</span> : <span className="badge">Trực tiếp</span>}</div>
@@ -118,7 +118,7 @@ async function UserDetailContent({ params, searchParams }: { params: Promise<{ i
             })}
           </tbody>
         </table></div>
-        <div className="card-b" style={{ borderTop: "1px solid var(--line)" }}>
+        <div className="card-b div-t">
           <ActionForm action={addCertificateAction} className="acts" resetOnOk>
             <input type="hidden" name="userId" value={u.id} />
             <div className="field" style={{ flex: 2, minWidth: 220 }}><label htmlFor="cf">Lĩnh vực</label><input id="cf" name="field" className="inp" placeholder="Thí nghiệm vật liệu xây dựng – gạch, cốt liệu" required /></div>

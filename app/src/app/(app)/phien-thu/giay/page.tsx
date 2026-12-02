@@ -25,7 +25,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
         <div className="acts"><PrintButton /></div>
       </div>
       {!list.length ? <section className="card"><Empty>Không có mẫu.</Empty></section> : (
-        <div style={{ display: "grid", gap: 16 }}>
+        <div className="stack-16">
           <div className="print-only"><b>ASIA – PHIẾU GHI SỐ LIỆU THỬ NGHIỆM</b> · {list[0].p.name} · In ngày {fmtDate(todayVN())}</div>
           {list.map((r) => {
             const spec = r.a.formConfigId ? forms[r.a.formConfigId] : null;

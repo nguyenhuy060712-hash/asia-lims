@@ -5,6 +5,7 @@
  */
 import Link from "next/link";
 import { ActionForm } from "./action-form";
+import { Icon } from "./icons";
 import { deleteFilterAction, saveFilterAction } from "@/app/(app)/bo-loc/actions";
 
 export type Preset = { key: string; label: string; count?: number };
@@ -46,7 +47,7 @@ export function ListFilters({ base, list, presets, current, query, saved, keep }
           <ActionForm action={saveFilterAction} className="savebox" resetOnOk>
             <input type="hidden" name="list" value={list} />
             <input type="hidden" name="query" value={query} />
-            <input name="name" className="inp" style={{ height: 32, width: 200 }} placeholder="Tên, ví dụ: Gạch – còn nợ" aria-label="Tên bộ lọc" maxLength={40} required />
+            <input name="name" className="inp sm" placeholder="Tên, ví dụ: Gạch – còn nợ" aria-label="Tên bộ lọc" maxLength={40} required />
             <button type="submit" className="btn sm pri">Lưu</button>
           </ActionForm>
         </details>
@@ -59,8 +60,8 @@ export function ListFilters({ base, list, presets, current, query, saved, keep }
 export function ViewToggle({ base, cur, view }: { base: string; cur: Record<string, string | undefined>; view: "bang" | "the" }) {
   return (
     <div className="acts" role="group" aria-label="Cách xem" style={{ gap: 4 }}>
-      <Link href={hrefWith(base, cur, { xem: undefined, trang: undefined })} className={`btn sm${view === "bang" ? " pri" : ""}`} aria-pressed={view === "bang"} title="Xem dạng bảng">☰ Bảng</Link>
-      <Link href={hrefWith(base, cur, { xem: "the", trang: undefined })} className={`btn sm${view === "the" ? " pri" : ""}`} aria-pressed={view === "the"} title="Xem dạng thẻ">▦ Thẻ</Link>
+      <Link href={hrefWith(base, cur, { xem: undefined, trang: undefined })} className={`btn sm${view === "bang" ? " pri" : ""}`} aria-pressed={view === "bang"} title="Xem dạng bảng"><Icon name="bang" size={16} />Bảng</Link>
+      <Link href={hrefWith(base, cur, { xem: "the", trang: undefined })} className={`btn sm${view === "the" ? " pri" : ""}`} aria-pressed={view === "the"} title="Xem dạng thẻ"><Icon name="the" size={16} />Thẻ</Link>
     </div>
   );
 }
@@ -69,7 +70,7 @@ export function ViewToggle({ base, cur, view }: { base: string; cur: Record<stri
 export function Pager({ base, cur, page, pages, total, unit }: { base: string; cur: Record<string, string | undefined>; page: number; pages: number; total: number; unit: string }) {
   if (pages <= 1) return null;
   return (
-    <nav className="acts" aria-label="Phân trang" style={{ marginTop: 10, alignItems: "center" }}>
+    <nav className="acts" aria-label="Phân trang" style={{ marginTop: 12, alignItems: "center" }}>
       {page > 1 && <Link className="btn sm" href={hrefWith(base, cur, { trang: String(page - 1) })}>‹ Trang trước</Link>}
       <span className="sm muted">Trang {page}/{pages} · {total.toLocaleString("vi-VN")} {unit}</span>
       {page < pages && <Link className="btn sm" href={hrefWith(base, cur, { trang: String(page + 1) })}>Trang sau ›</Link>}

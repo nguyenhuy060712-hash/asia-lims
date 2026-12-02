@@ -5,6 +5,7 @@ import { requirePermission } from "@/lib/dal";
 import { fmtDate, fmtMoney, todayVN } from "@/lib/catalog-core";
 import { AGING, debtByCustomer } from "@/lib/money-core";
 import { db } from "@/db/client";
+import { ObjIcon } from "@/components/icons";
 import { PageLoading } from "@/components/page-loading";
 import { StepTabs } from "@/components/step-tabs";
 import { Crumb, Empty } from "@/components/catalog-ui";
@@ -25,13 +26,14 @@ async function Content() {
     <div className="page">
       <Crumb items={[["5 · Trả và thu tiền"], ["Công nợ"]]} />
       <div className="phead">
+        <ObjIcon kind="khach" />
         <div className="t"><h1>Công nợ</h1><p>Thành tiền theo giá áp dụng trên phiếu; tuổi nợ tính từ ngày nhận mẫu. Thu theo từng phiếu: thẻ Tiền của phiếu. Khách trả gộp nhiều phiếu: bấm tên khách → tick các phiếu → nhập tổng số tiền → Thu – phần mềm tự chia vào phiếu nợ cũ nhất trước.</p></div>
         <div className="acts"><a className="btn" href="/api/xuat/cong-no">⬇ Xuất Excel</a></div>
       </div>
       <StepTabs step="tra" current="/cong-no" access={u.access} />
       <div className="grid g-4" style={{ marginBottom: 16 }}>
         <div className="card kpi"><div className="l">Tổng còn nợ</div><div className="v">{fmtMoney(total)}</div></div>
-        {AGING.slice(1).map((a) => <div key={a.key} className="card kpi"><div className="l">{a.label}</div><div className="v" style={sum(a.key) ? { color: a.key === "d90p" ? "var(--bad)" : "var(--warn)" } : undefined}>{fmtMoney(sum(a.key))}</div></div>)}
+        {AGING.slice(1).map((a) => <div key={a.key} className="card kpi"><div className="l">{a.label}</div><div className="v" style={sum(a.key) ? { color: a.key === "d90p" ? "var(--bad-fg)" : "var(--warn-fg)" } : undefined}>{fmtMoney(sum(a.key))}</div></div>)}
       </div>
       <section className="card tbl-wrap">
         {rows.length === 0 ? <Empty>Chưa có phiếu đã tiếp nhận.</Empty> : (
@@ -40,18 +42,18 @@ async function Content() {
             <tbody>{rows.map((c) => (
               <tr key={c.customerId}>
                 <td className="wrap">
-                  <details><summary style={{ cursor: "pointer" }}><b style={{ fontWeight: 500 }}>{c.name}</b> <span className="mono sm muted">{c.code}</span></summary>
-                    {!c.requests.length ? <div className="sm muted" style={{ marginTop: 6 }}>Không còn nợ.</div> : (
+                  <details><summary><b className="fw-5">{c.name}</b> <span className="mono sm muted">{c.code}</span></summary>
+                    {!c.requests.length ? <div className="sm muted" style={{ marginTop: 8 }}>Không còn nợ.</div> : (
                       <ActionForm action={customerPaymentAction} resetOnOk>
                         <input type="hidden" name="customerId" value={c.customerId} />
-                        <div className="sm" style={{ display: "grid", gap: 2, marginTop: 6 }}>{c.requests.sort((a, b) => b.age - a.age).map((r) => (
+                        <div className="sm stack-4" style={{ marginTop: 8 }}>{c.requests.sort((a, b) => b.age - a.age).map((r) => (
                           <label key={r.id} className="check sm"><input type="checkbox" name="requestId" value={r.id} defaultChecked aria-label={`Thu phiếu ${r.no ?? ""}`} /> <span><Link href={`/tiep-nhan/${r.id}`} className="mono">{r.no}</Link> · {fmtDate(r.receivedOn)} · {r.age} ngày · <b>{fmtMoney(r.due)}</b></span></label>
                         ))}</div>
-                        {canPay && <div className="acts" style={{ marginTop: 6 }}>
-                          <input name="amount" className="inp num" aria-label="Tổng số tiền khách trả" placeholder={`Số tiền (tối đa ${fmtMoney(c.due)})`} style={{ height: 32, width: 190 }} required />
-                          <input name="paidOn" type="date" className="inp" aria-label="Ngày thu" defaultValue={today} style={{ height: 32, width: 150 }} />
-                          <select name="method" className="inp" aria-label="Cách thu" defaultValue="chuyen_khoan" style={{ height: 32, width: 140 }}><option value="chuyen_khoan">Chuyển khoản</option><option value="tien_mat">Tiền mặt</option><option value="khac">Khác</option></select>
-                          <input name="note" className="inp" aria-label="Ghi chú" placeholder="Ghi chú (số UNC…)" style={{ height: 32, width: 160 }} />
+                        {canPay && <div className="acts" style={{ marginTop: 8 }}>
+                          <input name="amount" className="inp num sm" aria-label="Tổng số tiền khách trả" placeholder={`Số tiền (tối đa ${fmtMoney(c.due)})`} style={{ width: 190 }} required />
+                          <input name="paidOn" type="date" className="inp sm" aria-label="Ngày thu" defaultValue={today} style={{ width: 150 }} />
+                          <select name="method" className="inp sm" aria-label="Cách thu" defaultValue="chuyen_khoan" style={{ width: 140 }}><option value="chuyen_khoan">Chuyển khoản</option><option value="tien_mat">Tiền mặt</option><option value="khac">Khác</option></select>
+                          <input name="note" className="inp sm" aria-label="Ghi chú" placeholder="Ghi chú (số UNC…)" style={{ width: 160 }} />
                           <button type="submit" className="btn sm pri">Thu gộp</button>
                         </div>}
                       </ActionForm>

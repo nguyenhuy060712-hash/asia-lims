@@ -33,7 +33,7 @@ export async function LabelSheet({ requestIds }: { requestIds: string[] }) {
             <div>
               <b>{s.code}</b>
               <span>{groups.find((g) => g.no === r.groupNo)?.name}</span>
-              <span title="Mã ngắn – viết lên từng viên bằng bút sơn">✎ {r.no!.split(".")[0]}-{s.seq}</span>
+              <span title="Mã ngắn – viết lên từng viên bằng bút sơn">{r.no!.split(".")[0]}-{s.seq}</span>
               <span>{parts.length} chỉ tiêu · lô {s.seq}</span>
               <span>Nhận {fmtDate(r.receivedOn)}</span>
             </div>

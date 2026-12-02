@@ -36,7 +36,7 @@ async function DelegationsPageContent() {
               <div className="field"><label htmlFor="from">Người ủy quyền</label><select id="from" name="from" className="inp" required>{users.filter((u) => u.active !== false).map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</select></div>
               <div className="field"><label htmlFor="role">Vai trò giao</label><select id="role" name="role" className="inp" required>{roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select><span className="hint">Người ủy quyền phải đang giữ vai trò này.</span></div>
               <div className="field"><label htmlFor="to">Người nhận ủy quyền</label><select id="to" name="to" className="inp" required>{users.filter((u) => u.active !== false).map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</select></div>
-              <div className="grid g-2" style={{ gap: 10 }}>
+              <div className="grid g-2" style={{ gap: 12 }}>
                 <div className="field"><label htmlFor="start">Từ</label><input id="start" name="start" type="datetime-local" className="inp" defaultValue={local(start)} required /></div>
                 <div className="field"><label htmlFor="end">Đến</label><input id="end" name="end" type="datetime-local" className="inp" defaultValue={local(end)} required /></div>
               </div>
@@ -52,7 +52,7 @@ async function DelegationsPageContent() {
               {list.length === 0 && <tr><td colSpan={6} className="muted">Chưa có ủy quyền nào.</td></tr>}
               {list.map((d) => (
                 <tr key={d.id}>
-                  <td>{d.from.name} → <b style={{ fontWeight: 500 }}>{d.to.name}</b></td>
+                  <td>{d.from.name} → <b className="fw-5">{d.to.name}</b></td>
                   <td>{d.role.name}</td>
                   <td className="sm mono">{fmt(d.startsAt)} – {fmt(d.endsAt)}</td>
                   <td className="wrap">{d.reason}</td>

@@ -9,6 +9,7 @@ import { SignOutButton } from "@/components/sign-out";
 import { QuickSearch } from "@/components/quick-search";
 import { QrScan } from "@/components/qr-scan";
 import { HelpButton } from "@/components/help-button";
+import { Icon } from "@/components/icons";
 
 /**
  * Khung ứng dụng – phần tĩnh (logo, khung) hiện ngay; menu theo quyền và tên người dùng
@@ -19,22 +20,22 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <div className="app">
       <input type="checkbox" id="navtoggle" className="navtoggle" aria-hidden="true" tabIndex={-1} />
       <header className="top">
-        <label htmlFor="navtoggle" className="navbtn" aria-label="Mở menu">☰</label>
+        <label htmlFor="navtoggle" className="icon-btn navbtn" aria-label="Mở menu"><Icon name="menu" size={20} /></label>
         <Link href="/viec" className="logo">
           <span className="logo-mark">AS</span>
-          <span><b>ASIA LIMS</b><span>Phòng thí nghiệm VLXD</span></span>
+          <span><b>ASIA LIMS</b><small>Phòng thí nghiệm VLXD</small></span>
         </Link>
         <QuickSearch />
-        <QrScan />
         <div className="top-r">
           {process.env.NODE_ENV !== "production" && <span className="env-tag">Môi trường phát triển</span>}
+          <QrScan />
           <Suspense fallback={null}>
             <Bell />
           </Suspense>
+          <Suspense fallback={<Link href="/huong-dan" className="icon-btn" aria-label="Hướng dẫn sử dụng"><Icon name="hoi" size={20} /></Link>}><HelpButton /></Suspense>
           <Suspense fallback={null}>
             <UserBadge />
           </Suspense>
-          <Suspense fallback={<Link href="/huong-dan" className="btn ghost help-btn" aria-label="Hướng dẫn sử dụng">?</Link>}><HelpButton /></Suspense>
           <SignOutButton />
         </div>
       </header>
@@ -54,8 +55,8 @@ async function Bell() {
   if (!u) return null;
   const n = (await cachedNotices(u.id, u.access.permissions)).filter((x) => x.level !== "info").reduce((t, x) => t + x.count, 0);
   return (
-    <Link href="/viec" className="bell" aria-label={`${n} việc cần xử lý`} title="Việc cần xử lý">
-      🔔{n > 0 && <span>{n > 99 ? "99+" : n}</span>}
+    <Link href="/viec" className="icon-btn" aria-label={`${n} việc cần xử lý`} title="Việc cần xử lý">
+      <Icon name="chuong" size={20} />{n > 0 && <span className="n">{n > 99 ? "99+" : n}</span>}
     </Link>
   );
 }

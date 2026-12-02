@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Be_Vietnam_Pro, Inter, JetBrains_Mono } from "next/font/google";
+import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
 // Phông được Next.js tự lưu trên máy chủ (không phụ thuộc Google khi chạy)
-const inter = Inter({ subsets: ["latin", "vietnamese"], variable: "--f-ui", display: "swap" });
-const head = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["500", "600", "700"], variable: "--f-head", display: "swap" });
+const ui = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["400", "500", "600", "700"], variable: "--f-ui", display: "swap" });
 const mono = JetBrains_Mono({ subsets: ["latin", "vietnamese"], variable: "--f-mono", display: "swap" });
 
 export const metadata: Metadata = {
@@ -16,7 +15,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="vi" className={`${inter.variable} ${head.variable} ${mono.variable}`}>
+    <html lang="vi" className={`${ui.variable} ${mono.variable}`}>
       <body>{children}</body>
     </html>
   );

@@ -55,7 +55,7 @@ async function OverviewPageContent() {
       <div className="grid g-2-1" style={{ alignItems: "start", marginBottom: 16 }}>
         <section className="card" id="viec">
           <div className="card-h"><h2>Việc cần làm</h2><span className="r sm muted">theo vai trò của bạn</span></div>
-          <div className="card-b" style={{ display: "grid", gap: 8 }}>
+          <div className="card-b stack-8">
             {notices.length === 0 && <p className="muted" style={{ margin: 0 }}>Không có việc tồn đọng.</p>}
             {notices.map((n, i) => (
               <Link key={i} href={n.href} className={`banner ${n.level === "bad" ? "bad" : n.level === "warn" ? "warn" : "info"}`} style={{ margin: 0, textDecoration: "none", color: "inherit" }}>
@@ -66,9 +66,9 @@ async function OverviewPageContent() {
         </section>
         <section className="card">
           <div className="card-h"><h2>Tài khoản</h2></div>
-          <div className="card-b sm" style={{ display: "grid", gap: 6 }}>
+          <div className="card-b sm stack-8">
             <div><span className="muted">Vai trò:</span> {u.access.roles.map((r) => r.name + (r.via === "uy_quyen" ? ` (ủy quyền từ ${r.fromName})` : "")).join(", ") || "Chưa được gán"}</div>
-            <div><span className="muted">Xác thực 2 lớp:</span> <b style={{ color: u.twoFactorEnabled ? "var(--ok)" : "var(--warn)" }}>{u.twoFactorEnabled ? "Đã bật" : "Chưa bật"}</b> · <Link href="/bao-mat">Bảo mật</Link></div>
+            <div><span className="muted">Xác thực 2 lớp:</span> <b style={{ color: u.twoFactorEnabled ? "var(--ok-fg)" : "var(--warn-fg)" }}>{u.twoFactorEnabled ? "Đã bật" : "Chưa bật"}</b> · <Link href="/bao-mat">Bảo mật</Link></div>
           </div>
         </section>
       </div>
@@ -78,11 +78,11 @@ async function OverviewPageContent() {
           <div className="grid g-4" style={{ padding: 16 }}>
             <div className="card kpi"><div className="l">Mẫu nhận / đã phát hành</div><div className="v">{k.received} / {k.issued}</div></div>
             <div className="card kpi"><div className="l">Thời gian trả TB</div><div className="v">{k.tatDays == null ? "—" : `${k.tatDays.toFixed(1).replace(".", ",")} ngày`}</div><div className="sm muted">mục tiêu giảm 20 %</div></div>
-            <div className="card kpi"><div className="l">Trễ hạn</div><div className="v" style={{ color: (k.latePct ?? 0) > 5 ? "var(--bad)" : undefined }}>{k.latePct == null ? "—" : `${k.latePct.toFixed(1).replace(".", ",")} %`}</div><div className="sm muted">mục tiêu &lt; 5 % · {k.lateCount} mẫu</div></div>
+            <div className="card kpi"><div className="l">Trễ hạn</div><div className="v" style={{ color: (k.latePct ?? 0) > 5 ? "var(--bad-fg)" : undefined }}>{k.latePct == null ? "—" : `${k.latePct.toFixed(1).replace(".", ",")} %`}</div><div className="sm muted">mục tiêu &lt; 5 % · {k.lateCount} mẫu</div></div>
             <div className="card kpi"><div className="l">Phát hành lại / thử lại</div><div className="v">{k.reissued} / {k.retest}</div></div>
             <div className="card kpi"><div className="l">Chỉ tiêu / TNV / ngày</div><div className="v">{k.perTechDay == null ? "—" : k.perTechDay.toFixed(1).replace(".", ",")}</div></div>
             <div className="card kpi"><div className="l">Nhận thiếu số lượng</div><div className="v">{k.shortPct == null ? "—" : `${k.shortPct.toFixed(1).replace(".", ",")} %`}</div></div>
-            <div className="card kpi"><div className="l">Công nợ &gt; 30 ngày</div><div className="v" style={{ color: k.debtOver30 ? "var(--warn)" : undefined }}>{fmtMoney(k.debtOver30)}</div><div className="sm muted">tổng còn nợ {fmtMoney(k.debtTotal)}</div></div>
+            <div className="card kpi"><div className="l">Công nợ &gt; 30 ngày</div><div className="v" style={{ color: k.debtOver30 ? "var(--warn-fg)" : undefined }}>{fmtMoney(k.debtOver30)}</div><div className="sm muted">tổng còn nợ {fmtMoney(k.debtTotal)}</div></div>
           </div>
         </section>
       )}

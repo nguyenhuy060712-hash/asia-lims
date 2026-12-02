@@ -24,7 +24,7 @@ function Values({ r }: { r: TaskRow }) {
   if (!r.values.length) return <span className="muted">—</span>;
   return <>{r.values.slice(0, 3).map((x) => {
     const bad = x.checks.some((c) => c.pass === false);
-    return <div key={x.key}><span className="muted">{x.label}:</span> <b style={{ color: bad ? "var(--bad)" : undefined }}>{x.value}</b> {x.unit}{x.checks.map((c) => <span key={c.key} className="muted"> · YC {c.print}{c.pass === false ? " ✗" : c.pass ? " ✓" : ""}</span>)}</div>;
+    return <div key={x.key}><span className="muted">{x.label}:</span> <b style={{ color: bad ? "var(--bad-fg)" : undefined }}>{x.value}</b> {x.unit}{x.checks.map((c) => <span key={c.key} className="muted"> · YC {c.print}{c.pass === false ? " ✗" : c.pass ? " ✓" : ""}</span>)}</div>;
   })}{r.values.length > 3 && <span className="muted">+{r.values.length - 3}</span>}</>;
 }
 const Verdict = ({ r }: { r: TaskRow }) => (
@@ -68,10 +68,10 @@ export async function TaskListView({ mode, base, list, sp, u, actions, intro }: 
                 <article key={r.a.id} className="lcard">
                   <span className="pick">{pick(r)}</span>
                   <Link href={link(r)} className="mono"><b>{r.code}</b></Link>
-                  <div className="sm"><b style={{ fontWeight: 500 }}>{r.param}</b></div>
+                  <div className="sm"><b className="fw-5">{r.param}</b></div>
                   <div className="sm muted">{r.cust} · {r.reqNo}</div>
                   {mode !== "cho_thu" && <div className="sm"><Values r={r} /></div>}
-                  <div className="acts" style={{ gap: 6 }}>
+                  <div className="acts" style={{ gap: 8 }}>
                     {mode === "tat_ca" ? <TaskTag a={r.a} today={today} short /> : <DueTag date={r.a.dueOn ?? r.a.expectedOn} today={today} prefix="Hạn " />}
                     <Tags r={r} />{mode !== "cho_thu" && <Verdict r={r} />}
                   </div>
@@ -92,7 +92,7 @@ export async function TaskListView({ mode, base, list, sp, u, actions, intro }: 
                   <tr key={r.a.id}>
                     {canPick && <td>{pick(r)}</td>}
                     <td className="mono sm"><Link href={link(r)}>{r.code}</Link><div className="muted">{r.reqNo}</div></td>
-                    <td className="wrap sm"><Link href={link(r)} style={{ fontWeight: 500 }}>{r.param}</Link><div className="muted">{r.cust}</div><div className="acts" style={{ gap: 4 }}><Tags r={r} />{r.a.pause ? <span className="st t-orange"><b aria-hidden="true">⏸</b>{(r.a.pause as { label: string }).label}</span> : null}</div></td>
+                    <td className="wrap sm"><Link className="fw-5" href={link(r)}>{r.param}</Link><div className="muted">{r.cust}</div><div className="acts" style={{ gap: 4 }}><Tags r={r} />{r.a.pause ? <span className="st t-orange"><b aria-hidden="true">⏸</b>{(r.a.pause as { label: string }).label}</span> : null}</div></td>
                     {mode === "cho_thu" && <>
                       <td className="sm">{r.readyOn > today ? <span className="muted" title="Theo kế hoạch chuẩn bị (ví dụ dưỡng hộ đủ ngày)">{fmtDate(r.readyOn)}</span> : <span>Đã tới</span>}</td>
                       <td className="sm"><DueTag date={r.a.dueOn ?? r.a.expectedOn} today={today} /></td>

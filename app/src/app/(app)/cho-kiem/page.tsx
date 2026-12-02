@@ -7,6 +7,7 @@ import { assignment } from "@/db/schema";
 import { LAB_VIEW, requireAnyPermission } from "@/lib/dal";
 import { todayVN } from "@/lib/lab-core";
 import { grantActive, grantsOf } from "@/lib/workflow-core";
+import { ObjIcon } from "@/components/icons";
 import { PageLoading } from "@/components/page-loading";
 import { Crumb } from "@/components/catalog-ui";
 import { TaskListView, type TaskSP } from "@/components/task-list-view";
@@ -32,9 +33,10 @@ async function Content({ searchParams }: { searchParams: Promise<TaskSP> }) {
         actions={canCheck ? [{ label: "Kiểm ✓", action: checkAction, field: "assignmentId", pri: true, extra: <label className="check sm"><input type="checkbox" name="ack" /> Đã xem các cảnh báo</label>, hint: "Việc bạn tự nhập sẽ bị chặn – cần người khác kiểm." }] : []}
         intro={<>
           <div className="phead">
+        <ObjIcon kind="chi_tieu" />
             <div className="t"><h1>Chờ kiểm</h1><p>Kết quả đã nhập, cũ nhất lên đầu – kết quả cạnh mức yêu cầu. Đúng thì tick rồi bấm Kiểm; sai thì bấm vào chỉ tiêu để Trả lại hoặc Yêu cầu thử lại. Người kiểm phải khác người nhập.</p></div>
           </div>
-          {own.length > 0 && <div className="banner info"><span>🧑‍🔬 {own.length} mẫu có việc bạn tự thử – bạn có quyền “Làm trọn quy trình”: <Link href={`/soat-xet?chi=${own.map((x) => x.s).join(",")}`}>Tự kiểm và phát hành…</Link></span></div>}
+          {own.length > 0 && <div className="banner info"><span>{own.length} mẫu có việc bạn tự thử – bạn có quyền “Làm trọn quy trình”: <Link href={`/soat-xet?chi=${own.map((x) => x.s).join(",")}`}>Tự kiểm và phát hành…</Link></span></div>}
         </>} />
     </div>
   );

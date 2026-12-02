@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LAB_VIEW, requireAnyPermission } from "@/lib/dal";
+import { ObjIcon } from "@/components/icons";
 import { PageLoading } from "@/components/page-loading";
 import { Crumb } from "@/components/catalog-ui";
 import { TaskListView, type TaskSP } from "@/components/task-list-view";
@@ -21,10 +22,11 @@ async function Content({ searchParams }: { searchParams: Promise<TaskSP> }) {
         actions={canEnter ? [{ label: "Nhập kết quả ▶", action: startBatchAction, field: "assignmentId", pri: true, hint: "Chọn các mẫu cùng một phép thử – nhập trên một màn hình." }] : []}
         intro={
           <div className="phead">
+        <ObjIcon kind="chi_tieu" />
             <div className="t"><h1>Chờ thử</h1><p>Chỉ tiêu chưa có kết quả, Gấp và hạn sớm lên đầu. Ai rảnh thì làm: tick một hoặc nhiều mẫu cùng phép thử rồi bấm Nhập kết quả. Bước chuẩn bị (sấy, ngâm, dưỡng hộ) chỉ cần ghi lại khi nhập.</p></div>
             <div className="acts">
               {sp.pt && !sp.pt.startsWith("p:") && <Link className="btn" href={`/phien-thu/giay?pt=${encodeURIComponent(sp.pt)}`}>In phiếu ghi giấy</Link>}
-              {u.access.permissions.has("thu_nghiem.thue_ngoai") && <Link className="btn" href="/thau-phu">🚚 Thuê ngoài</Link>}
+              {u.access.permissions.has("thu_nghiem.thue_ngoai") && <Link className="btn" href="/thau-phu">Thuê ngoài</Link>}
             </div>
           </div>
         } />

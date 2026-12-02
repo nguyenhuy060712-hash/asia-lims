@@ -33,9 +33,9 @@ async function Content() {
         <div className="card-h"><h2>Logo công ty</h2><span className="r sm muted">in góc trái đầu phiếu</span></div>
         <div className="card-b acts" style={{ alignItems: "center", gap: 16 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {rows.some((r) => r.key === LOGO_KEY) ? <img src="/api/anh/logo" alt="Logo hiện tại" style={{ height: 64, border: "1px solid var(--line)", borderRadius: 6, padding: 4, background: "#fff" }} /> : <span className="sm muted">Chưa có logo.</span>}
+          {rows.some((r) => r.key === LOGO_KEY) ? <img src="/api/anh/logo" alt="Logo hiện tại" className="photo" style={{ height: 64 }} /> : <span className="sm muted">Chưa có logo.</span>}
           <ActionForm action={uploadLogoAction} className="acts">
-            <input name="file" type="file" accept="image/png,image/jpeg" aria-label="Chọn ảnh logo" className="inp" style={{ paddingTop: 6, width: 280 }} required />
+            <input name="file" type="file" accept="image/png,image/jpeg" aria-label="Chọn ảnh logo" className="inp" style={{ width: 280 }} required />
             <button type="submit" className="btn">Tải logo lên</button>
           </ActionForm>
           <span className="hint">PNG/JPG ≤ 1 MB, nên nền trắng hoặc trong suốt.</span>
@@ -44,7 +44,7 @@ async function Content() {
       <ActionForm action={saveSettingsAction}>
         <section className="card">
           <div className="card-h"><h2>Thông tin in trên phiếu kết quả</h2></div>
-          <div className="card-b" style={{ display: "grid", gap: 12 }}>
+          <div className="card-b stack-12">
             <div className="field"><label htmlFor="cong_ty_ten">Tên công ty</label><input id="cong_ty_ten" name="cong_ty_ten" className="inp" defaultValue={v("cong_ty_ten")} required /></div>
             <div className="field"><label htmlFor="cong_ty_phong">Tên phòng thí nghiệm</label><input id="cong_ty_phong" name="cong_ty_phong" className="inp" defaultValue={v("cong_ty_phong")} /></div>
             <div className="field"><label htmlFor="cong_ty_dia_chi">Địa chỉ</label><input id="cong_ty_dia_chi" name="cong_ty_dia_chi" className="inp" defaultValue={v("cong_ty_dia_chi")} /></div>
@@ -75,7 +75,7 @@ async function Content() {
         <ActionForm action={labSettingsAction}>
           <section className="card" style={{ marginTop: 16 }}>
             <div className="card-h"><h2>Quy trình kiểm và phát hành</h2><span className="r sm muted">Tài liệu 09 mục 6.9 – chỉ Giám đốc đổi, có nhật ký</span></div>
-            <div className="card-b" style={{ display: "grid", gap: 12 }}>
+            <div className="card-b stack-12">
               <div className="field"><label htmlFor="cach_kiem">Cách kiểm</label>
                 <select id="cach_kiem" name="cach_kiem" className="inp" defaultValue={ls.reviewMode} disabled={!p.has("ket_qua.cach_kiem")}>
                   <option value="A">A – người duyệt khác người thử (được là người kiểm) – khuyến nghị cho phòng ít người</option>

@@ -39,7 +39,7 @@ async function SelfIssueDialog({ r, waitMin, canPartial, closeHref }: { r: Queue
     <Drawer closeHref={closeHref} title={`Tự kiểm và phát hành ${r.s.code}`} sub={`${r.cust} · ${r.reqNo ?? ""} – bạn có quyền “Làm trọn quy trình”`}>
       <SampleResultCard r={r} />
       {devs.length > 0 && <section className="sm"><b>Sai lệch phương pháp</b>{devs.map((d, k) => <div key={k}>⚠ {name(d.id)}: {d.text}</div>)}</section>}
-      {revs.length > 0 && <section className="sm"><b>Lịch sử sửa số sau khi Xong</b>{revs.map((x) => <div key={x.id}>✎ {name(x.assignmentId)} – {x.userName}, {new Date(x.at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}{x.reason ? `: ${x.reason}` : ""}</div>)}</section>}
+      {revs.length > 0 && <section className="sm"><b>Lịch sử sửa số sau khi Xong</b>{revs.map((x) => <div key={x.id}>{name(x.assignmentId)} – {x.userName}, {new Date(x.at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}{x.reason ? `: ${x.reason}` : ""}</div>)}</section>}
       <ActionForm action={selfIssueAction}>
         <input type="hidden" name="sampleId" value={r.s.id} />
         <b className="sm">Tự kiểm bắt buộc – xem lại kết quả, cảnh báo ở trên rồi tick đủ 3 ô:</b>
@@ -47,7 +47,7 @@ async function SelfIssueDialog({ r, waitMin, canPartial, closeHref }: { r: Queue
           : <label className="check sm"><input type="checkbox" name="overall" /> In kết luận chung cho cả mẫu (phiếu cuối)</label>}
         <SelfCheckGate ticks={SELF_TICKS} readyAt={readyAt} submitLabel="Tự kiểm và phát hành" />
         <div className="acts">
-          {r.items.some((i) => i.status === "da_soat_xet" || i.status === "da_nhap") && <a href={`/api/xem-truoc/${r.s.id}`} target="_blank" rel="noopener" className="sm">📄 Xem trước PDF (phần đã kiểm)</a>}
+          {r.items.some((i) => i.status === "da_soat_xet" || i.status === "da_nhap") && <a href={`/api/xem-truoc/${r.s.id}`} target="_blank" rel="noopener" className="sm">Xem trước PDF (phần đã kiểm)</a>}
           <Link href={closeHref} className="btn" scroll={false}>Gửi người khác kiểm</Link>
         </div>
         <span className="hint">“Gửi người khác kiểm”: việc ở lại danh sách Kiểm cho người khác (cách A) – không cần làm gì thêm.</span>
@@ -90,8 +90,8 @@ async function Content({ searchParams }: { searchParams: Promise<{ chi?: string;
       <div className="phead"><div className="t"><h1>Kiểm · {total} mẫu có việc chờ kiểm</h1><p>Kiểm từng việc ngay khi việc đó có kết quả – không chờ cả mẫu. Người kiểm phải khác người thử chính việc đó (bốn mắt theo việc).</p></div></div>
       {mineRows.length > 0 && (
         <section style={{ marginBottom: 24 }}>
-          <h2>🧑‍🔬 Việc bạn tự thử – bạn có quyền “Làm trọn quy trình”</h2>
-          <div className="grid">{mineRows.map((r) => <SampleResultCard key={r.s.id + "self"} r={r}><div className="card-b acts" style={{ borderTop: "1px solid var(--line)" }}><Link href={open(r.s.id)} className="btn pri sm" scroll={false}>Tự kiểm và phát hành…</Link><span className="sm muted">Hoặc để nguyên cho người khác kiểm.</span></div></SampleResultCard>)}</div>
+          <h2>Việc bạn tự thử – bạn có quyền “Làm trọn quy trình”</h2>
+          <div className="grid">{mineRows.map((r) => <SampleResultCard key={r.s.id + "self"} r={r}><div className="card-b acts div-t"><Link href={open(r.s.id)} className="btn pri sm" scroll={false}>Tự kiểm và phát hành…</Link><span className="sm muted">Hoặc để nguyên cho người khác kiểm.</span></div></SampleResultCard>)}</div>
         </section>
       )}
       {rows.length === 0 ? <section className="card"><Empty>Không có việc chờ kiểm.</Empty></section> : groups.map((g) => {
@@ -100,7 +100,7 @@ async function Content({ searchParams }: { searchParams: Promise<{ chi?: string;
         return (
           <section key={g.key} style={{ marginBottom: 24 }}>
             <ActionForm action={checkAction} className="">
-              <div className="acts" style={{ alignItems: "center", marginBottom: 10 }}>
+              <div className="acts" style={{ alignItems: "center", marginBottom: 12 }}>
                 <h2 style={{ margin: 0 }}>{g.title} ({list.length})</h2>
                 <span style={{ marginLeft: "auto" }} />
                 {list.some((r) => r.needsAck) && <label className="check sm"><input type="checkbox" name="ack" /> Đã xem các cảnh báo cần xác nhận (K09, K13)</label>}
@@ -116,11 +116,11 @@ async function Content({ searchParams }: { searchParams: Promise<{ chi?: string;
             </ActionForm>
             {list.map((r) => (
               <details key={r.s.id + "rt"} style={{ marginTop: 8 }}>
-                <summary className="sm" style={{ cursor: "pointer" }}>Trả lại / yêu cầu thử lại / bỏ kiểm – {r.s.code}</summary>
+                <summary className="sm">Trả lại / yêu cầu thử lại / bỏ kiểm – {r.s.code}</summary>
                 <div className="grid g-2" style={{ gap: 12 }}>
                   <ActionForm action={returnAction}>
                     <b className="sm">Trả lại người thử (chỉ việc chọn về “Tới hạn thử”)</b>
-                    <div className="perm-grid" style={{ gap: 6 }}>{r.items.filter((i) => i.status === "da_nhap" || i.status === "da_soat_xet").map((i) => <label key={i.id} className="check sm"><input type="checkbox" name="assignmentId" value={i.id} /> {i.name}</label>)}</div>
+                    <div className="perm-grid" style={{ gap: 8 }}>{r.items.filter((i) => i.status === "da_nhap" || i.status === "da_soat_xet").map((i) => <label key={i.id} className="check sm"><input type="checkbox" name="assignmentId" value={i.id} /> {i.name}</label>)}</div>
                     <div className="field"><label htmlFor={`n-${r.s.id}`}>Lý do</label><input id={`n-${r.s.id}`} name="note" className="inp" required placeholder="Kiểm tra lại lực phá hủy viên 3…" /></div>
                     <button type="submit" className="btn sm">Trả lại</button>
                   </ActionForm>
@@ -133,7 +133,7 @@ async function Content({ searchParams }: { searchParams: Promise<{ chi?: string;
                   {r.items.some((i) => i.status === "da_soat_xet") && (
                     <ActionForm action={uncheckAction}>
                       <b className="sm">Bỏ kiểm (phát hiện sai trước khi phát hành)</b>
-                      <div className="perm-grid" style={{ gap: 6 }}>{r.items.filter((i) => i.status === "da_soat_xet").map((i) => <label key={i.id} className="check sm"><input type="checkbox" name="assignmentId" value={i.id} /> {i.name}</label>)}</div>
+                      <div className="perm-grid" style={{ gap: 8 }}>{r.items.filter((i) => i.status === "da_soat_xet").map((i) => <label key={i.id} className="check sm"><input type="checkbox" name="assignmentId" value={i.id} /> {i.name}</label>)}</div>
                       <div className="field"><label htmlFor={`uc-${r.s.id}`}>Lý do</label><input id={`uc-${r.s.id}`} name="reason" className="inp" required /></div>
                       <button type="submit" className="btn sm">Bỏ kiểm</button>
                     </ActionForm>

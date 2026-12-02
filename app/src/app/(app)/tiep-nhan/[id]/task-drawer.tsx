@@ -35,7 +35,7 @@ export async function TaskDrawer({ id, u, closeHref, staff, groupNo }: { id: str
   const spec = form?.content as FormSpec | undefined;
   return (
     <Drawer closeHref={closeHref} title={`${a.sample.code} · ${a.parameter.name}`} sub={<>{a.attempt > 1 ? `Lần thử ${a.attempt} · ` : ""}{spec?.standard ?? a.parameter.code} · <Link href={`/chi-tieu/${a.id}`}>mở trang chỉ tiêu ↗</Link></>}
-      head={<><StepBar steps={TASK_STEPS} current={taskStepIndex(a.status)} small label="Bước của chỉ tiêu" /><div className="acts" style={{ gap: 6 }}><TaskTag a={a} today={todayVN()} />{a.priority === "gap" && <span className="st t-red"><b aria-hidden="true">!</b>Gấp</span>}</div></>}>
+      head={<><StepBar steps={TASK_STEPS} current={taskStepIndex(a.status)} small label="Bước của chỉ tiêu" /><div className="acts" style={{ gap: 8 }}><TaskTag a={a} today={todayVN()} />{a.priority === "gap" && <span className="st t-red"><b aria-hidden="true">!</b>Gấp</span>}</div></>}>
       <TaskBody a={a} u={u} staff={staff} groupNo={groupNo} />
     </Drawer>
   );
@@ -62,7 +62,7 @@ export async function TaskBody({ a, u, staff, groupNo }: { a: LoadedTask; u: Cur
   if (!live) primary = null;
   else if (pause) primary = has("thu_nghiem.tam_dung") ? <ActionForm action={resumeAction}><Hidden id={a.id} /><button className="btn pri" data-primary>Tiếp tục</button><span className="hint">Việc về đúng bước trước khi dừng; hạn lùi theo số ngày đã dừng.</span></ActionForm> : null;
   else if (waiting && !a.outsourced && has("thu_nghiem.nhap")) primary = sessUser
-    ? <div className="banner warn" style={{ margin: 0 }}><span>🔒 Đang được <b>{sessUser.name}</b> nhập trong mẻ <Link href={`/phien-thu/${sess!.id}`}>{sess!.code}</Link> – bạn chỉ xem.</span><ActionForm action={takeoverAction} className=""><Hidden id={a.id} /><button className="btn sm">Tiếp quản (ghi nhật ký)</button></ActionForm></div>
+    ? <div className="banner warn" style={{ margin: 0 }}><span>Đang được <b>{sessUser.name}</b> nhập trong mẻ <Link href={`/phien-thu/${sess!.id}`}>{sess!.code}</Link> – bạn chỉ xem.</span><ActionForm action={takeoverAction} className=""><Hidden id={a.id} /><button className="btn sm">Tiếp quản (ghi nhật ký)</button></ActionForm></div>
     : <ActionForm action={startBatchAction}><Hidden id={a.id} /><button className="btn pri" data-primary>Nhập kết quả</button><span className="hint">Thiết bị và môi trường tự điền theo mẻ gần nhất trong ngày. Nhập nhiều mẫu cùng phép thử một lượt: 2 · Chờ thử → tick các mẫu.</span></ActionForm>;
   else if (a.status === "da_nhap" && has("ket_qua.soat_xet")) primary = a.enteredBy === u.id
     ? (grant ? <Link className="btn pri" data-primary href={`/soat-xet?chi=${a.sampleId}`}>Tự kiểm và phát hành</Link> : <span className="hint">Việc bạn tự thử – cần người khác kiểm (bốn mắt theo việc).</span>)
@@ -79,7 +79,7 @@ export async function TaskBody({ a, u, staff, groupNo }: { a: LoadedTask; u: Cur
         <dt>Phân viên</dt><dd>{a.allocation ?? "—"}</dd>
         <dt>Biểu mẫu</dt><dd>{spec ? `${spec.name} (phiên bản ${form!.version})` : "Chưa có biểu mẫu tính – nhập trực tiếp"}</dd>
         <dt>Hạn</dt><dd>{fmtDate(dueOf(a))}{a.dueOn ? ` (hạn riêng: ${a.dueReason ?? ""})` : ""}</dd>
-        {prep.map((x, i) => <span key={i} style={{ display: "contents" }}><dt>Chuẩn bị</dt><dd>{stageRequirement(x)}{x.note ? <> – <b style={{ fontWeight: 500 }}>{x.note}</b></> : <span className="muted"> – ghi thực tế khi nhập kết quả</span>}</dd></span>)}
+        {prep.map((x, i) => <span key={i} style={{ display: "contents" }}><dt>Chuẩn bị</dt><dd>{stageRequirement(x)}{x.note ? <> – <b className="fw-5">{x.note}</b></> : <span className="muted"> – ghi thực tế khi nhập kết quả</span>}</dd></span>)}
         {sess && <><dt>Mẻ thử</dt><dd><Link href={`/phien-thu/${sess.id}`} className="mono">{sess.code}</Link> {sess.status === "mo" ? "(đang mở)" : ""}</dd>
           <dt>Thiết bị</dt><dd>{(sess.equipment as Eq[]).map((e) => `${e.code} ${e.name}`).join(", ") || "—"}</dd>
           <dt>Môi trường</dt><dd>{sess.temperature != null ? `${String(sess.temperature).replace(".", ",")} °C` : "—"}{sess.humidity != null ? ` · ${String(sess.humidity).replace(".", ",")} %` : ""}</dd></>}
@@ -87,23 +87,23 @@ export async function TaskBody({ a, u, staff, groupNo }: { a: LoadedTask; u: Cur
         {a.reviewKind && <><dt>Kiểm</dt><dd>{a.reviewKind === "tu_kiem" ? "Tự kiểm (Làm trọn quy trình)" : "Người thứ hai"}{a.reviewedAt ? ` · ${dt(a.reviewedAt)}` : ""}</dd></>}
       </dl>
       {res && res.results.length > 0 && (
-        <div style={{ display: "grid", gap: 6 }}>
+        <div className="stack-8">
           <div className="section-t">Kết quả</div>
           {res.results.map((r) => {
             const ch = res.checks.filter((c) => c.result === r.key);
-            return <div key={r.key}>{r.label}: <b style={{ fontSize: 16 }}>{r.values ? r.values.join(" · ") : r.published}</b> {r.unit}{ch.map((c) => <span key={c.key} className="sm"> · YC {c.print} {c.pass === true ? <span className="st t-green"><b aria-hidden="true">✓</b>đạt</span> : c.pass === false ? <span className="st t-red"><b aria-hidden="true">✕</b>không đạt</span> : null}</span>)}</div>;
+            return <div key={r.key}>{r.label}: <b className="t-lg">{r.values ? r.values.join(" · ") : r.published}</b> {r.unit}{ch.map((c) => <span key={c.key} className="sm"> · YC {c.print} {c.pass === true ? <span className="st t-green"><b aria-hidden="true">✓</b>đạt</span> : c.pass === false ? <span className="st t-red"><b aria-hidden="true">✕</b>không đạt</span> : null}</span>)}</div>;
           })}
-          {res.flags.filter((f) => f.level !== "thong_tin").map((f, i) => <div key={i} className="sm" style={{ color: f.level === "chan" ? "var(--bad)" : "var(--warn)" }}>⚠ {f.message}</div>)}
-          {(a.deviations as { text: string }[]).map((d, i) => <div key={i} className="sm" style={{ color: "var(--warn)" }}>Sai lệch phương pháp: {d.text}</div>)}
-          {a.inputs != null && <details className="sm"><summary style={{ cursor: "pointer" }}>Số đo gốc</summary><pre className="mono" style={{ whiteSpace: "pre-wrap", margin: 0 }}>{Object.entries(a.inputs as Record<string, unknown>).filter(([, v]) => v != null).map(([k, v]) => `${spec?.inputs.find((x) => x.key === k)?.label ?? k}: ${Array.isArray(v) ? v.map((x) => (x == null ? "–" : String(x).replace(".", ","))).join(" · ") : String(v).replace(".", ",")}`).join("\n")}</pre></details>}
+          {res.flags.filter((f) => f.level !== "thong_tin").map((f, i) => <div key={i} className="sm" style={{ color: f.level === "chan" ? "var(--bad-fg)" : "var(--warn-fg)" }}>⚠ {f.message}</div>)}
+          {(a.deviations as { text: string }[]).map((d, i) => <div key={i} className="sm text-warn">Sai lệch phương pháp: {d.text}</div>)}
+          {a.inputs != null && <details className="sm"><summary>Số đo gốc</summary><pre className="mono" style={{ whiteSpace: "pre-wrap", margin: 0 }}>{Object.entries(a.inputs as Record<string, unknown>).filter(([, v]) => v != null).map(([k, v]) => `${spec?.inputs.find((x) => x.key === k)?.label ?? k}: ${Array.isArray(v) ? v.map((x) => (x == null ? "–" : String(x).replace(".", ","))).join(" · ") : String(v).replace(".", ",")}`).join("\n")}</pre></details>}
         </div>
       )}
 
       {live && <div className="section-t">Thao tác khác</div>}
       {live && (
-        <div style={{ display: "grid", gap: 8 }}>
+        <div className="stack-8">
           {has("thu_nghiem.tam_dung") && !pause && PAUSABLE.includes(a.status) && (
-            <details><summary className="btn sm">⏸ Tạm dừng…</summary><div className="card card-b" style={{ marginTop: 6 }}><PauseForm action={pauseAction} hidden={{ assignmentId: a.id }} staff={staff} me={u.id} /></div></details>
+            <details><summary className="btn sm">⏸ Tạm dừng…</summary><div className="card card-b" style={{ marginTop: 8 }}><PauseForm action={pauseAction} hidden={{ assignmentId: a.id }} staff={staff} me={u.id} /></div></details>
           )}
           {has("thu_nghiem.nhap") && waiting && !pause && (
             <details><summary className="btn sm">Không thử được…</summary>
@@ -111,18 +111,18 @@ export async function TaskBody({ a, u, staff, groupNo }: { a: LoadedTask; u: Cur
           )}
           {has("ket_qua.soat_xet") && (a.status === "da_nhap" || a.status === "da_soat_xet") && (
             <details><summary className="btn sm">↩ Trả lại / yêu cầu thử lại…</summary>
-              <div style={{ display: "grid", gap: 10, marginTop: 6 }}>
+              <div className="stack-12" style={{ marginTop: 8 }}>
                 <ActionForm action={returnAction}><Hidden id={a.id} /><input name="note" className="inp" aria-label="Lý do trả lại" required placeholder="Kiểm tra lại lực phá hủy viên 3…" /><button className="btn sm">Trả lại người thử</button></ActionForm>
                 <ActionForm action={retestRequestAction}><Hidden id={a.id} /><input name="reason" className="inp" aria-label="Lý do yêu cầu thử lại" required minLength={5} placeholder="Kết quả bất thường so với lô trước" /><button className="btn sm">Yêu cầu thử lại (lần cũ ghi “không dùng”)</button></ActionForm>
                 {a.status === "da_soat_xet" && <ActionForm action={uncheckAction}><Hidden id={a.id} /><input name="reason" className="inp" aria-label="Lý do bỏ kiểm" required /><button className="btn sm">Bỏ kiểm</button></ActionForm>}
               </div></details>
           )}
           {has("tiep_nhan.tao") && !["da_soat_xet", "da_phat_hanh"].includes(a.status) && (
-            <details><summary className="btn sm">📅 Đổi hạn…</summary>
+            <details><summary className="btn sm">Đổi hạn…</summary>
               <ActionForm action={dueAction}><Hidden id={a.id} /><input name="dueOn" type="date" className="inp" aria-label="Hạn mới" required /><input name="reason" className="inp" aria-label="Lý do đổi hạn" required placeholder="Khách hẹn trả riêng chỉ tiêu này" /><button className="btn sm">Đổi hạn</button></ActionForm></details>
           )}
           {has("tiep_nhan.tao") && a.status !== "da_phat_hanh" && (
-            <details><summary className="btn sm" style={{ color: "var(--bad)" }}>✕ Hủy việc…</summary>
+            <details><summary className="btn sm text-bad">✕ Hủy việc…</summary>
               <ActionForm action={cancelAssignmentsAction}><Hidden id={a.id} /><input name="reason" className="inp" aria-label="Lý do hủy" required minLength={5} placeholder="Khách rút yêu cầu chỉ tiêu này" /><button className="btn sm danger">Hủy việc (tiền tự giảm, phiếu ghi “không thực hiện – lý do”)</button></ActionForm></details>
           )}
         </div>

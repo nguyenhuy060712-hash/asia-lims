@@ -29,7 +29,7 @@ async function Content() {
               <tbody>{rows.map(({ n, who }) => (
                 <tr key={n.id}>
                   <td className="mono">{n.no}</td>
-                  <td className="wrap"><b style={{ fontWeight: 500 }}>{n.title}</b><div className="sm muted">{n.description}</div><div className="sm muted">{who} · {n.reportedAt.toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</div>{Array.isArray((n.related as { reportNos?: string[] }).reportNos) && (n.related as { reportNos: string[] }).reportNos.length > 0 && <div className="sm mono">Phiếu: {(n.related as { reportNos: string[] }).reportNos.join(", ")}</div>}</td>
+                  <td className="wrap"><b className="fw-5">{n.title}</b><div className="sm muted">{n.description}</div><div className="sm muted">{who} · {n.reportedAt.toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</div>{Array.isArray((n.related as { reportNos?: string[] }).reportNos) && (n.related as { reportNos: string[] }).reportNos.length > 0 && <div className="sm mono">Phiếu: {(n.related as { reportNos: string[] }).reportNos.join(", ")}</div>}</td>
                   <td className="sm">{SRC[n.source] ?? n.source}</td>
                   <td className="wrap sm" style={{ minWidth: 220 }}>{n.status === "da_xu_ly" ? <><span className="badge ok">{DEC[n.decision ?? ""] ?? n.decision}</span><div>{n.action}</div></> : canDecide ? (
                     <ActionForm action={decideNcAction}>

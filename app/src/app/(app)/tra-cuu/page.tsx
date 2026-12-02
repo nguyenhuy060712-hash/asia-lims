@@ -9,6 +9,7 @@ import { fmtDate } from "@/lib/catalog-core";
 import { SAMPLE_STATUS } from "@/lib/lab-core";
 import { SAMPLE_STEP_FILTER, quickJump, searchSamples, type SearchFilter } from "@/lib/search-core";
 import { redirect } from "next/navigation";
+import { ObjIcon } from "@/components/icons";
 import { PageLoading } from "@/components/page-loading";
 import { Crumb, Empty } from "@/components/catalog-ui";
 import { LookupTabs } from "@/components/step-tabs";
@@ -32,13 +33,14 @@ async function Content({ searchParams }: { searchParams: Promise<SearchFilter & 
     <div className="page">
       <Crumb items={[["Tra cứu"], ["Mẫu"]]} />
       <div className="phead">
+        <ObjIcon kind="mau" />
         <div className="t"><h1>Tra cứu</h1><p>Tìm mẫu theo mã mẫu, số phiếu yêu cầu/kết quả, khách hàng, tên mẫu, số tem, nguồn gốc; lọc theo ngày nhận, nhóm, trạng thái, đạt/không.</p></div>
         {searched && <div className="acts"><a className="btn" href={`/api/xuat/tra-cuu?${qs}`}>⬇ Xuất Excel ({rows.length})</a></div>}
       </div>
       <LookupTabs current="mau" />
-      <form className="card card-b" role="search" style={{ marginBottom: 16, display: "grid", gap: 12 }}>
+      <form className="card card-b stack-12" role="search" style={{ marginBottom: 16 }}>
         <div className="field"><label htmlFor="q">Từ khóa</label><input id="q" name="q" className="inp" defaultValue={f.q} placeholder="M26-000123, KQ26-…, GreenCert, gạch 6 lỗ, số điện thoại khách…" /></div>
-        <div className="grid g-4" style={{ gap: 10 }}>
+        <div className="grid g-4" style={{ gap: 12 }}>
           <div className="field"><label htmlFor="from">Nhận từ ngày</label><input id="from" name="from" type="date" className="inp" defaultValue={f.from} /></div>
           <div className="field"><label htmlFor="to">Đến ngày</label><input id="to" name="to" type="date" className="inp" defaultValue={f.to} /></div>
           <div className="field"><label htmlFor="nhom">Nhóm vật liệu</label><select id="nhom" name="nhom" className="inp" defaultValue={f.nhom ?? ""}><option value="">Tất cả</option>{groups.map((g) => <option key={g.id} value={g.no}>{g.no}. {g.name}</option>)}</select></div>
@@ -58,7 +60,7 @@ async function Content({ searchParams }: { searchParams: Promise<SearchFilter & 
               <tbody>{rows.map((r) => (
                 <tr key={r.s.id}>
                   <td className="mono sm"><Link href={`/mau/${r.s.id}`}>{r.s.code}</Link><div><Link className="muted" href={`/tiep-nhan/${r.reqId}?the=tien-do`}>{r.reqNo}</Link></div></td>
-                  <td className="wrap sm"><b style={{ fontWeight: 500 }}>{r.cust}</b><div>{r.s.nameRaw}</div></td>
+                  <td className="wrap sm"><b className="fw-5">{r.cust}</b><div>{r.s.nameRaw}</div></td>
                   <td className="sm">{fmtDate(r.receivedOn)}</td>
                   <td className="wrap sm">{r.results.slice(0, 4).map((x, i) => <div key={i}>{x.label}: <b>{x.value}</b> {x.unit}</div>)}{r.results.length > 4 && <span className="muted">+{r.results.length - 4}</span>}{r.pass === false && <span className="badge bad">Không đạt</span>}</td>
                   <td className="mono sm">{r.report ? <a href={`/api/phieu/${r.report.id}`} target="_blank" rel="noopener">{r.report.no}</a> : "—"}</td>

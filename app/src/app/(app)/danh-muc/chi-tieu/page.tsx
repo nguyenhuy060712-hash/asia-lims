@@ -60,7 +60,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
                     <td className="wrap"><Link href={`/danh-muc/chi-tieu/${r.id}`}>{r.name}</Link></td>
                     <td className="wrap sm">{r.standards ?? <span className="muted">—</span>}</td>
                     <td>{r.unit}</td>
-                    <td className="num">{cur ? fmtMoney(cur.price) : <span className="badge warn">Chưa có giá</span>}{nx && <div className="sm" style={{ color: "var(--info)" }}>{fmtMoney(nx.price)} từ {fmtDate(nx.effectiveFrom)}</div>}</td>
+                    <td className="num">{cur ? fmtMoney(cur.price) : <span className="badge warn">Chưa có giá</span>}{nx && <div className="sm text-brand">{fmtMoney(nx.price)} từ {fmtDate(nx.effectiveFrom)}</div>}</td>
                     <td className="sm">
                       {r.outsourced && <span className="badge info">Thuê ngoài{r.subcontractor ? `: ${r.subcontractor.name}` : ""}</span>}
                       {!r.active && <span className="badge">Ngừng</span>}

@@ -90,7 +90,7 @@ export function TwoFactorPanel({ enabled }: { enabled: boolean }) {
         {err && <p className="err" role="alert">{err}</p>}
         <div className="acts">
           <button className="btn" disabled={busy}>Tạo lại mã dự phòng</button>
-          <button className="btn ghost" disabled={busy} formAction={disable} style={{ color: "var(--bad)" }}>Tắt xác thực 2 lớp</button>
+          <button className="btn ghost text-bad" disabled={busy} formAction={disable}>Tắt xác thực 2 lớp</button>
         </div>
       </form>
     </div>

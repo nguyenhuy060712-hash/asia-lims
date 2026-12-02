@@ -42,7 +42,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
           <div className="acts">
             <Link className={`btn sm ${!sp.tat_ca && !sp.ma ? "pri" : ""}`} href="/cau-hinh/xac-minh/phieu">Chưa xác minh bản gốc</Link>
             <Link className={`btn sm ${sp.tat_ca ? "pri" : ""}`} href="/cau-hinh/xac-minh/phieu?tat_ca=1">Tất cả {all.length}</Link>
-            <PrintButton label="🖨 In phiếu" />
+            <PrintButton label="In phiếu" />
           </div>
         </div>
       </div>
@@ -62,9 +62,9 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
             </dl>
             {list.length === 0 && <p className="sm muted">Chưa cấu hình nào dùng mục này.</p>}
             {list.map((c) => (
-              <div key={c.id} style={{ marginTop: 10 }}>
-                <div className="sm" style={{ fontWeight: 600 }}>{c.code} – {c.name} <span className="muted">(phiên bản {c.version})</span></div>
-                <table className="paper" style={{ width: "100%", borderCollapse: "collapse", marginTop: 4 }}>
+              <div key={c.id} style={{ marginTop: 12 }}>
+                <div className="sm fw-6">{c.code} – {c.name} <span className="muted">(phiên bản {c.version})</span></div>
+                <table className="paper fit" style={{ marginTop: 4 }}>
                   <thead><tr><th style={{ width: "28%" }}>Mục</th><th>Phần mềm đang dùng</th><th style={{ width: 70 }}>Đúng</th><th style={{ width: 70 }}>Sai</th></tr></thead>
                   <tbody>
                     {c.kind === "bieu_mau" && (() => { const f = c.content as FormSpec; return (
@@ -83,7 +83,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
                       </>
                     ); })()}
                     {c.kind === "bang_tra" && (() => { const t = c.content as LookupTable; return (
-                      <tr><td>{t.name}</td><td className="mono" style={{ fontSize: 11 }}>
+                      <tr><td>{t.name}</td><td className="mono xs">
                         {t.kind === "2d" ? <>{t.yLabel} × {t.xLabel}: {t.ys.map((y, i) => <Fragment key={i}><br />{dec(y)}: {t.values[i].map((z) => (z == null ? "–" : dec(z))).join(" · ")}</Fragment>)}</>
                           : t.kind === "1d" ? t.points.map(([a, b]) => `${dec(a)}→${dec(b)}`).join("; ")
                           : t.bands.map((b) => `${b.from != null ? dec(b.from) : "…"}–${b.to != null ? dec(b.to) : "…"}: ${dec(b.value)}`).join("; ")}
@@ -94,11 +94,11 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
                 </table>
               </div>
             ))}
-            <div className="sm" style={{ marginTop: 14, display: "grid", gap: 10 }}>
+            <div className="sm stack-12" style={{ marginTop: 16 }}>
               <div>Văn bản gốc đã đối chiếu (số hiệu, năm, điều/mục, trang): ………………………………………………………………………</div>
               <div>Kết luận: ☐ Đúng hoàn toàn → 🟢 &nbsp;&nbsp; ☐ Sai/thiếu – cần sửa cấu hình &nbsp;&nbsp; ☐ Không có bản gốc – quyết định nội bộ (Giám đốc)</div>
               <div>Ghi chú: ……………………………………………………………………………………………………………………………</div>
-              <div className="acts" style={{ marginTop: 18 }}><span style={{ flex: 1 }}>Người đối chiếu (ký, họ tên): ………………………</span><span style={{ flex: 1 }}>Ngày: ……/……/………</span></div>
+              <div className="acts" style={{ marginTop: 16 }}><span style={{ flex: 1 }}>Người đối chiếu (ký, họ tên): ………………………</span><span style={{ flex: 1 }}>Ngày: ……/……/………</span></div>
             </div>
           </section>
         );

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { LAB_VIEW, requireAnyPermission } from "@/lib/dal";
+import { ObjIcon } from "@/components/icons";
 import { PageLoading } from "@/components/page-loading";
 import { Crumb } from "@/components/catalog-ui";
 import { TaskListView, type TaskSP } from "@/components/task-list-view";
@@ -16,7 +17,8 @@ async function Content({ searchParams }: { searchParams: Promise<TaskSP> }) {
     <div className="page">
       <Crumb items={[["Tra cứu", "/tra-cuu"], ["Chỉ tiêu"]]} />
       <TaskListView mode="tat_ca" base="/chi-tieu" list="chi_tieu" sp={sp} u={u} actions={[]}
-        intro={<><div className="phead"><div className="t"><h1>Tra cứu</h1><p>Mọi chỉ tiêu của mọi mẫu, mới nhất lên đầu. Lọc theo bước (chờ thử, có kết quả, đã kiểm, đã phát hành…), theo phép thử hoặc gõ tìm; bấm một dòng để xem chi tiết.</p></div></div><LookupTabs current="chi_tieu" /></>} />
+        intro={<><div className="phead">
+        <ObjIcon kind="chi_tieu" /><div className="t"><h1>Tra cứu</h1><p>Mọi chỉ tiêu của mọi mẫu, mới nhất lên đầu. Lọc theo bước (chờ thử, có kết quả, đã kiểm, đã phát hành…), theo phép thử hoặc gõ tìm; bấm một dòng để xem chi tiết.</p></div></div><LookupTabs current="chi_tieu" /></>} />
     </div>
   );
 }

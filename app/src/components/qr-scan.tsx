@@ -1,11 +1,12 @@
 "use client";
 /**
- * Quét QR tem bằng camera máy tính bảng (Tài liệu 09 mục 10.2, D07): nút 📷 trên thanh trên.
+ * Quét QR tem bằng camera máy tính bảng (Tài liệu 09 mục 10.2, D07): nút quét mã trên thanh trên.
  * Dùng BarcodeDetector có sẵn trong trình duyệt (Chrome/Edge Android, máy tính bảng) – không cần thư viện.
  * Trình duyệt không hỗ trợ → ô gõ/dán mã (máy quét cầm tay gõ như bàn phím) hoặc dùng app camera của máy (tem chứa đường dẫn).
  */
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "./icons";
 
 type Detector = { detect: (src: HTMLVideoElement) => Promise<{ rawValue: string }[]> };
 declare global { interface Window { BarcodeDetector?: new (o: { formats: string[] }) => Detector } }
@@ -53,14 +54,14 @@ export function QrScan() {
 
   return (
     <>
-      <button type="button" className="btn ghost qr-btn" aria-label="Quét QR tem mẫu" title="Quét QR tem mẫu" onClick={() => { setMsg(""); setOpen(true); }}>📷</button>
+      <button type="button" className="icon-btn" aria-label="Quét QR tem mẫu" title="Quét QR tem mẫu" onClick={() => { setMsg(""); setOpen(true); }}><Icon name="quet" size={20} /></button>
       {open && (
         <>
           <div className="drawer-bg" onClick={() => setOpen(false)} />
           <div className="drawer qr-dlg" role="dialog" aria-modal="true" aria-label="Quét QR tem mẫu">
-            <div className="drawer-h"><div className="t"><h2>Quét QR tem mẫu</h2><div className="sm muted">Mở thẳng mẫu và các việc tới hạn của mẫu.</div></div><button type="button" className="btn ghost" aria-label="Đóng (Esc)" onClick={() => setOpen(false)}>✕</button></div>
+            <div className="drawer-h"><div className="t"><h2>Quét QR tem mẫu</h2><div className="sm muted">Mở thẳng mẫu và các việc tới hạn của mẫu.</div></div><button type="button" className="icon-btn" aria-label="Đóng (Esc)" onClick={() => setOpen(false)}><Icon name="dong" /></button></div>
             <div className="drawer-b">
-              <video ref={video} muted playsInline style={{ width: "100%", borderRadius: 8, background: "#000", minHeight: 200 }} />
+              <video ref={video} muted playsInline className="qr-video" />
               {msg && <p className="sm" role="status">{msg}</p>}
               <form onSubmit={(e) => { e.preventDefault(); const to = scanTarget(input.current?.value ?? ""); if (to) { setOpen(false); router.push(to); } }} className="acts">
                 <input ref={input} className="inp" aria-label="Mã mẫu, số tem hoặc nội dung QR" placeholder="Mã mẫu, số tem, hoặc dán nội dung QR" style={{ flex: 1 }} />

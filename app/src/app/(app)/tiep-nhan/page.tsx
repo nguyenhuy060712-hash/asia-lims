@@ -9,6 +9,7 @@ import { cleanQuery, listSaved } from "@/lib/list-core";
 import { SegBar } from "@/components/workbench-ui";
 import { REQUEST_STEPS } from "@/lib/workbench-core";
 import { fmtDate, todayVN } from "@/lib/catalog-core";
+import { ObjIcon } from "@/components/icons";
 import { PageLoading } from "@/components/page-loading";
 import { Crumb, Empty, SearchBar } from "@/components/catalog-ui";
 import { ListFilters, Pager, ViewToggle } from "@/components/data-list";
@@ -43,12 +44,13 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
     <div className="page">
       <Crumb items={[["1 · Nhận mẫu"], ["Phiếu yêu cầu"]]} />
       <div className="phead">
+        <ObjIcon kind="phieu" />
         <div className="t"><h1>Phiếu yêu cầu · {total.toLocaleString("vi-VN")}</h1><p>Chọn bộ lọc sẵn hoặc gõ tìm; lưu bộ lọc hay dùng bằng ☆. Tick nhiều phiếu để làm một lần.</p></div>
         {canRecv && <div className="acts"><Link href="/tiep-nhan/moi" className="btn pri">+ Nhận mẫu mới</Link></div>}
       </div>
       <ListFilters base={BASE} list="phieu" presets={Object.entries(REQUEST_FILTERS).map(([key, label]) => ({ key, label }))} current={loc} query={query} saved={saved} keep={{ xem: sp.xem }} />
       <SearchBar q={q} placeholder="Số phiếu, khách hàng, mã mẫu, tên mẫu, số tem, mã lần nhận, biên bản giao mẫu" extra={<>{loc && <input type="hidden" name="loc" value={loc} />}{sp.xem && <input type="hidden" name="xem" value={sp.xem} />}<ViewToggle base={BASE} cur={cur} view={view} /></>} />
-      <Bulk unit="phiếu" actions={canRecv ? [{ label: "❗ Gắn Gấp", action: urgentManyAction }, { label: "Bỏ Gấp", action: normalManyAction }] : []}>
+      <Bulk unit="phiếu" actions={canRecv ? [{ label: "Gắn Gấp", action: urgentManyAction }, { label: "Bỏ Gấp", action: normalManyAction }] : []}>
         <section className="card tbl-wrap">
           {rows.length === 0 ? <Empty>{q || loc ? "Không có phiếu nào khớp bộ lọc." : "Chưa có phiếu nào – bấm “+ Nhận mẫu mới”."}</Empty> : view === "the" ? (
             <div className="lcards">
@@ -56,10 +58,10 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
                 <article key={r.id} className="lcard">
                   <span className="pick">{pick(r)}</span>
                   <Link href={`/tiep-nhan/${r.id}`} className="mono"><b>{r.no ?? "(nháp)"}</b></Link>
-                  <div className="sm"><b style={{ fontWeight: 500 }}>{r.customer.name}</b></div>
+                  <div className="sm"><b className="fw-5">{r.customer.name}</b></div>
                   <div className="sm muted">{groups.get(r.groupNo)} · {r.samples.length} mẫu · nhận {fmtDate(r.receivedOn)}</div>
                   {r.status === "da_tiep_nhan" && <SegBar tasks={asg.filter((a) => r.samples.some((s) => s.id === a.sampleId))} legend={false} />}
-                  <div className="acts" style={{ gap: 6 }}>
+                  <div className="acts" style={{ gap: 8 }}>
                     {r.dueOn && <DueTag date={r.dueOn} today={today} open={open(r)} prefix="Hạn " />}
                     {r.priority === "gap" && <span className="st t-red"><b aria-hidden="true">!</b>Gấp</span>}
                     {stepBadge(steps.get(r.id) ?? -1)}
@@ -75,11 +77,11 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
                   <tr key={r.id}>
                     {canRecv && <td>{pick(r)}</td>}
                     <td className="mono sm"><Link href={`/tiep-nhan/${r.id}`}>{r.no ?? "(nháp)"}</Link>{r.customerRef && <div className="muted">KH: {r.customerRef}</div>}{r.batch && <div><Link href={`/tiep-nhan/dot/${r.batch.id}`} className="muted">Lần nhận {r.batch.code}</Link></div>}</td>
-                    <td className="wrap">{r.customer.name}</td>
-                    <td className="sm">{groups.get(r.groupNo)}</td>
+                    <td className="wrap n">{r.customer.name}</td>
+                    <td className="wrap n">{groups.get(r.groupNo)}</td>
                     <td className="num">{r.samples.length}</td>
                     <td className="sm">{fmtDate(r.receivedOn)}</td>
-                    <td style={{ minWidth: 130 }}>{r.status === "da_tiep_nhan" ? <SegBar tasks={asg.filter((a) => r.samples.some((s) => s.id === a.sampleId))} legend={false} /> : null}{r.priority === "gap" && <span className="st t-red" style={{ marginTop: 4 }}><b aria-hidden="true">!</b>Gấp</span>}</td>
+                    <td style={{ minWidth: 100 }}>{r.status === "da_tiep_nhan" ? <SegBar tasks={asg.filter((a) => r.samples.some((s) => s.id === a.sampleId))} legend={false} /> : null}{r.priority === "gap" && <span className="st t-red" style={{ marginTop: 4 }}><b aria-hidden="true">!</b>Gấp</span>}</td>
                     <td className="sm">{r.dueOn ? <DueTag date={r.dueOn} today={today} open={open(r)} /> : "—"}</td>
                     <td>{stepBadge(steps.get(r.id) ?? -1)}</td>
                   </tr>

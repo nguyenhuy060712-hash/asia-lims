@@ -60,7 +60,7 @@ export function SampleGrid({ attrs, unit, example }: Props) {
   };
 
   return (
-    <div ref={wrap} style={{ display: "grid", gap: 8 }}>
+    <div className="stack-8" ref={wrap}>
       <input type="hidden" name="paste" value={text} />
       <div className="tbl-wrap"><table className="grid-entry">
         <thead><tr><th style={{ width: 28 }}>#</th>{cols.map((c) => <th key={c.key} className={c.key === "_qty" ? "num" : undefined}>{c.label}</th>)}<th style={{ width: 28 }}><span className="sr-only">Bỏ dòng</span></th></tr></thead>
@@ -70,7 +70,7 @@ export function SampleGrid({ attrs, unit, example }: Props) {
             {cols.map((c, ci) => (
               <td key={c.key} style={{ padding: "3px 4px", minWidth: c.key === "_name" ? 260 : c.options ? 130 : 90 }}>
                 {c.options ? (
-                  <select data-cell={`${ri}-${ci}`} aria-label={`${c.label} dòng ${ri + 1}`} className="inp" style={{ height: 32 }} value={r[ci]} onChange={(e) => set(ri, ci, e.target.value)} onKeyDown={(e) => key(e, ri, ci)}>
+                  <select data-cell={`${ri}-${ci}`} aria-label={`${c.label} dòng ${ri + 1}`} className="inp sm" value={r[ci]} onChange={(e) => set(ri, ci, e.target.value)} onKeyDown={(e) => key(e, ri, ci)}>
                     <option value="">—</option>{c.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                     {r[ci] && !c.options.some((o) => o.value === r[ci]) && <option value={r[ci]}>{r[ci]} (?)</option>}
                   </select>

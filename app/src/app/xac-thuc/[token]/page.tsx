@@ -22,10 +22,10 @@ async function Content({ params }: { params: Promise<{ token: string }> }) {
   // Chuỗi phiếu của cùng mẫu: từng phần ↔ bổ sung ↔ thay thế (chỉ số phiếu, loại, trạng thái – không lộ dữ liệu khách)
   const chain = rp ? await reportChain(db, rp.id) : [];
   return (
-    <main style={{ minHeight: "100%", display: "grid", placeItems: "center", padding: 16, background: "var(--bg)" }}>
+    <main className="public-wrap">
       <div className="card" style={{ width: 460, maxWidth: "100%" }}>
-        <div className="card-h"><h1 style={{ fontSize: 18, margin: 0 }}>Xác thực phiếu kết quả thử nghiệm</h1></div>
-        <div className="card-b" style={{ display: "grid", gap: 10 }}>
+        <div className="card-h"><h1 className="t-lg">Xác thực phiếu kết quả thử nghiệm</h1></div>
+        <div className="card-b stack-12">
           <div className="sm muted">{co.name}</div>
           {!rp ? (
             <div className="banner bad" style={{ margin: 0 }}><b>Không tìm thấy</b><span>Mã xác thực không đúng. Phiếu có thể không do phòng thí nghiệm phát hành – liên hệ để kiểm tra.</span></div>

@@ -5,6 +5,7 @@ import { asc, ilike, or } from "drizzle-orm";
 import { db } from "@/db/client";
 import { customer } from "@/db/schema";
 import { requirePermission } from "@/lib/dal";
+import { ObjIcon } from "@/components/icons";
 import { PageLoading } from "@/components/page-loading";
 import { Crumb, Empty, SearchBar } from "@/components/catalog-ui";
 
@@ -24,6 +25,7 @@ async function Content({ searchParams }: { searchParams: Promise<{ q?: string }>
     <div className="page">
       <Crumb items={[["Danh mục"], ["Khách hàng"]]} />
       <div className="phead">
+        <ObjIcon kind="khach" />
         <div className="t"><h1>Khách hàng</h1><p>Mã viết tắt dùng trong số phiếu yêu cầu (…/VLXD.ASIA-<b>MÃ</b>). Cài đặt khách tự điền khi lập phiếu.</p></div>
         {canEdit && <div className="acts"><Link href="/danh-muc/khach-hang/moi" className="btn pri">Thêm khách hàng</Link></div>}
       </div>

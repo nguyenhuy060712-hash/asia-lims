@@ -18,7 +18,7 @@ export function SearchBar({ q, placeholder, extra }: { q?: string; placeholder: 
 const CALIB_CLASS: Record<CalibState, string> = { con_han: "ok", sap_het_han: "warn", het_han: "bad", chua_co: "", khong_dat: "bad" };
 export function CalibBadge({ state, daysLeft }: { state: CalibState; daysLeft?: number | null }) {
   const extra = state === "sap_het_han" && daysLeft != null ? ` · còn ${daysLeft} ngày` : state === "het_han" && daysLeft != null ? ` · quá ${-daysLeft} ngày` : "";
-  return <span className={`badge ${CALIB_CLASS[state]}`}>{state === "con_han" ? "✓ " : state === "het_han" || state === "khong_dat" ? "⛔ " : ""}{CALIB_LABEL[state]}{extra}</span>;
+  return <span className={`badge ${CALIB_CLASS[state]}`}>{state === "con_han" ? "✓ " : state === "het_han" || state === "khong_dat" ? "✕ " : ""}{CALIB_LABEL[state]}{extra}</span>;
 }
 
 export function Crumb({ items }: { items: [string, string?][] }) {

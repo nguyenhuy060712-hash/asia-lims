@@ -36,12 +36,12 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
     <div className="page">
       <Crumb items={[["Chất lượng"], ["Truy vết ảnh hưởng"]]} />
       <div className="phead"><div className="t"><h1>Truy vết phiếu bị ảnh hưởng</h1><p>Khi phát hiện cấu hình hoặc thiết bị có vấn đề từ một ngày: liệt kê phiếu đã phát hành liên quan, tính lại bằng cấu hình đúng, xem kết luận có thay đổi không – rồi ghi sự không phù hợp để Giám đốc quyết định.</p></div></div>
-      <form className="card card-b" style={{ display: "grid", gap: 12, marginBottom: 16 }}>
+      <form className="card card-b stack-12" style={{ marginBottom: 16 }}>
         <div className="acts">
           <label className="check"><input type="radio" name="loai" value="cau_hinh" defaultChecked={loai === "cau_hinh"} /> Cấu hình (biểu mẫu tính / mức yêu cầu)</label>
           <label className="check"><input type="radio" name="loai" value="thiet_bi" defaultChecked={loai === "thiet_bi"} /> Thiết bị</label>
         </div>
-        <div className="grid g-3" style={{ gap: 10 }}>
+        <div className="grid g-3" style={{ gap: 12 }}>
           <div className="field"><label htmlFor="sai">Phiên bản cấu hình có vấn đề</label><select id="sai" name="sai" className="inp" defaultValue={f.sai ?? ""}><option value="">—</option>{cfgs.filter((c) => c.status !== "nhap").map((c) => <option key={c.id} value={c.id}>{c.code} · phiên bản {c.version} ({c.status === "phat_hanh" ? "đang dùng" : c.status})</option>)}</select></div>
           <div className="field"><label htmlFor="dung">Tính lại bằng phiên bản đúng</label><select id="dung" name="dung" className="inp" defaultValue={f.dung ?? ""}><option value="">— (chỉ liệt kê)</option>{goods.map((c) => <option key={c.id} value={c.id}>{c.code} · phiên bản {c.version}</option>)}</select>{bad && !goods.length && <span className="hint">Chưa có phiên bản khác – tạo bản sửa trong Cấu hình trước.</span>}</div>
           <div className="field"><label htmlFor="tb">Thiết bị</label><select id="tb" name="tb" className="inp" defaultValue={f.tb ?? ""}><option value="">—</option>{eqs.map((e) => <option key={e.id} value={e.id}>{e.code} · {e.name}</option>)}</select></div>
@@ -63,7 +63,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
                   <td className="mono sm"><Link href={`/mau/${r.sampleId}`}>{r.sampleCode}</Link></td>
                   <td className="sm">{dt(r.issuedAt)}</td>
                   <td className="wrap sm">{r.changes.length ? r.changes.join(" · ") : "—"}</td>
-                  <td className="sm">{r.passBefore === r.passAfter ? "Không đổi" : <b style={{ color: "var(--bad)" }}>{r.passBefore ? "Đạt" : "Không đạt"} → {r.passAfter ? "Đạt" : "Không đạt"}</b>}</td>
+                  <td className="sm">{r.passBefore === r.passAfter ? "Không đổi" : <b className="text-bad">{r.passBefore ? "Đạt" : "Không đạt"} → {r.passAfter ? "Đạt" : "Không đạt"}</b>}</td>
                 </tr>
               ))}</tbody>
             </table>
@@ -73,7 +73,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
       {eqTrace && (
         <section className="card" style={{ marginBottom: 16 }}>
           <div className="card-h"><h2>Thiết bị đã dùng trong {eqTrace.sessions.length} mẻ thử từ {tu}</h2></div>
-          <div className="card-b sm" style={{ display: "grid", gap: 6 }}>
+          <div className="card-b sm stack-8">
             <div><b>Phiếu đã phát hành ({eqTrace.reports.length}):</b> {eqTrace.reports.map((r) => <a key={r.id} className="mono" style={{ marginRight: 8 }} href={`/api/phieu/${r.id}`} target="_blank" rel="noopener">{r.no}</a>)}{!eqTrace.reports.length && "không có"}</div>
             <div><b>Mẫu chưa phát hành ({eqTrace.pending.length}):</b> {eqTrace.pending.map((s) => <Link key={s.id} className="mono" style={{ marginRight: 8 }} href={`/mau/${s.id}`}>{s.code}</Link>)}{!eqTrace.pending.length && "không có"} <span className="muted">– trả lại để thử lại bằng thiết bị khác.</span></div>
           </div>

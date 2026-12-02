@@ -15,11 +15,11 @@ export function SelfCheckGate({ ticks, readyAt, submitLabel }: { ticks: Record<s
   const missing = Object.entries(ticks).filter(([k]) => !on.includes(k)).map(([, v]) => v);
   const blocked = missing.length > 0 || left > 0;
   return (
-    <div style={{ display: "grid", gap: 6 }}>
+    <div className="stack-8">
       {Object.entries(ticks).map(([k, v]) => (
         <label key={k} className="check"><input type="checkbox" name={`tick_${k}`} checked={on.includes(k)} onChange={() => setOn((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]))} /> {v}</label>
       ))}
-      {left > 0 && <div className="banner info" role="status"><span>⏳ Còn {Math.ceil(left / 60_000)} phút mới được tự kiểm (tránh “nhập xong bấm luôn”) – làm việc khác, trang này tự mở khóa nút khi đủ giờ.</span></div>}
+      {left > 0 && <div className="banner info" role="status"><span>Còn {Math.ceil(left / 60_000)} phút mới được tự kiểm (tránh “nhập xong bấm luôn”) – làm việc khác, trang này tự mở khóa nút khi đủ giờ.</span></div>}
       {left <= 0 && readyAt && <span className="hint">✓ Đã đủ thời gian chờ tối thiểu.</span>}
       {missing.length > 0 && <span className="hint" aria-live="polite">Chưa tick: {missing.join(" · ")}</span>}
       <div className="acts"><button type="submit" className="btn pri" data-primary disabled={blocked} aria-disabled={blocked}>{submitLabel}</button></div>

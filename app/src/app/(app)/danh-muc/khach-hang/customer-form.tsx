@@ -10,7 +10,7 @@ export function CustomerForm({ c, readOnly }: { c: C; readOnly?: boolean }) {
   return (
     <ActionForm action={saveCustomerAction}>
       <input type="hidden" name="id" value={c?.id ?? ""} />
-      <fieldset disabled={readOnly} style={{ border: 0, padding: 0, margin: 0, display: "grid", gap: 14 }}>
+      <fieldset className="stack-16 plain" disabled={readOnly}>
         <div className="grid g-3">
           <div className="field"><label htmlFor="code">Mã viết tắt</label><input id="code" name="code" className="inp mono" defaultValue={c?.code} required placeholder="GREENCERT" /><span className="hint">In hoa, không dấu; dùng trong số phiếu.</span></div>
           <div className="field" style={{ gridColumn: "span 2" }}><label htmlFor="name">Tên khách hàng</label><input id="name" name="name" className="inp" defaultValue={c?.name} required /></div>
@@ -23,7 +23,7 @@ export function CustomerForm({ c, readOnly }: { c: C; readOnly?: boolean }) {
         <div className="perm-grp" style={{ gap: 12 }}>
           <span className="eyebrow">Cài đặt mặc định khi lập phiếu</span>
           <div className="grid g-2">
-            <label className="check"><input type="checkbox" name="printConclusion" defaultChecked={c?.printConclusion ?? false} /><span><b style={{ fontWeight: 500 }}>In câu kết luận phù hợp trên phiếu</b><span className="sm muted" style={{ display: "block" }}>Tổ chức chứng nhận thường tự đánh giá – mặc định KHÔNG in.</span></span></label>
+            <label className="check"><input type="checkbox" name="printConclusion" defaultChecked={c?.printConclusion ?? false} /><span><b className="fw-5">In câu kết luận phù hợp trên phiếu</b><span className="sm muted" style={{ display: "block" }}>Tổ chức chứng nhận thường tự đánh giá – mặc định KHÔNG in.</span></span></label>
             <div className="field"><label htmlFor="decisionRule">Quy tắc ra quyết định</label>
               <select id="decisionRule" name="decisionRule" className="inp" defaultValue={c?.decisionRule ?? "gia_tri_cong_bo"}>
                 <option value="gia_tri_cong_bo">So trên giá trị đã làm tròn công bố</option>

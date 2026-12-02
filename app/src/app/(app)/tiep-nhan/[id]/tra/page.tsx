@@ -46,7 +46,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         <ActionForm action={sendReportsAction}>
           <section className="card">
             <div className="card-h"><h2>Phiếu chưa trả ({unsent.length})</h2></div>
-            <div className="card-b" style={{ display: "grid", gap: 8 }}>
+            <div className="card-b stack-8">
               {unsent.map((x) => (
                 <label key={x.id} className="check">
                   <input type="checkbox" name="reportId" value={x.id} defaultChecked />
@@ -57,13 +57,13 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           </section>
           <section className="card">
             <div className="card-h"><h2>Cách trả</h2></div>
-            <div className="card-b" style={{ display: "grid", gap: 12 }}>
+            <div className="card-b stack-12">
               <div className="acts" role="radiogroup" aria-label="Cách trả kết quả">
                 {Object.entries(SEND_VIA).map(([k, v], i) => <label key={k} className="check"><input type="radio" name="via" value={k} defaultChecked={i === 0} /> {v}</label>)}
               </div>
               <div className="field"><label htmlFor="recipient">Người nhận</label><input id="recipient" name="recipient" className="inp" defaultValue={ct ? `${ct.name}${ct.email ? ` <${ct.email}>` : ""}` : ""} placeholder="Tên, email hoặc số Zalo người nhận" /></div>
               {money && money.due > 0 && (
-                <div className="banner warn" style={{ margin: 0, display: "grid", gap: 8 }}>
+                <div className="banner warn stack-8" style={{ margin: 0 }}>
                   <span>⚠ <b>Phiếu yêu cầu chưa thu đủ tiền</b> – còn {fmtMoney(money.due)} đ (đã thu {fmtMoney(money.paid)} / {fmtMoney(money.billed)} đ). <Link href={`/tiep-nhan/${id}?the=tien`}>Thu tiền trước</Link> hoặc ghi lý do vẫn trả.</span>
                   <div className="field"><label htmlFor="debtReason">Lý do vẫn trả khi chưa thu đủ (bắt buộc)</label><input id="debtReason" name="debtReason" className="inp" placeholder="Khách quen, thanh toán cuối tháng theo hợp đồng" /></div>
                 </div>

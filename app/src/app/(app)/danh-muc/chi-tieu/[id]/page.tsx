@@ -30,7 +30,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       <Crumb items={[["Danh mục"], ["Chỉ tiêu & đơn giá", "/danh-muc/chi-tieu"], [p.code]]} />
       <div className="phead">
         <div className="t"><h1>{p.name}</h1><p><span className="mono">{p.code}</span>{p.normCode && <> · mã định mức <span className="mono">{p.normCode}</span></>} · {p.group.no}. {p.group.name}</p></div>
-        <div className="acts"><span className="badge brand" style={{ fontSize: 14, height: 28 }}>{cur ? `${fmtMoney(cur.price)} đ / ${p.unit}` : "Chưa có giá"}</span></div>
+        <div className="acts"><span className="badge brand lg">{cur ? `${fmtMoney(cur.price)} đ / ${p.unit}` : "Chưa có giá"}</span></div>
       </div>
       <div className="grid g-2-1" style={{ alignItems: "start" }}>
         <section className="card">
@@ -38,7 +38,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           <div className="card-b">
             <ActionForm action={saveParameterAction}>
               <input type="hidden" name="id" value={p.id} />
-              <fieldset disabled={!canEdit} style={{ border: 0, padding: 0, margin: 0, display: "grid", gap: 14 }}>
+              <fieldset className="stack-16 plain" disabled={!canEdit}>
                 <div className="field"><label htmlFor="name">Tên chỉ tiêu</label><input id="name" name="name" className="inp" defaultValue={p.name} required /></div>
                 <div className="grid g-3">
                   <div className="field"><label htmlFor="normCode">Mã định mức</label><input id="normCode" name="normCode" className="inp mono" defaultValue={p.normCode ?? ""} /></div>
@@ -51,12 +51,12 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                   <div className="field"><label htmlFor="reportPrecision">Độ chính xác báo cáo</label><input id="reportPrecision" name="reportPrecision" className="inp num" defaultValue={p.reportPrecision != null ? String(p.reportPrecision).replace(".", ",") : ""} placeholder="ví dụ 0,1" /><span className="hint">Cấu hình chi tiết theo từng kết quả ở bước B3.</span></div>
                   <div className="field"><label htmlFor="note">Ghi chú</label><input id="note" name="note" className="inp" defaultValue={p.note ?? ""} /></div>
                 </div>
-                <div className="perm-grp" style={{ gap: 10 }}>
-                  <label className="check"><input type="checkbox" name="outsourced" defaultChecked={p.outsourced} /><span><b style={{ fontWeight: 500 }}>Thuê ngoài</b><span className="sm muted" style={{ display: "block" }}>Phiếu kết quả sẽ ghi chú chỉ tiêu do đơn vị thầu phụ thực hiện.</span></span></label>
+                <div className="perm-grp" style={{ gap: 12 }}>
+                  <label className="check"><input type="checkbox" name="outsourced" defaultChecked={p.outsourced} /><span><b className="fw-5">Thuê ngoài</b><span className="sm muted" style={{ display: "block" }}>Phiếu kết quả sẽ ghi chú chỉ tiêu do đơn vị thầu phụ thực hiện.</span></span></label>
                   <div className="field"><label htmlFor="subcontractorId">Đơn vị thầu phụ</label>
                     <select id="subcontractorId" name="subcontractorId" className="inp" defaultValue={p.subcontractorId ?? ""}><option value="">— Chọn —</option>{subs.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
                 </div>
-                <label className="check"><input type="checkbox" name="selfDeclared" defaultChecked={p.selfDeclared} /><span>Có trong danh mục <b style={{ fontWeight: 500 }}>tự công bố năng lực</b> (NĐ 14/2026)</span></label>
+                <label className="check"><input type="checkbox" name="selfDeclared" defaultChecked={p.selfDeclared} /><span>Có trong danh mục <b className="fw-5">tự công bố năng lực</b> (NĐ 14/2026)</span></label>
                 <label className="check"><input type="checkbox" name="active" defaultChecked={p.active} /> Đang nhận thử</label>
                 {canEdit && <div className="acts"><button type="submit" className="btn pri">Lưu chỉ tiêu</button></div>}
               </fieldset>
@@ -83,10 +83,10 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               </table>
             </div>
             {canEdit && (
-              <div className="card-b" style={{ borderTop: "1px solid var(--line)" }}>
+              <div className="card-b div-t">
                 <ActionForm action={addPriceAction} resetOnOk>
                   <input type="hidden" name="parameterId" value={p.id} />
-                  <div className="grid g-2" style={{ gap: 10 }}>
+                  <div className="grid g-2" style={{ gap: 12 }}>
                     <div className="field"><label htmlFor="price">Đơn giá mới (đ)</label><input id="price" name="price" className="inp num" inputMode="numeric" required placeholder="150.000" /></div>
                     <div className="field"><label htmlFor="effectiveFrom">Áp dụng từ ngày</label><input id="effectiveFrom" name="effectiveFrom" type="date" className="inp" defaultValue={today} required /></div>
                   </div>

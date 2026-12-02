@@ -93,7 +93,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               <ActionForm action={addCalibrationAction} resetOnOk>
                 <input type="hidden" name="equipmentId" value={e.id} />
                 <div className="field"><label htmlFor="kind">Loại</label><select id="kind" name="kind" className="inp"><option value="hieu_chuan">Hiệu chuẩn</option><option value="kiem_dinh">Kiểm định</option><option value="kiem_tra_giua_ky">Kiểm tra giữa kỳ</option></select></div>
-                <div className="grid g-2" style={{ gap: 10 }}>
+                <div className="grid g-2" style={{ gap: 12 }}>
                   <div className="field"><label htmlFor="performedOn">Ngày thực hiện</label><input id="performedOn" name="performedOn" type="date" className="inp" max={today} required /></div>
                   <div className="field"><label htmlFor="dueOn">Hạn lần tới</label><input id="dueOn" name="dueOn" type="date" className="inp" /><span className="hint">Để trống: tự cộng {e.calibrationMonths} tháng.</span></div>
                 </div>

@@ -33,9 +33,9 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       <Crumb items={[["1 · Nhận mẫu", "/tiep-nhan"], [r.no ?? "Phiếu nháp", `/tiep-nhan/${r.id}`], ["Báo giá"]]} />
       <div className="phead no-print">
         <div className="t"><h1>Báo giá</h1><p>In hoặc chọn “Lưu thành PDF” trong hộp thoại in để gửi khách. Giá theo dòng chỉ tiêu của phiếu; số mẫu tính theo số mẫu đã khai (chưa khai thì tính 1 mẫu).{r.lines.some((l) => l.pricePending) ? " ⚠ Có giá đang chờ Giám đốc duyệt." : ""}</p></div>
-        <div className="acts"><PrintButton label="🖨 In / lưu PDF" /></div>
+        <div className="acts"><PrintButton label="In / lưu PDF" /></div>
       </div>
-      <section className="card card-b" style={{ display: "grid", gap: 14 }}>
+      <section className="card card-b stack-16">
         <div className="acts" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
           <div><b>{company.name}</b><div>{company.lab}</div><div className="sm">{company.address}</div>{(company.phone || company.email) && <div className="sm">{[company.phone && `ĐT: ${company.phone}`, company.email && `Email: ${company.email}`].filter(Boolean).join(" · ")}</div>}</div>
           <div className="sm" style={{ textAlign: "right" }}>Ngày {fmtDate(today)}</div>

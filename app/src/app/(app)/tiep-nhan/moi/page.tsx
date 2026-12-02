@@ -5,6 +5,7 @@ import { db } from "@/db/client";
 import { customer, materialGroup } from "@/db/schema";
 import { requirePermission } from "@/lib/dal";
 import { todayVN } from "@/lib/catalog-core";
+import { ObjIcon } from "@/components/icons";
 import { PageLoading } from "@/components/page-loading";
 import { ActionForm } from "@/components/action-form";
 import { Crumb } from "@/components/catalog-ui";
@@ -24,7 +25,8 @@ async function Content() {
   return (
     <div className="page" style={{ maxWidth: 880 }}>
       <Crumb items={[["1 · Nhận mẫu", "/tiep-nhan"], ["Nhận mẫu mới"]]} />
-      <div className="phead"><div className="t"><h1>Nhận mẫu mới</h1><p>Chọn khách và tick các nhóm vật liệu khách gửi. Một nhóm → một phiếu; nhiều nhóm → phần mềm tự tách mỗi nhóm một phiếu (mỗi phiếu số riêng), gắn chung một mã lần nhận và số phiếu giấy của khách. Phần còn lại tự điền theo hồ sơ khách.</p></div></div>
+      <div className="phead">
+        <ObjIcon kind="phieu" /><div className="t"><h1>Nhận mẫu mới</h1><p>Chọn khách và tick các nhóm vật liệu khách gửi. Một nhóm → một phiếu; nhiều nhóm → phần mềm tự tách mỗi nhóm một phiếu (mỗi phiếu số riêng), gắn chung một mã lần nhận và số phiếu giấy của khách. Phần còn lại tự điền theo hồ sơ khách.</p></div></div>
       <section className="card card-b">
         {customers.length === 0 ? <p className="muted">Chưa có khách hàng – thêm ở Quản lý › Danh mục › Khách hàng.</p> : (
           <ActionForm action={createRequestAction}>
@@ -33,14 +35,14 @@ async function Content() {
                 <select id="customerId" name="customerId" className="inp" required defaultValue=""><option value="" disabled>— Chọn khách —</option>{customers.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.code})</option>)}</select></div>
               <div className="field"><label htmlFor="customerRef">Số phiếu giấy của khách (nếu có)</label><input id="customerRef" name="customerRef" className="inp" placeholder="16868.26/VLXD" /></div>
             </div>
-            <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
-              <legend style={{ fontWeight: 600, marginBottom: 6 }}>Nhóm vật liệu khách gửi <span className="sm muted" style={{ fontWeight: 400 }}>– mỗi nhóm thành một phiếu</span></legend>
+            <fieldset className="field plain">
+              <legend className="fw-6" style={{ marginBottom: 8 }}>Nhóm vật liệu khách gửi <span className="sm muted fw-4">– mỗi nhóm thành một phiếu</span></legend>
               <div className="perm-grid">{groups.map((g) => <label key={g.id} className="check"><input type="checkbox" name="groupNo" value={g.no} /> {g.no}. {g.name}</label>)}</div>
             </fieldset>
-            <label className="check"><input type="checkbox" name="urgent" /> ❗ Khách cần gấp (xếp lên đầu mọi danh sách)</label>
+            <label className="check"><input type="checkbox" name="urgent" /> Khách cần gấp (xếp lên đầu mọi danh sách)</label>
             <details>
-              <summary className="sm" style={{ cursor: "pointer" }}>Thông tin in thêm (không bắt buộc – để trống thì theo hồ sơ khách)</summary>
-              <div className="grid g-2" style={{ marginTop: 10 }}>
+              <summary className="sm">Thông tin in thêm (không bắt buộc – để trống thì theo hồ sơ khách)</summary>
+              <div className="grid g-2" style={{ marginTop: 12 }}>
                 <div className="field"><label htmlFor="receivedOn">Ngày nhận mẫu</label><input id="receivedOn" name="receivedOn" type="date" className="inp" defaultValue={todayVN()} /></div>
                 <div className="field"><label htmlFor="purpose">Mục đích thử</label><input id="purpose" name="purpose" className="inp" placeholder="Chứng nhận hợp quy" /></div>
                 <div className="field"><label htmlFor="contractNo">Số hợp đồng / đơn đặt hàng</label><input id="contractNo" name="contractNo" className="inp" /></div>

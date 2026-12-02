@@ -22,7 +22,7 @@ function PackageForm({ groupNo, params, p }: { groupNo: number; params: Param[];
       <input type="hidden" name="id" value={p?.id ?? ""} />
       <input type="hidden" name="groupNo" value={groupNo} />
       <div className="field"><label htmlFor={`n-${k}`}>Tên gói</label><input id={`n-${k}`} name="name" className="inp" defaultValue={p?.name} required maxLength={80} placeholder="Gạch xây TCVN 6477 – đủ 4 chỉ tiêu" /></div>
-      <div className="perm-grid" style={{ gap: 6 }}>{params.map((x) => <label key={x.id} className="check sm"><input type="checkbox" name="code" value={x.code} defaultChecked={codes.includes(x.code)} /> {x.name}</label>)}</div>
+      <div className="perm-grid" style={{ gap: 8 }}>{params.map((x) => <label key={x.id} className="check sm"><input type="checkbox" name="code" value={x.code} defaultChecked={codes.includes(x.code)} /> {x.name}</label>)}</div>
       {p && <label className="check sm"><input type="checkbox" name="active" defaultChecked={p.active} /> Đang dùng</label>}
       <div className="acts"><button type="submit" className="btn sm pri">{p ? "Lưu gói" : "Tạo gói"}</button></div>
     </ActionForm>
@@ -48,12 +48,12 @@ async function Content() {
           return (
             <section key={g.id} className="card">
               <div className="card-h"><h2>{g.no}. {g.name}</h2><span className="r sm muted">{mine.length} gói</span></div>
-              <div className="card-b" style={{ display: "grid", gap: 10 }}>
+              <div className="card-b stack-12">
                 {mine.length === 0 && <span className="sm muted">Chưa có gói nào.</span>}
                 {mine.map((p) => (
                   <details key={p.id}>
-                    <summary style={{ cursor: "pointer" }}><b style={{ fontWeight: 500 }}>{p.name}</b> <span className="sm muted">· {(p.parameterCodes as string[]).length} chỉ tiêu{p.active ? "" : " · ngừng dùng"}</span></summary>
-                    {canEdit ? <div style={{ marginTop: 8 }}><PackageForm groupNo={g.no} params={gp} p={p} /></div> : <div className="sm" style={{ marginTop: 6 }}>{gp.filter((x) => (p.parameterCodes as string[]).includes(x.code)).map((x) => x.name).join(" · ")}</div>}
+                    <summary><b className="fw-5">{p.name}</b> <span className="sm muted">· {(p.parameterCodes as string[]).length} chỉ tiêu{p.active ? "" : " · ngừng dùng"}</span></summary>
+                    {canEdit ? <div style={{ marginTop: 8 }}><PackageForm groupNo={g.no} params={gp} p={p} /></div> : <div className="sm" style={{ marginTop: 8 }}>{gp.filter((x) => (p.parameterCodes as string[]).includes(x.code)).map((x) => x.name).join(" · ")}</div>}
                   </details>
                 ))}
                 {canEdit && <details><summary className="btn sm">+ Gói mới cho nhóm {g.no}</summary><div style={{ marginTop: 8 }}><PackageForm groupNo={g.no} params={gp} /></div></details>}

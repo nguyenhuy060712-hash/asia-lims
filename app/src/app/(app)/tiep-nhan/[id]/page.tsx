@@ -18,7 +18,7 @@ import { ActionForm } from "@/components/action-form";
 import { Crumb } from "@/components/catalog-ui";
 import { ActivityPanel } from "@/components/activity-panel";
 import { Drawer, Legend, MoreMenu, SegBar, StatusTag, Tabs, TaskTag } from "@/components/workbench-ui";
-import { DueTag, RecordHead } from "@/components/record";
+import { DueTag, RecordHead, RelatedCard, type Fact, type Smart } from "@/components/record";
 import { PrimaryHotkey } from "@/components/wb-client";
 import { confirmRequestAction } from "../actions";
 import { CHANGE_TITLE, ChangeForm, FilesTab, LinesTab, MoneyTab, ReportsTab, SamplesTab, type SampleInfo } from "./tabs";
@@ -108,20 +108,40 @@ async function Content({ params: routeParams, searchParams }: { params: Promise<
   const more = [
     ...(canRecv ? [{ label: "＋ Thêm mẫu", href: `${here}&mo=them-mau` }, { label: "＋ Thêm chỉ tiêu", href: `${here}&mo=them-ct` }, { label: "✕ Hủy chỉ tiêu", href: `${here}&mo=huy-ct` }, { label: "✕ Hủy mẫu", href: `${here}&mo=huy-mau` }] : []),
     ...(has("thu_nghiem.tam_dung") && r.status === "da_tiep_nhan" ? [{ label: "⏸ Tạm dừng cả phiếu", href: `${here}&mo=tam-dung` }] : []),
-    ...(canRecv ? [{ label: r.priority === "gap" ? "Bỏ nhãn Gấp" : "❗ Khách cần gấp – gắn nhãn Gấp", href: `${here}&mo=gap` }] : []),
-    ...(r.status === "da_tiep_nhan" ? ["sep" as const, { label: "🏷 In tem", href: `${base}/tem` }, { label: "Biên bản thử nghiệm (theo mẫu)", href: `${base}?the=mau` }] : []),
-    ...(draft && has("tiep_nhan.tao") ? [{ label: "🧾 In báo giá", href: `${base}/bao-gia` }] : []),
+    ...(canRecv ? [{ label: r.priority === "gap" ? "Bỏ nhãn Gấp" : "Khách cần gấp – gắn nhãn Gấp", href: `${here}&mo=gap` }] : []),
+    ...(r.status === "da_tiep_nhan" ? ["sep" as const, { label: "In tem", href: `${base}/tem` }, { label: "Biên bản thử nghiệm (theo mẫu)", href: `${base}?the=mau` }] : []),
+    ...(draft && has("tiep_nhan.tao") ? [{ label: "In báo giá", href: `${base}/bao-gia` }] : []),
     ...(has("tiep_nhan.tao") && r.status !== "huy" ? ["sep" as const, { label: "Hủy phiếu…", href: `${here}&mo=huy-phieu`, danger: true }] : []),
   ];
   const liveSamples = samples.filter((x) => x.code && !["huy", "da_phat_hanh", "da_tra"].includes(x.status));
   const cancellable = asg.filter((a) => a.status !== "huy" && a.status !== "thu_lai" && a.status !== "da_phat_hanh" && liveSamples.some((x) => x.id === a.sampleId));
   const pausableIds = live.filter((a) => PAUSABLE.includes(a.status) && !a.pause).map((a) => a.id);
 
+  // Hàng thông tin chính + hồ sơ liên quan (cột phải)
+  const facts: Fact[] = [
+    { label: "Khách hàng", value: has("danh_muc.khach_hang.xem") ? <Link href={`/danh-muc/khach-hang/${r.customerId}`}>{r.customer.name}</Link> : r.customer.name },
+    { label: "Ngày nhận", value: fmtDate(r.receivedOn) },
+    { label: "Hạn trả", value: r.dueOn ? <DueTag date={r.dueOn} today={today} open={step === 1} /> : "—" },
+    ...(money
+      ? [{ label: "Thành tiền", value: money.billed > 0 ? `${fmtMoney(money.billed)} đ` : "Không tính tiền" }, ...(money.billed > 0 ? [money.due > 0 ? { label: "Còn nợ", value: `${fmtMoney(money.due)} đ`, tone: "bad" as const } : { label: "Còn nợ", value: "✓ Đã thu đủ", tone: "ok" as const }] : [])]
+      : draft ? [{ label: "Thành tiền dự kiến", value: `${fmtMoney(total)} đ` }] : []),
+  ];
+  const related: Smart[] = [
+    { kind: "mau", count: samples.length, label: "Mẫu", href: `${base}?the=mau` },
+    draft ? { kind: "chi_tieu", count: r.lines.length, label: "Chỉ tiêu", href: `${base}?the=chi-tieu` } : { kind: "chi_tieu", count: live.length, label: "Chỉ tiêu", href: `${base}?the=tien-do`, title: "Mỗi chỉ tiêu của một mẫu là một việc" },
+    ...(!draft ? [{ kind: "ok" as const, count: reports.filter((x) => x.status === "hieu_luc").length, label: `Phiếu kết quả${unsent ? ` · ${unsent} chưa trả` : ""}`, href: `${base}?the=phieu` }] : []),
+    ...(money ? [{ kind: "khach" as const, icon: "tien" as const, label: "Tiền của phiếu", href: `${base}?the=tien` }] : []),
+    ...(draft ? [{ kind: "khach" as const, icon: "tien" as const, label: "Báo giá", href: `${base}/bao-gia` }] : []),
+    ...(flags.paused > 0 ? [{ count: flags.paused, label: "Việc đang chờ", href: `${base}?the=tien-do` }] : []),
+    { count: files.length, label: "Tệp", href: `${base}?the=tep` },
+  ];
+
   return (
     <div className="page" style={{ maxWidth: 1440 }}>
       <PrimaryHotkey />
       <Crumb items={[["Phiếu yêu cầu", "/tiep-nhan"], [r.no ?? "Phiếu nháp"]]} />
       <RecordHead
+        kind="phieu" eyebrow={<>Phiếu yêu cầu{grp ? ` · ${grp.name}` : ""}</>} mono={!!r.no}
         title={r.no ?? "Phiếu yêu cầu (nháp)"}
         tags={<>
           {flags.urgent && <StatusTag tone="red" sym="!" text="Gấp" />}
@@ -130,12 +150,12 @@ async function Content({ params: routeParams, searchParams }: { params: Promise<
           {r.status === "huy" && <StatusTag tone="red" sym="✕" text={`Đã hủy: ${r.cancelReason ?? ""}`} />}
           {r.batchId && <BatchTag id={r.batchId} />}
         </>}
-        sub={<>{r.customer.name} · {grp?.name} · nhận {fmtDate(r.receivedOn)}{r.dueOn ? <> · hạn <DueTag date={r.dueOn} today={today} open={step === 1} /></> : null}</>}
+        facts={facts}
         actions={<>
           {primary?.key === "nhan" && (
             <ActionForm action={confirmRequestAction} className="">
               <input type="hidden" name="requestId" value={r.id} />
-              <div style={{ display: "grid", gap: 6, justifyItems: "end" }}>
+              <div className="stack-8 at-end">
                 {capIssues.some((i) => i.level === "canh_bao") && <input name="capabilityNote" className="inp" style={{ width: 320 }} aria-label="Cách xử lý vấn đề năng lực đã thống nhất với khách" placeholder="Cách xử lý vấn đề năng lực đã thống nhất với khách" />}
                 {shorts.length > 0 && <label className="check sm"><input type="checkbox" name="allowShort" /> {shorts.length} mẫu thiếu số lượng – khách đồng ý nhận thiếu</label>}
                 <button type="submit" className="btn pri" data-primary disabled={blocking.length > 0} title={blocking.join(" · ") || "Cấp số phiếu, mã mẫu, chốt biểu mẫu, phân viên, hạn từng việc (Ctrl+Enter)"}>Nhận mẫu</button>
@@ -147,22 +167,12 @@ async function Content({ params: routeParams, searchParams }: { params: Promise<
           <MoreMenu items={more} />
         </>}
         steps={REQUEST_STEPS} current={step} stepLabel="Bước của phiếu yêu cầu"
-        smart={[
-          { count: samples.length, label: "mẫu", href: `${base}?the=mau` },
-          ...(!draft ? [{ count: live.length, label: "chỉ tiêu", href: `${base}?the=tien-do`, title: "Mỗi chỉ tiêu của một mẫu là một việc" }] : [{ count: r.lines.length, label: "chỉ tiêu", href: `${base}?the=chi-tieu` }]),
-          ...(!draft ? [{ count: reports.filter((x) => x.status === "hieu_luc").length, label: `phiếu KQ${unsent ? ` · ${unsent} chưa trả` : ""}`, href: `${base}?the=phieu` }] : []),
-          ...(money ? [money.due > 0 ? { label: `Còn nợ ${fmtMoney(money.due)} đ`, href: `${base}?the=tien`, tone: "bad" as const } : { label: money.billed > 0 ? "✓ Đã thu đủ" : "Không tính tiền", href: `${base}?the=tien`, tone: "ok" as const }] : []),
-          ...(draft ? [{ label: `Thành tiền dự kiến ${fmtMoney(total)} đ`, href: `${base}?the=chi-tieu` }, { label: "🧾 Báo giá", href: `${base}/bao-gia` }] : []),
-          ...(flags.paused > 0 ? [{ count: flags.paused, label: "việc đang chờ", href: `${base}?the=tien-do` }] : []),
-          { count: files.length, label: "tệp", href: `${base}?the=tep` },
-          { count: items.length, label: "nhật ký", href: "#nhat-ky" },
-        ]}
       >
         {!draft && <div className="sum">{progressSummary(asg) || "Chưa có việc."}</div>}
         {draft && capIssues.length > 0 && (
-          <div className="sum" style={{ display: "grid", gap: 2 }}><b>Xem xét năng lực (ISO/IEC 17025 mục 7.1):</b>{capIssues.map((i, k) => <span key={k} style={{ color: i.level === "canh_bao" ? "var(--warn)" : undefined }}>{i.level === "canh_bao" ? "⚠" : "ℹ"} {i.text}</span>)}</div>
+          <div className="sum stack-4"><b>Xem xét năng lực (ISO/IEC 17025 mục 7.1):</b>{capIssues.map((i, k) => <span key={k} style={{ color: i.level === "canh_bao" ? "var(--warn-fg)" : undefined }}>{i.level === "canh_bao" ? "⚠" : "ℹ"} {i.text}</span>)}</div>
         )}
-        {draft && info.some((x) => x.conflicts.length) && <div className="sum" style={{ color: "var(--bad)" }}>⚠ Có tên mẫu mâu thuẫn thuộc tính (K04) – xác nhận với khách trước khi nhận.</div>}
+        {draft && info.some((x) => x.conflicts.length) && <div className="sum text-bad">⚠ Có tên mẫu mâu thuẫn thuộc tính (K04) – xác nhận với khách trước khi nhận.</div>}
       </RecordHead>
 
       <div className="wb">
@@ -176,7 +186,7 @@ async function Content({ params: routeParams, searchParams }: { params: Promise<
                   {r.lines.length > 1 && (
                     <form className="r acts" action={base} method="get">
                       <input type="hidden" name="the" value="tien-do" />
-                      <select name="ct" className="inp" style={{ width: 220, height: 32 }} defaultValue={sp.ct ?? ""} aria-label="Lọc theo chỉ tiêu"><option value="">Mọi chỉ tiêu</option>{r.lines.map((l) => <option key={l.parameterId} value={l.parameterId}>{l.parameter.name}</option>)}</select>
+                      <select name="ct" className="inp sm" style={{ width: 220 }} defaultValue={sp.ct ?? ""} aria-label="Lọc theo chỉ tiêu"><option value="">Mọi chỉ tiêu</option>{r.lines.map((l) => <option key={l.parameterId} value={l.parameterId}>{l.parameter.name}</option>)}</select>
                       <button className="btn sm">Lọc</button>
                     </form>
                   )}
@@ -195,14 +205,14 @@ async function Content({ params: routeParams, searchParams }: { params: Promise<
                 </div>
                 <div className="matrix-cards card-b">
                   {rowsM.map((s) => (
-                    <div key={s.id} className="card card-b" style={{ display: "grid", gap: 8 }}>
+                    <div key={s.id} className="card card-b stack-8">
                       <div className="acts"><Link href={`/mau/${s.id}`} className="mono"><b>{s.code}</b></Link></div>
                       <SegBar tasks={asg.filter((a) => a.sampleId === s.id)} />
                       {cols.map((l) => { const a = cellOf(s.id, l.parameterId); return a ? <div key={l.id} className="acts" style={{ justifyContent: "space-between" }}><span className="sm">{l.parameter.name}</span><TaskTag a={a} today={today} short href={`${here}&viec=${a.id}`} /></div> : null; })}
                     </div>
                   ))}
                 </div>
-                <div className="card-b" style={{ borderTop: "1px solid var(--line)" }}><Legend /><div className="sm muted" style={{ marginTop: 4 }}>Bấm một ô để xem chi tiết việc và làm bước tiếp theo.</div></div>
+                <div className="card-b div-t"><Legend /><div className="sm muted" style={{ marginTop: 4 }}>Bấm một ô để xem chi tiết việc và làm bước tiếp theo.</div></div>
               </section>
             )
           )}
@@ -212,7 +222,10 @@ async function Content({ params: routeParams, searchParams }: { params: Promise<
           {tab === "tien" && <MoneyTab requestId={r.id} money={money} pays={pays} canMoney={canMoney} today={today} />}
           {tab === "tep" && <FilesTab requestId={r.id} files={files} samples={samples} />}
         </div>
-        <ActivityPanel entity="request" entityId={r.id} items={items} staff={staff} me={u.id} labelOf={labelOf} />
+        <aside>
+          <RelatedCard items={related} />
+          <ActivityPanel entity="request" entityId={r.id} items={items} staff={staff} me={u.id} labelOf={labelOf} />
+        </aside>
       </div>
 
       {sp.viec && <TaskDrawer id={sp.viec} u={u} closeHref={here} staff={staff} groupNo={r.groupNo} />}

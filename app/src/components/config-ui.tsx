@@ -10,14 +10,13 @@ const USAGE_CLASS: Record<Usage, string> = { chinh_thuc: "ok", co_dieu_kien: "wa
 export function UsageBadge({ usage, blocking }: { usage: Usage; blocking?: string[] }) {
   return (
     <span className={`badge ${USAGE_CLASS[usage]}`} title={blocking?.length ? `Do mục: ${blocking.join(", ")}` : undefined}>
-      {usage === "chinh_thuc" ? "✓ " : usage === "chay_thu" ? "⛔ " : "◐ "}{USAGE_LABEL[usage]}
+      {usage === "chinh_thuc" ? "✓ " : usage === "chay_thu" ? "✕ " : "◐ "}{USAGE_LABEL[usage]}
     </span>
   );
 }
 
-const DOT: Record<VerifyLevel, string> = { g: "🟢", y: "🟡", r: "🔴", k: "⚫" };
 const LEVEL_CLASS: Record<VerifyLevel, string> = { g: "ok", y: "warn", r: "bad", k: "info" };
 export function LevelBadge({ level }: { level: string }) {
   const l = (["g", "y", "r", "k"].includes(level) ? level : "r") as VerifyLevel;
-  return <span className={`badge ${LEVEL_CLASS[l]}`}><span aria-hidden>{DOT[l]}</span> {LEVEL_LABEL[l]}</span>;
+  return <span className={`badge ${LEVEL_CLASS[l]}`}><span className={`dot ${l}`} aria-hidden="true" />{LEVEL_LABEL[l]}</span>;
 }

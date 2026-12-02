@@ -39,7 +39,7 @@ async function Content({ searchParams }: { searchParams: Promise<{ nam?: string 
       </div>
       {y === cur && daysLeft >= 0 && <div className={`banner ${daysLeft <= 14 ? "warn" : "info"}`}><b>Hạn nộp 15/12/{y}</b><span>còn {daysLeft} ngày. Chưa có mẫu thống nhất toàn quốc – nếu Sở Xây dựng nơi đặt phòng có mẫu riêng, gửi mẫu đó để chỉnh cột cho khớp.</span></div>}
       <div className="grid g-4" style={{ margin: "16px 0" }}>
-        {kpi.map(([l, v, tone]) => <div key={l} className="card kpi"><div className="l">{l}</div><div className="v" style={tone ? { color: `var(--${tone})` } : undefined}>{v.toLocaleString("vi-VN")}</div></div>)}
+        {kpi.map(([l, v, tone]) => <div key={l} className="card kpi"><div className="l">{l}</div><div className="v" style={tone ? { color: `var(--${tone}-fg)` } : undefined}>{v.toLocaleString("vi-VN")}</div></div>)}
       </div>
       <div className="grid g-2" style={{ alignItems: "start" }}>
         <section className="card tbl-wrap">

@@ -16,7 +16,7 @@ function Fields({ s }: { s?: typeof subcontractor.$inferSelect }) {
   return (
     <>
       <input type="hidden" name="id" value={s?.id ?? ""} />
-      <div className="grid g-2" style={{ gap: 10 }}>
+      <div className="grid g-2" style={{ gap: 12 }}>
         <div className="field"><label htmlFor={`n-${k}`}>Tên đơn vị</label><input id={`n-${k}`} name="name" className="inp" defaultValue={s?.name} required /></div>
         <div className="field"><label htmlFor={`c-${k}`}>Năng lực / chỉ tiêu nhận làm</label><input id={`c-${k}`} name="capability" className="inp" defaultValue={s?.capability ?? ""} /></div>
         <div className="field"><label htmlFor={`p-${k}`}>Người liên hệ</label><input id={`p-${k}`} name="contactName" className="inp" defaultValue={s?.contactName ?? ""} /></div>

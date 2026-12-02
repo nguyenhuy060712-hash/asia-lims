@@ -15,7 +15,7 @@ export function SamplingCalc({ spec }: { spec: SamplingSpec }) {
   const sizes = Object.keys(spec.bandOf ?? {}).sort((a, b) => SIZES.indexOf(a) - SIZES.indexOf(b));
 
   return (
-    <div className="card-b" style={{ display: "grid", gap: 16 }}>
+    <div className="card-b stack-16">
       {spec.mode === "khoi_luong" && (
         <div className="field" style={{ maxWidth: 220 }}>
           <label htmlFor="co_hat">Cỡ hạt của mẫu</label>
@@ -26,7 +26,7 @@ export function SamplingCalc({ spec }: { spec: SamplingSpec }) {
         </div>
       )}
       <div className="perm-grp">
-        <b style={{ fontWeight: 600 }}>Chỉ tiêu khách yêu cầu</b>
+        <b className="fw-6">Chỉ tiêu khách yêu cầu</b>
         {spec.items.map((it) => (
           <div key={it.key}>
             <label className="check"><input type="checkbox" checked={select.includes(it.key)} onChange={() => toggle(it.key)} />
@@ -45,7 +45,7 @@ export function SamplingCalc({ spec }: { spec: SamplingSpec }) {
             {out.allocation.map((a) => (
               <tr key={a.key}><td>{a.label}</td><td className="num">{a.amount ? n(a.amount) : "—"}</td>{spec.mode === "dem" && <td className="mono">{a.range ?? ""}</td>}<td className="sm muted wrap">{a.note ?? ""}</td></tr>
             ))}
-            <tr><td><b>Tổng tối thiểu cần nhận</b></td><td className="num"><b style={{ fontSize: 16 }}>{n(out.total)} {spec.unit}</b></td>{spec.mode === "dem" && <td />}<td /></tr>
+            <tr><td><b>Tổng tối thiểu cần nhận</b></td><td className="num"><b className="t-lg">{n(out.total)} {spec.unit}</b></td>{spec.mode === "dem" && <td />}<td /></tr>
           </tbody>
         </table>
       </div>

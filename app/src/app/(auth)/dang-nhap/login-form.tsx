@@ -72,7 +72,7 @@ export function LoginForm() {
           <input id="password" name="password" type="password" className="inp" autoComplete="current-password" required />
         </div>
         {error && <p className="err" role="alert">{error}</p>}
-        <button className="btn pri" disabled={busy || !ready} style={{ justifyContent: "center", height: 42 }}>
+        <button className="btn pri" disabled={busy || !ready} style={{ justifyContent: "center" }}>
           {!ready ? "Đang tải…" : busy ? "Đang kiểm tra…" : "Đăng nhập"}
         </button>
         <p className="sm muted">Quên mật khẩu? Liên hệ quản trị viên để được đặt lại.</p>
@@ -89,13 +89,13 @@ export function LoginForm() {
       </div>
       <div className="field">
         <label htmlFor="code">{step === "totp" ? "Mã 6 số" : "Mã dự phòng"}</label>
-        <input id="code" name="code" className="inp mono" inputMode={step === "totp" ? "numeric" : "text"} autoComplete="one-time-code" required autoFocus style={{ fontSize: 18, letterSpacing: step === "totp" ? "0.3em" : undefined }} />
+        <input id="code" name="code" className={`inp mono code${step === "totp" ? " totp" : ""}`} inputMode={step === "totp" ? "numeric" : "text"} autoComplete="one-time-code" required autoFocus />
       </div>
       <label className="check sm">
         <input type="checkbox" name="trust" /> Tin cậy thiết bị này trong 30 ngày
       </label>
       {error && <p className="err" role="alert">{error}</p>}
-      <button className="btn pri" disabled={busy || !ready} style={{ justifyContent: "center", height: 42 }}>
+      <button className="btn pri" disabled={busy || !ready} style={{ justifyContent: "center" }}>
         {busy ? "Đang kiểm tra…" : "Xác nhận"}
       </button>
       <div className="acts" style={{ justifyContent: "space-between" }}>

@@ -53,16 +53,16 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
               {list.map((r) => (
                 <label key={r.a.id} className="check">
                   <input type="checkbox" name="assignmentId" value={r.a.id} defaultChecked={want.length ? true : !r.a.technicianId || r.a.technicianId === u.id} />
-                  <span><span className="mono">{r.s.code}</span>{r.a.attempt > 1 && <span className="badge warn" style={{ marginLeft: 6 }}>⚠ Thử lại lần {r.a.attempt}</span>}<span className="sm muted" style={{ display: "block" }}>{r.s.nameRaw.slice(0, 70)} · {r.a.allocation ?? ""} · phiếu {r.req.no} · hạn {fmtDate(r.req.dueOn)}</span></span>
+                  <span><span className="mono">{r.s.code}</span>{r.a.attempt > 1 && <span className="badge warn" style={{ marginLeft: 8 }}>⚠ Thử lại lần {r.a.attempt}</span>}<span className="sm muted" style={{ display: "block" }}>{r.s.nameRaw.slice(0, 70)} · {r.a.allocation ?? ""} · phiếu {r.req.no} · hạn {fmtDate(r.req.dueOn)}</span></span>
                 </label>
               ))}
             </div>
-            {lockedByOther && <div className="card-b" style={{ borderTop: "1px solid var(--line)" }}><label className="check sm"><input type="checkbox" name="takeover" value="1" /> Có việc đang được người khác nhập – tiếp quản (ghi nhật ký)</label></div>}
+            {lockedByOther && <div className="card-b div-t"><label className="check sm"><input type="checkbox" name="takeover" value="1" /> Có việc đang được người khác nhập – tiếp quản (ghi nhật ký)</label></div>}
           </section>
           <div className="grid g-2" style={{ alignItems: "start" }}>
             <section className="card">
               <div className="card-h"><h2>Thiết bị dùng (K06)</h2></div>
-              <div className="card-b" style={{ display: "grid", gap: 6 }}>
+              <div className="card-b stack-8">
                 {eqState.length === 0 && <p className="muted">Chưa có thiết bị trong danh mục.</p>}
                 {eqState.map(({ e, st }) => (
                   <label key={e.id} className="check sm" style={usable(st.state) ? undefined : { opacity: 0.5 }}>
@@ -74,11 +74,11 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
             </section>
             <section className="card">
               <div className="card-h"><h2>Cách ghi &amp; môi trường (K07)</h2></div>
-              <div className="card-b" style={{ display: "grid", gap: 10 }}>
+              <div className="card-b stack-12">
                 <label className="check"><input type="radio" name="mode" value="truc_tiep" defaultChecked={def?.mode !== "giay"} /> Nhập trực tiếp (máy tính bảng/điện thoại cạnh máy)</label>
                 <label className="check"><input type="radio" name="mode" value="giay" defaultChecked={def?.mode === "giay"} /> Ghi giấy rồi nhập (phải đính ảnh phiếu – K13)</label>
                 <div className="field"><label htmlFor="roomId">Phòng thử</label><select id="roomId" name="roomId" className="inp" defaultValue={def?.roomId ?? rooms[0]?.id ?? ""}><option value="">—</option>{rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></div>
-                <div className="grid g-2" style={{ gap: 10 }}>
+                <div className="grid g-2" style={{ gap: 12 }}>
                   <div className="field"><label htmlFor="temperature">Nhiệt độ (°C)</label><input id="temperature" name="temperature" className="inp num" inputMode="decimal" placeholder="trống = lần ghi gần nhất hôm nay" /></div>
                   <div className="field"><label htmlFor="humidity">Độ ẩm (%)</label><input id="humidity" name="humidity" className="inp num" inputMode="decimal" /></div>
                 </div>

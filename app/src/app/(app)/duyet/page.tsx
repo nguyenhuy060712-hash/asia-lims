@@ -10,6 +10,7 @@ import { PARTIAL_REASONS, PROGRESS_KEY, issuePlan } from "@/lib/report-core";
 import { dueOf, labSettings, pauseText, todayVN } from "@/lib/lab-core";
 import { fmtDate } from "@/lib/catalog-core";
 import { grantActive, grantsOf } from "@/lib/workflow-core";
+import { ObjIcon } from "@/components/icons";
 import { PageLoading } from "@/components/page-loading";
 import { ActionForm } from "@/components/action-form";
 import { Crumb, Empty } from "@/components/catalog-ui";
@@ -58,7 +59,7 @@ async function IssueDialog({ r, closeHref, canPartial, mine }: { r: QueueRow; cl
             ) : <div className="banner info"><span>Còn việc chưa xong – phát hành từng phần cần quyền riêng (mặc định Giám đốc). <Link href={closeHref} scroll={false}>Chờ đủ</Link>.</span></div>
           ) : <label className="check"><input type="checkbox" name="overall" defaultChecked={req?.printConclusion ?? false} /> In kết luận chung cho cả mẫu (theo phiếu yêu cầu)</label>}
           <div className="acts">
-            <a href={`/api/xem-truoc/${r.s.id}`} target="_blank" rel="noopener" className="btn">📄 Xem trước PDF</a>
+            <a href={`/api/xem-truoc/${r.s.id}`} target="_blank" rel="noopener" className="btn">Xem trước PDF</a>
             {(!pending.length || canPartial) && <button type="submit" className="btn pri" data-primary>{pending.length ? "Phát hành từng phần" : "Duyệt phát hành"}</button>}
           </div>
           <span className="hint">Phát hành xong: khóa số liệu, tạo PDF có QR xác thực và mã băm. Sửa sau phát hành = bản thay thế.</span>
@@ -99,6 +100,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
       <Crumb items={[["4 · Chờ duyệt"]]} />
       <ProgressRefresher running={!!pg && pg.done < pg.total} />
       <div className="phead">
+        <ObjIcon kind="mau" />
         <div className="t"><h1>Chờ duyệt · {total} mẫu</h1><p>Mẫu có chỉ tiêu đã kiểm. Mẫu đủ chỉ tiêu đã chọn sẵn – duyệt nhiều mẫu một lần, hoặc mở từng mẫu để xem trước PDF; mẫu còn chỉ tiêu chưa xong thì phát hành từng phần (phần còn lại ra phiếu bổ sung) hoặc chờ đủ. Duyệt xong phần mềm khóa số liệu, tạo PDF có mã QR xác thực và mã băm. Cách kiểm đang dùng: <b>{reviewMode}</b>. {delegated ? "Bạn đang duyệt theo ủy quyền – phiếu in “KT. GIÁM ĐỐC”." : ""}</p></div>
       </div>
       {only && <div className="banner info"><span>Đang xem các mẫu của phiếu {rows[0]?.reqNo ?? ""}. <Link href={`/tiep-nhan/${only}`}>Về bàn làm việc phiếu</Link> · <Link href="/duyet">Xem tất cả</Link></span></div>}
@@ -114,7 +116,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
               </div>
               <div className="grid">{full.map((r) => (
                 <SampleResultCard key={r.s.id} r={r} preview check={{ name: "sampleId", disabled: mine(r), defaultChecked: r.bucket === "dat" && !mine(r) }}>
-                  <div className="card-b sm acts" style={{ borderTop: "1px solid var(--line)" }}>
+                  <div className="card-b sm acts div-t">
                     {mine(r) ? <span className="muted">Bạn đã thử{reviewMode === "B" ? "/kiểm" : ""} việc trên phiếu này – cần người khác duyệt{hasGrant ? <> hoặc <Link href={`/soat-xet?mo=tu-kiem&mau=${r.s.id}`}>tự kiểm và phát hành</Link></> : ""}.</span> : <Link href={open(r.s.id)} scroll={false}>Mở hộp thoại phát hành (kết luận chung, xem trước)</Link>}
                   </div>
                 </SampleResultCard>
@@ -127,7 +129,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
               <p className="sm muted">Phiếu in dòng “Phiếu kết quả từng phần…”; phần còn lại ra phiếu bổ sung -B1. Tiền không đổi.</p>
               <div className="grid">{partial.map((r) => (
                 <SampleResultCard key={r.s.id} r={r} preview>
-                  <div className="card-b sm acts" style={{ borderTop: "1px solid var(--line)" }}>
+                  <div className="card-b sm acts div-t">
                     <span>Còn chờ: {r.plan!.pending.join(", ")}</span>
                     <Link href={open(r.s.id)} className="btn sm" scroll={false} style={{ marginLeft: "auto" }}>Duyệt phát hành…</Link>
                   </div>
@@ -137,7 +139,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
           )}
           {blocked.length > 0 && (
             <section style={{ marginTop: 24 }}>
-              <h2>⛔ Chưa phát hành được ({blocked.length})</h2>
+              <h2>✕ Chưa phát hành được ({blocked.length})</h2>
               <p className="sm muted">Có chốt kỹ thuật – cấu hình dựa vào căn cứ 🔴 chưa xác minh, biểu mẫu chưa duyệt, hoặc đang giữ phiếu vì sự không phù hợp. Chốt này áp cho mọi người.</p>
               <div className="grid">{blocked.map((r) => <SampleResultCard key={r.s.id} r={r} />)}</div>
             </section>

@@ -26,7 +26,7 @@ export function ActionForm({
   }, [state, resetOnOk]);
   return (
     <form ref={ref} action={formAction} className={className} aria-busy={pending}>
-      <fieldset disabled={pending} style={{ border: 0, padding: 0, margin: 0, display: "contents" }}>
+      <fieldset className="plain" disabled={pending} style={{ display: "contents" }}>
         {children}
       </fieldset>
       {state?.error && <p className="err" role="alert">{state.error}</p>}

@@ -64,7 +64,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       )}
       {row.status === "nhap" && row.reviewNote && <div className="banner bad"><b>Bị trả lại</b><span>{row.reviewNote}</span></div>}
       {row.status === "ngung" && <div className="banner info"><span>Phiên bản cũ – đã được thay thế. Phiếu kết quả lập trước đây vẫn ghi nhận phiên bản này.</span></div>}
-      {usage.usage === "chay_thu" && <div className="banner bad"><b>⛔ {row.status === "phat_hanh" ? "Chưa dùng để phát hành phiếu" : "Duyệt xong cũng chỉ chạy thử"}</b><span>Căn cứ {usage.blocking.join(", ")} chưa được xác minh bản gốc. QLKT cập nhật trong <Link href="/cau-hinh/xac-minh">Sổ xác minh</Link>.</span></div>}
+      {usage.usage === "chay_thu" && <div className="banner bad"><b>✕ {row.status === "phat_hanh" ? "Chưa dùng để phát hành phiếu" : "Duyệt xong cũng chỉ chạy thử"}</b><span>Căn cứ {usage.blocking.join(", ")} chưa được xác minh bản gốc. QLKT cập nhật trong <Link href="/cau-hinh/xac-minh">Sổ xác minh</Link>.</span></div>}
       {usage.usage === "co_dieu_kien" && <div className="banner warn"><b>◐ {row.status === "phat_hanh" ? "Dùng có điều kiện" : "Duyệt xong sẽ dùng có điều kiện"}</b><span>Căn cứ {usage.blocking.join(", ")} mới từ nguồn thứ cấp hoặc chờ Giám đốc xác nhận – phiếu vẫn qua kiểm bắt buộc.</span></div>}
 
       <div className="grid g-2-1" style={{ alignItems: "start" }}>
@@ -102,7 +102,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                         {x.out.pass !== null && <> · {x.out.pass ? "đạt" : "không đạt"}</>}
                       </>}
                       {!x.out && x.ok && "Khớp"}
-                      {x.diffs.map((d, j) => <div key={j} style={{ color: "var(--bad)" }}>{d}</div>)}
+                      {x.diffs.map((d, j) => <div className="text-bad" key={j}>{d}</div>)}
                     </td>
                     <td>{x.ok ? <span className="badge ok">✓</span> : <span className="badge bad">✗</span>}</td>
                   </tr>
@@ -115,7 +115,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         <div className="grid" style={{ alignContent: "start" }}>
           <section className="card">
             <div className="card-h"><h2>Duyệt</h2></div>
-            <div className="card-b" style={{ display: "grid", gap: 12 }}>
+            <div className="card-b stack-12">
               {row.changeNote && <div className="sm"><span className="muted">Thay đổi:</span> {row.changeNote}</div>}
               {row.status === "nhap" && can("cau_hinh.sua_bang") && (
                 <ActionForm action={submitConfigAction}>
@@ -211,7 +211,7 @@ function TableView({ table }: { table: LookupTable }) {
           <tbody>{table.xs.map((x, i) => <tr key={x}><td className="num">{dec(x)}</td>{table.values[i].map((v, j) => <td key={j} className="num">{v == null ? "—" : dec(v)}</td>)}</tr>)}</tbody>
         </>)}
       </table></div>
-      <div className="card-b sm muted" style={{ borderTop: "1px solid var(--line)" }}>Giá trị trong bảng soạn theo tiêu chuẩn, QLKT đối chiếu bản gốc; đổi bảng phải chạy lại ca kiểm tra của mọi biểu mẫu dùng bảng.</div>
+      <div className="card-b sm muted div-t">Giá trị trong bảng soạn theo tiêu chuẩn, QLKT đối chiếu bản gốc; đổi bảng phải chạy lại ca kiểm tra của mọi biểu mẫu dùng bảng.</div>
     </section>
   );
 }
@@ -236,16 +236,16 @@ function FormView({ spec, id }: { spec: FormSpec; id: string }) {
                 {spec.outlier?.var === f.key && <tr><td className="sm muted">Loại mẫu lệch</td><td className="mono">{spec.outlier.var}_hop_le</td><td className="wrap">Viên lệch &gt; {spec.outlier.thresholdPct} % so với trung bình bị loại; loại quá {spec.outlier.maxReject} viên → thử lại</td><td className="wrap sm muted">{spec.outlier.basis}</td></tr>}
               </Fragment>
             ))}
-            {spec.results.map((r) => <tr key={r.key}><td className="sm"><b style={{ fontWeight: 600 }}>Kết quả</b></td><td className="mono">{r.key}</td><td className="wrap">{r.label}{r.unit ? ` (${r.unit})` : ""}</td><td className="sm wrap"><span className="mono">{r.expr}</span> · làm tròn {dec(r.step)}{r.perRow ? " · theo từng hàng" : ""}</td></tr>)}
+            {spec.results.map((r) => <tr key={r.key}><td className="sm"><b className="fw-6">Kết quả</b></td><td className="mono">{r.key}</td><td className="wrap">{r.label}{r.unit ? ` (${r.unit})` : ""}</td><td className="sm wrap"><span className="mono">{r.expr}</span> · làm tròn {dec(r.step)}{r.perRow ? " · theo từng hàng" : ""}</td></tr>)}
             {spec.warnings?.map((w) => <tr key={w.code}><td className="sm muted">Cảnh báo {w.code}</td><td className="mono sm">khi</td><td className="wrap sm">{w.message}</td><td className="mono sm wrap">{w.when}</td></tr>)}
           </tbody>
         </table></div>
-        {spec.notes && <div className="card-b sm muted" style={{ borderTop: "1px solid var(--line)" }}>{spec.notes}</div>}
+        {spec.notes && <div className="card-b sm muted div-t">{spec.notes}</div>}
       </section>
       {spec.stages?.length ? (
         <section className="card">
           <div className="card-h"><h2>Chuẩn bị &amp; thời gian</h2><span className="r sm muted">dùng cho lịch “Hôm nay” ở B5</span></div>
-          <div className="card-b"><ol style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 6 }}>{spec.stages.map((s, i) => <li key={i}>{s.name}{stageText(s) && <span className="badge" style={{ marginLeft: 8 }}>{stageText(s)}</span>}</li>)}</ol></div>
+          <div className="card-b"><ol className="stack-8" style={{ margin: 0, paddingLeft: 18 }}>{spec.stages.map((s, i) => <li key={i}>{s.name}{stageText(s) && <span className="badge" style={{ marginLeft: 8 }}>{stageText(s)}</span>}</li>)}</ol></div>
         </section>
       ) : null}
     </>

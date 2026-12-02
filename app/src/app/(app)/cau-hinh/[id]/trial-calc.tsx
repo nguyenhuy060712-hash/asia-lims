@@ -85,7 +85,7 @@ export function TrialCalc({ id, spec, example }: Props) {
 
   return (
     <div>
-      <div className="card-b acts" style={{ alignItems: "flex-end", borderBottom: "1px solid var(--line)" }}>
+      <div className="card-b acts div-b" style={{ alignItems: "flex-end" }}>
         {sampleParams.map((p) => (
           <div className="field" key={p.key} style={{ width: 200 }}>
             <label htmlFor={`sp-${p.key}`}>{p.label}{p.unit ? ` (${p.unit})` : ""}</label>
@@ -133,7 +133,7 @@ export function TrialCalc({ id, spec, example }: Props) {
                 const flags = rowFlag(i);
                 return (
                   <tr key={label + i} style={rejected && !out?.retest ? { textDecoration: "line-through", color: "var(--fg-3)" } : undefined}>
-                    <td className="sm">{label}{rejected && <span className={`badge ${out?.retest ? "bad" : "warn"}`} style={{ marginLeft: 6, textDecoration: "none" }}>{out?.retest ? "Lệch" : "Loại"}</span>}{flags.some((f) => f.level === "canh_bao") && <span className="badge warn" style={{ marginLeft: 6 }}>!</span>}</td>
+                    <td className="sm">{label}{rejected && <span className={`badge ${out?.retest ? "bad" : "warn"}`} style={{ marginLeft: 8, textDecoration: "none" }}>{out?.retest ? "Lệch" : "Loại"}</span>}{flags.some((f) => f.level === "canh_bao") && <span className="badge warn" style={{ marginLeft: 8 }}>!</span>}</td>
                     {rowFields.map((f) => (
                       <td key={f.key} className="num" style={{ padding: "4px 6px" }}>
                         <input aria-label={`${f.label} ${rowWord} ${label}`} className="inp num" style={{ height: 32, width: 76, textAlign: "right", borderColor: flags.some((x) => x.code === "K01" && x.message.includes(f.label)) ? "var(--bad)" : undefined }}
@@ -149,11 +149,11 @@ export function TrialCalc({ id, spec, example }: Props) {
           </table>
         </div>
       ))}
-      <div className="card-b" style={{ borderTop: "1px solid var(--line)", display: "grid", gap: 12 }}>
+      <div className="card-b div-t stack-12">
         {err && <p className="err" role="alert">{err}</p>}
         {out && (
           <>
-            {out.flags.filter((f) => f.level === "chan").map((f, i) => <div key={i} className="banner bad" role="alert"><b>⛔ {f.code === "THU_LAI" ? "Phải thử lại" : "Kiểm tra số đo"}</b><span>{f.message}</span></div>)}
+            {out.flags.filter((f) => f.level === "chan").map((f, i) => <div key={i} className="banner bad" role="alert"><b>✕ {f.code === "THU_LAI" ? "Phải thử lại" : "Kiểm tra số đo"}</b><span>{f.message}</span></div>)}
             {out.flags.filter((f) => f.level === "canh_bao").map((f, i) => <div key={i} className="banner warn"><b>Cảnh báo</b><span>{f.message}</span></div>)}
             {out.flags.filter((f) => f.level === "thong_tin").map((f, i) => <div key={i} className="banner info"><span>{f.message}</span></div>)}
             {out.errors.map((e, i) => <div key={i} className="banner warn"><span>{e}</span></div>)}
@@ -166,7 +166,7 @@ export function TrialCalc({ id, spec, example }: Props) {
                     <thead><tr><th>{spec.rows.label}</th><th className="num">{r.label}{r.unit ? ` (${r.unit})` : ""}</th>{env && <th className="num">{env.print}</th>}{env && <th />}</tr></thead>
                     <tbody>{out.rowLabels.map((l, i) => {
                       const er = env?.rows?.find((x) => x.label === l);
-                      return <tr key={l}><td>{l}</td><td className="num"><b style={{ fontWeight: 600 }}>{r.values![i]}</b></td>{env && <td className="num sm">{er ? `${String(er.min).replace(".", ",")} – ${String(er.max).replace(".", ",")}` : "—"}</td>}{env && <td>{er ? (er.pass ? <span className="badge ok">✓</span> : <span className="badge bad">✗</span>) : null}</td>}</tr>;
+                      return <tr key={l}><td>{l}</td><td className="num"><b className="fw-6">{r.values![i]}</b></td>{env && <td className="num sm">{er ? `${String(er.min).replace(".", ",")} – ${String(er.max).replace(".", ",")}` : "—"}</td>}{env && <td>{er ? (er.pass ? <span className="badge ok">✓</span> : <span className="badge bad">✗</span>) : null}</td>}</tr>;
                     })}</tbody>
                   </table>
                 </div>
@@ -179,10 +179,10 @@ export function TrialCalc({ id, spec, example }: Props) {
                   return (
                     <div key={r.key} className="card kpi">
                       <div className="l">{r.label}</div>
-                      <div className="v">{r.published} <span style={{ fontSize: 15, fontWeight: 500 }}>{r.unit}</span></div>
+                      <div className="v">{r.published} <span className="t-lg fw-5">{r.unit}</span></div>
                       <div className="sm muted">Giá trị đầy đủ: <span className="mono">{Number(r.full).toLocaleString("vi-VN", { maximumFractionDigits: 6 })}</span> · làm tròn {String(r.step).replace(".", ",")}</div>
                       {ch.map((c) => (
-                        <div key={c.key} className="sm" style={{ marginTop: 6 }}>
+                        <div key={c.key} className="sm" style={{ marginTop: 8 }}>
                           {c.label !== r.label && <span className="muted">{c.label}: </span>}Yêu cầu {c.print}: {c.pass === null ? <span className="badge warn" style={{ whiteSpace: "normal", height: "auto" }}>{c.reason}</span> : c.pass ? <span className="badge ok">✓ Đạt</span> : <span className="badge bad">✗ Không đạt</span>}
                         </div>
                       ))}
@@ -191,7 +191,7 @@ export function TrialCalc({ id, spec, example }: Props) {
                 })}
               </div>
             )}
-            {out.pass !== null && <p className="sm muted">Kết luận nội bộ: <b style={{ color: out.pass ? "var(--ok)" : "var(--bad)" }}>{out.pass ? "Đạt" : "Không đạt"}</b> (so trên giá trị công bố; khách chứng nhận không in kết luận).</p>}
+            {out.pass !== null && <p className="sm muted">Kết luận nội bộ: <b style={{ color: out.pass ? "var(--ok-fg)" : "var(--bad-fg)" }}>{out.pass ? "Đạt" : "Không đạt"}</b> (so trên giá trị công bố; khách chứng nhận không in kết luận).</p>}
           </>
         )}
       </div>

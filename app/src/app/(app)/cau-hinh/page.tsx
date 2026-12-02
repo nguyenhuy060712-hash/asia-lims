@@ -43,8 +43,8 @@ async function Content() {
       <div className="grid g-4" style={{ marginBottom: 16 }}>
         <div className="card kpi"><div className="l">Cấu hình</div><div className="v">{items.length}</div></div>
         <div className="card kpi"><div className="l">Đang dùng</div><div className="v">{items.filter((i) => i.live).length}</div></div>
-        <div className="card kpi"><div className="l">Chờ duyệt</div><div className="v" style={waiting ? { color: "var(--warn)" } : undefined}>{waiting}</div></div>
-        <div className="card kpi"><div className="l">Căn cứ chưa xác minh 🔴</div><div className="v" style={red ? { color: "var(--bad)" } : undefined}>{red}</div></div>
+        <div className="card kpi"><div className="l">Chờ duyệt</div><div className="v" style={waiting ? { color: "var(--warn-fg)" } : undefined}>{waiting}</div></div>
+        <div className="card kpi"><div className="l">Căn cứ chưa xác minh 🔴</div><div className="v" style={red ? { color: "var(--bad-fg)" } : undefined}>{red}</div></div>
       </div>
       {upcoming.length > 0 && (
         <div className="banner info" style={{ marginBottom: 16 }}><b>Sắp có hiệu lực</b><span>{upcoming.map((r) => `${r.code} phiên bản ${r.version} – từ ${fmtDate(r.effectiveFrom)}`).join(" · ")}. Đến ngày đó tự chuyển sang đang dùng; mẫu nhận trước vẫn theo bản cũ.</span></div>
@@ -66,10 +66,10 @@ async function Content() {
                       <tr key={latest.id}>
                         <td className="mono sm"><Link href={`/cau-hinh/${show.id}`}>{latest.code}</Link></td>
                         <td className="wrap"><Link href={`/cau-hinh/${show.id}`}>{latest.name}</Link></td>
-                        <td className="wrap sm">{k === "bieu_mau" ? <>{c.standard}{c.parameterCodes?.length ? <> · <span className="mono">{c.parameterCodes.join(", ")}</span></> : <span className="badge warn" style={{ marginLeft: 6 }}>chưa có trong bảng giá</span>}</> : k === "bang_tra" ? (show.content as { xLabel?: string }).xLabel : k === "so_mau" ? (show.content as { standard?: string }).standard : c.document}</td>
+                        <td className="wrap sm">{k === "bieu_mau" ? <>{c.standard}{c.parameterCodes?.length ? <> · <span className="mono">{c.parameterCodes.join(", ")}</span></> : <span className="badge warn" style={{ marginLeft: 8 }}>chưa có trong bảng giá</span>}</> : k === "bang_tra" ? (show.content as { xLabel?: string }).xLabel : k === "so_mau" ? (show.content as { standard?: string }).standard : c.document}</td>
                         <td>{live ? <span className="badge ok">Phiên bản {live.version}</span> : <span className="badge">Chưa có</span>}</td>
-                        <td>{pending ? <Link href={`/cau-hinh/${pending.id}`} style={{ fontWeight: 400 }}><StatusBadge status={pending.status} /> <span className="sm">phiên bản {pending.version}</span></Link> : <span className="muted">—</span>}</td>
-                        <td>{live ? <UsageBadge usage={u.usage} blocking={u.blocking} /> : <span className="badge bad">⛔ Chưa duyệt</span>}</td>
+                        <td>{pending ? <Link className="fw-4" href={`/cau-hinh/${pending.id}`}><StatusBadge status={pending.status} /> <span className="sm">phiên bản {pending.version}</span></Link> : <span className="muted">—</span>}</td>
+                        <td>{live ? <UsageBadge usage={u.usage} blocking={u.blocking} /> : <span className="badge bad">✕ Chưa duyệt</span>}</td>
                       </tr>
                     );
                   })}

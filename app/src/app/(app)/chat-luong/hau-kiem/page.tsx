@@ -29,7 +29,7 @@ async function Content() {
         <div className="grid">{rows.map(({ r, code, sampleId, name }) => {
           const late = !!r.postReviewDue && r.postReviewDue < today;
           return (
-            <section key={r.id} className="card" style={{ borderLeft: `4px solid var(--${late ? "bad" : r.postReviewMandatory ? "warn" : "line"})` }}>
+            <section key={r.id} className={`card edge ${late ? "bad" : r.postReviewMandatory ? "warn" : ""}`}>
               <div className="card-h">
                 <a className="mono" href={`/api/phieu/${r.id}`} target="_blank" rel="noopener">{r.no}.pdf</a>
                 <Link href={`/mau/${sampleId}`} className="mono sm">{code}</Link>

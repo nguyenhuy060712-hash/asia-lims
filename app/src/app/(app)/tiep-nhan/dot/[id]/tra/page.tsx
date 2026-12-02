@@ -37,17 +37,17 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         <ActionForm action={sendReportsAction}>
           <section className="card">
             <div className="card-h"><h2>Phiếu chưa trả ({reps.length})</h2></div>
-            <div className="card-b" style={{ display: "grid", gap: 8 }}>
+            <div className="card-b stack-8">
               {reps.map((x) => <label key={x.id} className="check"><input type="checkbox" name="reportId" value={x.id} defaultChecked /> <span><span className="mono">{x.no}</span> · mẫu <span className="mono">{code(x.sampleId)}</span> · phiếu YC <span className="mono">{reqNo(x.sampleId)}</span> · <a href={`/api/phieu/${x.id}`} target="_blank" rel="noopener">xem PDF</a></span></label>)}
             </div>
           </section>
           <section className="card">
             <div className="card-h"><h2>Cách trả</h2></div>
-            <div className="card-b" style={{ display: "grid", gap: 12 }}>
+            <div className="card-b stack-12">
               <div className="acts" role="radiogroup" aria-label="Cách trả kết quả">{Object.entries(SEND_VIA).map(([k, v], i) => <label key={k} className="check"><input type="radio" name="via" value={k} defaultChecked={i === 0} /> {v}</label>)}</div>
               <div className="field"><label htmlFor="recipient">Người nhận</label><input id="recipient" name="recipient" className="inp" placeholder="Tên, email hoặc số Zalo người nhận" /></div>
               {ov.due > 0 && (
-                <div className="banner warn" style={{ margin: 0, display: "grid", gap: 8 }}>
+                <div className="banner warn stack-8" style={{ margin: 0 }}>
                   <span>⚠ <b>Lần nhận chưa thu đủ tiền</b> – còn {fmtMoney(ov.due)} đ. <Link href={`/tiep-nhan/dot/${id}`}>Thu tiền gộp trước</Link> hoặc ghi lý do vẫn trả.</span>
                   <div className="field"><label htmlFor="debtReason">Lý do vẫn trả khi chưa thu đủ (bắt buộc)</label><input id="debtReason" name="debtReason" className="inp" /></div>
                 </div>

@@ -49,11 +49,11 @@ const toStr = (v: unknown) => (v == null ? "" : typeof v === "number" ? String(v
 export function SessionEntry(p: Props) {
   const done = p.items.filter((i) => i.status === "da_nhap" || i.status === "thu_lai").length;
   return (
-    <div style={{ display: "grid", gap: 16 }}>
+    <div className="stack-16">
       <div className="sm muted">Tab/Enter để sang ô · số kiểu 78,96 hoặc 78.96 đều được · dán cả cột/khối số từ máy thử hoặc Excel vào ô đầu · tự lưu khi rời ô</div>
       {p.items.map((it) => <Card key={it.id} it={it} {...p} />)}
       {p.open && p.items.length > 0 && (
-        <section className="card card-b acts" style={{ alignItems: "center", position: "sticky", bottom: 8, zIndex: 5, boxShadow: "var(--shadow)" }}>
+        <section className="card card-b acts sticky-bar">
           <b>Xong {done}/{p.items.length}</b>
           <span className="sm muted">Mẻ tự đóng khi mọi việc đã Xong hoặc bị bỏ ra.</span>
           {done < p.items.length && <button type="button" className="btn pri" data-primary style={{ marginLeft: "auto" }} onClick={() => window.dispatchEvent(new Event(ALL_DONE))}>Xong tất cả mẫu đủ số ✓</button>}
@@ -206,7 +206,7 @@ function Card({ it, sessionId, open, forms, reqs, tables, extras, nextHref }: Pr
   return (
     <section className="card" style={isDone ? { borderColor: "color-mix(in srgb, var(--ok) 50%, var(--line))" } : status === "thu_lai" ? { borderColor: "var(--warn)" } : undefined}>
       <div className="card-h">
-        <h2 className="mono" style={{ fontSize: 15 }}>{it.code}</h2>
+        <h2 className="mono t-lg">{it.code}</h2>
         <span className="sm muted">{it.attrText}{it.allocation ? ` · ${it.allocation}` : ""}</span>
         {it.attempt > 1 && <span className="st t-red"><b aria-hidden="true">⚠</b>Thử lại lần {it.attempt}</span>}
         <span className="r">{isDone ? <span className="st t-yellow"><b aria-hidden="true">◆</b>Xong – chờ kiểm</span> : status === "thu_lai" ? <span className="st t-red"><b aria-hidden="true">⚠</b>Phải thử lại</span> : <span className="st t-blue"><b aria-hidden="true">▲</b>Đang nhập</span>}</span>
@@ -248,7 +248,7 @@ function Card({ it, sessionId, open, forms, reqs, tables, extras, nextHref }: Pr
                 const k01 = out?.flags.some((f) => f.code === "K01" && f.row === i);
                 return (
                   <tr key={l} style={rej && !out?.retest ? { textDecoration: "line-through", color: "var(--fg-3)" } : undefined}>
-                    <td className="sm">{l}{rej && <span className={`badge ${out?.retest ? "bad" : "warn"}`} style={{ marginLeft: 6, textDecoration: "none" }}>{out?.retest ? "Lệch" : "Loại"}</span>}</td>
+                    <td className="sm">{l}{rej && <span className={`badge ${out?.retest ? "bad" : "warn"}`} style={{ marginLeft: 8, textDecoration: "none" }}>{out?.retest ? "Lệch" : "Loại"}</span>}</td>
                     {rowFields.map((f, fi) => (
                       <td key={f.key} className="num" style={{ padding: "4px 6px" }}>
                         <input onPaste={(e) => pasteBlock(e, fi, i)} aria-label={`${it.code} ${f.label} ${spec.rows.label} ${l}`} className="inp num" style={{ height: 32, width: 78, textAlign: "right", borderColor: k01 ? "var(--bad)" : undefined }} inputMode="decimal"
@@ -263,18 +263,18 @@ function Card({ it, sessionId, open, forms, reqs, tables, extras, nextHref }: Pr
           )}
         </>
       )}
-      <div className="card-b" style={{ display: "grid", gap: 8, borderTop: "1px solid var(--line)" }}>
-        {out?.flags.filter((f) => f.level === "chan").map((f, i) => <div key={i} className="banner bad" style={{ margin: 0 }}><b>⛔</b><span>{f.message}</span></div>)}
+      <div className="card-b div-t stack-8">
+        {out?.flags.filter((f) => f.level === "chan").map((f, i) => <div key={i} className="banner bad" style={{ margin: 0 }}><b>✕</b><span>{f.message}</span></div>)}
         {out?.flags.filter((f) => f.level !== "chan").map((f, i) => <div key={i} className={`banner ${f.level === "canh_bao" ? "warn" : "info"}`} style={{ margin: 0 }}><span>{f.message}</span></div>)}
         {out?.errors.map((e, i) => <div key={i} className="banner warn" style={{ margin: 0 }}><span>{e}</span></div>)}
         {out && out.results.length > 0 && (
-          <div className="acts" style={{ gap: 18 }}>
+          <div className="acts" style={{ gap: 16 }}>
             {out.results.map((r) => {
               const ch = out.checks.filter((c) => c.result === r.key);
               return (
                 <div key={r.key}>
                   <div className="sm muted">{r.label}</div>
-                  <b style={{ fontSize: 18 }}>{r.values ? r.values.join(" · ") : r.published}</b> <span className="sm">{r.unit}</span>
+                  <b className="t-lg">{r.values ? r.values.join(" · ") : r.published}</b> <span className="sm">{r.unit}</span>
                   {ch.map((c) => <div key={c.key} className="sm">{c.rows ? c.print : `YC ${c.print}`} {c.pass === null ? <span className="badge warn">{c.reason ? "chưa so" : ""}</span> : c.pass ? <span className="badge ok">✓</span> : <span className="badge bad">✗</span>}</div>)}
                 </div>
               );
@@ -323,7 +323,7 @@ function PrepNotes({ it, locked }: { it: EntryItem; locked: boolean }) {
     });
   }
   return (
-    <div className="card-b" style={{ display: "grid", gap: 6, paddingBottom: 0 }}>
+    <div className="card-b stack-8" style={{ paddingBottom: 0 }}>
       {it.prep.map((x, i) => (
         <div key={i} className="acts" style={{ gap: 8, alignItems: "center" }}>
           <label htmlFor={`pp-${it.id}-${i}`} className="sm" style={{ minWidth: 220 }}><span className="muted">Chuẩn bị:</span> {x.label}</label>
@@ -332,7 +332,7 @@ function PrepNotes({ it, locked }: { it: EntryItem; locked: boolean }) {
             onChange={(e) => setNotes((n) => n.map((v, j) => (j === i ? e.target.value : v)))} onBlur={save} />
         </div>
       ))}
-      {state === "dang" ? <span className="sm muted">Đang lưu ghi chú…</span> : state === "ok" ? <span className="sm" style={{ color: "var(--ok)" }}>✓ Đã lưu ghi chú chuẩn bị</span> : state ? <span className="err" style={{ margin: 0 }}>{state}</span> : null}
+      {state === "dang" ? <span className="sm muted">Đang lưu ghi chú…</span> : state === "ok" ? <span className="sm text-ok">✓ Đã lưu ghi chú chuẩn bị</span> : state ? <span className="err" style={{ margin: 0 }}>{state}</span> : null}
     </div>
   );
 }
