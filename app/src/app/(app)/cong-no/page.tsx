@@ -23,7 +23,7 @@ async function Content() {
   const sum = (k: string) => rows.reduce((t, c) => t + c.aging[k], 0);
   return (
     <div className="page">
-      <Crumb items={[["5 · Trả kết quả và thu tiền"], ["Công nợ"]]} />
+      <Crumb items={[["5 · Trả và thu tiền"], ["Công nợ"]]} />
       <div className="phead">
         <div className="t"><h1>Công nợ</h1><p>Thành tiền theo giá áp dụng trên phiếu; tuổi nợ tính từ ngày nhận mẫu. Thu theo từng phiếu: thẻ Tiền của phiếu. Khách trả gộp nhiều phiếu: bấm tên khách → tick các phiếu → nhập tổng số tiền → Thu – phần mềm tự chia vào phiếu nợ cũ nhất trước.</p></div>
         <div className="acts"><a className="btn" href="/api/xuat/cong-no">⬇ Xuất Excel</a></div>
@@ -45,7 +45,7 @@ async function Content() {
                       <ActionForm action={customerPaymentAction} resetOnOk>
                         <input type="hidden" name="customerId" value={c.customerId} />
                         <div className="sm" style={{ display: "grid", gap: 2, marginTop: 6 }}>{c.requests.sort((a, b) => b.age - a.age).map((r) => (
-                          <label key={r.id} className="check sm"><input type="checkbox" name="requestId" value={r.id} defaultChecked /> <span><Link href={`/tiep-nhan/${r.id}`} className="mono">{r.no}</Link> · {fmtDate(r.receivedOn)} · {r.age} ngày · <b>{fmtMoney(r.due)}</b></span></label>
+                          <label key={r.id} className="check sm"><input type="checkbox" name="requestId" value={r.id} defaultChecked aria-label={`Thu phiếu ${r.no ?? ""}`} /> <span><Link href={`/tiep-nhan/${r.id}`} className="mono">{r.no}</Link> · {fmtDate(r.receivedOn)} · {r.age} ngày · <b>{fmtMoney(r.due)}</b></span></label>
                         ))}</div>
                         {canPay && <div className="acts" style={{ marginTop: 6 }}>
                           <input name="amount" className="inp num" aria-label="Tổng số tiền khách trả" placeholder={`Số tiền (tối đa ${fmtMoney(c.due)})`} style={{ height: 32, width: 190 }} required />

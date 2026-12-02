@@ -42,7 +42,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
   return (
     <div className="page" style={{ maxWidth: 1000 }}>
       <PrimaryHotkey />
-      <Crumb items={[["Việc của tôi", "/viec"], ["Mẻ thử mới"]]} />
+      <Crumb items={[["2 · Chờ thử", "/cho-thu"], ["Mẻ thử mới"]]} />
       <div className="phead"><div className="t"><h1>Mẻ thử mới{list[0] ? ` · ${list[0].p.name}` : ""}</h1><p>Chọn thiết bị và môi trường một lần – các mẻ sau trong ngày của phép thử này tự điền.</p></div></div>
       {sp["vi-sao"] && <div className="banner info"><span>ℹ {sp["vi-sao"]}</span></div>}
       {!list.length ? <section className="card"><Empty>Không có việc tới hạn thử cho phép thử này. <Link href="/viec">Về Việc của tôi</Link></Empty></section> : (

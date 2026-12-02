@@ -130,7 +130,7 @@ async function Content({ params: routeParams, searchParams }: { params: Promise<
           {r.status === "huy" && <StatusTag tone="red" sym="✕" text={`Đã hủy: ${r.cancelReason ?? ""}`} />}
           {r.batchId && <BatchTag id={r.batchId} />}
         </>}
-        sub={<>{r.customer.name} · {grp?.name} · nhận {fmtDate(r.receivedOn)}{r.dueOn ? <> · hạn <DueTag date={r.dueOn} today={today} open={step >= 1 && step < 4} /></> : null}</>}
+        sub={<>{r.customer.name} · {grp?.name} · nhận {fmtDate(r.receivedOn)}{r.dueOn ? <> · hạn <DueTag date={r.dueOn} today={today} open={step === 1} /></> : null}</>}
         actions={<>
           {primary?.key === "nhan" && (
             <ActionForm action={confirmRequestAction} className="">
@@ -228,7 +228,7 @@ async function Content({ params: routeParams, searchParams }: { params: Promise<
 /** Nhãn đợt nhận – bấm về màn hình tiến độ chung của đợt */
 async function BatchTag({ id }: { id: string }) {
   const b = await db.query.intakeBatch.findFirst({ where: eq(intakeBatch.id, id), columns: { code: true } });
-  return b ? <StatusTag tone="blue" sym="▦" text={`Đợt ${b.code}`} href={`/tiep-nhan/dot/${id}`} /> : null;
+  return b ? <StatusTag tone="blue" sym="▦" text={`Lần nhận ${b.code}`} href={`/tiep-nhan/dot/${id}`} /> : null;
 }
 
 export default function Page(props: { params: Promise<{ id: string }>; searchParams: Promise<SP> }) {

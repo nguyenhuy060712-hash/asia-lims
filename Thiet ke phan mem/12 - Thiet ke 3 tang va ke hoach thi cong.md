@@ -1,6 +1,6 @@
 # Tài liệu 12 – Thiết kế lại theo 3 tầng (Phiếu · Mẫu · Chỉ tiêu) và kế hoạch thi công
 
-Ngày: 01/12/2026 · Trạng thái: **chờ duyệt** · Thay cho: Tài liệu 09 mục 6 (luồng việc), mục 10.1 (menu); bổ sung Tài liệu 10.
+Ngày: 01/12/2026 · Trạng thái: **đã thi công xong Đợt 0–4 (02/12/2026)** – chờ ASIA nghiệm thu với người thật · Thay cho: Tài liệu 09 mục 6 (luồng việc), mục 10.1 (menu); bổ sung Tài liệu 10.
 
 ## 1. Vì sao làm lại
 
@@ -141,3 +141,29 @@ Không làm danh sách Mẫu riêng: Tra cứu › Mẫu đã là danh sách m�
 | Kiểm thử `tests/t12-dot3-phieu.test.ts`; sửa 2 kiểm thử cũ theo quy tắc trả khi còn nợ mới | 291/291 đạt; typecheck, lint, build sạch |
 
 ⚠ Phần tiền (thu gộp, công nợ, duyệt giá) nên nhờ kế toán ASIA xem lại trước khi dùng thật.
+
+### Đợt 4 – Hoàn thiện (xong 02/12/2026)
+| Thay đổi | Ở đâu trong code / tài liệu |
+|---|---|
+| Menu đúng sơ đồ mục 4: Việc của tôi · 1 Nhận mẫu · 2 Chờ thử · 3 Chờ kiểm · 4 Chờ duyệt · 5 Trả và thu tiền · Tra cứu · ▸ Quản lý | `lib/menu.ts`; bộ lọc phiếu đổi tên “Đang thử”, “Nháp / báo giá”, thêm “Giá chờ duyệt” (`lib/request-list.ts`) |
+| Việc của tôi theo vai: Làm ngay / Sắp tới chỉ cho người thử và Trưởng phòng; Chờ tôi thêm phiếu nháp/báo giá, mẫu quá hạn trả, phiếu KQ chờ trả, giá chờ duyệt, khách còn nợ; tô 3 màu hạn (đỏ · vàng · xanh) cho nhóm việc, từng việc, việc chờ kiểm, tự kiểm, tạm dừng; hậu kiểm giữ ở Chờ tôi | `lib/mywork-core.ts` (`desk`, `dueCount`, `testerView`), `viec/page.tsx` |
+| Thanh phiếu 5 bước đúng mục 2.3: Nháp / báo giá → Đang thử → Chờ trả → Đã trả → Hoàn tất (thay 6 bước cũ); cột Trạng thái của danh sách phiếu theo 5 bước | `workbench-core.ts` (`REQUEST_STEPS`, `requestStep`), `request-list.ts`, `tiep-nhan/page.tsx` |
+| Đường dẫn cũ: thêm `/hom-nay` → Việc của tôi (bỏ trang chuyển hướng cũ); kiểm thử quét toàn bộ mã nguồn (> 150 đường dẫn) – không còn link chết, mọi trang đã bỏ đều chuyển hướng tới trang có thật; không còn màn hình mồ côi (Tổng quan mở từ Hướng dẫn, cập nhật tiến độ) | `next.config.ts`, `tests/t12-dot4-hoan-thien.test.ts` |
+| Chữ “đợt nhận” → “lần nhận” (đúng mục 2.3); dòng điều hướng màn hình nhập / phiếu ghi giấy về “2 · Chờ thử” | `tiep-nhan/dot/*`, `phien-thu/moi`, `phien-thu/giay` |
+| Hướng dẫn và nút “?”: bảng luồng 3 tầng đầu trang, trạng thái 3 tầng, Việc của tôi theo vai, 3 màu hạn, tên mục mới | `lib/help.ts` (`HELP_FLOW`), `huong-dan/page.tsx` |
+| Tài liệu 07, 09, 10 cập nhật (ghi chú đầu tài liệu chỉ rõ phần đã thay bởi Tài liệu 12; menu 10.1, bảng đối chiếu 15.1; mục 6c, việc chờ ASIA) | `Thiet ke phan mem/07`, `09`, `10` |
+| Bộ nghiệm thu viết lại: 49 kịch bản NT01–NT49 theo màn hình mới (người làm, các bước bấm, kết quả mong đợi, ô Đạt/Không đạt, ô góp ý), có phần tiền NT26–NT33 (trả khi còn nợ, thu gộp, thu sai bị chặn, duyệt giá); thêm tiêu chí 6 “Kế toán xem lại phần tiền” | `11 - Bo nghiem thu va chay song song.md` → `npm run nghiem-thu:excel` |
+| **Lỗi tìm thấy khi chạy thử trên trình duyệt và đã sửa** (kèm kiểm thử): (1) Thu gộp: bỏ tick hết phiếu rồi bấm Thu gộp thì tiền bị chia vào **mọi** phiếu nợ của khách → nay bắt buộc tick ít nhất một phiếu; (2) Trả gộp: phiếu đã thu đủ cũng bị ghi nhật ký “Trả khi còn nợ” → nay ghi theo từng phiếu; (3) Tiếp nhận thấy khối Làm ngay (việc thử nghiệm) và nhắc ghi nhiệt độ; (4) Giám đốc bấm “giá chờ duyệt” ra mọi phiếu nháp → bộ lọc Giá chờ duyệt; (5) danh sách phiếu ghi “Đã tiếp nhận” kiểu cũ | `money-core.ts`, `report-core.ts` (`markReportsSent`), `mywork-core.ts`, `request-list.ts`; kiểm thử `t12-dot3-phieu`, `dot2-tra-ket-qua`, `dot2-viec-cua-toi`, `dot2-ban-lam-viec` |
+| Đã bấm thử trên trình duyệt (dữ liệu máy thử): menu theo vai (toàn quyền, tiếp nhận); Việc của tôi; 7 đường dẫn cũ; nhận phiếu 00006.26 bằng gói chỉ tiêu; sửa giá lệch 33 % → chặn Nhận mẫu → Giám đốc Duyệt giá → Nhận mẫu; Chờ thử tick → Nhập kết quả; Thu gộp 8.000.000 đ chia 7.650.000 · 300.000 · 50.000 (phiếu bỏ tick không bị trừ), thu quá số nợ bị chặn; trả gộp 2 phiếu khi còn nợ; nhật ký | |
+| Kiểm thử | 299/299 đạt (thêm `tests/t12-dot4-hoan-thien.test.ts`); typecheck, lint, build sạch |
+| Hiệu năng `npm run perf` | ⚠ **Chưa đạt trên máy đo 02/12 – máy chạy pin (75 %, không cắm sạc) + 17 tiến trình Claude chạy song song.** Mọi màn hình chậm đều ~7 lần so với lần đo 28/11, kể cả màn hình Đợt 4 không đụng tới (Công nợ 367 → 2.224 ms, Duyệt phát hành 266 → 1.855 ms, Bàn làm việc 111 → 699 ms); màn hình có sửa chậm cùng tỷ lệ (Phiếu yêu cầu trang 1 159 → 1.158 ms sau khi tối ưu cột trạng thái chỉ tính tiền cho phiếu đã phát hành hết; Việc của tôi – TNV 433 → 3.710 ms). **Cần đo lại khi cắm sạc, tắt bớt phiên Claude** (`npm run perf`, yêu cầu dưới 1 giây). Kết quả chi tiết: `perf-run.log` |
+
+**Đang chờ ASIA** (phần mềm không tự làm được):
+1. Chạy bộ nghiệm thu 49 kịch bản với người thật (Tiếp nhận, Thử nghiệm viên, Trưởng phòng, Giám đốc, **Kế toán**), bấm giờ NT36, NT46; rồi chạy song song 2 tuần (Tài liệu 11 mục 4).
+2. **Kế toán ASIA xem lại phần tiền**: thu gộp (chia phiếu nợ cũ trước), trả khi còn nợ (không chặn), duyệt giá lệch quá giới hạn (mặc định 20 %).
+3. QLKT đối chiếu căn cứ V01–V23 (mục 🔴 chưa phát hành được phiếu); Giám đốc quyết V19–V21.
+4. Logo, thông tin công ty in phiếu, mẫu phiếu/báo giá thật để so bố cục; giá 21 chỉ tiêu bổ sung.
+5. VPS + Docker + PostgreSQL thật, sao lưu ngoài (chưa có → tiêu chí 4 chưa đạt).
+6. Báo cáo năm gửi Sở Xây dựng **hạn 15/12/2026**: phần mềm đã xuất được (Quản lý › Chất lượng › Báo cáo năm); cần mẫu báo cáo của Sở (nếu có) và chứng chỉ thử nghiệm viên.
+
+Còn ghi nhận (chưa sửa, có từ trước): trang chọn thiết bị cho mẻ thử (`/phien-thu/moi`) xóa trắng các ô đã điền sau khi báo lỗi.

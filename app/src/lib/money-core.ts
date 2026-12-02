@@ -97,14 +97,16 @@ const isDay = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v);
 
 /**
  * THU GỘP (Tài liệu 12 mục 3 ⑤ – học "tick nhiều hóa đơn → Thanh toán" của Odoo): một khoản khách trả cho nhiều phiếu
- * → chia vào các phiếu đã chọn (hoặc mọi phiếu còn nợ của khách), phiếu nhận trước trả trước. Không thu quá số còn nợ (tránh tiền treo).
+ * → chia vào các phiếu đã chọn (bắt buộc chọn ít nhất một), phiếu nhận trước trả trước. Không thu quá số còn nợ (tránh tiền treo).
  * Mỗi phần ghi một phiếu thu riêng (không sửa/xóa phiếu thu cũ).
  */
-export async function customerPayment(db: Db, d: { customerId: string; amount: number; requestIds?: string[]; paidOn: string; method?: string; note?: string | null }, userId: string) {
+export async function customerPayment(db: Db, d: { customerId: string; amount: number; requestIds: string[]; paidOn: string; method?: string; note?: string | null }, userId: string) {
+  // Phải tick ít nhất một phiếu: bỏ tick hết KHÔNG có nghĩa là "chia vào mọi phiếu" (lỗi tìm thấy khi chạy thử Đợt 4)
+  if (!d.requestIds.length) throw new MoneyError("Tick ít nhất một phiếu để thu.");
   if (!Number.isInteger(d.amount) || d.amount <= 0) throw new MoneyError("Số tiền không hợp lệ (ví dụ 3.200.000).");
   if (!isDay(d.paidOn)) throw new MoneyError("Ngày thu không hợp lệ.");
   const reqs = await db.select({ id: request.id, no: request.no, receivedOn: request.receivedOn }).from(request)
-    .where(and(eq(request.customerId, d.customerId), eq(request.status, "da_tiep_nhan"), ...(d.requestIds?.length ? [inArray(request.id, d.requestIds)] : [])));
+    .where(and(eq(request.customerId, d.customerId), eq(request.status, "da_tiep_nhan"), inArray(request.id, d.requestIds)));
   const money = await requestMoney(db, reqs.map((r) => r.id));
   const open = reqs.map((r) => ({ ...r, due: money.get(r.id)?.due ?? 0 })).filter((r) => r.due > 0).sort((a, b) => a.receivedOn.localeCompare(b.receivedOn) || (a.no ?? "").localeCompare(b.no ?? ""));
   const totalDue = open.reduce((t, r) => t + r.due, 0);

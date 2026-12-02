@@ -47,7 +47,8 @@ export function segments(list: TaskLike[]) {
 }
 
 /* ===================== PHIẾU YÊU CẦU: 6 BƯỚC (mục 6.8) ===================== */
-export const REQUEST_STEPS = ["Nháp", "Đã nhận mẫu", "Đang thử", "Chờ phát hành", "Đã phát hành", "Hoàn tất"] as const;
+/** Thanh trạng thái của PHIẾU YÊU CẦU (Tài liệu 12 mục 2.3): Nháp (= báo giá) → Đang thử → Chờ trả → Đã trả → Hoàn tất (thu đủ) */
+export const REQUEST_STEPS = ["Nháp / báo giá", "Đang thử", "Chờ trả", "Đã trả", "Hoàn tất"] as const;
 /** Thanh trạng thái của MẪU (Tài liệu 12 mục 2.2): Đang thử → Chờ duyệt → Đã phát hành – suy từ trạng thái mẫu hiện có, không đổi dữ liệu */
 export const SAMPLE_STEPS = ["Đang thử", "Chờ duyệt", "Đã phát hành"] as const;
 export function sampleStep(status: string): number {
@@ -57,21 +58,18 @@ export function sampleStep(status: string): number {
   return 0;
 }
 export type ReqTask = TaskLike & { started: boolean };
-const OPEN = ["cho_chuan_bi", "dang_chuan_bi", "den_han", "da_nhap", "cho_gui", "da_gui"];
 
 /**
- * Bước của phiếu = bước của mẫu chậm nhất: ① Nháp · ② Đã nhận (chưa việc nào bắt đầu) · ③ Đang thử (có việc ①–④)
- * · ④ Chờ phát hành (mọi việc ≥ ⑤) · ⑤ Đã phát hành (còn phiếu chưa trả hoặc còn nợ) · ⑥ Hoàn tất. Phiếu hủy: -1.
+ * Bước của phiếu (Tài liệu 12 mục 2.3) = bước của phần chậm nhất: ⓪ Nháp / báo giá · ① Đang thử (còn chỉ tiêu chưa phát hành)
+ * · ② Chờ trả (mọi chỉ tiêu đã phát hành, còn phiếu kết quả chưa trả) · ③ Đã trả (còn nợ) · ④ Hoàn tất (trả đủ, thu đủ). Phiếu hủy: -1.
  */
 export function requestStep(r: { status: string; tasks: ReqTask[]; unsentReports: number; moneyDue: number | null }): number {
   if (r.status === "huy") return -1;
   if (r.status === "nhap") return 0;
   const live = r.tasks.filter((a) => a.status !== "huy" && a.status !== "thu_lai");
-  if (!live.length) return 1;
-  const open = live.filter((a) => OPEN.includes(a.status));
-  if (open.length) return open.some((a) => a.started || !["cho_chuan_bi", "den_han", "cho_gui"].includes(a.status)) || live.length > open.length ? 2 : 1;
-  if (live.some((a) => a.status === "da_soat_xet")) return 3;
-  return r.unsentReports > 0 || (r.moneyDue ?? 0) > 0 ? 4 : 5;
+  if (!live.length || live.some((a) => a.status !== "da_phat_hanh")) return 1;
+  if (r.unsentReports > 0) return 2;
+  return (r.moneyDue ?? 0) > 0 ? 3 : 4;
 }
 
 /** Nhãn phụ của phiếu: Gấp · Phát hành một phần · Tạm dừng */

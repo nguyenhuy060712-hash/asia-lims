@@ -69,16 +69,16 @@ describe("Menu theo quy trình (Tài liệu 12 – 01/12/2026)", () => {
   const role = (code: string) => DEFAULT_ROLES.find((r) => r.code === code)!.permissions;
 
   it("các bước đúng thứ tự 1 → 5, nằm giữa Việc của tôi và Tra cứu", () => {
-    expect(menuOf(ALL_PERMISSIONS).daily).toEqual(["Việc của tôi", "1 · Nhận mẫu", "2 · Chờ thử", "3 · Chờ kiểm", "4 · Chờ duyệt", "5 · Trả kết quả và thu tiền", "Tra cứu"]);
+    expect(menuOf(ALL_PERMISSIONS).daily).toEqual(["Việc của tôi", "1 · Nhận mẫu", "2 · Chờ thử", "3 · Chờ kiểm", "4 · Chờ duyệt", "5 · Trả và thu tiền", "Tra cứu"]);
     expect(menuOf(ALL_PERMISSIONS).fold).toEqual(["Chất lượng", "Kỹ thuật", "Danh mục", "Quản trị"]);
   });
 
   it("mỗi vai chỉ thấy bước mình làm (3–7 mục hằng ngày)", () => {
-    expect(menuOf(role("tiep_nhan")).daily).toEqual(["Việc của tôi", "1 · Nhận mẫu", "5 · Trả kết quả và thu tiền", "Tra cứu"]);
+    expect(menuOf(role("tiep_nhan")).daily).toEqual(["Việc của tôi", "1 · Nhận mẫu", "5 · Trả và thu tiền", "Tra cứu"]);
     expect(menuOf(role("thu_nghiem_vien")).daily).toEqual(["Việc của tôi", "2 · Chờ thử", "Tra cứu"]);
     // Trưởng phòng có cả quyền tiếp nhận (nhận mẫu, trả kết quả), thử và kiểm – không duyệt
-    expect(menuOf(role("truong_phong")).daily).toEqual(["Việc của tôi", "1 · Nhận mẫu", "2 · Chờ thử", "3 · Chờ kiểm", "5 · Trả kết quả và thu tiền", "Tra cứu"]);
-    expect(menuOf(role("ke_toan")).daily).toEqual(["Việc của tôi", "5 · Trả kết quả và thu tiền", "Tra cứu"]);
+    expect(menuOf(role("truong_phong")).daily).toEqual(["Việc của tôi", "1 · Nhận mẫu", "2 · Chờ thử", "3 · Chờ kiểm", "5 · Trả và thu tiền", "Tra cứu"]);
+    expect(menuOf(role("ke_toan")).daily).toEqual(["Việc của tôi", "5 · Trả và thu tiền", "Tra cứu"]);
     for (const r of DEFAULT_ROLES) expect(menuOf(r.permissions).daily.length, r.code).toBeLessThanOrEqual(7);
   });
 

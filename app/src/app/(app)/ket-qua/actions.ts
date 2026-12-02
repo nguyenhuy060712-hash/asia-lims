@@ -116,7 +116,7 @@ export async function sendReportsAction(_: ActionResult, fd: FormData): Promise<
   if ("error" in c) return c;
   try {
     const r = await markReportsSent(db, fd.getAll("reportId").map(String), { via: s(fd, "via"), userId: c.user.id, reasonIfDebt: s(fd, "debtReason") || null, recipient: s(fd, "recipient") || null });
-    for (const x of r.sent) await audit(c.user, { action: "tra_ket_qua", entity: "mau", entityId: x.sampleId, after: { phieu: x.no, via: r.via, nguoiNhan: s(fd, "recipient") || undefined, conNo: r.debt || undefined }, reason: r.reason });
+    for (const x of r.sent) await audit(c.user, { action: "tra_ket_qua", entity: "mau", entityId: x.sampleId, after: { phieu: x.no, via: r.via, nguoiNhan: s(fd, "recipient") || undefined, conNo: x.debt || undefined }, reason: x.reason });
     refresh();
     return { ok: `Đã ghi nhận trả ${r.sent.length} phiếu: ${r.sent.map((x) => x.no).join(", ")}.${r.debt ? " (Vẫn trả khi chưa thu đủ tiền – đã ghi lý do.)" : ""}` };
   } catch (e) { return lab(e); }
@@ -133,7 +133,7 @@ export async function sendManyAction(_: ActionResult, fd: FormData): Promise<Act
   if (!reps.length) return { error: "Các phiếu đã chọn không còn phiếu kết quả nào chưa trả." };
   try {
     const r = await markReportsSent(db, reps.map((x) => x.id), { via: s(fd, "via"), userId: c.user.id, reasonIfDebt: s(fd, "debtReason") || null, recipient: s(fd, "recipient") || null });
-    for (const x of r.sent) await audit(c.user, { action: "tra_ket_qua", entity: "mau", entityId: x.sampleId, after: { phieu: x.no, via: r.via, nguoiNhan: s(fd, "recipient") || undefined, conNo: r.debt || undefined, traGop: true }, reason: r.reason });
+    for (const x of r.sent) await audit(c.user, { action: "tra_ket_qua", entity: "mau", entityId: x.sampleId, after: { phieu: x.no, via: r.via, nguoiNhan: s(fd, "recipient") || undefined, conNo: x.debt || undefined, traGop: true }, reason: x.reason });
     refresh();
     return { ok: `Đã ghi nhận trả ${r.sent.length} phiếu kết quả của ${reqIds.length} phiếu yêu cầu.${r.debt ? ` Lưu ý: còn nợ ${r.debt.toLocaleString("vi-VN")} đ.` : ""}` };
   } catch (e) { return lab(e); }

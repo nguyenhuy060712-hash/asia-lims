@@ -1,6 +1,8 @@
 # Tài liệu 10 – KẾ HOẠCH THI CÔNG GIAO DIỆN MỚI (theo Tài liệu 09)
 *27/11/2026 · Giám đốc đã duyệt. Đọc tài liệu này **trước** khi code. Chỉ mở mục cần thiết của Tài liệu 09, không đọc cả tài liệu.*
 
+> **Cập nhật 02/12/2026:** sau tài liệu này, giao diện được làm lại lần hai theo **Tài liệu 12** (3 tầng Phiếu · Mẫu · Chỉ tiêu, Đợt 0–4). Các phần **Bảng công việc (M6, `board-core.ts`), Giao việc, danh sách Mẻ thử, thẻ Kết quả, Kiểm và duyệt chung, Mẫu lưu, Nhận cùng đợt, menu 7 mục / menu "2 · Thử nghiệm"** dưới đây đã bỏ; đường dẫn cũ tự chuyển hướng. Tiến độ mới xem Tài liệu 12 mục 7.
+
 ## Cách làm (tiết kiệm token, không giảm chất lượng)
 - **Mỗi đợt một phiên mới.** Đầu phiên đọc: `app/CLAUDE.md`, tài liệu này, và các mục của Tài liệu 09 ghi trong đợt.
 - Trong lúc làm: chỉ chạy kiểm thử của phần đang sửa (`npx vitest run tests/<tệp>`). Cuối đợt: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, xem trên trình duyệt một lần (ưu tiên đọc chữ, chỉ chụp ảnh khi xem bố cục).
@@ -186,3 +188,4 @@ Dữ liệu giả lập một năm: 24.030 mẫu · 120.300 việc · 22.684 phi
 | 28/11/2026 | Bộ nghiệm thu là Tài liệu 11 (nguồn) + bản Excel sinh tự động để in và điền | 17.1, 17.3, 19 |
 | 28/11/2026 | **Menu theo quy trình thay menu 7 mục** (người dùng thấy menu cũ rối, không theo quy trình): Việc của tôi → 1 Nhận mẫu → 2 Thử nghiệm (thẻ Bảng công việc · Giao việc · Mẻ thử · Thuê ngoài) → 3 Kiểm và duyệt → 4 Trả kết quả và thu tiền (thẻ Chờ trả · Công nợ · Mẫu lưu; trang Chờ trả mới) → Tra cứu; cài đặt gom vào khối "Quản lý" thu gọn (Chất lượng · Kỹ thuật · Danh mục · Quản trị; Thiết bị chuyển sang Kỹ thuật). Tạo phiếu / Nhận cùng đợt chỉ còn là nút trong trang. Không đổi dữ liệu, đường dẫn giữ nguyên | 10.1 |
 | 01/12/2026 | **Nhập và xem kết quả dễ tìm hơn** (người dùng thấy khó tìm chỗ nhập/xem kết quả): (1) Bảng công việc – bấm vào thẻ chỗ nào cũng mở khung việc (trước chỉ mã mẫu bấm được), thẻ ở cột Tới hạn thử có nút **Nhập kết quả ▶**; (2) thẻ mới **2 · Thử nghiệm › Kết quả**: mọi kết quả đã nhập ở một chỗ (giá trị, Đạt/Không đạt, cờ, người nhập, bước), tìm và lọc; (3) Việc của tôi khi không có việc của mình thì chỉ đường tới Bảng công việc và thẻ Kết quả. Không đổi dữ liệu | 10.1 |
+| 02/12/2026 | **Tài liệu 12 – Đợt 4 Hoàn thiện**: menu Việc của tôi · 1 Nhận mẫu · 2 Chờ thử · 3 Chờ kiểm · 4 Chờ duyệt · 5 Trả và thu tiền · Tra cứu · ▸ Quản lý; Việc của tôi theo vai + 3 màu hạn; thanh phiếu 5 bước; `/hom-nay` chuyển hướng; Hướng dẫn và bộ nghiệm thu viết lại theo màn hình mới | Tài liệu 12 mục 4, 5 |

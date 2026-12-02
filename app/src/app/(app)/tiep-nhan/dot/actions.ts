@@ -44,7 +44,7 @@ export async function confirmBatchAction(_: ActionResult, fd: FormData): Promise
     }
     refresh();
     if (!r.ok.length) return { error: `Chưa nhận được phiếu nào: ${r.errors.map((e) => `nhóm ${e.groupNo} – ${e.message}`).join(" | ")}` };
-    return { ok: `Đã nhận ${r.ok.length} phiếu: ${r.ok.map((x) => x.no).join(", ")}. In tem tất cả ở nút “In tem cả đợt”.${r.errors.length ? ` ⚠ ${r.errors.length} phiếu chưa nhận: ${r.errors.map((e) => `nhóm ${e.groupNo} – ${e.message}`).join(" | ")}` : ""}` };
+    return { ok: `Đã nhận ${r.ok.length} phiếu: ${r.ok.map((x) => x.no).join(", ")}. In tem tất cả ở nút “In tem cả lần nhận”.${r.errors.length ? ` ⚠ ${r.errors.length} phiếu chưa nhận: ${r.errors.map((e) => `nhóm ${e.groupNo} – ${e.message}`).join(" | ")}` : ""}` };
   } catch (e) { return lab(e); }
 }
 

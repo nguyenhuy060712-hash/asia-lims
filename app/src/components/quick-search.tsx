@@ -16,7 +16,7 @@ export function QuickSearch() {
   }, []);
   return (
     <form role="search" className="qs" onSubmit={(e) => { e.preventDefault(); const q = ref.current?.value.trim(); if (q) router.push(`/tra-cuu?q=${encodeURIComponent(q)}&nhay=1`); }}>
-      <input ref={ref} className="inp" aria-label="Tìm nhanh mẫu, phiếu, khách hàng, số điện thoại" placeholder="🔍 Mã mẫu, số tem, số phiếu, mã đợt, khách, số điện thoại… (Ctrl+K)" />
+      <input ref={ref} className="inp" aria-label="Tìm nhanh mẫu, phiếu, khách hàng, số điện thoại" placeholder="🔍 Mã mẫu, số tem, số phiếu, mã lần nhận, khách, số điện thoại… (Ctrl+K)" />
     </form>
   );
 }

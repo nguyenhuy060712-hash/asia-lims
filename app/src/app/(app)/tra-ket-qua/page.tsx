@@ -28,7 +28,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
   const link = (n: number) => `/tra-ket-qua?${new URLSearchParams(Object.entries({ q, trang: String(n) }).filter(([, v]) => v) as [string, string][])}`;
   return (
     <div className="page">
-      <Crumb items={[["5 · Trả kết quả và thu tiền"], ["Chờ trả"]]} />
+      <Crumb items={[["5 · Trả và thu tiền"], ["Chờ trả"]]} />
       <div className="phead">
         <div className="t"><h1>Chờ trả · {total.toLocaleString("vi-VN")} phiếu yêu cầu</h1><p>Phiếu yêu cầu có phiếu kết quả đã phát hành nhưng chưa trả khách. Trả một phiếu: bấm Trả kết quả. Trả nhiều phiếu một lần: tick các phiếu → chọn cách trả, người nhận → Trả. Còn nợ vẫn trả được – phần mềm nhắc số nợ, lý do không bắt buộc. Thu gộp nhiều phiếu: thẻ Công nợ.</p></div>
       </div>

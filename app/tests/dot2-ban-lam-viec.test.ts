@@ -42,30 +42,31 @@ describe("2.3 Bàn làm việc phiếu", () => {
     // Hai mẫu cùng chỉ tiêu → cùng hạn; hạn phiếu = hạn lớn nhất trong các việc
     for (const code of codes) expect(new Set(asg.filter((a) => a.parameterId === params.find((p) => p.code === code)!.id).map(dueOf)).size).toBe(1);
     expect(out.due).toBe(asg.map((a) => a.expectedOn!).sort().at(-1));
-    expect(await stepOf(r.id)).toBe(1); // ② Đã nhận mẫu – chưa việc nào bắt đầu
+    expect(await stepOf(r.id)).toBe(1); // Đang thử (Tài liệu 12: bỏ bước "Đã nhận mẫu")
     expect(progressSummary(asg)).toMatch(/^0\/8 việc xong/);
   });
 
-  it("bước phiếu đi đủ 6 bước; nút chính theo thứ tự ưu tiên", async () => {
+  it("bước phiếu đi đủ 5 bước (Tài liệu 12): Nháp → Đang thử → Chờ trả → Đã trả → Hoàn tất; nút chính theo thứ tự ưu tiên", async () => {
     const x = await newSample(db, cust, ["CT-07-01"]);
     const can = { nhan: true, duyet: true, tungPhan: true, tra: true, thu: true };
     expect(await stepOf(x.rid)).toBe(1);
     await enter(db, x.id("CT-07-01"), "tnv");
-    expect(await stepOf(x.rid)).toBe(2); // ③ Đang thử (có việc ở ④)
+    expect(await stepOf(x.rid)).toBe(1); // vẫn Đang thử (có kết quả, chưa phát hành)
     await checkAssignments(db, [x.id("CT-07-01")], "tp");
-    expect(await stepOf(x.rid)).toBe(3); // ④ Chờ phát hành
-    expect(primaryFor({ requestId: x.rid, step: 3, can, readySamples: 1, partialSamples: 0, unsentReports: 0, moneyDue: 100_000 })?.label).toBe("Duyệt phát hành 1 mẫu");
+    expect(await stepOf(x.rid)).toBe(1); // đã kiểm, chờ duyệt – phiếu vẫn Đang thử (mẫu ở Chờ duyệt)
+    expect(primaryFor({ requestId: x.rid, step: 1, can, readySamples: 1, partialSamples: 0, unsentReports: 0, moneyDue: 100_000 })?.label).toBe("Duyệt phát hành 1 mẫu");
     // Người không có quyền duyệt (tiếp nhận kiêm thu tiền) thấy nút theo quyền của mình
-    expect(primaryFor({ requestId: x.rid, step: 3, can: { ...can, duyet: false }, readySamples: 1, partialSamples: 0, unsentReports: 0, moneyDue: 100_000 })?.key).toBe("thu");
+    expect(primaryFor({ requestId: x.rid, step: 1, can: { ...can, duyet: false }, readySamples: 1, partialSamples: 0, unsentReports: 0, moneyDue: 100_000 })?.key).toBe("thu");
     const rp = await issueReport(db, x.sid, gd, deps);
-    expect(await stepOf(x.rid)).toBe(4); // ⑤ Đã phát hành (chưa trả, còn nợ)
-    expect(primaryFor({ requestId: x.rid, step: 4, can, readySamples: 0, partialSamples: 0, unsentReports: 1, moneyDue: 100_000 })?.key).toBe("tra");
-    await db.insert(payment).values({ requestId: x.rid, amount: 100_000, paidOn: "2026-11-27", method: "tien_mat", createdBy: "tn" });
+    expect(await stepOf(x.rid)).toBe(2); // Chờ trả
+    expect(primaryFor({ requestId: x.rid, step: 2, can, readySamples: 0, partialSamples: 0, unsentReports: 1, moneyDue: 100_000 })?.key).toBe("tra");
     await markReportSent(db, rp.id, "email", "tn");
-    expect(await stepOf(x.rid)).toBe(5); // ⑥ Hoàn tất
-    expect(primaryFor({ requestId: x.rid, step: 5, can, readySamples: 0, partialSamples: 0, unsentReports: 0, moneyDue: 0 })).toBeNull();
+    expect(await stepOf(x.rid)).toBe(3); // Đã trả – còn nợ
+    await db.insert(payment).values({ requestId: x.rid, amount: 100_000, paidOn: "2026-11-27", method: "tien_mat", createdBy: "tn" });
+    expect(await stepOf(x.rid)).toBe(4); // Hoàn tất (thu đủ)
+    expect(primaryFor({ requestId: x.rid, step: 4, can, readySamples: 0, partialSamples: 0, unsentReports: 0, moneyDue: 0 })).toBeNull();
     expect(primaryFor({ requestId: x.rid, step: 0, can, readySamples: 0, partialSamples: 0, unsentReports: 0, moneyDue: null })?.label).toBe("Nhận mẫu");
-    expect(primaryFor({ requestId: x.rid, step: 2, can, readySamples: 0, partialSamples: 1, unsentReports: 0, moneyDue: 0 })?.key).toBe("tung_phan");
+    expect(primaryFor({ requestId: x.rid, step: 1, can, readySamples: 0, partialSamples: 1, unsentReports: 0, moneyDue: 0 })?.key).toBe("tung_phan");
   });
 
   it("S13 – hủy một chỉ tiêu đang ngâm: tiền giảm, việc ✕, phiếu kết quả ghi “không thực hiện – lý do”", async () => {

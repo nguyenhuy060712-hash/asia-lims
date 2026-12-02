@@ -1,7 +1,7 @@
 import type { Permission } from "./permissions";
 
 /**
- * Nội dung trang Hướng dẫn (Đợt 4 – viết lại theo giao diện sau Đợt 1–3) và bản đồ nút "?".
+ * Nội dung trang Hướng dẫn (Tài liệu 12 – Đợt 4: viết lại theo luồng 3 tầng Phiếu · Mẫu · Chỉ tiêu) và bản đồ nút "?".
  * Thuần dữ liệu (không đọc CSDL) để dùng chung trang /huong-dan, nút "?" trên thanh trên và kiểm thử.
  * - `match`: các đường dẫn mà nút "?" mở thẳng phần này (biểu thức chính quy trên pathname).
  * - `need`: có MỘT trong các quyền này thì phần được xếp lên đầu ("dành cho bạn"); rỗng = mọi người.
@@ -15,23 +15,25 @@ export const HELP: HelpSection[] = [
     id: "bat-dau", title: "Bắt đầu: màn hình chính và menu", who: "Mọi người", need: [], match: [],
     steps: [
       ["Đăng nhập xong vào thẳng Việc của tôi – trang làm việc hằng ngày. Bấm logo ASIA LIMS để quay về đây bất cứ lúc nào.", "/viec"],
-      ["Menu bên trái đi theo đúng thứ tự công việc: Việc của tôi → 1 · Nhận mẫu → 2 · Chờ thử → 3 · Chờ kiểm → 4 · Chờ duyệt → 5 · Trả kết quả và thu tiền → Tra cứu. Mỗi người chỉ thấy bước mình làm."],
+      ["Menu bên trái đi theo đúng thứ tự công việc: Việc của tôi → 1 · Nhận mẫu → 2 · Chờ thử → 3 · Chờ kiểm → 4 · Chờ duyệt → 5 · Trả và thu tiền → Tra cứu. Mỗi người chỉ thấy bước mình làm."],
       ["Mỗi bước là một danh sách có bộ lọc sẵn (Quá hạn, Gấp, Thử lại…). Lọc hay dùng thì bấm ☆ Lưu bộ lọc này để lần sau bấm một lần. Tick nhiều dòng → thanh thao tác hiện ra (ví dụ Nhập kết quả, Kiểm). Xem dạng ☰ Bảng hoặc ▦ Thẻ."],
       ["Ba tầng: Phiếu yêu cầu → Mẫu → Chỉ tiêu. Trang nào cũng có thanh bước và hàng nút đếm (↑ Phiếu · 3 mẫu · 12 chỉ tiêu · phiếu KQ · còn nợ…) để đi lên/xuống tầng."],
+      ["Phiếu: Nháp / báo giá → Đang thử → Chờ trả → Đã trả → Hoàn tất (thu đủ). Mẫu: Đang thử → Chờ duyệt → Đã phát hành (phần mềm tự đổi). Chỉ tiêu: Chờ thử → Có kết quả → Đã kiểm → Đã phát hành."],
       ["Phần cài đặt (Chất lượng · Kỹ thuật · Danh mục · Quản trị) gom ở khối Quản lý cuối menu – bấm để mở; chỉ hiện với người có quyền."],
       ["Số đỏ cạnh Việc của tôi = số việc cần làm ngay. 🔔 trên thanh trên = tổng việc cần xử lý theo vai trò (có thể trễ tối đa 30 giây)."],
-      ["Ô tìm nhanh (Ctrl + K): gõ đúng một mã mẫu, số tem, số phiếu, số phiếu kết quả hoặc mã đợt thì mở thẳng; gõ tên khách hoặc số điện thoại thì ra danh sách."],
+      ["Ô tìm nhanh (Ctrl + K): gõ đúng một mã mẫu, số tem, số phiếu, số phiếu kết quả hoặc mã lần nhận (DN26-…) thì mở thẳng; gõ tên khách hoặc số điện thoại thì ra danh sách."],
       ["📷 trên thanh trên: quét QR tem dán trên mẫu bằng camera máy tính bảng → mở mẫu và hiện việc tới hạn cùng nút đúng bước. Máy không có camera thì quét bằng app camera của điện thoại cũng mở đúng chỗ."],
       ["Nút “?” trên thanh trên mở đúng phần hướng dẫn của màn hình bạn đang xem. Bấm vào tên mình để đổi mật khẩu, bật xác thực 2 lớp.", "/bao-mat"],
       ["Màu và ký hiệu trạng thái dùng thống nhất: ▲ chờ thử · ◆ có kết quả – chờ kiểm · ● đã kiểm · ✓ đã phát hành · ⏸ tạm dừng · ✕ hủy. Hạn: đỏ = quá hạn · vàng = hôm nay · xanh = còn hạn."],
     ],
   },
   {
-    id: "viec-cua-toi", title: "Việc của tôi", who: "Mọi người", need: [], match: [/^\/viec/, /^\/hom-nay/, /^\/tong-quan/],
+    id: "viec-cua-toi", title: "Việc của tôi", who: "Mọi người", need: [], match: [/^\/viec/, /^\/tong-quan/],
     steps: [
       ["Làm ngay: chỉ tiêu đã tới ngày thử của cả phòng (ai rảnh thì làm), gom theo phép thử, quá hạn và Gấp lên đầu. Bấm Thử cùng lúc ▶ để nhập kết quả nhiều mẫu trên một màn hình.", "/viec"],
       ["Mẫu cần chuẩn bị lâu ngày (dưỡng hộ 28 ngày…) chỉ hiện ở Làm ngay khi tới ngày thử; trước đó nằm ở Sắp tới. Phần mềm không bấm giờ sấy/ngâm – chỉ ghi lại khi nhập kết quả."],
-      ["Chờ tôi: việc chờ bạn kiểm, mẫu chờ bạn duyệt, phiếu chờ hậu kiểm, thiết bị sắp hết hạn hiệu chuẩn, việc tạm dừng quá 3 ngày bạn đang theo dõi."],
+      ["Chờ tôi: việc theo vai của bạn – Tiếp nhận: phiếu nháp/báo giá chưa nhận mẫu, mẫu quá hạn trả, phiếu kết quả chờ trả khách. Kiểm: việc chờ kiểm. Giám đốc: giá lệch chờ duyệt, mẫu chờ duyệt, phiếu chờ hậu kiểm. Kế toán: khách còn nợ. Ngoài ra: thiết bị sắp hết hạn hiệu chuẩn, việc tạm dừng bạn theo dõi. Bấm vào dòng nào là mở đúng danh sách đó."],
+      ["Màu theo hạn ở mọi chỗ: đỏ = quá hạn · vàng = hạn hôm nay · xanh = còn hạn. Làm đỏ trước, rồi vàng."],
       ["Ghi nhiệt độ – độ ẩm phòng mỗi sáng ở khung Ghi điều kiện môi trường (mẻ thử trong ngày tự lấy số này)."],
       ["Giám đốc, Trưởng phòng thấy thêm các chỉ số ở đầu trang: việc trễ hạn, việc tạm dừng, mẫu chờ duyệt, nợ quá 30 ngày."],
     ],
@@ -47,13 +49,13 @@ export const HELP: HelpSection[] = [
       ["Đọc khối Xem xét năng lực ngay dưới tiêu đề: ⚠ cấu hình chưa xác minh 🔴, không ai có chứng chỉ, thiết bị hết hạn… Có cảnh báo thì thống nhất với khách và ghi cách xử lý vào ô bên cạnh nút Nhận mẫu."],
       ["Bấm Nhận mẫu → phần mềm cấp số phiếu, mã mẫu, hạn từng việc; cảnh báo được ghi vào nhật ký phiếu và báo chuông cho người liên quan."],
       ["In tem: ⋯ › 🏷 In tem. Dán tem QR lên túi/khay, viết mã ngắn lên từng viên."],
-      ["Danh sách phiếu (1 · Nhận mẫu) có bộ lọc sẵn: Đang làm · Chờ phát hành · Chờ trả · Còn nợ · Tạm dừng · Nháp; lưu bộ lọc hay dùng bằng ☆; tick nhiều phiếu để gắn/bỏ Gấp.", "/tiep-nhan"],
+      ["Danh sách phiếu (1 · Nhận mẫu) có bộ lọc sẵn: Đang thử · Chờ phát hành · Chờ trả · Còn nợ · Tạm dừng · Nháp / báo giá; lưu bộ lọc hay dùng bằng ☆; tick nhiều phiếu để gắn/bỏ Gấp.", "/tiep-nhan"],
     ],
   },
   {
     id: "ban-lam-viec", title: "Bàn làm việc của phiếu", who: "Mọi người", need: [], match: [/^\/tiep-nhan\/(?!moi|dot)[^/]+\/?$/],
     steps: [
-      ["Mọi việc của một phiếu làm trên một trang. Trên cùng là thanh bước: Nháp › Đã nhận mẫu › Đang thử › Chờ phát hành › Đã phát hành › Hoàn tất."],
+      ["Mọi việc của một phiếu làm trên một trang. Trên cùng là thanh bước: Nháp / báo giá › Đang thử › Chờ trả › Đã trả › Hoàn tất (thu đủ). Phiếu còn chỉ tiêu chưa phát hành thì vẫn ở Đang thử."],
       ["Bên phải tiêu đề luôn có MỘT nút chính theo việc cần làm tiếp: Nhận mẫu → Duyệt phát hành … mẫu / Phát hành phần đã kiểm → Trả kết quả → Thu tiền. Thao tác ít dùng ở nút ⋯ (thêm/hủy mẫu, chỉ tiêu, tạm dừng cả phiếu, Gấp, in tem, biên bản thử nghiệm, hủy phiếu)."],
       ["Thẻ Tiến độ: ma trận mẫu × chỉ tiêu. Bấm một ô để mở khung chỉ tiêu bên phải (hoặc “mở trang chỉ tiêu ↗”): hạn, chuẩn bị, kết quả, số đo gốc, và các nút Nhập kết quả · Kiểm · Đổi hạn… · Tạm dừng… · Trả lại / yêu cầu thử lại… · Hủy việc…"],
       ["Các thẻ khác: Mẫu · Chỉ tiêu và giá · Phiếu kết quả · Tiền · Tệp. Đường dẫn trên thanh địa chỉ giữ đúng thẻ và việc đang mở – gửi cho đồng nghiệp là họ mở đúng chỗ."],
@@ -125,7 +127,7 @@ export const HELP: HelpSection[] = [
   {
     id: "tra-ket-qua", title: "Trả kết quả và thu tiền", who: "Tiếp nhận · Kế toán", need: ["tiep_nhan.tao", "tai_chinh.cong_no"], match: [/^\/tiep-nhan\/[^/]+\/tra/, /^\/tra-ket-qua/, /^\/cong-no/],
     steps: [
-      ["5 · Trả kết quả và thu tiền › thẻ Chờ trả: phiếu yêu cầu có phiếu kết quả đã phát hành mà chưa trả, kèm số còn nợ. Trả một phiếu: bấm Trả kết quả. Trả nhiều phiếu một lần: tick các phiếu → chọn cách trả, người nhận → Trả kết quả ✓.", "/tra-ket-qua"],
+      ["5 · Trả và thu tiền › thẻ Chờ trả: phiếu yêu cầu có phiếu kết quả đã phát hành mà chưa trả, kèm số còn nợ. Trả một phiếu: bấm Trả kết quả. Trả nhiều phiếu một lần: tick các phiếu → chọn cách trả, người nhận → Trả kết quả ✓.", "/tra-ket-qua"],
       ["Hoặc trên phiếu: khi có phiếu kết quả phát hành, nút chính của phiếu thành Trả kết quả → chọn các phiếu chưa trả, cách trả, người nhận → Ghi nhận đã trả."],
       ["Còn nợ vẫn trả được (linh hoạt): phần mềm nhắc số nợ, ô ghi chú không bắt buộc; nhật ký ghi lại số nợ lúc trả."],
       ["Thu theo từng phiếu: nút chính Thu tiền hoặc thẻ Tiền của phiếu. Ghi sai thì ghi khoản điều chỉnh âm có lý do – không xóa."],
@@ -136,8 +138,8 @@ export const HELP: HelpSection[] = [
     id: "dot-nhan", title: "Một lần nhận nhiều nhóm vật liệu (mã lần nhận)", who: "Tiếp nhận", need: ["tiep_nhan.tao"], match: [/^\/tiep-nhan\/dot/],
     steps: [
       ["Khách mang gạch + cát + đá cùng lúc: 1 · Nhận mẫu › + Nhận mẫu mới → tick cả 3 nhóm. Phần mềm tự tách mỗi nhóm một phiếu (số riêng), chung một mã lần nhận DN26-… và cùng số phiếu giấy của khách.", "/tiep-nhan/moi"],
-      ["Khai mẫu, chọn chỉ tiêu ở từng phiếu (bấm tên phiếu trong Các phiếu trong đợt). Cần thêm nhóm: Thêm phiếu vào đợt."],
-      ["Nhận mẫu tất cả: phiếu nào thiếu thông tin được báo riêng, không kéo phiếu khác. In tem cả đợt một lần."],
+      ["Khai mẫu, chọn chỉ tiêu ở từng phiếu (bấm tên phiếu trong “Các phiếu trong lần nhận”, hoặc bấm nhãn ▦ Lần nhận DN26-… trên một phiếu để mở trang chung). Cần thêm nhóm: Thêm phiếu vào lần nhận."],
+      ["Nhận mẫu tất cả: phiếu nào thiếu thông tin được báo riêng, không kéo phiếu khác. In tem cả lần nhận một lần."],
       ["Thu tiền gộp một lần (tự chia vào từng phiếu, phiếu nhận trước trước). Trả kết quả gộp: tải một gói ZIP chứa nguyên các PDF gốc (QR, mã băm vẫn khớp)."],
     ],
   },
@@ -154,7 +156,7 @@ export const HELP: HelpSection[] = [
     steps: [
       ["Khách gọi hỏi tiến độ: Ctrl+K gõ số điện thoại (gõ liền hay có dấu cách đều được) hoặc mã → mở phiếu, đọc thanh tiến độ và “dự kiến xong”.", "/tra-cuu"],
       ["Tra cứu › thẻ Mẫu: tìm mẫu và phiếu kết quả, lọc theo ngày nhận, nhóm, trạng thái, kết quả; ⬇ Xuất Excel."],
-      ["Tra cứu › thẻ Chỉ tiêu: mọi chỉ tiêu ở mọi bước. Công nợ ở 5 · Trả kết quả và thu tiền. Mẫu lưu sau thử ghi sổ ngoài (phần mềm không quản lý).", "/chi-tieu"],
+      ["Tra cứu › thẻ Chỉ tiêu: mọi chỉ tiêu ở mọi bước. Công nợ ở 5 · Trả và thu tiền. Mẫu lưu sau thử ghi sổ ngoài (phần mềm không quản lý).", "/chi-tieu"],
     ],
   },
   {
@@ -210,9 +212,18 @@ export function helpSectionFor(pathname: string): string {
   return HELP.find((s) => s.match.some((re) => re.test(p)))?.id ?? "bat-dau";
 }
 
+/** Luồng công việc 3 tầng (Tài liệu 12 mục 4) – hiện đầu trang Hướng dẫn: [mục menu, tầng, ai làm, việc chính, đường dẫn] */
+export const HELP_FLOW: [string, string, string, string, string][] = [
+  ["1 · Nhận mẫu", "Phiếu", "Tiếp nhận", "Lập phiếu (nhiều nhóm tự tách), khai mẫu, chọn gói chỉ tiêu, báo giá, Nhận mẫu, in tem", "/tiep-nhan"],
+  ["2 · Chờ thử", "Chỉ tiêu", "Thử nghiệm viên", "Tick 1 hoặc nhiều mẫu cùng phép thử → nhập số đo gốc → Xong", "/cho-thu"],
+  ["3 · Chờ kiểm", "Chỉ tiêu", "Trưởng phòng / người kiểm", "Kiểm từng chỉ tiêu ngay khi có kết quả · Trả lại · Thử lại", "/cho-kiem"],
+  ["4 · Chờ duyệt", "Mẫu", "Giám đốc", "Duyệt từng mẫu hoặc nhiều mẫu; phát hành đủ hoặc từng phần", "/duyet"],
+  ["5 · Trả và thu tiền", "Phiếu", "Tiếp nhận · Kế toán", "Trả nhiều phiếu một lần; thu từng phiếu hoặc thu gộp", "/tra-ket-qua"],
+];
+
 /** Phím tắt và mẹo chung, hiện đầu trang Hướng dẫn */
 export const HELP_TIPS: [string, string][] = [
-  ["Ctrl + K", "Tìm nhanh mã mẫu, số tem, số phiếu, mã đợt, khách, số điện thoại"],
+  ["Ctrl + K", "Tìm nhanh mã mẫu, số tem, số phiếu, mã lần nhận, khách, số điện thoại"],
   ["📷", "Quét QR tem để mở mẫu và việc tới hạn"],
   ["Tab / Enter", "Sang ô kế tiếp khi nhập số liệu"],
   ["Esc · Ctrl + Enter", "Đóng khung bên · gửi biểu mẫu đang mở"],

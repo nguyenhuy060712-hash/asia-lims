@@ -32,7 +32,16 @@ describe("2.6 Trả kết quả", () => {
     const rp = await db.query.report.findFirst({ where: eq(report.id, x.rp.id) });
     expect(rp).toMatchObject({ sentVia: "zalo", sentBy: "tn", sentTo: "Anh Tùng – Zalo 0988111222" });
     expect((await sampleOf(db, x.sid))?.status).toBe("da_tra");
-    await expect(markReportsSent(db, [x.rp.id], { via: "email", userId: "tn" })).rejects.toThrow(/đã trả rồi/);
+    await expect(markReportsSent(db, [x.rp.id], { via: "email", userId: "tn" })).rejects.toThrow(/đã trả rồi/);  });
+
+  it("trả gộp phiếu còn nợ + phiếu đã thu đủ: nhật ký chỉ ghi “còn nợ” cho đúng phiếu còn nợ (Đợt 4)", async () => {
+    const owe = await issued();
+    const paid = await issued();
+    await db.insert(payment).values({ requestId: paid.rid, amount: 100_000, paidOn: "2026-12-01", method: "tien_mat", createdBy: "tn" });
+    const r = await markReportsSent(db, [owe.rp.id, paid.rp.id], { via: "email", userId: "tn" });
+    const by = new Map(r.sent.map((x) => [x.id, x]));
+    expect(by.get(owe.rp.id)).toMatchObject({ debt: 100_000, reason: "Trả khi còn nợ – không ghi lý do" });
+    expect(by.get(paid.rp.id)).toMatchObject({ debt: 0, reason: null });
   });
 
   it("đã thu đủ: trả nhiều phiếu (nhiều mẫu của cùng phiếu yêu cầu) một lần, không cần lý do", async () => {

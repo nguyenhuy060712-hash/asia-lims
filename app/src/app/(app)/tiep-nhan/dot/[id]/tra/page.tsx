@@ -29,11 +29,11 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="page" style={{ maxWidth: 900 }}>
       <PrimaryHotkey />
-      <Crumb items={[["Phiếu yêu cầu", "/tiep-nhan"], [`Đợt ${ov.b.code}`, `/tiep-nhan/dot/${id}`], ["Trả kết quả gộp"]]} />
+      <Crumb items={[["Phiếu yêu cầu", "/tiep-nhan"], [`Lần nhận ${ov.b.code}`, `/tiep-nhan/dot/${id}`], ["Trả kết quả gộp"]]} />
       <div className="phead"><div className="t"><h1>Trả kết quả gộp · {ov.b.code}</h1><p>{ov.b.customer.name}{ov.b.project ? ` · ${ov.b.project}` : ""}</p></div>
         {reps.length > 0 && <div className="acts"><a className="btn" href={`/api/dot/${id}/goi`}>⬇ Tải một gói PDF ({reps.length} phiếu)</a></div>}
       </div>
-      {reps.length === 0 ? <section className="card card-b">Không còn phiếu kết quả nào chưa trả trong đợt. <Link href={`/tiep-nhan/dot/${id}`}>Về đợt nhận</Link></section> : (
+      {reps.length === 0 ? <section className="card card-b">Không còn phiếu kết quả nào chưa trả trong lần nhận. <Link href={`/tiep-nhan/dot/${id}`}>Về lần nhận</Link></section> : (
         <ActionForm action={sendReportsAction}>
           <section className="card">
             <div className="card-h"><h2>Phiếu chưa trả ({reps.length})</h2></div>
@@ -48,7 +48,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               <div className="field"><label htmlFor="recipient">Người nhận</label><input id="recipient" name="recipient" className="inp" placeholder="Tên, email hoặc số Zalo người nhận" /></div>
               {ov.due > 0 && (
                 <div className="banner warn" style={{ margin: 0, display: "grid", gap: 8 }}>
-                  <span>⚠ <b>Đợt chưa thu đủ tiền</b> – còn {fmtMoney(ov.due)} đ. <Link href={`/tiep-nhan/dot/${id}`}>Thu tiền gộp trước</Link> hoặc ghi lý do vẫn trả.</span>
+                  <span>⚠ <b>Lần nhận chưa thu đủ tiền</b> – còn {fmtMoney(ov.due)} đ. <Link href={`/tiep-nhan/dot/${id}`}>Thu tiền gộp trước</Link> hoặc ghi lý do vẫn trả.</span>
                   <div className="field"><label htmlFor="debtReason">Lý do vẫn trả khi chưa thu đủ (bắt buộc)</label><input id="debtReason" name="debtReason" className="inp" /></div>
                 </div>
               )}

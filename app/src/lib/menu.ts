@@ -35,7 +35,7 @@ export function buildMenu(has: Has, nowCount = 0): NavGroup[] {
   if (has("ket_qua.soat_xet")) flow.push({ href: "/cho-kiem", label: "3 · Chờ kiểm", also: ["/soat-xet"] });
   if (has("ket_qua.duyet")) flow.push({ href: "/duyet", label: "4 · Chờ duyệt" });
   const tra = pick(stepTabs("tra", has));
-  if (tra) flow.push({ ...tra, label: "5 · Trả kết quả và thu tiền" });
+  if (tra) flow.push({ ...tra, label: "5 · Trả và thu tiền" });
 
   const quality: NavItem[] = [
     ...(has("chat_luong.bao_khong_phu_hop") ? [{ href: "/chat-luong/khong-phu-hop", label: "Sự không phù hợp" }] : []),

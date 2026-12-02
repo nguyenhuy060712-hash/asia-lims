@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/", destination: "/viec", permanent: false },
+      // Trang "Hôm nay" cũ (trước Tài liệu 09) → Việc của tôi; không còn "Của tôi / Cả phòng" nên bỏ ?ai=
+      { source: "/hom-nay", destination: "/viec", permanent: false },
       // Tài liệu 12 – Đợt 1: trang cũ của tầng chỉ tiêu → danh sách mới (link cũ không hỏng)
       { source: "/bang-cong-viec", destination: "/cho-thu", permanent: false },
       { source: "/mau", destination: "/cho-thu", permanent: false },

@@ -1,6 +1,8 @@
 # Tài liệu 09 – ĐẶC TẢ TRẢI NGHIỆM NGƯỜI DÙNG PHẦN THÍ NGHIỆM (bản 3 – bản để duyệt và làm)
 *27/11/2026 · Trạng thái: **đã duyệt khuyến nghị (mục 20)**, bổ sung chế độ một người làm trọn quy trình (mục 6.9) – chưa code · Thay thế bản 1 và 2 · Phạm vi: từ lúc khách gửi yêu cầu đến lúc trả kết quả, thu tiền và lưu/hủy mẫu.*
 
+> **Cập nhật 02/12/2026 – Tài liệu 12 thay một phần tài liệu này.** Luồng việc (mục 6) và menu (mục 10.1) nay theo **3 tầng Phiếu · Mẫu · Chỉ tiêu** ở Tài liệu 12. Những gì dưới đây **không còn đúng**: 6 bước của việc (nay 4 bước Chờ thử → Có kết quả → Đã kiểm → Đã phát hành; bỏ Chờ/Đang chuẩn bị, không bấm giờ), giao việc (bỏ – ai rảnh thì làm), Bảng công việc kéo thả (M6), danh sách Mẻ thử, thẻ Kết quả, "Kiểm và duyệt" chung một mục, Mẫu lưu, màn hình Nhận cùng đợt (M11 – nay tick nhiều nhóm trong một màn hình nhận), thanh 6 bước của phiếu (nay Nháp / báo giá → Đang thử → Chờ trả → Đã trả → Hoàn tất). Các quy tắc còn lại (bốn mắt, phát hành từng phần/-B1/-R1, làm trọn quy trình + hậu kiểm, tạm dừng, thử lại, Ctrl+K, quét tem, nhật ký) **giữ nguyên**. Đường dẫn cũ tự chuyển sang chỗ mới.
+
 Bản này viết để **duyệt một lần rồi làm đến khi đưa vào dùng**. Mỗi quy tắc đều có: ai làm, làm ở đâu, phần mềm kiểm điều kiện gì, sai thì báo gì, có lùi lại được không. Mục 15 đối chiếu từng màn hình và từng thao tác đang có để bảo đảm **không mất chức năng nào**. Mục 18 ghi rõ những gì **cố ý chưa làm**, để không bị hiểu là bỏ sót.
 
 ## Mục lục
@@ -541,21 +543,21 @@ Công ty ít người nên **phần mềm không gắn quy trình vào con ngư�
 
 ## 10. ĐIỀU HƯỚNG, MENU, TÌM NHANH, QUÉT TEM
 
-### 10.1. Menu theo quy trình (sửa 28/11/2026 – thay menu 7 mục)
-Menu 7 mục cũ chia theo *loại màn hình* nên các bước nằm rải rác (Mẻ thử, Công nợ ở Tra cứu; Kiểm và duyệt trong nhóm Bảng công việc; không có mục Trả kết quả; 16 mục cài đặt mở sẵn giữa phần làm hằng ngày). Menu mới đi theo **thứ tự công việc**, cùng tên với thanh bước trên phiếu.
+### 10.1. Menu theo quy trình (sửa 02/12/2026 theo Tài liệu 12 mục 4)
+Mỗi mục là **một danh sách có bộ lọc sẵn** ở đúng tầng (Phiếu · Mẫu · Chỉ tiêu), cùng tên với thanh bước.
 
-| Mục | Nội dung (thẻ trong trang) | Ai thấy (vai mặc định) |
+| Mục | Danh sách (tầng) | Ai thấy (vai mặc định) |
 |---|---|---|
-| **Việc của tôi** | Trang mở đầu; số trên menu = việc cần làm ngay | Mọi người |
-| **1 · Nhận mẫu** | Danh sách phiếu yêu cầu (lọc: đang làm, chờ phát hành, chờ trả, nợ, tạm dừng); nút **+ Phiếu mới**, **Nhận cùng đợt** trong trang | Tiếp nhận, Trưởng phòng, Giám đốc |
-| **2 · Thử nghiệm** | Thẻ: Bảng công việc · Giao việc (bảng danh sách) · Mẻ thử · Kết quả (mọi kết quả đã nhập, sửa 01/12/2026) · Thuê ngoài. Bấm vào thẻ việc chỗ nào cũng mở khung việc; thẻ ở cột Tới hạn thử có nút Nhập kết quả ▶ | Thử nghiệm viên, Trưởng phòng |
-| **3 · Kiểm và duyệt** | Thẻ: Kiểm · Duyệt phát hành | Trưởng phòng, Giám đốc |
-| **4 · Trả kết quả và thu tiền** | Thẻ: Chờ trả (`/tra-ket-qua` – mọi phiếu có phiếu KQ chưa trả) · Công nợ · Mẫu lưu | Tiếp nhận, Kế toán, Trưởng phòng, Giám đốc |
-| **Tra cứu** | Tìm mẫu, phiếu kết quả; xuất Excel | Mọi người |
-| **▸ Quản lý** (thu gọn, tự mở khi đang ở trang bên trong) | Chất lượng: Sự không phù hợp · Hậu kiểm · Truy vết · Báo cáo năm — Kỹ thuật: Cấu hình phép thử · Sổ xác minh · Thiết bị · Phòng thử nghiệm — Danh mục: Khách hàng · Chỉ tiêu và giá · Thầu phụ · Văn bản — Quản trị: Người dùng · Vai trò · Ủy quyền · Làm trọn quy trình · Cấu hình chung · Nhật ký | Theo quyền |
+| **Việc của tôi** | Việc theo vai, tô 3 màu hạn (đỏ quá hạn · vàng hôm nay · xanh còn hạn); hậu kiểm, duyệt giá, chờ trả, công nợ nằm ở Chờ tôi | Mọi người |
+| **1 · Nhận mẫu** | Phiếu (lọc Nháp / báo giá, Đang thử…); nút **+ Nhận mẫu mới** (nhiều nhóm tự tách phiếu) | Tiếp nhận, Trưởng phòng, Giám đốc |
+| **2 · Chờ thử** | Chỉ tiêu ở bước Chờ thử, lọc theo phép thử; tick 1 hoặc nhiều → Nhập kết quả; nút Thuê ngoài, Phiếu ghi giấy | Thử nghiệm viên, Trưởng phòng |
+| **3 · Chờ kiểm** | Chỉ tiêu Có kết quả; tick → Kiểm; Trả lại / Thử lại | Người có quyền kiểm |
+| **4 · Chờ duyệt** | Mẫu Chờ duyệt (x/y chỉ tiêu đã kiểm); duyệt đủ / từng phần, nhiều mẫu một lần | Giám đốc |
+| **5 · Trả và thu tiền** | Thẻ Chờ trả (tick nhiều phiếu → Trả) · Công nợ (tick phiếu → Thu gộp) | Tiếp nhận, Kế toán |
+| **Tra cứu** | Thẻ Mẫu · Chỉ tiêu, không lọc sẵn; xuất Excel | Mọi người |
+| **▸ Quản lý** (thu gọn) | Chất lượng · Kỹ thuật · Danh mục (+ Gói chỉ tiêu) · Quản trị | Theo quyền |
 
-Quy tắc: (1) mục menu là **nơi chốn**, việc tạo mới là **nút trong trang**; (2) trang con của cùng một bước là **thẻ** đầu trang; (3) mỗi vai thấy 3–6 mục hằng ngày; (4) đường dẫn cũ giữ nguyên (link đã gửi không hỏng). Nguồn duy nhất: `app/src/lib/menu.ts` (`buildMenu`, `stepTabs`).
-Tổng quan và chỉ số chuyển vào đầu trang "Việc của tôi" của Giám đốc; Hướng dẫn chuyển thành nút "?" trên mỗi trang.
+Quy tắc: mục menu là **nơi chốn**, việc tạo mới là **nút trong trang**; đường dẫn cũ tự chuyển hướng (`app/next.config.ts`). Nguồn duy nhất: `app/src/lib/menu.ts`.
 
 ### 10.2. Tìm nhanh (Ctrl+K) và quét tem
 - Tìm theo: mã mẫu, số phiếu yêu cầu, số phiếu kết quả, tên khách, số điện thoại liên hệ, số tem niêm phong, mã đợt.
@@ -750,23 +752,23 @@ Bốn mắt và các điều kiện ở mục 6 kiểm thêm, độc lập với
 | Hiện nay | Sau thiết kế | Ghi chú |
 |---|---|---|
 | Tổng quan | Đầu trang Việc của tôi (chỉ số) | Giữ tiến độ xây dựng ở trang Hướng dẫn |
-| Hôm nay | **Việc của tôi** | Thêm Chờ tôi, Sắp tới; gom theo phép thử |
-| Mẫu & giao việc | **Bảng công việc** (+ lọc) | Giao việc trên thẻ |
+| Hôm nay | **Việc của tôi** (`/hom-nay` chuyển hướng) | Thêm Chờ tôi, Sắp tới; gom theo phép thử |
+| Mẫu & giao việc | ~~Bảng công việc~~ → **2 · Chờ thử** (Tài liệu 12) | Bỏ giao việc |
 | Tiếp nhận (danh sách) | Phiếu yêu cầu | Thêm thanh tiến độ, lọc |
 | Tiếp nhận › Tạo | Phiếu yêu cầu › Tạo | Giữ lưới khai mẫu |
 | Tiếp nhận › chi tiết | **Bàn làm việc của phiếu** | Thêm thanh tiến trình, ma trận, nhật ký, nút chính |
 | Tiếp nhận › Tem | ⋯ › In tem | Giữ |
-| Phiên thử (danh sách) | 2 · Thử nghiệm › Mẻ thử | Giữ để truy vết |
+| Phiên thử (danh sách) | Bỏ danh sách (`/phien-thu` → 2 · Chờ thử); mẻ thử vẫn mở từ trang chỉ tiêu để truy vết | Tài liệu 12 |
 | Phiên thử › Mở | Bỏ – tự tạo trong M5 | Thiết bị, môi trường tự điền |
 | Phiên thử › chi tiết (nhập) | **Nhập kết quả (M5)** | Giữ mọi tính năng nhập |
 | Phiên thử › Phiếu giấy | M5 › In phiếu ghi giấy | Giữ |
-| Soát xét | **Kiểm và duyệt (M7)** – kiểm theo việc | Gỡ T1, T2 |
-| Duyệt | M7 – duyệt phát hành | Thêm từng phần, chạy nền |
+| Soát xét | **3 · Chờ kiểm** – kiểm theo chỉ tiêu (`/soat-xet` chỉ còn Tự kiểm và phát hành) | Gỡ T1, T2 |
+| Duyệt | **4 · Chờ duyệt** | Thêm từng phần, chạy nền |
 | Mẫu › chi tiết | Trang mẫu (M12) | Giữ, thêm nhật ký và thanh tiến độ |
-| Mẫu lưu | 4 · Trả kết quả và thu tiền › Mẫu lưu | Giữ |
-| Thầu phụ | 2 · Thử nghiệm › Thuê ngoài + Quản lý › Danh mục › Thầu phụ | Giữ |
+| Mẫu lưu | Bỏ (ASIA ghi sổ ngoài); `/mau-luu` → Chờ trả | Tài liệu 12 |
+| Thầu phụ | 2 · Chờ thử › Thuê ngoài + Quản lý › Danh mục › Thầu phụ | Giữ |
 | Tra cứu | Tra cứu | Giữ |
-| Công nợ | 4 · Trả kết quả và thu tiền › Công nợ + thẻ Tiền trên phiếu | Giữ |
+| Công nợ | 5 · Trả và thu tiền › Công nợ (thu gộp) + thẻ Tiền trên phiếu | Giữ |
 | Hướng dẫn | Nút "?" + trang Hướng dẫn | Viết lại theo giao diện mới |
 | Các trang Danh mục, Cấu hình, Chất lượng, Quản trị, Bảo mật | Giữ nguyên, chỉ đổi vị trí trong menu | – |
 | Xác thực QR công khai | Giữ; thêm chuỗi phiếu liên quan | – |

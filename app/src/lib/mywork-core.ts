@@ -11,11 +11,20 @@ import { addWorkingDays, dueOf, holidaysOf, lateState, priorityOf, readyOn, work
 import { calibrationState } from "./catalog-core";
 import { debtByCustomer } from "./money-core";
 import { activeGrant } from "./workflow-core";
+import { dueKind } from "./due";
+import { noticeCounts } from "./notify-core";
 
 type Row = { a: typeof assignment.$inferSelect; s: { id: string; code: string | null; nameRaw: string; requestId: string; receivedQty: number | null; requiredQty: number | null }; reqNo: string | null; receivedOn: string; groupNo: number; cust: string; p: { name: string; code: string }; tech: string | null };
 type St = { name: string; hours?: number; days?: number; startedAt?: string | null; doneAt?: string | null };
 export type WorkItem = Row & { due: string | null; late: "xanh" | "cam" | "do" | null; absent: boolean; priority: "gap" | "thu_lai" | "thuong" };
-export type TestGroup = { key: string; name: string; items: WorkItem[]; samples: number; requests: number; retests: number; returned: number; late: number; urgent: number; firstDue: string | null };
+export type TestGroup = { key: string; name: string; items: WorkItem[]; samples: number; requests: number; retests: number; returned: number; late: number; today: number; urgent: number; firstDue: string | null };
+/** Đếm theo quy ước 3 màu hạn (lib/due.ts): đỏ quá hạn · vàng hôm nay · xanh còn hạn */
+export type DueCount = { red: number; yellow: number; green: number };
+export function dueCount(xs: { due: string | null }[], today: string): DueCount {
+  const c = { red: 0, yellow: 0, green: 0 };
+  for (const x of xs) { const k = dueKind(x.due, today); if (k === "qua_han") c.red++; else if (k === "hom_nay") c.yellow++; else if (k) c.green++; }
+  return c;
+}
 /** Chờ thử (gồm chờ/đang chuẩn bị cũ) */
 const WAITING = ["cho_chuan_bi", "dang_chuan_bi", "den_han"];
 
@@ -31,10 +40,10 @@ export async function absentUsers(db: Db, today: string, holidays?: string[]) {
   return new Set(users.filter((u) => { const l = last.get(u.id); return !l || workingDaysBetween(vnDay(l), today, hol) >= 2; }).map((u) => u.id));
 }
 
+/** scope: giữ để tương thích – Tài liệu 12 bỏ giao việc, mọi người thử thấy chung một danh sách */
 export type MyWorkOpts = { scope?: "toi" | "phong"; key?: string | null; now?: Date };
 
 export async function myWork(db: Db, me: { id: string; perms: Set<Permission> }, today: string, o: MyWorkOpts = {}) {
-  const scope = o.scope ?? "toi";
   const holidays = await holidaysOf(db);
   const has = (p: Permission) => me.perms.has(p);
   const canTest = has("thu_nghiem.nhap");
@@ -53,7 +62,9 @@ export async function myWork(db: Db, me: { id: string; perms: Set<Permission> },
   // "Làm ngay" chỉ gồm việc đã tới ngày thử theo kế hoạch (ngày nhận + số ngày chuẩn bị như dưỡng hộ 28 ngày); phần mềm không đếm giờ.
   const ready = (x: WorkItem) => readyOn(x.receivedOn, x.a.stages as St[]) <= today;
   const waiting = (x: WorkItem) => WAITING.includes(x.a.status) && !x.a.outsourced && !x.a.pause;
-  const work = canTest || scope === "phong" ? items.filter((x) => waiting(x) && ready(x) && (!o.key || keyOf(x) === o.key)) : [];
+  // Theo vai (Tài liệu 12 mục 4): chỉ người thử (hoặc Trưởng phòng theo dõi) thấy Làm ngay / Sắp tới – Tiếp nhận, Kế toán, Giám đốc không
+  const testerView = canTest || has("thu_nghiem.phan_cong");
+  const work = testerView ? items.filter((x) => waiting(x) && ready(x) && (!o.key || keyOf(x) === o.key)) : [];
   const ordered = workOrder(work.map((x) => ({ ...x, ...x.a })), today).map((x) => work.find((w) => w.a.id === x.id)!);
 
   /* ===== 1. LÀM NGAY ===== */
@@ -61,7 +72,7 @@ export async function myWork(db: Db, me: { id: string; perms: Set<Permission> },
   const tests = new Map<string, TestGroup>();
   for (const x of due) {
     const k = keyOf(x);
-    const g = tests.get(k) ?? { key: k, name: x.p.name, items: [], samples: 0, requests: 0, retests: 0, returned: 0, late: 0, urgent: 0, firstDue: null };
+    const g = tests.get(k) ?? { key: k, name: x.p.name, items: [], samples: 0, requests: 0, retests: 0, returned: 0, late: 0, today: 0, urgent: 0, firstDue: null };
     g.items.push(x);
     tests.set(k, g);
   }
@@ -70,7 +81,9 @@ export async function myWork(db: Db, me: { id: string; perms: Set<Permission> },
     g.requests = new Set(g.items.map((x) => x.s.requestId)).size;
     g.retests = g.items.filter((x) => x.a.attempt > 1).length;
     g.returned = g.items.filter((x) => x.a.reviewNote).length;
-    g.late = g.items.filter((x) => x.late === "do").length;
+    const dc = dueCount(g.items, today);
+    g.late = dc.red;
+    g.today = dc.yellow;
     g.urgent = g.items.filter((x) => x.a.priority === "gap").length;
     g.firstDue = g.items.map((x) => x.due).filter((d): d is string => !!d).sort()[0] ?? null;
   }
@@ -125,17 +138,32 @@ export async function myWork(db: Db, me: { id: string; perms: Set<Permission> },
     delay = [...m.values()];
   }
 
+  /* ===== VIỆC THEO VAI (Tài liệu 12 mục 4): tiếp nhận · trả · thu tiền · duyệt giá – mỗi vai chỉ thấy phần mình ===== */
+  const nc = await noticeCounts(db, me.id, today);
+  const desk = {
+    drafts: has("tiep_nhan.tao") ? (await db.select({ id: request.id }).from(request).where(eq(request.status, "nhap"))).length : 0,
+    price: has("ket_qua.duyet") ? nc.price : 0,
+    unsent: has("tiep_nhan.tao") || has("tai_chinh.cong_no") ? nc.unsent : 0,
+    unsent7: has("tiep_nhan.tao") || has("tai_chinh.cong_no") ? nc.unsent7 : 0,
+    overdue: has("tiep_nhan.tao") ? nc.overdue : 0,
+    debt: null as null | { customers: number; amount: number; d30: number },
+  };
+  const debts = has("tai_chinh.cong_no") || has("ket_qua.duyet") ? await debtByCustomer(db, today) : [];
+  if (has("tai_chinh.cong_no")) {
+    const owe = debts.filter((c) => c.due > 0);
+    desk.debt = { customers: owe.length, amount: owe.reduce((t, c) => t + c.due, 0), d30: owe.reduce((t, c) => t + c.aging.d60 + c.aging.d90 + c.aging.d90p, 0) };
+  }
+
   /* ===== 4. SẮP TỚI: việc tới hạn ngày làm việc kế tiếp ===== */
   const tomorrow = addWorkingDays(today, 1, holidays);
   // Sắp tới: việc tới ngày thử vào ngày làm việc kế tiếp (ví dụ mẫu dưỡng hộ đủ ngày)
-  const upcoming = (canTest || scope === "phong" ? items : []).filter((x) => waiting(x) && !ready(x) && readyOn(x.receivedOn, x.a.stages as St[]) <= tomorrow);
+  const upcoming = (testerView ? items : []).filter((x) => waiting(x) && !ready(x) && readyOn(x.receivedOn, x.a.stages as St[]) <= tomorrow);
 
   /* ===== 5. CHỈ SỐ (Giám đốc, Trưởng phòng) ===== */
   let kpi: { latePct: number; late: number; openTasks: number; paused: number; waitApprove: number; debt30: number } | null = null;
   if (lead) {
     const openTasks = items.filter((x) => [...WAITING, "da_nhap"].includes(x.a.status));
     const late = openTasks.filter((x) => x.late === "do").length;
-    const debts = has("tai_chinh.cong_no") || has("ket_qua.duyet") ? await debtByCustomer(db, today) : [];
     kpi = {
       latePct: openTasks.length ? Math.round((late / openTasks.length) * 100) : 0, late, openTasks: openTasks.length,
       paused: items.filter((x) => x.a.pause).length,
@@ -147,7 +175,7 @@ export async function myWork(db: Db, me: { id: string; perms: Set<Permission> },
   const next = items.filter((x) => waiting(x) && !ready(x)).map((x) => readyOn(x.receivedOn, x.a.stages as St[])).sort()[0] ?? null;
   const testKeys = [...new Map(items.filter((x) => WAITING.includes(x.a.status) && !x.a.outsourced).map((x) => [keyOf(x), x.p.name])).entries()];
 
-  return { testGroups, returned, retests, toCheck, selfCheck, toApprove, postReview, paused, eqWarn, delay, upcoming, kpi, next, testKeys, absentNames: await namesOf(db, [...new Set(items.filter((x) => x.absent).map((x) => x.a.technicianId!))]) };
+  return { testerView, desk, toCheckDue: dueCount(toCheck, today), selfCheckDue: dueCount(selfCheck, today), testGroups, returned, retests, toCheck, selfCheck, toApprove, postReview, paused, eqWarn, delay, upcoming, kpi, next, testKeys, absentNames: await namesOf(db, [...new Set(items.filter((x) => x.absent).map((x) => x.a.technicianId!))]) };
 }
 export type MyWork = Awaited<ReturnType<typeof myWork>>;
 

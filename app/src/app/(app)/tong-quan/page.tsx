@@ -28,7 +28,12 @@ const STEPS = [
   ["Đợt 1", "Giao diện mới – lõi theo việc (Tài liệu 09/10): kiểm từng việc, bốn mắt theo việc (cách A/B), phát hành đủ/từng phần/bổ sung -B1/thay thế, quyền Làm trọn quy trình + tự kiểm + hậu kiểm, tạm dừng – chờ…, thử lại giới hạn 3 lần, hạn/ưu tiên theo việc, cảnh báo sớm lúc nhận, PDF chạy nền, chuyển đổi dữ liệu cũ có kiểm đếm", "done"],
   ["Đợt 2", "Giao diện mới để ASIA dùng thử: Việc của tôi (gom theo phép thử, Thử cùng lúc, Chờ tôi, chỉ số), bàn làm việc phiếu (thanh tiến trình, một nút chính, ma trận mẫu × chỉ tiêu, khung chi tiết việc, nhật ký – ghi chú – nhắc tên – tệp), mẻ thử tự điền thiết bị/môi trường, khóa mềm + tiếp quản, chặn Xong khi thiết bị hết hạn, Trả kết quả nhiều phiếu, tìm theo số điện thoại, giao diện máy tính bảng/điện thoại", "done"],
   ["Đợt 3", "Bảng công việc kéo thả (bật về kèm lý do), Kiểm và duyệt + hộp thoại phát hành + tự kiểm có đồng hồ chờ, xem trước PDF, đợt nhận nhiều phiếu một mã (thu, trả gộp, gói PDF), báo hỏng thiết bị → tạm dừng hàng loạt, menu 7 mục, Ctrl+K nhảy thẳng, quét QR tem, xuất nhật ký Excel, danh sách phân trang + lọc, chuông một truy vấn; đo 24.000 mẫu: màn hình chính dưới 1 giây", "done"],
-  ["Đợt 4", "Nghiệm thu: trang Hướng dẫn viết lại theo giao diện mới, nút “?” mở đúng phần theo màn hình; bộ nghiệm thu 41 kịch bản + đối chiếu 5 phiếu/ngày + kế hoạch chạy song song 2 tuần (Tài liệu 11); tự chạy thử, sửa lỗi “Xong tất cả” bỏ sót mẫu. Chờ ASIA chạy với người thật và chạy song song", "next"],
+  ["Đợt 4", "Nghiệm thu lần 1 (Tài liệu 11 cũ): trang Hướng dẫn, nút “?” theo màn hình, bộ nghiệm thu 41 kịch bản, kế hoạch chạy song song 2 tuần", "done"],
+  ["T12-0", "Tài liệu 12 – Nền học từ Odoo: khuôn tài liệu chung (thanh trạng thái, nút đếm), danh sách có bộ lọc sẵn + lưu bộ lọc, tick nhiều, 3 màu hạn", "done"],
+  ["T12-1", "Tầng chỉ tiêu: 4 bước Chờ thử → Có kết quả → Đã kiểm → Đã phát hành; bỏ giao việc, bấm giờ, bảng kéo thả; 2 · Chờ thử, 3 · Chờ kiểm", "done"],
+  ["T12-2", "Tầng mẫu: Đang thử → Chờ duyệt → Đã phát hành; 4 · Chờ duyệt (đủ/từng phần, tự ghi phần còn lại); hậu kiểm vào Việc của tôi; bỏ Mẫu lưu", "done"],
+  ["T12-3", "Tầng phiếu: một màn hình nhận (tự tách theo nhóm, mã lần nhận chung), gói chỉ tiêu, duyệt giá lệch, báo giá, trả gộp, thu gộp", "done"],
+  ["T12-4", "Hoàn thiện: menu mới, Việc của tôi theo vai + 3 màu hạn, chuyển hướng đường dẫn cũ, Hướng dẫn, bộ nghiệm thu viết lại theo màn hình mới. Chờ ASIA chạy với người thật và chạy song song 2 tuần", "next"],
 ] as const;
 
 async function OverviewPageContent() {
@@ -82,7 +87,7 @@ async function OverviewPageContent() {
         </section>
       )}
       <section className="card">
-        <div className="card-h"><h2>Tiến độ xây dựng phần mềm</h2><span className="r sm muted">Tài liệu 06 – Phương án triển khai</span></div>
+        <div className="card-h"><h2>Tiến độ xây dựng phần mềm</h2><span className="r sm muted">Tài liệu 06, 10, 12</span></div>
         <div className="tbl-wrap">
           <table>
             <tbody>

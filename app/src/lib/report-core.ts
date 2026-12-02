@@ -507,7 +507,10 @@ export async function markReportsSent(db: Db, reportIds: string[], o: { via: str
   const now = new Date();
   await db.update(report).set({ sentAt: now, sentVia: via, sentBy: o.userId, sentTo: o.recipient?.trim() || null }).where(inArray(report.id, ids));
   for (const sid of new Set(reps.map((x) => x.r.sampleId))) await refreshSampleStatus(db, sid);
-  return { sent: reps.map((x) => ({ id: x.r.id, no: x.r.no, sampleId: x.r.sampleId })), debt, reason: debt ? reason : null, via };
+  // Nhật ký theo TỪNG phiếu yêu cầu: trả gộp nhiều phiếu thì phiếu đã thu đủ không bị ghi "còn nợ" (lỗi tìm thấy khi chạy thử Đợt 4)
+  const dueOf = (rid: string) => Math.max(0, money.get(rid)?.due ?? 0);
+  const reasonOf = (rid: string) => (dueOf(rid) ? o.reasonIfDebt?.trim() || "Trả khi còn nợ – không ghi lý do" : null);
+  return { sent: reps.map((x) => ({ id: x.r.id, no: x.r.no, sampleId: x.r.sampleId, debt: dueOf(x.requestId), reason: reasonOf(x.requestId) })), debt, reason: debt ? reason : null, via };
 }
 
 /** Khóa lưu tiến độ tạo PDF chạy nền của một người duyệt */

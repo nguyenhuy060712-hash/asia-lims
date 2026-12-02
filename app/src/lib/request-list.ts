@@ -4,15 +4,18 @@
  */
 import { and, count, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import type { Db } from "@/db/create";
-import { assignment, customer, intakeBatch, request, sample } from "@/db/schema";
+import { assignment, customer, intakeBatch, report, request, sample } from "@/db/schema";
+import { requestMoney } from "./money-core";
+import { requestStep } from "./workbench-core";
 
 export const REQUEST_FILTERS = {
-  dang_lam: "Đang làm",
+  dang_lam: "Đang thử",
   cho_phat_hanh: "Chờ phát hành",
   cho_tra: "Chờ trả",
   no: "Còn nợ",
   tam_dung: "Tạm dừng",
-  nhap: "Nháp",
+  nhap: "Nháp / báo giá",
+  gia_cho_duyet: "Giá chờ duyệt",
   huy: "Đã hủy",
 } as const;
 export type RequestFilter = keyof typeof REQUEST_FILTERS;
@@ -35,6 +38,8 @@ function filterSql(f: RequestFilter): SQL {
       group by l.request_id, p.paid
       having sum(coalesce(l.applied_price, 0) * l.qty * c.n) > coalesce(p.paid, 0))`)!;
     case "nhap": return eq(request.status, "nhap");
+    // Giá lệch quá giới hạn chờ Giám đốc duyệt (Tài liệu 12 mục 2.3) – bấm từ Việc của tôi / chuông ra đúng phiếu
+    case "gia_cho_duyet": return and(eq(request.status, "nhap"), sql`exists (select 1 from request_line l where l.request_id = ${request.id} and l.price_pending)`)!;
     case "huy": return eq(request.status, "huy");
   }
 }
@@ -63,5 +68,16 @@ export async function listRequests(db: Db, o: { q?: string; loc?: string; page?:
   });
   const sids = rows.flatMap((r) => r.samples.map((s) => s.id));
   const asg = sids.length ? await db.select({ sampleId: assignment.sampleId, status: assignment.status, pause: assignment.pause, attempt: assignment.attempt, reviewNote: assignment.reviewNote, dueOn: assignment.dueOn, expectedOn: assignment.expectedOn, priority: assignment.priority }).from(assignment).where(inArray(assignment.sampleId, sids)) : [];
-  return { rows, asg, total: n, page, pages };
+  // Bước của phiếu theo Tài liệu 12 (Nháp / báo giá → Đang thử → Chờ trả → Đã trả → Hoàn tất): cần số phiếu KQ chưa trả + tiền còn nợ
+  // Chỉ phiếu đã phát hành hết mới cần biết phiếu KQ chưa trả + tiền (phiếu còn chỉ tiêu chưa phát hành luôn là "Đang thử") – giữ danh sách nhanh
+  const live = (a: { status: string }) => a.status !== "huy" && a.status !== "thu_lai";
+  const done = rows.filter((r) => r.status === "da_tiep_nhan" && asg.some((a) => r.samples.some((s) => s.id === a.sampleId) && live(a)) && asg.every((a) => !r.samples.some((s) => s.id === a.sampleId) || !live(a) || a.status === "da_phat_hanh"));
+  const doneSids = done.flatMap((r) => r.samples.map((s) => s.id));
+  const unsentRows = doneSids.length ? await db.select({ sampleId: report.sampleId }).from(report).where(and(inArray(report.sampleId, doneSids), eq(report.status, "hieu_luc"), sql`${report.sentAt} is null`)) : [];
+  const money = await requestMoney(db, done.map((r) => r.id));
+  const steps = new Map(rows.map((r) => {
+    const mine = new Set(r.samples.map((s) => s.id));
+    return [r.id, requestStep({ status: r.status, tasks: asg.filter((a) => mine.has(a.sampleId)).map((a) => ({ ...a, outsourced: false, started: true })), unsentReports: unsentRows.filter((x) => mine.has(x.sampleId)).length, moneyDue: money.get(r.id)?.due ?? null })];
+  }));
+  return { rows, asg, steps, total: n, page, pages };
 }

@@ -67,6 +67,14 @@ describe("2.5 Việc của tôi", () => {
     expect(g.kpi).not.toBeNull();
   });
 
+  it("Đợt 4 – theo vai: Tiếp nhận không thấy Làm ngay / Sắp tới (việc thử nghiệm); thử nghiệm viên thấy", async () => {
+    const tn = await myWork(db, await me("tn"), today);
+    expect(tn.testerView).toBe(false);
+    expect(tn.testGroups).toEqual([]);
+    expect(tn.upcoming).toEqual([]);
+    expect((await myWork(db, await me("tnv"), today)).testerView).toBe(true);
+  });
+
   it("Chờ tôi: việc tạm dừng tôi theo dõi (đỏ khi quá hẹn)", async () => {
     const x = await newSample(db, cust, ["CT-07-01", "CT-07-02"]);
     await pauseAssignments(db, [x.id("CT-07-01")], { code: "cho_khach", watcherId: "tn", reviewOn: addDays(today, -1) }, "tn");

@@ -48,7 +48,7 @@ const LABELS: Record<string, string> = {
   bao_hong_thiet_bi: "Báo hỏng / ngừng dùng thiết bị (tạm dừng việc chờ máy)",
   dung_lai_thiet_bi: "Thiết bị dùng lại được",
   xuat_nhat_ky: "Xuất nhật ký ra Excel",
-  tao_dot_nhan: "Tạo đợt nhận (nhiều phiếu, một mã đợt)",
+  tao_dot_nhan: "Tạo lần nhận (nhiều nhóm tự tách phiếu, một mã lần nhận)",
   tai_goi_dot: "Tải gói PDF phiếu kết quả của đợt nhận",
   sua_phieu_yc: "Sửa thông tin phiếu yêu cầu",
   sua_chi_tieu_phieu: "Chọn chỉ tiêu trên phiếu",

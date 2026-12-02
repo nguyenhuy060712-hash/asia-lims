@@ -54,7 +54,7 @@ export async function noticesFor(db: Db, userId: string, perms: Set<Permission>,
   if (perms.has("ket_qua.soat_xet")) add({ level: "warn", text: "việc chờ kiểm", href: "/cho-kiem", count: c.toCheck });
   if (perms.has("ket_qua.duyet")) {
     add({ level: "warn", text: "mẫu chờ duyệt", href: "/duyet", count: c.ready });
-    add({ level: "warn", text: "phiếu có giá chờ duyệt (lệch quá giới hạn)", href: "/tiep-nhan?loc=nhap", count: c.price });
+    add({ level: "warn", text: "phiếu có giá chờ duyệt (lệch quá giới hạn)", href: "/tiep-nhan?loc=gia_cho_duyet", count: c.price });
     // O07/O08: người hết quyền làm trọn còn việc tự thử chờ kiểm → cần người khác kiểm
     const grants = await db.select().from(fullProcessGrant);
     const lost = [...new Set(grants.filter((g) => !grantActive(g, today) && !grants.some((h) => h.userId === g.userId && grantActive(h, today))).map((g) => g.userId))];

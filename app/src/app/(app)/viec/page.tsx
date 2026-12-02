@@ -6,7 +6,8 @@ import { db } from "@/db/client";
 import { envLog, room, testSession } from "@/db/schema";
 import { requireUser } from "@/lib/dal";
 import { fmtDate, fmtMoney, todayVN } from "@/lib/catalog-core";
-import { myWork, type WorkItem } from "@/lib/mywork-core";
+import { myWork, type DueCount, type WorkItem } from "@/lib/mywork-core";
+import { DueTag } from "@/components/record";
 import { PageLoading } from "@/components/page-loading";
 import { ActionForm } from "@/components/action-form";
 import { Crumb } from "@/components/catalog-ui";
@@ -18,7 +19,15 @@ export const metadata: Metadata = { title: "Việc của tôi" };
 type SP = { pt?: string };
 const hm = (d: Date) => d.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
 const taskHref = (x: WorkItem) => `/chi-tieu/${x.a.id}`;
-const TONE = { do: "red", cam: "orange", xanh: "green" } as const;
+// Quy ước 3 màu hạn (lib/due.ts): đỏ quá hạn · vàng hôm nay · xanh còn hạn
+const TONE = { do: "red", cam: "yellow", xanh: "green" } as const;
+function DueCounts({ c }: { c: DueCount }) {
+  return <>
+    {c.red > 0 && <StatusTag tone="red" sym="!" text={`${c.red} quá hạn`} />}
+    {c.yellow > 0 && <StatusTag tone="yellow" sym="◷" text={`${c.yellow} hạn hôm nay`} />}
+    {c.green > 0 && <StatusTag tone="green" sym="◷" text={`${c.green} còn hạn`} />}
+  </>;
+}
 
 /** M1 – Việc của tôi (Tài liệu 09 mục 11.1): mở ra là biết làm gì tiếp, không phải đi tìm */
 async function Content({ searchParams }: { searchParams: Promise<SP> }) {
@@ -35,7 +44,9 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
   const roomsNoEnv = rooms.filter((r) => !env.some((e) => e.roomId === r.id));
   const openSessions = await db.select().from(testSession).where(and(eq(testSession.status, "mo"), eq(testSession.technicianId, u.id))).orderBy(desc(testSession.startedAt));
   const nothing = !w.testGroups.length && !w.returned.length && !w.retests.length;
-  const waitCount = w.toCheck.length + w.selfCheck.length + w.toApprove.length + (w.postReview?.wait ?? 0) + w.paused.length + w.eqWarn.length + w.delay.length;
+  const d = w.desk;
+  const waitCount = w.toCheck.length + w.selfCheck.length + w.toApprove.length + (w.postReview?.wait ?? 0) + w.paused.length + w.eqWarn.length + w.delay.length
+    + d.drafts + d.price + d.unsent + (d.debt?.customers ?? 0);
 
   return (
     <div className="page">
@@ -44,7 +55,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
       <div className="phead">
         <div className="t"><h1>Việc của tôi</h1><p>{u.name} · {new Date().toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" })}</p></div>
         <div className="acts">
-          {w.testKeys.length > 1 && (
+          {w.testerView && w.testKeys.length > 1 && (
             <form action="/viec" method="get" className="acts">
               <select name="pt" className="inp" style={{ width: 220 }} defaultValue={sp.pt ?? ""} aria-label="Lọc theo phép thử"><option value="">Mọi phép thử</option>{w.testKeys.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
               <button className="btn">Lọc</button>
@@ -64,8 +75,8 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
 
       <div className="grid g-2-1" style={{ alignItems: "start" }}>
         <div className="grid" style={{ alignContent: "start" }}>
-          {/* ===== 1. LÀM NGAY ===== */}
-          <section className="card">
+          {/* ===== 1. LÀM NGAY (chỉ vai thử nghiệm / Trưởng phòng) ===== */}
+          {w.testerView && <section className="card">
             <div className="card-h"><h2>Làm ngay</h2><span className="r sm muted">việc đã tới ngày thử, gom theo phép thử · quá hạn và Gấp lên đầu</span></div>
             {nothing && <div className="card-b">Không có việc nào cần làm ngay.{w.next ? <> Việc tới ngày thử tiếp theo: <b>{fmtDate(w.next)}</b>.</> : ""}</div>}
             {w.returned.length > 0 && (
@@ -80,13 +91,13 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
                 <div className="t">
                   <b>{g.name}</b> · {g.samples} mẫu · {g.requests} phiếu
                   <div className="acts" style={{ gap: 6, marginTop: 4 }}>
-                    {g.late > 0 && <StatusTag tone="red" sym="!" text={`${g.late} quá hạn`} />}
+                    <DueCounts c={{ red: g.late, yellow: g.today, green: g.items.length - g.late - g.today }} />
                     {g.urgent > 0 && <StatusTag tone="red" sym="!" text={`${g.urgent} gấp`} />}
                     {g.retests > 0 && <StatusTag tone="red" sym="⚠" text={`${g.retests} thử lại`} />}
                     {g.firstDue && <span className="sm muted">hạn sớm nhất {fmtDate(g.firstDue)}</span>}
                   </div>
                   <details className="sm" style={{ marginTop: 4 }}><summary style={{ cursor: "pointer" }} className="muted">{g.items.slice(0, 6).map((x) => x.s.code).join(", ")}{g.items.length > 6 ? "…" : ""}</summary>
-                    <div style={{ display: "grid", gap: 4, marginTop: 4 }}>{g.items.map((x) => <div key={x.a.id}><Link href={taskHref(x)} className="mono">{x.s.code}</Link> · {x.cust} · phiếu {x.reqNo} · hạn {fmtDate(x.due)}</div>)}</div></details>
+                    <div style={{ display: "grid", gap: 4, marginTop: 4 }}>{g.items.map((x) => <div key={x.a.id}><Link href={taskHref(x)} className="mono">{x.s.code}</Link> · {x.cust} · phiếu {x.reqNo} · <DueTag date={x.due} today={today} prefix="hạn " /></div>)}</div></details>
                 </div>
                 {canEnter && (
                   <ActionForm action={startBatchAction} className="">
@@ -108,17 +119,18 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
                 Đây là việc đã tới ngày thử của cả phòng – ai rảnh thì làm. Danh sách đầy đủ, tick từng mẫu để nhập: <Link href="/cho-thu">2 · Chờ thử</Link>. Kết quả đã nhập chờ kiểm: <Link href="/cho-kiem">3 · Chờ kiểm</Link>.
               </p>
             )}
-          </section>
+          </section>}
 
           {/* ===== 4. SẮP TỚI ===== */}
-          <section className="card">
+          {w.testerView && <section className="card">
             <div className="card-h"><h2>Sắp tới · {w.upcoming.length}</h2><span className="r sm muted">tới ngày thử vào ngày làm việc kế tiếp</span></div>
             {w.upcoming.length === 0 ? <div className="card-b muted sm">Không có việc tới ngày thử vào ngày mai.</div> : (
               <div className="tbl-wrap"><table className="stack-sm"><tbody>{w.upcoming.map((x) => (
                 <tr key={x.a.id}><td className="mono sm"><Link href={taskHref(x)}>{x.s.code}</Link></td><td className="sm wrap">{x.p.name} · {x.cust}</td><td><TaskTag a={x.a} today={today} short /></td></tr>
               ))}</tbody></table></div>
             )}
-          </section>
+          </section>}
+          {!w.testerView && waitCount === 0 && <section className="card card-b muted sm">Hôm nay chưa có việc nào chờ bạn.</section>}
         </div>
 
         <div className="grid" style={{ alignContent: "start" }}>
@@ -127,8 +139,13 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
             <div className="card-h"><h2>Chờ tôi · {waitCount}</h2></div>
             <div className="card-b" style={{ display: "grid", gap: 10 }}>
               {waitCount === 0 && <span className="muted sm">Không có gì chờ bạn.</span>}
-              {w.selfCheck.length > 0 && <Link className="smart" href={`/soat-xet?chi=${[...new Set(w.selfCheck.map((x) => x.s.id))].join(",")}`}><b>{w.selfCheck.length}</b> việc bạn tự thử – tự kiểm (Làm trọn quy trình)</Link>}
-              {w.toCheck.length > 0 && <Link className="smart" href="/cho-kiem"><b>{w.toCheck.length}</b> việc cần kiểm ({new Set(w.toCheck.map((x) => x.s.id)).size} mẫu)</Link>}
+              {w.selfCheck.length > 0 && <div style={{ display: "grid", gap: 4 }}><Link className="smart" href={`/soat-xet?chi=${[...new Set(w.selfCheck.map((x) => x.s.id))].join(",")}`}><b>{w.selfCheck.length}</b> việc bạn tự thử – tự kiểm (Làm trọn quy trình)</Link><span className="acts" style={{ gap: 6 }}><DueCounts c={w.selfCheckDue} /></span></div>}
+              {d.price > 0 && <Link className="smart bad" href="/tiep-nhan?loc=gia_cho_duyet"><b>{d.price}</b> phiếu có giá lệch quá giới hạn – chờ bạn duyệt giá</Link>}
+              {d.drafts > 0 && <Link className="smart" href="/tiep-nhan?loc=nhap"><b>{d.drafts}</b> phiếu nháp / báo giá chưa nhận mẫu</Link>}
+              {d.overdue > 0 && <Link className="smart bad" href="/tra-cuu?tt=dang_thu"><b>{d.overdue}</b> mẫu quá hạn trả kết quả – báo khách</Link>}
+              {d.unsent > 0 && <Link className={`smart${d.unsent7 ? " bad" : ""}`} href="/tra-ket-qua"><b>{d.unsent}</b> phiếu kết quả chờ trả khách{d.unsent7 ? ` · ${d.unsent7} quá 7 ngày` : ""}</Link>}
+              {d.debt && d.debt.customers > 0 && <Link className={`smart${d.debt.d30 ? " bad" : ""}`} href="/cong-no"><b>{d.debt.customers}</b> khách còn nợ · {fmtMoney(d.debt.amount)} đ{d.debt.d30 ? ` · ${fmtMoney(d.debt.d30)} đ quá 30 ngày` : ""}</Link>}
+              {w.toCheck.length > 0 && <div style={{ display: "grid", gap: 4 }}><Link className="smart" href="/cho-kiem"><b>{w.toCheck.length}</b> việc cần kiểm ({new Set(w.toCheck.map((x) => x.s.id)).size} mẫu)</Link><span className="acts" style={{ gap: 6 }}><DueCounts c={w.toCheckDue} /></span></div>}
               {w.toApprove.length > 0 && <Link className="smart" href="/duyet"><b>{w.toApprove.length}</b> mẫu chờ duyệt{w.toApprove.some((x) => x.warn) ? ` · ${w.toApprove.filter((x) => x.warn).length} có cảnh báo` : ""}</Link>}
               {w.postReview && w.postReview.wait > 0 && <Link className={`smart${w.postReview.late ? " bad" : ""}`} href="/chat-luong/hau-kiem"><b>{w.postReview.wait}</b> phiếu tự phát hành chờ hậu kiểm{w.postReview.late ? ` · ${w.postReview.late} quá hạn` : ""}</Link>}
               {w.paused.length > 0 && (
@@ -159,7 +176,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
             </section>
           )}
 
-          {roomsNoEnv.length > 0 && <div className="banner warn" style={{ margin: 0 }}><span>Chưa ghi nhiệt độ – độ ẩm hôm nay: {roomsNoEnv.map((r) => r.name).join(", ")}</span></div>}
+          {has("thu_nghiem.moi_truong") && roomsNoEnv.length > 0 && <div className="banner warn" style={{ margin: 0 }}><span>Chưa ghi nhiệt độ – độ ẩm hôm nay: {roomsNoEnv.map((r) => r.name).join(", ")}</span></div>}
           {has("thu_nghiem.moi_truong") && rooms.length > 0 && (
             <section className="card">
               <div className="card-h"><h2>Ghi điều kiện môi trường</h2></div>

@@ -79,6 +79,7 @@ describe("Thu gộp nhiều phiếu (học Odoo)", () => {
     const m = await requestMoney(db, [a.rid, b.rid]);
     expect([m.get(a.rid)?.due, m.get(b.rid)?.due]).toEqual([0, 50_000]);
     expect((await db.select().from(payment).where(eq(payment.requestId, b.rid)))[0].note).toMatch(/Thu gộp 2 phiếu/);
-    await expect(customerPayment(db, { customerId: cust, amount: 10_000, requestIds: [a.rid], paidOn: "2026-12-01" }, "gd")).rejects.toThrow(/không còn nợ/);
+    await expect(customerPayment(db, { customerId: cust, amount: 10_000, requestIds: [a.rid], paidOn: "2026-12-01" }, "gd")).rejects.toThrow(/không còn nợ/);    // Đợt 4 (chạy thử trên trình duyệt): bỏ tick hết phiếu thì không được chia vào mọi phiếu của khách
+    await expect(customerPayment(db, { customerId: cust, amount: 10_000, requestIds: [], paidOn: "2026-12-01" }, "gd")).rejects.toThrow(/Tick ít nhất một phiếu/);
   });
 });

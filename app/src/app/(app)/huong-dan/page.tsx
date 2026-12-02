@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/dal";
-import { HELP, HELP_TIPS } from "@/lib/help";
+import { HELP, HELP_FLOW, HELP_TIPS } from "@/lib/help";
 import { PageLoading } from "@/components/page-loading";
 import { Crumb } from "@/components/catalog-ui";
 import { ScrollToHash } from "@/components/scroll-to-hash";
@@ -10,8 +10,7 @@ import { ScrollToHash } from "@/components/scroll-to-hash";
 export const metadata: Metadata = { title: "Hướng dẫn" };
 
 /**
- * Trang Hướng dẫn (Đợt 4 – viết lại theo giao diện mới: menu 7 mục, Việc của tôi, Bàn làm việc, Bảng công việc,
- * Kiểm và duyệt, Đợt nhận, Ctrl+K, quét QR tem). Nội dung ở `lib/help.ts`; nút "?" trên thanh trên mở thẳng
+ * Trang Hướng dẫn (Tài liệu 12 – Đợt 4: luồng 3 tầng Phiếu · Mẫu · Chỉ tiêu, menu Việc của tôi · 1–5 · Tra cứu · Quản lý). Nội dung ở `lib/help.ts`; nút "?" trên thanh trên mở thẳng
  * phần của màn hình đang xem (`#id`). Phần dành cho vai trò của người xem xếp lên đầu.
  */
 async function Content() {
@@ -37,6 +36,13 @@ async function Content() {
       </div>
       <section className="card card-b" style={{ marginBottom: 16 }}>
         <div className="grid g-3" style={{ gap: 10 }}>{HELP_TIPS.map(([k, v]) => <div key={k}><b className="mono" style={{ fontWeight: 600 }}>{k}</b><div className="sm muted">{v}</div></div>)}</div>
+      </section>
+      <section className="card" style={{ marginBottom: 16 }}>
+        <div className="card-h"><h2>Luồng công việc: Phiếu → Mẫu → Chỉ tiêu</h2><span className="r sm muted">mỗi bước là một mục menu</span></div>
+        <div className="tbl-wrap"><table className="stack-sm">
+          <thead><tr><th>Mục menu</th><th>Tầng</th><th>Ai làm</th><th>Việc chính</th></tr></thead>
+          <tbody>{HELP_FLOW.map(([m, tier, who, what, href]) => <tr key={m}><td><Link href={href}><b style={{ fontWeight: 600 }}>{m}</b></Link></td><td className="sm">{tier}</td><td className="sm">{who}</td><td className="sm wrap">{what}</td></tr>)}</tbody>
+        </table></div>
       </section>
       <nav className="card card-b help-toc" aria-label="Mục lục hướng dẫn" style={{ marginBottom: 16, display: "flex", flexWrap: "wrap", gap: "6px 14px" }}>
         {order.map((s) => <a key={s.id} href={`#${s.id}`} className="sm">{s.title}</a>)}
