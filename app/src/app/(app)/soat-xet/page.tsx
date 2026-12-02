@@ -47,7 +47,7 @@ async function SelfIssueDialog({ r, waitMin, canPartial, closeHref }: { r: Queue
           : <label className="check sm"><input type="checkbox" name="overall" /> In kết luận chung cho cả mẫu (phiếu cuối)</label>}
         <SelfCheckGate ticks={SELF_TICKS} readyAt={readyAt} submitLabel="Tự kiểm và phát hành" />
         <div className="acts">
-          {r.items.some((i) => i.status === "da_soat_xet" || i.status === "da_nhap") && <a href={`/api/xem-truoc/${r.s.id}`} target="_blank" rel="noopener" className="sm">Xem trước PDF (phần đã kiểm)</a>}
+          {r.items.some((i) => i.status === "da_soat_xet") && <a href={`/api/xem-truoc/${r.s.id}`} target="_blank" rel="noopener" className="sm">Xem trước PDF (phần đã kiểm)</a>}
           <Link href={closeHref} className="btn" scroll={false}>Gửi người khác kiểm</Link>
         </div>
         <span className="hint">“Gửi người khác kiểm”: việc ở lại danh sách Kiểm cho người khác (cách A) – không cần làm gì thêm.</span>

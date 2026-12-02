@@ -1,4 +1,5 @@
 import { Fragment, Suspense } from "react";
+import { MinutesLink, ReportLink } from "@/components/report-link";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -89,7 +90,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
           { label: "Ngày nhận", value: fmtDate(s.request.receivedOn) },
           { label: "Hạn trả", value: s.request.dueOn ? <DueTag date={s.request.dueOn} today={today} open={sampleStep(s.status) === 0 || sampleStep(s.status) === 1} /> : "—" },
         ]}
-        actions={asg.some((a) => a.inputs || a.result) ? <a className="btn" href={`/api/bien-ban/${s.id}`} target="_blank" rel="noopener">In biên bản thử nghiệm</a> : undefined}
+        actions={asg.some((a) => a.inputs || a.result) ? <MinutesLink sampleId={s.id} className="btn">In biên bản thử nghiệm</MinutesLink> : undefined}
         steps={SAMPLE_STEPS} current={sampleStep(s.status)} stepLabel="Bước của mẫu"
       >
         {asg.length > 0 && <div className="sum"><SegBar tasks={asg} /></div>}
@@ -161,7 +162,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
               <div className="card-h" id="phieu-kq"><h2>Phiếu kết quả</h2></div>
               <div className="tbl-wrap"><table><tbody>{reports.map((r) => (
                 <tr key={r.id}>
-                  <td className="mono"><a href={`/api/phieu/${r.id}`} target="_blank" rel="noopener">{r.no}.pdf</a></td>
+                  <td className="mono"><ReportLink id={r.id}>{r.no}.pdf</ReportLink></td>
                   <td className="sm">{r.status === "hieu_luc" ? <span className="badge ok">Hiệu lực</span> : <span className="badge">Đã bị thay thế</span>} · {r.revision ? "Bản thay thế" : REPORT_KIND[r.kind as ReportKind]} · {r.approverTitle} · {dt(r.issuedAt)}{r.selfIssued && <div className="muted">Tự kiểm, tự phát hành{r.postReview ? ` · hậu kiểm: ${r.postReview === "cho" ? "chờ" : r.postReview === "dat" ? "đạt" : "có vấn đề"}` : ""}</div>}</td>
                   <td className="sm">{r.sentAt ? <>Đã trả: {VIA[r.sentVia ?? ""] ?? r.sentVia} · {dt(r.sentAt)}</> : r.status === "hieu_luc" && can("tiep_nhan.tao") ? (
                     <ActionForm action={markSentAction} className="acts"><input type="hidden" name="reportId" value={r.id} /><input name="debtReason" className="inp sm" aria-label="Lý do vẫn trả khi chưa thu đủ" placeholder="Lý do nếu chưa thu đủ tiền" style={{ width: 180 }} /><select name="via" aria-label="Cách trả kết quả" className="inp sm" style={{ width: 130 }} defaultValue="email">{Object.entries(VIA).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select><button className="btn sm">Ghi nhận đã trả</button></ActionForm>

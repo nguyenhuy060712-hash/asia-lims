@@ -1,4 +1,5 @@
 import { db } from "@/db/client";
+import { canOpenMinutes } from "@/lib/permissions";
 import { audit, getCurrentUser } from "@/lib/dal";
 import { buildRecord, renderRecordPdf } from "@/lib/pdf/record-pdf";
 
@@ -6,8 +7,7 @@ import { buildRecord, renderRecordPdf } from "@/lib/pdf/record-pdf";
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   const u = await getCurrentUser();
   if (!u) return new Response("Chưa đăng nhập", { status: 401 });
-  const p = u.access.permissions;
-  if (!(p.has("thu_nghiem.nhap") || p.has("ket_qua.soat_xet") || p.has("ket_qua.duyet") || p.has("cau_hinh.xem"))) return new Response("Không có quyền", { status: 403 });
+  if (!canOpenMinutes(u.access.permissions)) return new Response("Không có quyền", { status: 403 });
   const { id } = await ctx.params;
   const d = await buildRecord(db, id);
   if (!d) return new Response("Không tìm thấy mẫu", { status: 404 });

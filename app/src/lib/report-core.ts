@@ -242,6 +242,8 @@ export async function buildSnapshot(db: Db, sampleId: string, o: SnapOpts): Prom
     }
   }
   const sess = sessions.sort((x, y) => x.startedAt.getTime() - y.startedAt.getTime());
+  // Ngày thử: theo mẻ thử; việc không có mẻ (thuê ngoài…) → ngày ghi kết quả. Không lấy ngày nhận mẫu thay cho ngày thử.
+  const testedDays = list.flatMap((a) => { const x = sess.find((z) => z.id === a.sessionId); return x ? [x.startedAt, x.finishedAt ?? x.startedAt] : a.enteredAt ? [a.enteredAt] : []; }).map(dayOf).sort();
   const eqNames = [...new Set(sess.flatMap((x) => (x.equipment as { code: string; name: string }[]).map((e) => `${e.name} (${e.code})`)))];
   const envs = [...new Set(sess.filter((x) => x.temperature != null).map((x) => `${String(x.temperature).replace(".", ",")} °C${x.humidity != null ? `; ${String(x.humidity).replace(".", ",")} %` : ""}`))];
   const allPass = rows.filter((x) => x.pass !== null);
@@ -265,7 +267,7 @@ export async function buildSnapshot(db: Db, sampleId: string, o: SnapOpts): Prom
     no: o.no, revision: o.revision, replaces: o.replaces, issuedOn: o.issuedOn,
     request: { no: r!.no ?? "", customerName: c!.name, customerAddress: c!.address, customerRef: r!.customerRef, deliveryRecord: r!.deliveryRecord, purpose: r!.purpose, certNo: r!.certNo, printNote: r!.printNote, contractNo: r!.contractNo, sampledBy: r!.sampledBy, retainSample: r!.retainSample },
     sample: { code: s.code ?? "", nameRaw: s.nameRaw, origin: s.origin, samplingPlace: s.samplingPlace, sealNo: s.sealNo, attrs: attrText, receivedOn: r!.receivedOn, condition: s.condition },
-    testedFrom: sess[0] ? dayOf(sess[0].startedAt) : r!.receivedOn, testedTo: sess.length ? dayOf(sess.at(-1)!.finishedAt ?? sess.at(-1)!.startedAt) : r!.receivedOn,
+    testedFrom: testedDays[0] ?? r!.receivedOn, testedTo: testedDays.at(-1) ?? r!.receivedOn,
     standards: [...new Set(list.map((a) => cfgs.find((x) => x.id === a.formConfigId)?.content as FormSpec | undefined).filter(Boolean).map((x) => x!.standard).concat(list.filter((a) => !a.formConfigId).map((a) => params.find((p) => p.id === a.parameterId)?.standards ?? "").filter(Boolean)))],
     equipment: eqNames, environment: envs.join(" / "),
     rows, details, deviations, conclusion, decisionRule: conclusion ? decisionRuleText(r!.decisionRule) : null,

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ReportLink } from "@/components/report-link";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { asc, eq } from "drizzle-orm";
@@ -31,7 +32,7 @@ async function Content() {
           return (
             <section key={r.id} className={`card edge ${late ? "bad" : r.postReviewMandatory ? "warn" : ""}`}>
               <div className="card-h">
-                <a className="mono" href={`/api/phieu/${r.id}`} target="_blank" rel="noopener">{r.no}.pdf</a>
+                <span className="mono"><ReportLink id={r.id}>{r.no}.pdf</ReportLink></span>
                 <Link href={`/mau/${sampleId}`} className="mono sm">{code}</Link>
                 <span className="sm muted">tự phát hành bởi {name} · {r.issuedAt.toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</span>
                 <span className="r">{late ? <span className="badge bad">Quá hạn {fmtDate(r.postReviewDue)}</span> : <span className="badge">Hạn {fmtDate(r.postReviewDue)}</span>}</span>

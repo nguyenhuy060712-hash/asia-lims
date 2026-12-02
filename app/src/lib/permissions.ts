@@ -97,3 +97,8 @@ export const DEFAULT_ROLES: DefaultRole[] = [
     permissions: ["danh_muc.khach_hang.xem", "danh_muc.thiet_bi.xem", "danh_muc.chi_tieu.xem"],
   },
 ];
+
+/** Ai được mở PDF phiếu kết quả: tiếp nhận, người kiểm, người duyệt, kế toán và người hậu kiểm (phải xem phiếu mới hậu kiểm được) */
+export const canOpenReport = (p: ReadonlySet<Permission>) => (["tiep_nhan.tao", "ket_qua.soat_xet", "ket_qua.duyet", "tai_chinh.cong_no", "chat_luong.hau_kiem"] as const).some((x) => p.has(x));
+/** Ai được mở biên bản thử nghiệm (số đo gốc) */
+export const canOpenMinutes = (p: ReadonlySet<Permission>) => (["thu_nghiem.nhap", "ket_qua.soat_xet", "ket_qua.duyet", "cau_hinh.xem"] as const).some((x) => p.has(x));

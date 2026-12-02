@@ -114,6 +114,14 @@ const LABELS: Record<string, string> = {
   tiep_quan: "Tiếp quản việc đang nhập của người khác",
   doi_thiet_bi_me: "Đổi thiết bị của mẻ thử",
   bo_khoi_me: "Bỏ việc ra khỏi mẻ thử",
+  ghi_chuan_bi: "Ghi chú chuẩn bị mẫu",
+  chon_goi_chi_tieu: "Chọn gói chỉ tiêu",
+  tao_goi_chi_tieu: "Tạo gói chỉ tiêu",
+  sua_goi_chi_tieu: "Sửa gói chỉ tiêu",
+  duyet_gia_phieu: "Duyệt giá trên phiếu",
+  luu_bo_loc: "Lưu bộ lọc",
+  doi_ten_bo_loc: "Đổi tên bộ lọc",
+  xoa_bo_loc: "Xóa bộ lọc",
 };
 
 export function actionLabel(code: string) {
@@ -126,9 +134,9 @@ export function isFailure(code: string) {
 
 /** Tên đối tượng trong nhật ký (lọc và xuất Excel cho đánh giá viên – D09) */
 export const ENTITY_LABELS: Record<string, string> = {
-  phieu_yc: "Phiếu yêu cầu", request: "Phiếu yêu cầu", dot_nhan: "Đợt nhận", mau: "Mẫu", sample: "Mẫu", chi_dinh_thu: "Việc (chỉ tiêu của mẫu)", phien_thu: "Mẻ thử",
+  phieu_yc: "Phiếu yêu cầu", request: "Phiếu yêu cầu", dot_nhan: "Lần nhận", mau: "Mẫu", sample: "Mẫu", chi_dinh_thu: "Việc (chỉ tiêu của mẫu)", phien_thu: "Mẻ thử",
   phieu_kq: "Phiếu kết quả", thiet_bi: "Thiết bị", cau_hinh: "Cấu hình phép thử", xac_minh: "Sổ xác minh", khong_phu_hop: "Sự không phù hợp", khach_hang: "Khách hàng",
   chi_tieu: "Chỉ tiêu và giá", phong: "Phòng", van_ban: "Văn bản", thau_phu: "Thầu phụ", nguoi_dung: "Người dùng", vai_tro: "Vai trò", uy_quyen: "Ủy quyền",
-  tai_khoan: "Tài khoản", session: "Đăng nhập", he_thong: "Hệ thống", tra_cuu: "Tra cứu", cong_no: "Công nợ", nhat_ky: "Nhật ký",
+  tai_khoan: "Tài khoản", session: "Đăng nhập", he_thong: "Hệ thống", tra_cuu: "Tra cứu", cong_no: "Công nợ", nhat_ky: "Nhật ký", goi_chi_tieu: "Gói chỉ tiêu", bo_loc: "Bộ lọc",
 };
 export const entityLabel = (e: string) => ENTITY_LABELS[e] ?? e;

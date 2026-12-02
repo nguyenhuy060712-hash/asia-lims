@@ -4,6 +4,7 @@
  * Giữ nguyên mọi thao tác của trang phiếu cũ; quyền vẫn kiểm ở từng Server Action.
  */
 import Link from "next/link";
+import { MinutesLink, ReportLink } from "@/components/report-link";
 import { fmtDate, fmtMoney, priceOn } from "@/lib/catalog-core";
 import { PAY_STATUS, type RequestMoney } from "@/lib/money-core";
 import { REPORT_KIND, type ReportKind } from "@/lib/report-core";
@@ -39,7 +40,7 @@ export function SamplesTab({ r, info, setup, draft, asg, contacts }: { r: Req; i
             {info.map(({ s, attrs, suf, conflicts, missing }) => (
               <tr key={s.id}>
                 <td className="sm">{s.seq}</td>
-                <td className="mono sm">{s.code ? <Link href={`/mau/${s.id}`}>{s.code}</Link> : "—"}{s.code && asg.some((a) => a.sampleId === s.id && (a.inputs || a.result)) && <div><a className="sm" href={`/api/bien-ban/${s.id}`} target="_blank" rel="noopener">Biên bản</a></div>}</td>
+                <td className="mono sm">{s.code ? <Link href={`/mau/${s.id}`}>{s.code}</Link> : "—"}{s.code && asg.some((a) => a.sampleId === s.id && (a.inputs || a.result)) && <div><MinutesLink sampleId={s.id} className="sm">Biên bản</MinutesLink></div>}</td>
                 <td className="wrap">
                   <details>
                     <summary>{s.nameRaw}</summary>
@@ -218,7 +219,7 @@ export function ReportsTab({ reports, samples, requestId, canSend }: { reports: 
           <thead><tr><th>Số phiếu</th><th>Mẫu</th><th>Loại</th><th>Phát hành</th><th>Trạng thái</th><th>Trả khách</th></tr></thead>
           <tbody>{reports.map((x) => (
             <tr key={x.id}>
-              <td className="mono"><a href={`/api/phieu/${x.id}`} target="_blank" rel="noopener">{x.no}.pdf</a></td>
+              <td className="mono"><ReportLink id={x.id}>{x.no}.pdf</ReportLink></td>
               <td className="mono sm"><Link href={`/mau/${x.sampleId}`}>{samples.find((s) => s.id === x.sampleId)?.code}</Link></td>
               <td className="sm">{x.revision ? "Bản thay thế" : REPORT_KIND[x.kind as ReportKind]}{x.selfIssued ? " · tự phát hành" : ""}</td>
               <td className="sm">{dt(x.issuedAt)} · {x.approverTitle}</td>

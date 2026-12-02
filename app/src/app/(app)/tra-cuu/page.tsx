@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ReportLink } from "@/components/report-link";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { asc } from "drizzle-orm";
@@ -63,7 +64,7 @@ async function Content({ searchParams }: { searchParams: Promise<SearchFilter & 
                   <td className="wrap sm"><b className="fw-5">{r.cust}</b><div>{r.s.nameRaw}</div></td>
                   <td className="sm">{fmtDate(r.receivedOn)}</td>
                   <td className="wrap sm">{r.results.slice(0, 4).map((x, i) => <div key={i}>{x.label}: <b>{x.value}</b> {x.unit}</div>)}{r.results.length > 4 && <span className="muted">+{r.results.length - 4}</span>}{r.pass === false && <span className="badge bad">Không đạt</span>}</td>
-                  <td className="mono sm">{r.report ? <a href={`/api/phieu/${r.report.id}`} target="_blank" rel="noopener">{r.report.no}</a> : "—"}</td>
+                  <td className="mono sm">{r.report ? <ReportLink id={r.report.id}>{r.report.no}</ReportLink> : "—"}</td>
                   <td className="sm">{SAMPLE_STATUS[r.s.status] ?? r.s.status}</td>
                 </tr>
               ))}</tbody>

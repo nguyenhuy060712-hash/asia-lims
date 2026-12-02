@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ReportLink } from "@/components/report-link";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { asc, desc, inArray } from "drizzle-orm";
@@ -59,7 +60,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
             <table><thead><tr><th>Phiếu</th><th>Mẫu</th><th>Phát hành</th><th>Thay đổi khi tính lại</th><th>Kết luận</th></tr></thead>
               <tbody>{cfgTrace.rows.map((r) => (
                 <tr key={r.reportId} style={r.changed ? { background: "var(--bad-soft)" } : undefined}>
-                  <td className="mono sm"><a href={`/api/phieu/${r.reportId}`} target="_blank" rel="noopener">{r.reportNo}</a></td>
+                  <td className="mono sm"><ReportLink id={r.reportId}>{r.reportNo}</ReportLink></td>
                   <td className="mono sm"><Link href={`/mau/${r.sampleId}`}>{r.sampleCode}</Link></td>
                   <td className="sm">{dt(r.issuedAt)}</td>
                   <td className="wrap sm">{r.changes.length ? r.changes.join(" · ") : "—"}</td>
@@ -74,7 +75,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
         <section className="card" style={{ marginBottom: 16 }}>
           <div className="card-h"><h2>Thiết bị đã dùng trong {eqTrace.sessions.length} mẻ thử từ {tu}</h2></div>
           <div className="card-b sm stack-8">
-            <div><b>Phiếu đã phát hành ({eqTrace.reports.length}):</b> {eqTrace.reports.map((r) => <a key={r.id} className="mono" style={{ marginRight: 8 }} href={`/api/phieu/${r.id}`} target="_blank" rel="noopener">{r.no}</a>)}{!eqTrace.reports.length && "không có"}</div>
+            <div><b>Phiếu đã phát hành ({eqTrace.reports.length}):</b> {eqTrace.reports.map((r) => <span key={r.id} className="mono" style={{ marginRight: 8 }}><ReportLink id={r.id}>{r.no}</ReportLink></span>)}{!eqTrace.reports.length && "không có"}</div>
             <div><b>Mẫu chưa phát hành ({eqTrace.pending.length}):</b> {eqTrace.pending.map((s) => <Link key={s.id} className="mono" style={{ marginRight: 8 }} href={`/mau/${s.id}`}>{s.code}</Link>)}{!eqTrace.pending.length && "không có"} <span className="muted">– trả lại để thử lại bằng thiết bị khác.</span></div>
           </div>
         </section>
