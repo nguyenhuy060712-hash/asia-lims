@@ -77,7 +77,7 @@ Dữ liệu cũ (1 khách, 13 phiếu, 10 mẫu, 4 phiếu kết quả) **giữ 
 6. **Biểu mẫu toàn phần mềm**: máy chủ báo lỗi là mọi ô vừa gõ bị xóa → nay giữ nguyên, lưu thành công mới làm mới (đã bấm thử trên trình duyệt).
 7. Phiếu và báo giá in câu nhắc nội bộ khi chưa khai địa chỉ công ty → nay để trống.
 8. Phiếu tự khẳng định “Lưu mẫu: Có” dù đã bỏ ô chọn → nay không in, trừ khi ghi rõ là không lưu. 12 phiếu mẫu phát hành trước đó giữ nguyên bản cũ.
-9. Việc của tôi: Giám đốc không còn thấy khối Làm ngay của người thử (đúng Tài liệu 12).
+9. Việc của tôi: Giám đốc không còn thấy khối Làm ngay của người thử (đúng Tài liệu 12); trang của vai không thử nghiệm trải đủ chiều rộng (sửa bố cục sau `7350fa1`, chạy lại 11 kiểm thử liên quan).
 10. Trang Chờ duyệt: bỏ mã máy ở cảnh báo; nói rõ mẫu có cảnh báo phải tự tick.
 
 ## 5. Vì sao chưa phát hành phiếu chính thức được

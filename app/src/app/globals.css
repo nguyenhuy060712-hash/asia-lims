@@ -454,3 +454,5 @@ a.st:hover { border-color: currentColor; }
 }
 .help-sec { scroll-margin-top: 72px; }
 .help-sec:target { outline: 2px solid var(--brand); outline-offset: 2px; opacity: 1 !important; } /* phần mở từ nút "?" */
+/* Cột không có thẻ nào thì không chiếm chỗ (Việc của tôi của vai không thử nghiệm) */
+.grid > .grid:empty { display: none; }

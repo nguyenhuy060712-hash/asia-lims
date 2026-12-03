@@ -94,7 +94,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
         </div>
       )}
 
-      <div className="grid g-2-1" style={{ alignItems: "start" }}>
+      <div className={`grid ${w.testerView ? "g-2-1" : ""}`} style={{ alignItems: "start" }}>
         <div className="grid" style={{ alignContent: "start" }}>
           {/* ===== 1. LÀM NGAY (chỉ vai thử nghiệm / Trưởng phòng) ===== */}
           {w.testerView && <section className="card">
