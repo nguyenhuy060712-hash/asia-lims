@@ -9,6 +9,26 @@
 
 ---
 
+> **Bản 3 (03/12/2026) – cỡ chữ, độ đậm, màu chữ theo số liệu gốc SLDS 2 Cosmos** (đọc từ gói `@salesforce-ux/design-system-2` 2.264.2, tra 03/12/2026; chỉ học giá trị, không chép mã, không dùng logo/biểu tượng). **Chỗ nào mục 2.1–2.3 bên dưới khác bảng này thì theo bảng này.**
+>
+> | Thành phần | Cỡ (px) | Độ đậm | Màu sáng |
+> |---|---|---|---|
+> | Tên trang | 28 | 400 | #03234D |
+> | Số hồ sơ (phiếu, mẫu) | 24 | 400 | #03234D |
+> | Tiêu đề thẻ | 20 | 400 | #03234D |
+> | Con số chỉ số | 32 | 400 | #03234D (đỏ/vàng/xanh khi báo hạn) |
+> | Nội dung, ô nhập | 16 | 400 | #2E2E2E |
+> | Ô trong bảng | 15 | 400 | #000000 |
+> | Nhãn ô nhập, nhãn thông tin | 14 | 600 | #2E2E2E |
+> | Tiêu đề cột | 14 | 600 | #5C5C5C |
+> | Menu trái, thẻ chọn (tab) | 16 | 600 | #5C5C5C, đang chọn #0250D9 |
+> | Nút, nhãn trạng thái | 16 / 14 | 400 | nút chính trắng trên #066AFE; nút phụ #0250D9 |
+> | Chữ phụ, gợi ý | 14 | 400 | #5C5C5C |
+>
+> - Màu báo: đạt #056764 · cảnh báo #8C4B02 · quá hạn, không đạt #8A033E. Nền trang #F3F3F3, thẻ bo 20 px.
+> - Phông hệ thống như Cosmos (Windows: Segoe UI) thay Be Vietnam Pro. JetBrains Mono chỉ còn cho tem.
+> - Salesforce dùng cỡ gốc 13 px; ASIA thấy nhỏ nên lấy 16 px làm chữ chính, giữ thứ bậc của họ. **Đổi cỡ toàn phần mềm: sửa dòng `--fs-sm … --fs-num` ở đầu `globals.css`.**
+
 ## MỤC LỤC
 1. Định hướng thiết kế
 2. Hệ thống thiết kế (màu, chữ, khoảng cách, biểu tượng)

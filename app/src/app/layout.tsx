@@ -1,9 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-// Phông được Next.js tự lưu trên máy chủ (không phụ thuộc Google khi chạy)
-const ui = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["400", "500", "600", "700"], variable: "--f-ui", display: "swap" });
+// Chữ giao diện dùng phông hệ thống như SLDS 2 Cosmos (Windows: Segoe UI) – khai báo ở globals.css; JetBrains Mono chỉ còn cho tem và mã dự phòng
 const mono = JetBrains_Mono({ subsets: ["latin", "vietnamese"], variable: "--f-mono", display: "swap" });
 
 export const metadata: Metadata = {
@@ -15,7 +14,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="vi" className={`${ui.variable} ${mono.variable}`}>
+    <html lang="vi" className={`${mono.variable}`}>
       <body>{children}</body>
     </html>
   );
