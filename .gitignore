@@ -11,3 +11,6 @@ perf-run.log
 test-run.log
 /node_modules/
 build-run.log
+.lims-data-demo*/
+.lims-files-demo*/
+.playwright-mcp/

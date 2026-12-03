@@ -2,6 +2,7 @@
   "name": "asia-lims",
   "version": "0.1.0",
   "private": true,
+  "engines": { "node": ">=22.15" },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -20,7 +21,9 @@
     "restore": "tsx scripts/restore.ts",
     "dev:2fa": "tsx scripts/dev-2fa.ts",
     "nghiem-thu:excel": "tsx scripts/nghiem-thu-excel.ts",
-    "so-tay": "tsx scripts/so-tay.ts"
+    "so-tay": "tsx scripts/so-tay.ts",
+    "demo:dong-goi": "tsx scripts/demo-dong-goi.ts",
+    "demo:cai": "tsx scripts/demo-cai.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.0",

@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { resolveStored } from "./file-path";
 
 /**
  * KHO TỆP (ảnh phiếu giấy, PDF phiếu kết quả…) – thư mục FILES_DIR, NGOÀI thư mục app, được sao lưu cùng CSDL.
@@ -23,8 +24,5 @@ export async function storeFile(subdir: string[], ext: string, buf: Buffer) {
 
 /** Đọc tệp – chỉ trong kho, chặn đường dẫn thoát ra ngoài */
 export async function readStored(p: string) {
-  const root = filesRoot();
-  const abs = path.resolve(/* turbopackIgnore: true */ p);
-  if (!abs.startsWith(root + path.sep)) throw new Error("Đường dẫn tệp không hợp lệ");
-  return readFile(abs);
+  return readFile(/* turbopackIgnore: true */ resolveStored(filesRoot(), p));
 }

@@ -12,7 +12,9 @@ import "./env";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
+import { resolveStored } from "../src/lib/file-path";
 
 const args = process.argv.slice(2);
 const file = args.find((a) => !a.startsWith("--"));
@@ -31,9 +33,11 @@ async function checkPglite(pg: PGlite) {
   // Kiểm tra toàn vẹn PDF: tệp còn đủ và mã băm khớp với CSDL
   const reps = (await pg.query<{ no: string; pdf_path: string; sha256: string }>(`select no, pdf_path, sha256 from public.report`)).rows;
   let ok = 0, missing = 0, changed = 0;
+  const root = path.resolve(process.env.FILES_DIR ?? "../.lims-files");
   for (const r of reps) {
-    if (!existsSync(r.pdf_path)) { missing++; continue; }
-    const h = createHash("sha256").update(readFileSync(r.pdf_path)).digest("hex");
+    const pdf = resolveStored(root, r.pdf_path); // đường dẫn ghi ở máy cũ vẫn tìm đúng kho hiện tại
+    if (!existsSync(pdf)) { missing++; continue; }
+    const h = createHash("sha256").update(readFileSync(pdf)).digest("hex");
     if (h === r.sha256) ok++; else { changed++; console.error(`  ✗ ${r.no}: mã băm PDF KHÔNG khớp`); }
   }
   console.log(`PDF phiếu kết quả: ${ok} khớp · ${missing} thiếu tệp · ${changed} bị thay đổi (tổng ${reps.length})`);
