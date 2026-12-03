@@ -46,7 +46,7 @@ export function SampleResultCard({ r, check, itemCheck, children, preview }: { r
       </table></div>
       {r.issues.length > 0 && (
         <div className="card-b div-t stack-4">
-          {r.issues.map((i, k) => <div key={k} className="sm" style={{ color: i.level === "chan" ? "var(--bad-fg)" : i.level === "canh_bao" ? "var(--warn-fg)" : "var(--fg-2)" }}>{i.level === "chan" ? "✕" : i.level === "canh_bao" ? "⚠" : "ℹ"} {i.code}: {i.text}</div>)}
+          {r.issues.map((i, k) => <div key={k} className="sm" style={{ color: i.level === "chan" ? "var(--bad-fg)" : i.level === "canh_bao" ? "var(--warn-fg)" : "var(--fg-2)" }}>{i.level === "chan" ? "✕" : i.level === "canh_bao" ? "⚠" : "ℹ"} {/^Kd/.test(i.code) ? `${i.code}: ` : ""}{i.text}</div>)}
         </div>
       )}
       {preview && r.items.some((i) => i.status === "da_soat_xet") && <div className="card-b sm div-t"><a href={`/api/xem-truoc/${r.s.id}`} target="_blank" rel="noopener">Xem trước PDF</a></div>}

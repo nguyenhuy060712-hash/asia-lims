@@ -101,7 +101,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
       <ProgressRefresher running={!!pg && pg.done < pg.total} />
       <div className="phead">
         <ObjIcon kind="mau" />
-        <div className="t"><h1>Chờ duyệt · {total} mẫu</h1><p>Mẫu có chỉ tiêu đã kiểm. Mẫu đủ chỉ tiêu đã chọn sẵn – duyệt nhiều mẫu một lần, hoặc mở từng mẫu để xem trước PDF; mẫu còn chỉ tiêu chưa xong thì phát hành từng phần (phần còn lại ra phiếu bổ sung) hoặc chờ đủ. Duyệt xong phần mềm khóa số liệu, tạo PDF có mã QR xác thực và mã băm. Cách kiểm đang dùng: <b>{reviewMode}</b>. {delegated ? "Bạn đang duyệt theo ủy quyền – phiếu in “KT. GIÁM ĐỐC”." : ""}</p></div>
+        <div className="t"><h1>Chờ duyệt · {total} mẫu</h1><p>Mẫu có chỉ tiêu đã kiểm. Mẫu đủ chỉ tiêu và không cảnh báo được chọn sẵn – duyệt nhiều mẫu một lần, hoặc mở từng mẫu để xem trước PDF; mẫu còn chỉ tiêu chưa xong thì phát hành từng phần (phần còn lại ra phiếu bổ sung) hoặc chờ đủ. Duyệt xong phần mềm khóa số liệu, tạo PDF có mã QR xác thực và mã băm. Cách kiểm đang dùng: <b>{reviewMode}</b>. {delegated ? "Bạn đang duyệt theo ủy quyền – phiếu in “KT. GIÁM ĐỐC”." : ""}</p></div>
       </div>
       {only && <div className="banner info"><span>Đang xem các mẫu của phiếu {rows[0]?.reqNo ?? ""}. <Link href={`/tiep-nhan/${only}`}>Về bàn làm việc phiếu</Link> · <Link href="/duyet">Xem tất cả</Link></span></div>}
       {pg && pg.done < pg.total && <div className="banner info" role="status"><b>Đang tạo {pg.done}/{pg.total} phiếu</b><span>Tạo PDF chạy nền – trang tự cập nhật; bạn làm việc khác được.</span></div>}
@@ -111,7 +111,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
           {full.length > 0 && (
             <ActionForm action={approveAction} className="">
               <div className="card card-b acts" style={{ alignItems: "center", marginBottom: 12, position: "sticky", top: 0, zIndex: 2 }}>
-                <span><b>{full.length}</b> mẫu đủ việc · {full.filter((r) => r.bucket === "dat").length} bình thường – duyệt một lần (đã chọn sẵn)</span>
+                <span><b>{full.length}</b> mẫu đủ việc · {full.filter((r) => r.bucket === "dat").length} bình thường (đã chọn sẵn){full.some((r) => r.bucket !== "dat") && " · mẫu có cảnh báo hoặc không đạt: xem kỹ rồi tự tick"}</span>
                 <button type="submit" className="btn pri" data-primary style={{ marginLeft: "auto" }}>Duyệt phát hành phiếu đã chọn</button>
               </div>
               <div className="grid">{full.map((r) => (

@@ -147,7 +147,7 @@ export type ReportSnapshot = {
 const DEFAULT_COMPANY = {
   cong_ty_ten: "CÔNG TY CỔ PHẦN XÂY DỰNG VÀ KIỂM ĐỊNH CHẤT LƯỢNG CÔNG TRÌNH ASIA",
   cong_ty_phong: "PHÒNG THÍ NGHIỆM VẬT LIỆU XÂY DỰNG",
-  cong_ty_dia_chi: "(Cập nhật địa chỉ trong Quản trị › Thông tin công ty)",
+  cong_ty_dia_chi: "", // chưa khai thì phiếu để trống, không in câu nhắc nội bộ ra cho khách
   cong_ty_dien_thoai: "",
   cong_ty_email: "",
   dieu_khoan: [

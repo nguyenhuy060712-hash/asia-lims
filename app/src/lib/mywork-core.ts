@@ -63,7 +63,7 @@ export async function myWork(db: Db, me: { id: string; perms: Set<Permission> },
   const ready = (x: WorkItem) => readyOn(x.receivedOn, x.a.stages as St[]) <= today;
   const waiting = (x: WorkItem) => WAITING.includes(x.a.status) && !x.a.outsourced && !x.a.pause;
   // Theo vai (Tài liệu 12 mục 4): chỉ người thử (hoặc Trưởng phòng theo dõi) thấy Làm ngay / Sắp tới – Tiếp nhận, Kế toán, Giám đốc không
-  const testerView = canTest || has("thu_nghiem.phan_cong");
+  const testerView = canTest; // Tài liệu 12: không giao việc – Làm ngay chỉ cho người thử và Trưởng phòng (có quyền nhập); Giám đốc xem Chờ tôi + chỉ số
   const work = testerView ? items.filter((x) => waiting(x) && ready(x) && (!o.key || keyOf(x) === o.key)) : [];
   const ordered = workOrder(work.map((x) => ({ ...x, ...x.a })), today).map((x) => work.find((w) => w.a.id === x.id)!);
 

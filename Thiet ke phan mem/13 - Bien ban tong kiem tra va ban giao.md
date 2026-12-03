@@ -58,14 +58,14 @@ Dữ liệu cũ (1 khách, 13 phiếu, 10 mẫu, 4 phiếu kết quả) **giữ 
 ## 4. Đã kiểm tra những gì
 | Hạng mục | Kết quả |
 |---|---|
-| Kiểm thử tự động | @@TEST@@ |
-| Kiểm kiểu · quy ước · bản dựng | @@BUILD@@ |
+| Kiểm thử tự động | 303/303 đạt ở mốc `246bea7`. Các sửa đổi 6–10 bên dưới làm sau đó: chỉ chạy lại các kiểm thử liên quan, **chưa chạy lại toàn bộ** |
+| Kiểm kiểu · quy ước · bản dựng | Đạt |
 | Quét trang trên bản chạy chính thức, 9 vai | khoảng 4.500 địa chỉ (mỗi loại trang mở vài bản ghi đại diện): không trang nào sập; 2 loại liên kết bấm vào bị từ chối – đã sửa |
 | Quyền | Chưa đăng nhập: không trang/tệp nào trả dữ liệu. Chỉ xem, Thử nghiệm viên bị chặn ở công nợ, duyệt, người dùng, nhật ký |
 | Chống dò mật khẩu | Đăng nhập dồn dập bị chặn đúng |
 | Phiếu PDF, báo giá, mã QR | PDF đạt/không đạt/thay thế đọc bằng mắt; QR đúng cho phiếu hiệu lực, bổ sung, đã bị thay thế |
 | Sao lưu – khôi phục | Sao lưu, diễn tập và **khôi phục thật** đạt: 12 bảng khớp từng bản ghi, PDF khớp mã băm |
-| Giao diện từng vai | @@UI@@ |
+| Giao diện từng vai | Theo yêu cầu người dùng, chỉ xem bằng mắt vai Toàn quyền và Giám đốc (Edge, khổ máy tính): không lỗi trình duyệt, không tràn ngang. Vai khác, chế độ tối, điện thoại thật và in tem **chưa xem lại** ở đợt này |
 | Tốc độ với 24.000 mẫu | ⚠ **Chưa có số đạt cho bản này.** Lần đo 02/12 (bản trước khi đổi giao diện) chậm khi máy chạy pin; lần đạt gần nhất là 28/11, cắm sạc. Hôm nay máy vẫn chạy pin nên không đo lại |
 
 ### Lỗi tìm thấy và đã sửa trong đợt này
@@ -74,11 +74,16 @@ Dữ liệu cũ (1 khách, 13 phiếu, 10 mẫu, 4 phiếu kết quả) **giữ 
 3. Số phiếu và nút “In biên bản” hiện cho người không có quyền mở → nay chỉ hiện khi mở được.
 4. Nút “Xem trước PDF” ở Tự kiểm hiện khi chưa có việc nào kiểm xong → đã ẩn.
 5. Nhật ký hiện mã máy ở 8 thao tác → đã có chữ tiếng Việt, kèm kiểm thử tự bắt nếu sau này quên.
+6. **Biểu mẫu toàn phần mềm**: máy chủ báo lỗi là mọi ô vừa gõ bị xóa → nay giữ nguyên, lưu thành công mới làm mới (đã bấm thử trên trình duyệt).
+7. Phiếu và báo giá in câu nhắc nội bộ khi chưa khai địa chỉ công ty → nay để trống.
+8. Phiếu tự khẳng định “Lưu mẫu: Có” dù đã bỏ ô chọn → nay không in, trừ khi ghi rõ là không lưu. 12 phiếu mẫu phát hành trước đó giữ nguyên bản cũ.
+9. Việc của tôi: Giám đốc không còn thấy khối Làm ngay của người thử (đúng Tài liệu 12).
+10. Trang Chờ duyệt: bỏ mã máy ở cảnh báo; nói rõ mẫu có cảnh báo phải tự tick.
 
 ## 5. Vì sao chưa phát hành phiếu chính thức được
 1. **35 trong 36 biểu mẫu tính còn vướng ít nhất một căn cứ 🔴 (chưa xác minh)**: chỉ hút nước gạch (BM-GACH-HUT-NUOC) không vướng 🔴, vẫn là “dùng có điều kiện”, phải xác nhận khi kiểm. Chỉ tiêu chưa có biểu mẫu tính (ví dụ bê tông, thép) nhập kết quả trực tiếp nên **không bị chốt này chặn** – người kiểm phải tự đối chiếu kỹ. 35 biểu mẫu kia bị phần mềm chặn phát hành cho tới khi QLKT đối chiếu bản gốc tiêu chuẩn và Giám đốc duyệt (Quản lý › Kỹ thuật › Sổ xác minh). Không được tắt chốt chặn này.
-2. **Thông tin công ty**: phiếu đang in dòng “(Cập nhật địa chỉ trong Quản trị › Thông tin công ty)”. Cần địa chỉ, điện thoại, logo.
-3. **Dòng “Lưu mẫu: Có”** in trên mọi phiếu, trong khi đã bỏ ô chọn lưu mẫu và mục Mẫu lưu (ASIA ghi sổ ngoài). Cần ASIA quyết: giữ, bỏ dòng này, hay cho chọn lại.
+2. **Thông tin công ty** chưa khai nên phiếu để trống địa chỉ. Cần địa chỉ, điện thoại, logo.
+3. **Dòng “Lưu mẫu”** đã bỏ khỏi phiếu (mục 4, điểm 8). Cần ASIA xác nhận đồng ý, vì điều khoản 4 trên phiếu vẫn nhắc thời hạn lưu mẫu.
 4. **Chưa có máy chủ**: Docker và PostgreSQL thật chưa từng chạy; phải chạy bộ kiểm thử trên PostgreSQL trước khi dùng (app/docker/README.md mục 3c).
 5. **Phần tiền và bảo mật**: nhờ kế toán ASIA xem thu gộp, công nợ, duyệt giá; nhờ người có chuyên môn bảo mật kiểm tra máy chủ trước khi mở ra internet (hiện chưa đặt chính sách nội dung CSP). Bật lại xác thực 2 lớp cho Giám đốc, Trưởng phòng, Quản trị.
 

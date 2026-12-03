@@ -89,7 +89,7 @@ function ReportDoc({ s, qr, a }: { s: ReportSnapshot; qr: string; a: Assets }) {
           <View style={S.company}>
             <Text style={S.bold}>{s.company.name}</Text>
             <Text style={S.bold}>{s.company.lab}</Text>
-            <Text style={S.small}>{s.company.address}</Text>
+            {s.company.address ? <Text style={S.small}>{s.company.address}</Text> : null}
             {(s.company.phone || s.company.email) && <Text style={S.small}>{[s.company.phone && `ĐT: ${s.company.phone}`, s.company.email && `Email: ${s.company.email}`].filter(Boolean).join(" · ")}</Text>}
           </View>
           <View style={{ alignItems: "center", width: 74 }}>
@@ -125,7 +125,8 @@ function ReportDoc({ s, qr, a }: { s: ReportSnapshot; qr: string; a: Assets }) {
         <KV k="Ngày nhận mẫu:" v={fmt(s.sample.receivedOn)} />
         <KV k="Ngày thử nghiệm:" v={dates} />
         <KV k="Ngày báo cáo:" v={fmt(s.issuedOn)} />
-        {s.request.retainSample !== undefined && <KV k="Lưu mẫu:" v={s.request.retainSample ? "Có – theo thời hạn lưu mẫu của phòng thí nghiệm" : "Không lưu mẫu"} />}
+        {/* Tài liệu 12 bỏ ô chọn lưu mẫu (ASIA ghi sổ ngoài) → không tự khẳng định “Có”; chỉ in khi đã ghi rõ là không lưu */}
+        {s.request.retainSample === false && <KV k="Lưu mẫu:" v="Không lưu mẫu" />}
 
         <View style={S.table}>
           <View style={S.tr} fixed><H w="7%">STT</H><H w="38%">Chỉ tiêu thử nghiệm</H><H w="10%">Đơn vị</H><H w="17%">Kết quả</H><H w="28%">Mức yêu cầu</H></View>
