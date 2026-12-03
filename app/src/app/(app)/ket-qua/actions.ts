@@ -98,7 +98,7 @@ export async function approveAction(_: ActionResult, fd: FormData): Promise<Acti
   return { ok: `Đã phát hành ${out.ok.length} phiếu: ${out.ok.slice(0, 5).join(", ")}${out.ok.length > 5 ? "…" : ""}.${out.errors.length ? ` ${out.errors.length} phiếu chưa duyệt được: ${out.errors[0]}` : ""}` };
 }
 
-/** Trả kết quả cho khách: ghi nhận cách gửi (email/tải/in); chưa thu đủ tiền → cảnh báo, phải ghi lý do "Vẫn trả" (R07) */
+/** Trả kết quả cho khách: ghi nhận cách gửi (email/tải/in); còn nợ → nhắc số nợ, ghi chú không bắt buộc (Tài liệu 12 mục 2.3) */
 export async function markSentAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
   const c = await checkPermission("tiep_nhan.tao");
   if ("error" in c) return c;
@@ -106,7 +106,7 @@ export async function markSentAction(_: ActionResult, fd: FormData): Promise<Act
     const r = await markReportSent(db, s(fd, "reportId"), s(fd, "via"), c.user.id, s(fd, "debtReason") || null);
     await audit(c.user, { action: "tra_ket_qua", entity: "mau", entityId: r.sampleId, after: { phieu: r.no, via: s(fd, "via"), conNo: r.debt || undefined }, reason: r.reason });
     refresh();
-    return { ok: `Đã ghi nhận trả kết quả ${r.no}.${r.debt ? " (Vẫn trả khi chưa thu đủ tiền – đã ghi lý do.)" : ""}` };
+    return { ok: `Đã ghi nhận trả kết quả ${r.no}.${r.debt ? " (Trả khi còn nợ – đã ghi nhật ký.)" : ""}` };
   } catch (e) { return lab(e); }
 }
 
@@ -118,7 +118,7 @@ export async function sendReportsAction(_: ActionResult, fd: FormData): Promise<
     const r = await markReportsSent(db, fd.getAll("reportId").map(String), { via: s(fd, "via"), userId: c.user.id, reasonIfDebt: s(fd, "debtReason") || null, recipient: s(fd, "recipient") || null });
     for (const x of r.sent) await audit(c.user, { action: "tra_ket_qua", entity: "mau", entityId: x.sampleId, after: { phieu: x.no, via: r.via, nguoiNhan: s(fd, "recipient") || undefined, conNo: x.debt || undefined }, reason: x.reason });
     refresh();
-    return { ok: `Đã ghi nhận trả ${r.sent.length} phiếu: ${r.sent.map((x) => x.no).join(", ")}.${r.debt ? " (Vẫn trả khi chưa thu đủ tiền – đã ghi lý do.)" : ""}` };
+    return { ok: `Đã ghi nhận trả ${r.sent.length} phiếu: ${r.sent.map((x) => x.no).join(", ")}.${r.debt ? " (Trả khi còn nợ – đã ghi nhật ký.)" : ""}` };
   } catch (e) { return lab(e); }
 }
 

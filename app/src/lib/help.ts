@@ -17,7 +17,7 @@ export const HELP: HelpSection[] = [
       ["Đăng nhập xong vào thẳng Việc của tôi – trang làm việc hằng ngày. Bấm logo ASIA LIMS để quay về đây bất cứ lúc nào.", "/viec"],
       ["Menu bên trái đi theo đúng thứ tự công việc: Việc của tôi → 1 · Nhận mẫu → 2 · Chờ thử → 3 · Chờ kiểm → 4 · Chờ duyệt → 5 · Trả và thu tiền → Tra cứu. Mỗi người chỉ thấy bước mình làm."],
       ["Mỗi bước là một danh sách có bộ lọc sẵn (Quá hạn, Gấp, Thử lại…). Lọc hay dùng thì bấm ☆ Lưu bộ lọc này để lần sau bấm một lần. Tick nhiều dòng → thanh thao tác hiện ra (ví dụ Nhập kết quả, Kiểm). Xem dạng Bảng hoặc Thẻ."],
-      ["Ba tầng: Phiếu yêu cầu → Mẫu → Chỉ tiêu. Trang nào cũng có thanh tiến trình (xanh lá = đã qua, xanh dương = đang ở, xám = chưa tới) và thẻ Liên quan ở cột phải (Phiếu · Mẫu · Chỉ tiêu · Phiếu kết quả…) để đi lên/xuống tầng. Mỗi loại một màu: Phiếu chàm, Mẫu xanh ngọc, Chỉ tiêu cam, Khách tím."],
+      ["Ba tầng: Phiếu yêu cầu → Mẫu → Chỉ tiêu. Trang nào cũng có thanh tiến trình (xanh ngọc = đã qua, xanh dương = đang ở, xám = chưa tới) và thẻ Liên quan ở cột phải (Phiếu · Mẫu · Chỉ tiêu · Phiếu kết quả…) để đi lên/xuống tầng. Mỗi loại một màu: Phiếu chàm, Mẫu xanh ngọc, Chỉ tiêu cam, Khách tím."],
       ["Phiếu: Nháp / báo giá → Đang thử → Chờ trả → Đã trả → Hoàn tất (thu đủ). Mẫu: Đang thử → Chờ duyệt → Đã phát hành (phần mềm tự đổi). Chỉ tiêu: Chờ thử → Có kết quả → Đã kiểm → Đã phát hành."],
       ["Phần cài đặt (Chất lượng · Kỹ thuật · Danh mục · Quản trị) gom ở khối Quản lý cuối menu – bấm để mở; chỉ hiện với người có quyền."],
       ["Số cạnh Việc của tôi = số việc cần làm ngay. Chuông trên thanh trên = tổng việc cần xử lý theo vai trò (có thể trễ tối đa 30 giây)."],
@@ -35,7 +35,7 @@ export const HELP: HelpSection[] = [
       ["Chờ tôi: việc theo vai của bạn – Tiếp nhận: phiếu nháp/báo giá chưa nhận mẫu, mẫu quá hạn trả, phiếu kết quả chờ trả khách. Kiểm: việc chờ kiểm. Giám đốc: giá lệch chờ duyệt, mẫu chờ duyệt, phiếu chờ hậu kiểm. Kế toán: khách còn nợ. Ngoài ra: thiết bị sắp hết hạn hiệu chuẩn, việc tạm dừng bạn theo dõi. Bấm vào dòng nào là mở đúng danh sách đó."],
       ["Màu theo hạn ở mọi chỗ: đỏ = quá hạn · vàng = hạn hôm nay · xanh = còn hạn. Làm đỏ trước, rồi vàng."],
       ["Ghi nhiệt độ – độ ẩm phòng mỗi sáng ở khung Ghi điều kiện môi trường (mẻ thử trong ngày tự lấy số này)."],
-      ["Giám đốc, Trưởng phòng thấy thêm các chỉ số ở đầu trang: việc trễ hạn, việc tạm dừng, mẫu chờ duyệt, nợ quá 30 ngày."],
+      ["Giám đốc thấy 4 chỉ số ở đầu trang, Trưởng phòng thấy ở thẻ Chỉ số phòng: việc trễ hạn, việc tạm dừng, mẫu chờ duyệt, nợ quá 30 ngày."],
     ],
   },
   {
@@ -45,7 +45,7 @@ export const HELP: HelpSection[] = [
       ["Thẻ Mẫu: gõ hoặc dán cả bảng từ Excel/email vào lưới (tên nguyên văn khách khai, mác/cỡ hạt, số lượng nhận, số tem). Enter xuống dòng, Tab sang ô. Bấm Thêm … mẫu."],
       ["Thẻ Chỉ tiêu và giá: bấm một gói chỉ tiêu (bộ chỉ tiêu hay dùng – lập ở Quản lý › Danh mục › Gói chỉ tiêu) hoặc tick từng chỉ tiêu → Cập nhật chỉ tiêu. Tick Thuê ngoài cho chỉ tiêu gửi thầu phụ.", "/danh-muc/goi-chi-tieu"],
       ["Sửa giá: bấm giá áp dụng ✎, ghi lý do. Lệch giá danh mục quá giới hạn (mặc định 20 %) vẫn lưu được nhưng hiện Chờ Giám đốc duyệt giá – Giám đốc bấm Duyệt giá rồi mới Nhận mẫu được (Giám đốc nhận chuông)."],
-      ["Báo giá: trên phiếu nháp bấm Báo giá → In / lưu PDF gửi khách. Khách đồng ý thì khai mẫu và Nhận mẫu trên chính phiếu đó."],
+      ["Báo giá: trên phiếu nháp bấm ⋯ › In báo giá → In / lưu PDF gửi khách. Khách đồng ý thì khai mẫu và Nhận mẫu trên chính phiếu đó."],
       ["Đọc khối Xem xét năng lực ngay dưới tiêu đề: ⚠ cấu hình chưa xác minh 🔴, không ai có chứng chỉ, thiết bị hết hạn… Có cảnh báo thì thống nhất với khách và ghi cách xử lý vào ô bên cạnh nút Nhận mẫu."],
       ["Bấm Nhận mẫu → phần mềm cấp số phiếu, mã mẫu, hạn từng việc; cảnh báo được ghi vào nhật ký phiếu và báo chuông cho người liên quan."],
       ["In tem: ⋯ › In tem. Dán tem QR lên túi/khay, viết mã ngắn lên từng viên."],
@@ -96,8 +96,8 @@ export const HELP: HelpSection[] = [
     id: "duyet", title: "4 · Chờ duyệt – duyệt và phát hành phiếu kết quả", who: "Giám đốc (hoặc người được ủy quyền)", need: ["ket_qua.duyet"], match: [/^\/duyet/],
     steps: [
       ["Mẫu có 3 bước, phần mềm tự đổi: Đang thử → Chờ duyệt (mọi chỉ tiêu đã kiểm) → Đã phát hành. Mỗi mẫu ở 4 · Chờ duyệt ghi “x/y chỉ tiêu đã kiểm”."],
-      ["4 · Chờ duyệt: mẫu bình thường đã chọn sẵn → Duyệt phát hành phiếu đã chọn (duyệt nhiều mẫu một lần; 40 mẫu cũng được). PDF tạo chạy nền có tiến độ – vẫn làm việc khác được; một phiếu lỗi không kéo phiếu khác.", "/duyet"],
-      ["Mẫu có cảnh báo: bấm Duyệt phát hành… để mở hộp thoại, xem Xem trước PDF (không đánh số, không lưu) rồi phát hành."],
+      ["4 · Chờ duyệt: mẫu không cảnh báo đã chọn sẵn, mẫu có cảnh báo hoặc không đạt thì xem kỹ rồi tự tick → Duyệt phát hành phiếu đã chọn (duyệt nhiều mẫu một lần; 40 mẫu cũng được). PDF tạo chạy nền có tiến độ – vẫn làm việc khác được; một phiếu lỗi không kéo phiếu khác.", "/duyet"],
+      ["Muốn xem kỹ một mẫu: bấm Mở hộp thoại phát hành, xem Xem trước PDF (không đánh số, không lưu) rồi phát hành."],
       ["Còn chỉ tiêu chưa xong (thầu phụ trễ, mẫu 28 ngày…): chọn phát hành từng phần, chọn lý do (Khách yêu cầu · Chờ thầu phụ · Phép thử dài · Khác). Phần mềm tự ghi phần còn lại trên trang mẫu và trang phiếu; khi phần đó xong và được kiểm, mẫu lại vào 4 · Chờ duyệt và ra phiếu bổ sung -B1 (QR liên kết hai phiếu, tiền không đổi)."],
       ["⛔ Chưa phát hành được: cấu hình chưa xác minh 🔴/chưa duyệt, sự không phù hợp đang giữ… – QLKT hoặc Giám đốc xử lý trước."],
       ["Sai sau phát hành: mở trang mẫu › Phát hành bản thay thế (ghi lý do) → kiểm, duyệt lại → phiếu -R1; quét QR phiếu cũ báo “đã bị thay thế”."],
@@ -219,6 +219,15 @@ export const HELP_FLOW: [string, string, string, string, string][] = [
   ["3 · Chờ kiểm", "Chỉ tiêu", "Trưởng phòng / người kiểm", "Kiểm từng chỉ tiêu ngay khi có kết quả · Trả lại · Thử lại", "/cho-kiem"],
   ["4 · Chờ duyệt", "Mẫu", "Giám đốc", "Duyệt từng mẫu hoặc nhiều mẫu; phát hành đủ hoặc từng phần", "/duyet"],
   ["5 · Trả và thu tiền", "Phiếu", "Tiếp nhận · Kế toán", "Trả nhiều phiếu một lần; thu từng phiếu hoặc thu gộp", "/tra-ket-qua"],
+];
+
+/** "Làm nhanh" theo vai: vài bước chính, hiện đầu trang Hướng dẫn cho người có quyền đó. Bản có hình: public/so-tay-asia-lims.pdf (Tài liệu 14) */
+export const HELP_QUICK: { who: string; need: Permission; steps: HelpStep[] }[] = [
+  { who: "Tiếp nhận – nhận mẫu", need: "tiep_nhan.tao", steps: [["+ Nhận mẫu mới: chọn khách, tick nhóm vật liệu.", "/tiep-nhan/moi"], ["Khai mẫu vào lưới, bấm Thêm mẫu."], ["Thẻ Chỉ tiêu và giá: bấm gói, hoặc tick chỉ tiêu rồi Cập nhật."], ["Có ⚠ Xem xét năng lực thì ghi cách xử lý, rồi bấm Nhận mẫu."], ["⋯ › In tem, dán lên mẫu."]] },
+  { who: "Thử nghiệm viên – nhập kết quả", need: "thu_nghiem.nhap", steps: [["Chờ thử: tick các mẫu cùng phép thử → Nhập kết quả.", "/cho-thu"], ["Lần đầu trong ngày: chọn thiết bị, ghi nhiệt độ – độ ẩm."], ["Gõ số đo từng viên, máy tự tính."], ["Bấm Xong ✓."]] },
+  { who: "Trưởng phòng – kiểm", need: "ket_qua.soat_xet", steps: [["Chờ kiểm: so kết quả với mức yêu cầu.", "/cho-kiem"], ["Đúng: tick → Kiểm ✓."], ["Sai: bấm tên chỉ tiêu → Trả lại hoặc Yêu cầu thử lại."]] },
+  { who: "Giám đốc – duyệt", need: "ket_qua.duyet", steps: [["Chờ duyệt: Xem trước PDF với mẫu có cảnh báo.", "/duyet"], ["Tick mẫu cần phát hành."], ["Duyệt phát hành phiếu đã chọn."]] },
+  { who: "Trả kết quả và thu tiền", need: "tai_chinh.cong_no", steps: [["Chờ trả: tải PDF gửi khách, rồi bấm Trả kết quả để ghi nhận.", "/tra-ket-qua"], ["Thu một phiếu: thẻ Tiền của phiếu → Ghi thu."], ["Thu gộp: Công nợ → bấm tên khách → Thu gộp.", "/cong-no"]] },
 ];
 
 /** Phím tắt và mẹo chung, hiện đầu trang Hướng dẫn */

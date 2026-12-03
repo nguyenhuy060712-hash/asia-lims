@@ -19,7 +19,8 @@
     "seed:mau": "tsx scripts/seed-mau.ts",
     "restore": "tsx scripts/restore.ts",
     "dev:2fa": "tsx scripts/dev-2fa.ts",
-    "nghiem-thu:excel": "tsx scripts/nghiem-thu-excel.ts"
+    "nghiem-thu:excel": "tsx scripts/nghiem-thu-excel.ts",
+    "so-tay": "tsx scripts/so-tay.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.0",

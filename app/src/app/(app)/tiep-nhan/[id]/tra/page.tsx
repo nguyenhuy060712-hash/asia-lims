@@ -64,8 +64,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               <div className="field"><label htmlFor="recipient">Người nhận</label><input id="recipient" name="recipient" className="inp" defaultValue={ct ? `${ct.name}${ct.email ? ` <${ct.email}>` : ""}` : ""} placeholder="Tên, email hoặc số Zalo người nhận" /></div>
               {money && money.due > 0 && (
                 <div className="banner warn stack-8" style={{ margin: 0 }}>
-                  <span>⚠ <b>Phiếu yêu cầu chưa thu đủ tiền</b> – còn {fmtMoney(money.due)} đ (đã thu {fmtMoney(money.paid)} / {fmtMoney(money.billed)} đ). <Link href={`/tiep-nhan/${id}?the=tien`}>Thu tiền trước</Link> hoặc ghi lý do vẫn trả.</span>
-                  <div className="field"><label htmlFor="debtReason">Lý do vẫn trả khi chưa thu đủ (bắt buộc)</label><input id="debtReason" name="debtReason" className="inp" placeholder="Khách quen, thanh toán cuối tháng theo hợp đồng" /></div>
+                  <span>⚠ <b>Phiếu yêu cầu chưa thu đủ tiền</b> – còn {fmtMoney(money.due)} đ (đã thu {fmtMoney(money.paid)} / {fmtMoney(money.billed)} đ). <Link href={`/tiep-nhan/${id}?the=tien`}>Thu tiền trước</Link> hoặc vẫn trả – nhật ký ghi lại số nợ.</span>
+                  <div className="field"><label htmlFor="debtReason">Ghi chú khi trả lúc còn nợ (không bắt buộc)</label><input id="debtReason" name="debtReason" className="inp" placeholder="Khách quen, thanh toán cuối tháng theo hợp đồng" /></div>
                 </div>
               )}
               <div className="acts"><button type="submit" className="btn pri" data-primary>Ghi nhận đã trả</button><span className="hint">Ghi nhật ký: phiếu nào, cách trả, người nhận, ai ghi.</span></div>

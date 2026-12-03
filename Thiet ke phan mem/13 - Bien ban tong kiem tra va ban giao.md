@@ -100,7 +100,7 @@ Dữ liệu cũ (1 khách, 13 phiếu, 10 mẫu, 4 phiếu kết quả) **giữ 
 | 8 | Kế toán xem lại phần tiền | Kế toán | ☐ |
 
 ## 7. Hồ sơ bàn giao
-Mã nguồn `app/` (Git) · Tài liệu 01–13 · Hướng dẫn vận hành: Tài liệu 07 · Hướng dẫn người dùng: nút “?” trong phần mềm · Bộ nghiệm thu: Tài liệu 11 + Excel · Cài máy chủ: `app/docker/README.md` · Sao lưu: `app/backups/`.
+Mã nguồn `app/` (Git) · Tài liệu 01–14 · Hướng dẫn vận hành: Tài liệu 07 · Hướng dẫn người dùng: **Tài liệu 14 – Sổ tay có hình (PDF)**, nút “?” trong phần mềm · Bộ nghiệm thu: Tài liệu 11 + Excel · Cài máy chủ: `app/docker/README.md` · Sao lưu: `app/backups/`.
 
 ## 8. Xác nhận
 | | Họ tên | Ngày | Ký |

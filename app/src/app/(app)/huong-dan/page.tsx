@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/dal";
-import { HELP, HELP_FLOW, HELP_TIPS } from "@/lib/help";
+import { HELP, HELP_FLOW, HELP_QUICK, HELP_TIPS } from "@/lib/help";
 import { PageLoading } from "@/components/page-loading";
 import { Crumb } from "@/components/catalog-ui";
 import { ScrollToHash } from "@/components/scroll-to-hash";
@@ -32,7 +32,15 @@ async function Content() {
           <h1>Hướng dẫn sử dụng</h1>
           <p>Phần dành cho vai trò của bạn ở trên, phần mờ hơn là của vai trò khác. Nút “?” trên mỗi trang mở thẳng phần của trang đó; chữ “Mở ›” mở thẳng màn hình.</p>
         </div>
-        <div className="acts"><Link href="/tong-quan" className="btn">Tổng quan và tiến độ xây dựng phần mềm</Link></div>
+        <div className="acts"><a href="/so-tay-asia-lims.pdf" target="_blank" rel="noopener" className="btn pri">Sổ tay có hình (PDF)</a><Link href="/tong-quan" className="btn">Tổng quan và tiến độ xây dựng phần mềm</Link></div>
+      </div>
+      <div className="grid g-2" style={{ marginBottom: 16, alignItems: "start" }}>
+        {HELP_QUICK.filter((q) => u.access.permissions.has(q.need)).map((q) => (
+          <section key={q.who} className="card">
+            <div className="card-h"><h2>{q.who}</h2></div>
+            <ol className="card-b stack-8" style={{ margin: 0, paddingLeft: 36 }}>{q.steps.map(([t, href], k) => <li key={k}>{t}{href && <> <Link href={href} className="sm">Mở ›</Link></>}</li>)}</ol>
+          </section>
+        ))}
       </div>
       <section className="card card-b" style={{ marginBottom: 16 }}>
         <div className="grid g-3" style={{ gap: 12 }}>{HELP_TIPS.map(([k, v]) => <div key={k}><b className="mono fw-6">{k}</b><div className="sm muted">{v}</div></div>)}</div>

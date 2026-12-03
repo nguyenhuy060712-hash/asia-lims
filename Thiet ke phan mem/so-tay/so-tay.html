@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sổ tay hướng dẫn sử dụng ASIA LIMS</title>
+<!-- Nguồn của Tài liệu 14. Ảnh chụp từ dữ liệu trình diễn 03/12/2026. Xuất PDF: npm run so-tay (trong app) -->
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm; @bottom-right { content: "Trang " counter(page); font: 9pt "Segoe UI"; color: #5c5c5c; } @bottom-left { content: "ASIA LIMS – Sổ tay hướng dẫn sử dụng · 03/12/2026"; font: 9pt "Segoe UI"; color: #5c5c5c; } }
+  @page :first { @bottom-right { content: ""; } @bottom-left { content: ""; } }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 820px; padding: 0 16px; font: 11.5pt/1.5 "Segoe UI", system-ui, sans-serif; color: #2e2e2e; background: #fff; }
+  h1, h2, h3 { color: #03234d; font-weight: 400; line-height: 1.25; margin: 0; break-after: avoid; }
+  h1 { font-size: 30pt; } h2 { font-size: 21pt; break-before: page; padding-bottom: 8px; border-bottom: 2px solid #066afe; margin: 28px 0 14px; } h3 { font-size: 14.5pt; margin: 20px 0 6px; }
+  p { margin: 6px 0; } ul, ol { margin: 6px 0; padding-left: 24px; } li { margin: 4px 0; }
+  b { color: #000; font-weight: 600; }
+  a { color: #0250d9; text-decoration: none; }
+  figure { margin: 10px 0 14px; break-inside: avoid; } img { width: 100%; display: block; border: 1px solid #c9c9c9; border-radius: 8px; }
+  figcaption { font-size: 10pt; color: #5c5c5c; margin-top: 4px; }
+  .n { display: inline-block; min-width: 19px; height: 19px; border-radius: 50%; background: #e3066a; color: #fff; font: 700 9.5pt/19px "Segoe UI"; text-align: center; }
+  .box { padding: 10px 14px; border-radius: 10px; margin: 10px 0; break-inside: avoid; background: #edf4ff; } .box.w { background: #fbf3e0; } .box.x { background: #fddde3; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-size: 10.5pt; } th { text-align: left; font-weight: 600; color: #5c5c5c; background: #f3f3f3; } th, td { padding: 6px 9px; border: 1px solid #e5e5e5; vertical-align: top; } tr { break-inside: avoid; } thead { display: table-header-group; }
+  .cover { min-height: 250mm; display: flex; flex-direction: column; justify-content: center; gap: 14px; } .cover p { font-size: 13pt; color: #5c5c5c; }
+  .toc { columns: 2; } .toc li { break-inside: avoid; }
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 12px 0; } .flow div { background: #066afe; color: #fff; border-radius: 10px; padding: 9px 8px; font-size: 10pt; } .flow b { color: #fff; display: block; font-size: 11pt; }
+  @media print { img { width: 79%; } table { break-inside: avoid; } #p12 ~ table { break-inside: auto; } }
+  @media screen { .cover { min-height: 60vh; } } @media (max-width: 600px) { .toc { columns: 1; } .flow { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<section class="cover">
+  <p>Công ty Cổ phần Xây dựng và Kiểm định Chất lượng Công trình ASIA</p>
+  <h1>ASIA LIMS<br>Sổ tay hướng dẫn sử dụng</h1>
+  <p>Dành cho Tiếp nhận, Thử nghiệm viên, Trưởng phòng, Giám đốc, Kế toán, Quản lý kỹ thuật và Quản trị.<br>Bản 03/12/2026 · Ảnh chụp từ dữ liệu ví dụ.</p>
+</section>
+
+<h2>Cách dùng sổ tay</h2>
+<p>Đọc <b>phần 1 và 2</b> trước, rồi mở đúng phần của vai mình. Số đỏ <span class="n">1</span> trên ảnh là chỗ cần làm, theo thứ tự.</p>
+<ol class="toc">
+  <li><a href="#p1">Bắt đầu: đăng nhập và màn hình</a></li>
+  <li><a href="#p2">Một phiếu đi như thế nào</a></li>
+  <li><a href="#p3">Tiếp nhận: nhận mẫu</a></li>
+  <li><a href="#p4">Thử nghiệm viên: nhập kết quả</a></li>
+  <li><a href="#p5">Trưởng phòng: kiểm</a></li>
+  <li><a href="#p6">Giám đốc: duyệt phát hành</a></li>
+  <li><a href="#p7">Tiếp nhận: trả kết quả</a></li>
+  <li><a href="#p8">Kế toán: thu tiền, công nợ</a></li>
+  <li><a href="#p9">Quản lý kỹ thuật</a></li>
+  <li><a href="#p10">Quản trị hệ thống</a></li>
+  <li><a href="#p11">Tìm kiếm và trả lời khách</a></li>
+  <li><a href="#p12">Tình huống hay gặp</a></li>
+</ol>
+<div class="box"><b>Quên cách làm?</b> Bấm nút <b>?</b> ở góc trên bên phải: phần mềm mở đúng hướng dẫn của màn hình bạn đang xem.</div>
+
+<h2 id="p1">1. Bắt đầu: đăng nhập và màn hình</h2>
+<h3>Đăng nhập</h3>
+<ol><li>Mở trình duyệt, vào địa chỉ phần mềm do Quản trị cung cấp.</li><li>Gõ email, mật khẩu, bấm <b>Đăng nhập</b>. Nếu tài khoản bật xác thực 2 lớp, gõ thêm mã 6 số trên điện thoại.</li><li>Lần đầu: bấm vào <b>tên mình</b> ở góc trên để đổi mật khẩu.</li></ol>
+<p>Quên mật khẩu thì nhờ Quản trị đặt lại. Gõ sai quá nhiều lần sẽ bị khóa tạm, chờ khoảng một phút rồi thử lại.</p>
+<h3>Màn hình chính</h3>
+<figure><img src="img/02-man-hinh-chinh.png" alt="Màn hình Việc của tôi"><figcaption><span class="n">1</span> Menu theo thứ tự công việc, mỗi người chỉ thấy bước của mình. <span class="n">2</span> Ô tìm nhanh (Ctrl + K). <span class="n">3</span> Quét tem, chuông báo việc, hướng dẫn, tài khoản, đăng xuất.</figcaption></figure>
+<p><b>Việc của tôi</b> là trang nên mở mỗi sáng: việc nào đang chờ bạn, bấm vào dòng đó là tới đúng danh sách.</p>
+<h3>Màu của hạn</h3>
+<table><thead><tr><th>Màu</th><th>Nghĩa</th><th>Làm gì</th></tr></thead><tbody>
+<tr><td>Đỏ mận</td><td>Quá hạn</td><td>Làm trước</td></tr><tr><td>Vàng nâu</td><td>Hạn hôm nay</td><td>Làm trong ngày</td></tr><tr><td>Xanh ngọc</td><td>Còn hạn</td><td>Làm theo thứ tự</td></tr></tbody></table>
+
+<h2 id="p2">2. Một phiếu đi như thế nào</h2>
+<div class="flow"><div><b>1 · Nhận mẫu</b>Tiếp nhận</div><div><b>2 · Chờ thử</b>Thử nghiệm viên</div><div><b>3 · Chờ kiểm</b>Trưởng phòng</div><div><b>4 · Chờ duyệt</b>Giám đốc</div><div><b>5 · Trả và thu tiền</b>Tiếp nhận, Kế toán</div></div>
+<p>Có ba tầng, đi lên xuống bằng thẻ <b>Liên quan</b> ở cột phải:</p>
+<table><thead><tr><th>Tầng</th><th>Là gì</th><th>Các bước</th></tr></thead><tbody>
+<tr><td><b>Phiếu</b></td><td>Một lần khách gửi, một nhóm vật liệu</td><td>Nháp / báo giá → Đang thử → Chờ trả → Đã trả → Hoàn tất (thu đủ tiền)</td></tr>
+<tr><td><b>Mẫu</b></td><td>Từng mẫu trong phiếu</td><td>Đang thử → Chờ duyệt → Đã phát hành</td></tr>
+<tr><td><b>Chỉ tiêu</b></td><td>Một phép thử của một mẫu</td><td>Chờ thử → Có kết quả → Đã kiểm → Đã phát hành</td></tr></tbody></table>
+<div class="box"><b>Ba nguyên tắc phần mềm luôn giữ</b><ul><li><b>Bốn mắt:</b> người nhập kết quả không tự kiểm, không tự duyệt việc của mình (trừ người được Giám đốc cấp quyền “Làm trọn quy trình”).</li><li><b>Số đo gốc:</b> với chỉ tiêu có biểu mẫu tính, bạn nhập số đo, máy tự tính và so mức yêu cầu.</li><li><b>Không xóa:</b> chỉ hủy hoặc sửa có lý do, mọi thay đổi đều vào nhật ký.</li></ul></div>
+
+<h2 id="p3">3. Tiếp nhận: nhận mẫu</h2>
+<h3>Bước 1. Tạo phiếu</h3>
+<p>Menu <b>1 · Nhận mẫu</b> → <b>+ Nhận mẫu mới</b>.</p>
+<figure><img src="img/11-nhan-mau-moi.png" alt="Nhận mẫu mới"><figcaption><span class="n">1</span> Chọn khách. <span class="n">2</span> Tick nhóm vật liệu. Cuối trang bấm <b>Tạo phiếu &amp; khai mẫu</b>.</figcaption></figure>
+<ul><li>Khách gửi nhiều nhóm thì tick hết: phần mềm tự tách mỗi nhóm một phiếu, chung một <b>mã lần nhận</b> (DN26-…).</li><li>Khách cần gấp thì tick <b>Khách cần gấp</b>.</li><li>Khách mới: thêm ở Quản lý › Danh mục › Khách hàng trước.</li></ul>
+<h3>Bước 2. Khai mẫu</h3>
+<figure><img src="img/12-khai-mau.png" alt="Khai mẫu"><figcaption>Gõ tên mẫu đúng nguyên văn khách khai, mác, <span class="n">1</span> số lượng nhận. Kéo xuống dưới lưới, bấm <b>Thêm … mẫu</b>.</figcaption></figure>
+<p>Có danh sách trong Excel hoặc email thì sao chép rồi dán vào ô đầu tiên.</p>
+<h3>Bước 3. Chọn chỉ tiêu và giá</h3>
+<figure><img src="img/13-chon-chi-tieu.png" alt="Chọn chỉ tiêu"><figcaption>Thẻ <b>Chỉ tiêu và giá</b>: bấm <span class="n">1</span> một gói làm sẵn, hoặc <span class="n">2</span> tick từng chỉ tiêu rồi bấm <b>Cập nhật chỉ tiêu</b>.</figcaption></figure>
+<figure><img src="img/14-gia.png" alt="Sửa giá"><figcaption>Muốn sửa giá: bấm <span class="n">1</span> vào giá áp dụng ✎, gõ giá mới và lý do.</figcaption></figure>
+<div class="box w">Giá lệch quá giới hạn (mặc định 20 %) thì <b>chờ Giám đốc duyệt giá</b>, duyệt xong mới nhận mẫu được.</div>
+<p><b>Cần báo giá trước?</b> Bấm nút <b>⋯</b> → <b>In báo giá</b> → <b>In / lưu PDF</b>. Khách đồng ý thì làm tiếp trên chính phiếu đó.</p>
+<h3>Bước 4. Nhận mẫu</h3>
+<figure><img src="img/16-nhan-mau.png" alt="Nhận mẫu"><figcaption>Nếu có khối <b>Xem xét năng lực</b> kèm ⚠: thống nhất với khách, <span class="n">1</span> ghi cách xử lý, rồi <span class="n">2</span> bấm <b>Nhận mẫu</b>.</figcaption></figure>
+<p>Phần mềm cấp số phiếu, mã mẫu và hạn trả. Nút Nhận mẫu bị mờ thì đọc dòng chữ đỏ bên dưới: còn thiếu mẫu hoặc chưa chọn chỉ tiêu.</p>
+<h3>Bước 5. In tem</h3>
+<figure><img src="img/18-menu-khac.png" alt="Menu thao tác khác"><figcaption>Bấm <span class="n">1</span> nút <b>⋯</b> → <span class="n">2</span> <b>In tem</b>. Dán tem lên túi hoặc khay, viết mã ngắn lên từng viên.</figcaption></figure>
+<p>Menu ⋯ cũng là nơi thêm hoặc hủy mẫu, chỉ tiêu, tạm dừng cả phiếu, gắn Gấp, hủy phiếu.</p>
+
+<h2 id="p4">4. Thử nghiệm viên: nhập kết quả</h2>
+<h3>Đầu ngày</h3>
+<p>Mở <b>Việc của tôi</b>, ghi nhiệt độ và độ ẩm phòng ở khung <b>Ghi điều kiện môi trường</b>.</p>
+<h3>Bước 1. Chọn việc</h3>
+<figure><img src="img/20-viec-thu-nghiem.png" alt="Việc của thử nghiệm viên"><figcaption>Cách nhanh: ở Việc của tôi bấm <span class="n">1</span> <b>Thử cùng lúc … mẫu</b>.</figcaption></figure>
+<figure><img src="img/21-cho-thu.png" alt="Chờ thử"><figcaption>Cách chọn tay: menu <b>2 · Chờ thử</b>, <span class="n">1</span> tick các mẫu <b>cùng một phép thử</b>, <span class="n">2</span> bấm <b>Nhập kết quả ▶</b>.</figcaption></figure>
+<p>Không có giao việc: ai rảnh thì làm, người bấm Xong được ghi là người thử.</p>
+<h3>Bước 2. Chọn thiết bị (lần đầu trong ngày)</h3>
+<figure><img src="img/22-me-thu.png" alt="Mẻ thử mới"><figcaption><span class="n">1</span> Tick đúng thiết bị bạn dùng (ảnh chỉ là ví dụ). <span class="n">2</span> Ghi nhiệt độ, độ ẩm. Cuối trang bấm <b>Bắt đầu nhập kết quả ▶</b>.</figcaption></figure>
+<p>Các mẻ sau trong ngày của phép thử đó tự điền lại. Thiết bị quá hạn hiệu chuẩn bị mờ, không chọn được.</p>
+<h3>Bước 3. Nhập số đo</h3>
+<figure><img src="img/23-nhap-so-do.png" alt="Nhập số đo"><figcaption><span class="n">1</span> Gõ số đo từng viên. <span class="n">2</span> Máy tự tính và so mức yêu cầu. <span class="n">3</span> Bấm <b>Xong ✓</b> từng mẫu, hoặc <b>Xong tất cả mẫu đủ số ✓</b>.</figcaption></figure>
+<ul><li>Nhấn <b>Tab</b> hoặc <b>Enter</b> để sang ô. 78,96 hay 78.96 đều được. Có số trong Excel thì dán cả cột vào ô đầu.</li><li><b>Chuẩn bị</b> (sấy, ngâm, dưỡng hộ): phần mềm không bấm giờ, chỉ có ô ghi thực tế, không bắt buộc.</li><li>Chỉ tiêu chưa có biểu mẫu tính (bê tông, thép…): gõ thẳng kết quả và đơn vị, kiểm tra kỹ.</li><li>Ghi giấy: ở mẻ thử bấm <b>In phiếu ghi giấy</b>, đo xong nhập lại và đính ảnh phiếu.</li></ul>
+<table><thead><tr><th>Gặp chuyện này</th><th>Làm thế này</th></tr></thead><tbody>
+<tr><td>Viên vỡ, không thử được</td><td>Mở <b>Không thử được · bỏ ra khỏi mẻ…</b>, ghi lý do. Phần mềm tạo lần thử mới.</td></tr>
+<tr><td>Máy báo phải thử lại</td><td>Số đo lệch quá giới hạn. Lần thử 2 đã nằm ở Chờ thử; lần 1 vẫn lưu.</td></tr>
+<tr><td>Đã Xong mới thấy gõ sai</td><td>Bấm <b>Sửa số liệu…</b>, ghi lý do. Đã kiểm rồi thì nhờ người kiểm <b>Bỏ kiểm</b> trước.</td></tr>
+<tr><td>Thấy “đang được … nhập”</td><td>Đồng nghiệp đang làm. Cần làm thay thì bấm <b>Tiếp quản</b>.</td></tr>
+<tr><td>Mất mạng</td><td>Đừng đóng trình duyệt. Số được giữ tạm trên máy, có mạng lại tự gửi.</td></tr></tbody></table>
+
+<h2 id="p5">5. Trưởng phòng: kiểm</h2>
+<p>Menu <b>3 · Chờ kiểm</b>. Kiểm từng chỉ tiêu ngay khi có kết quả, không chờ cả mẫu.</p>
+<figure><img src="img/30-cho-kiem.png" alt="Chờ kiểm"><figcaption>So kết quả với mức yêu cầu. Đúng thì <span class="n">1</span> tick, có cảnh báo thì tick <b>Đã xem các cảnh báo</b>, rồi <span class="n">2</span> bấm <b>Kiểm ✓</b>.</figcaption></figure>
+<p><b>Chưa đúng:</b> bấm vào tên chỉ tiêu, mở mục <b>↩ Trả lại / yêu cầu thử lại…</b></p>
+<table><thead><tr><th>Chọn</th><th>Khi nào</th><th>Kết quả</th></tr></thead><tbody>
+<tr><td><b>Trả lại</b></td><td>Gõ sai, thiếu thông tin</td><td>Việc quay về người thử để sửa</td></tr><tr><td><b>Yêu cầu thử lại</b></td><td>Nghi kết quả bất thường</td><td>Lần cũ ghi “không dùng”, tạo lần thử mới</td></tr></tbody></table>
+<div class="box w">Việc bạn tự nhập thì không tự kiểm được. Nhờ người khác kiểm.</div>
+
+<h2 id="p6">6. Giám đốc: duyệt phát hành</h2>
+<h3>Việc của tôi</h3>
+<figure><img src="img/42-viec-giam-doc.png" alt="Việc của Giám đốc"><figcaption>Bốn con số của phòng và danh sách việc chờ: giá cần duyệt, mẫu chờ duyệt, phiếu chờ hậu kiểm, khách còn nợ.</figcaption></figure>
+<h3>Duyệt</h3>
+<p>Menu <b>4 · Chờ duyệt</b>.</p>
+<figure><img src="img/40-cho-duyet.png" alt="Chờ duyệt"><figcaption>Mẫu bình thường đã được chọn sẵn. Mẫu có cảnh báo: <span class="n">2</span> <b>Xem trước PDF</b>, thấy ổn thì <span class="n">1</span> tự tick. Cuối cùng <span class="n">3</span> <b>Duyệt phát hành phiếu đã chọn</b>.</figcaption></figure>
+<p>Duyệt xong, phần mềm khóa số liệu, cấp số phiếu kết quả và tạo PDF có mã QR để khách xác thực.</p>
+<table><thead><tr><th>Trường hợp</th><th>Cách làm</th></tr></thead><tbody>
+<tr><td>Khách cần gấp, còn chỉ tiêu chưa xong</td><td>Mở hộp thoại phát hành của mẫu, chọn phát hành <b>từng phần</b> và lý do. Phần sau ra phiếu bổ sung <b>-B1</b>.</td></tr>
+<tr><td>Phát hiện sai sau khi phát hành</td><td>Trang mẫu › <b>Phát hành bản thay thế</b>, ghi lý do, kiểm và duyệt lại, ra phiếu <b>-R1</b>. Quét QR phiếu cũ sẽ báo đã bị thay thế.</td></tr>
+<tr><td>Mục “Chưa phát hành được”</td><td>Đọc lý do. Thường do căn cứ tiêu chuẩn chưa xác minh 🔴: giao Quản lý kỹ thuật xử lý, không có cách bỏ qua.</td></tr>
+<tr><td>Giá chờ duyệt</td><td>Việc của tôi › dòng giá lệch › mở phiếu › <b>Duyệt giá</b>.</td></tr>
+<tr><td>Đi vắng</td><td>Quản lý › Quản trị › <b>Ủy quyền</b>: chọn người và thời hạn. Phiếu in “KT. GIÁM ĐỐC”.</td></tr>
+<tr><td>Chỉ còn một người làm</td><td>Quản lý › Quản trị › <b>Làm trọn quy trình</b>: cấp cho từng người, có thời hạn. Nhớ xem mục Hậu kiểm.</td></tr></tbody></table>
+
+<h2 id="p7">7. Tiếp nhận: trả kết quả</h2>
+<p>Menu <b>5 · Trả và thu tiền</b>, thẻ <b>Chờ trả</b>.</p>
+<figure><img src="img/50-cho-tra.png" alt="Chờ trả"><figcaption>Trả một phiếu: bấm <span class="n">1</span> <b>Trả kết quả</b>. Trả nhiều phiếu: tick các phiếu, chọn cách trả, người nhận rồi bấm trả một lần.</figcaption></figure>
+<figure><img src="img/51-ghi-nhan-tra.png" alt="Ghi nhận trả"><figcaption><span class="n">1</span> Chọn phiếu kết quả, <span class="n">2</span> người nhận, <span class="n">3</span> bấm <b>Ghi nhận đã trả</b>.</figcaption></figure>
+<div class="box w"><b>Phần mềm không tự gửi email hay Zalo.</b> Bạn tải PDF, gửi cho khách, rồi ghi nhận ở đây. Khách còn nợ vẫn trả được: phần mềm nhắc số nợ, ghi chú không bắt buộc.</div>
+
+<h2 id="p8">8. Kế toán: thu tiền, công nợ</h2>
+<h3>Thu một phiếu</h3>
+<figure><img src="img/61-thu-tien.png" alt="Thu tiền"><figcaption>Mở phiếu, thẻ <b>Tiền</b>: <span class="n">1</span> số tiền, ngày, hình thức, <span class="n">2</span> bấm <b>Ghi thu</b>.</figcaption></figure>
+<p>Ghi nhầm thì không xóa được: ghi thêm một khoản <b>âm</b> kèm lý do.</p>
+<h3>Khách trả gộp nhiều phiếu</h3>
+<figure><img src="img/62-thu-gop.png" alt="Thu gộp"><figcaption>Thẻ <b>Công nợ</b>: <span class="n">1</span> bấm tên khách, để tick những phiếu khách trả, gõ tổng số tiền, <span class="n">2</span> bấm <b>Thu gộp</b>.</figcaption></figure>
+<p>Tiền tự chia vào phiếu nợ cũ nhất trước. Phần mềm không cho thu quá số nợ của các phiếu đã tick. Thu đủ và đã trả kết quả thì phiếu sang <b>Hoàn tất</b>.</p>
+
+<h2 id="p9">9. Quản lý kỹ thuật</h2>
+<h3>Sổ xác minh căn cứ</h3>
+<figure><img src="img/70-so-xac-minh.png" alt="Sổ xác minh"><figcaption>Quản lý › Kỹ thuật › Sổ xác minh. Mục 🔴 <b>Chưa xác minh</b> làm biểu mẫu liên quan bị chặn phát hành phiếu.</figcaption></figure>
+<ol><li>Bấm <b>In phiếu đối chiếu</b>, so với bản gốc tiêu chuẩn.</li><li>Đúng thì mở mục đó, ghi bằng chứng và chuyển mức.</li><li>Ở <b>Cấu hình phép thử</b>: thử tính, sửa nếu cần, trình Giám đốc duyệt.</li></ol>
+<div class="box x">Không chuyển 🟢 khi chưa cầm bản gốc tiêu chuẩn để đối chiếu. Phiếu kết quả gửi khách dựa vào bước này.</div>
+<h3>Thiết bị</h3>
+<figure><img src="img/71-thiet-bi.png" alt="Thiết bị"><figcaption>Quản lý › Kỹ thuật › Thiết bị: theo dõi hạn hiệu chuẩn. Mở từng thiết bị để nhập hồ sơ mới.</figcaption></figure>
+<p>Máy hỏng: mở thiết bị › <b>Báo hỏng / Ngừng dùng</b>, các việc chờ máy tự tạm dừng. Sửa xong bấm <b>Dùng lại</b>.</p>
+<h3>Chất lượng</h3>
+<p>Quản lý › Chất lượng có: Sự không phù hợp, Hậu kiểm, Truy vết, Báo cáo năm gửi Sở Xây dựng (hạn 15/12, xuất Excel).</p>
+
+<h2 id="p10">10. Quản trị hệ thống</h2>
+<figure><img src="img/72-nguoi-dung.png" alt="Người dùng"><figcaption>Quản lý › Quản trị › Người dùng: thêm người, gán vai trò, đặt lại mật khẩu, khóa tài khoản nghỉ việc (không xóa).</figcaption></figure>
+<ul><li><b>Cấu hình chung:</b> địa chỉ, điện thoại, logo in trên phiếu, ngày nghỉ lễ, giới hạn sửa giá. Làm trước khi phát hành phiếu đầu tiên.</li><li><b>Vai trò:</b> tick quyền cho từng vai. <b>Nhật ký:</b> xem và xuất Excel cho đánh giá viên.</li><li>Giám đốc, Trưởng phòng và Quản trị phải bật xác thực 2 lớp. Mỗi người một tài khoản, không dùng chung.</li></ul>
+
+<h2 id="p11">11. Tìm kiếm và trả lời khách</h2>
+<p>Khách gọi hỏi: nhấn <b>Ctrl + K</b>, gõ số điện thoại, tên khách, số phiếu hoặc mã mẫu. Mở phiếu, đọc thanh tiến trình và hạn trả.</p>
+<figure><img src="img/80-tra-cuu.png" alt="Tra cứu"><figcaption>Menu <b>Tra cứu</b>: lọc theo ngày nhận, nhóm, trạng thái, kết quả; xuất Excel.</figcaption></figure>
+<p>Có mẫu trên tay: bấm nút quét ở góc trên, hoặc dùng camera điện thoại quét tem QR, phần mềm mở đúng mẫu.</p>
+
+<h2 id="p12">12. Tình huống hay gặp</h2>
+<table><thead><tr><th>Thấy gì</th><th>Vì sao</th><th>Làm gì</th></tr></thead><tbody>
+<tr><td>Không thấy một mục menu</td><td>Vai của bạn không có quyền</td><td>Nhờ Quản trị xem lại vai trò</td></tr>
+<tr><td>“Bạn chưa có quyền mở trang này”</td><td>Như trên</td><td>Như trên</td></tr>
+<tr><td>Nút Nhận mẫu bị mờ</td><td>Chưa khai mẫu hoặc chưa chọn chỉ tiêu</td><td>Đọc dòng chữ đỏ, bổ sung</td></tr>
+<tr><td>“Có vấn đề về năng lực…”</td><td>Thiếu chứng chỉ, căn cứ 🔴, thiết bị hết hạn…</td><td>Thống nhất với khách, ghi cách xử lý cạnh nút Nhận mẫu</td></tr>
+<tr><td>Không nhận mẫu được vì giá</td><td>Giá lệch quá giới hạn</td><td>Chờ Giám đốc duyệt giá</td></tr>
+<tr><td>Không chọn được thiết bị</td><td>Quá hạn hiệu chuẩn hoặc ngừng dùng</td><td>Chọn máy khác, hoặc nhập hồ sơ hiệu chuẩn mới</td></tr>
+<tr><td>Không kiểm hoặc duyệt được</td><td>Bạn là người nhập kết quả</td><td>Nhờ người khác</td></tr>
+<tr><td>Mẫu không duyệt được vì “chưa xác minh”</td><td>Căn cứ tiêu chuẩn còn 🔴</td><td>Quản lý kỹ thuật đối chiếu bản gốc</td></tr>
+<tr><td>Khách bổ sung mẫu hoặc chỉ tiêu</td><td></td><td>Phiếu › ⋯ › Thêm mẫu, Thêm chỉ tiêu</td></tr>
+<tr><td>Chờ khách, chờ vật tư</td><td></td><td>Phiếu › ⋯ › Tạm dừng cả phiếu, hoặc mở một chỉ tiêu › Tạm dừng…</td></tr>
+<tr><td>Chỉ tiêu gửi thầu phụ</td><td></td><td>Tick Thuê ngoài khi lập phiếu; theo dõi ở 2 · Chờ thử › Thuê ngoài</td></tr>
+<tr><td>Lỗi lạ</td><td></td><td>Chụp màn hình, ghi giờ và số phiếu, gửi người phụ trách phần mềm</td></tr></tbody></table>
+<div class="box"><b>Tập dượt:</b> dùng bản trình diễn với dữ liệu ví dụ. Không nhập dữ liệu khách thật vào bản trình diễn, và không dùng bản này để phát hành phiếu chính thức.</div>
+</body>
+</html>

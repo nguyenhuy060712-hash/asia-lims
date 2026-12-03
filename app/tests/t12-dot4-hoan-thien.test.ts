@@ -67,13 +67,15 @@ describe("Đợt 4 – đường dẫn cũ không hỏng", () => {
     const bad: string[] = [];
     let seen = 0;
     // Chuỗi đường dẫn trong mã: "/abc/def", `/abc/${id}/tem` – phần ${…} coi là đoạn động
-    const re = /(?:href=|redirect\(|push\(|replace\(|href:\s*|\[\s*"[^"]*",\s*)["'`](\/[a-z][a-z0-9-]*(?:\/(?:[a-z0-9-]+|\$\{[^}]+\}))*)/g;
+    const re = /(?:href=|redirect\(|push\(|replace\(|href:\s*|\[\s*"[^"]*",\s*)["'`](\/[a-z][a-z0-9-]*(?:\/(?:[a-z0-9-]+|\$\{[^}]+\}))*(?:\.[a-z0-9]{2,5})?)/g;
     for (const f of walk(SRC)) {
       const text = readFileSync(f, "utf8");
       for (const m of text.matchAll(re)) {
         const p = m[1].replace(/\$\{[^}]+\}/g, "*");
         seen++;
         if (p.startsWith("/api/") || redirects.has(p)) continue;
+        // Tệp tĩnh (ví dụ sổ tay PDF): phải có thật trong public/
+        if (/\.[a-z0-9]{2,5}$/.test(p)) { if (!existsSync(join(SRC, "..", "public", p))) bad.push(`${relative(SRC, f)}: ${m[1]}`); continue; }
         if (!routeExists(p)) bad.push(`${relative(SRC, f)}: ${m[1]}`);
       }
     }
