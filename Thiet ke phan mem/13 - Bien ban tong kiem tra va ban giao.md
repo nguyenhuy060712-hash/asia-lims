@@ -1,6 +1,6 @@
 # Tài liệu 13 – BIÊN BẢN TỔNG KIỂM TRA VÀ BÀN GIAO
 
-Ngày kiểm tra: 02/12/2026 · Người kiểm tra: Claude Code (kiểm tra kỹ thuật) · Phần nghiệm thu với người dùng ASIA: **chưa làm** (mục 6).
+Ngày kiểm tra: 02–03/12/2026 · Người kiểm tra: Claude Code (kiểm tra kỹ thuật) · Phần nghiệm thu với người dùng ASIA: **chưa làm** (mục 6).
 
 ## 1. Kết luận
 | Mục đích sử dụng | Kết luận |
@@ -58,7 +58,7 @@ Dữ liệu cũ (1 khách, 13 phiếu, 10 mẫu, 4 phiếu kết quả) **giữ 
 ## 4. Đã kiểm tra những gì
 | Hạng mục | Kết quả |
 |---|---|
-| Kiểm thử tự động | 303/303 đạt ở mốc `246bea7`. Các sửa đổi 6–10 bên dưới làm sau đó: chỉ chạy lại các kiểm thử liên quan, **chưa chạy lại toàn bộ** |
+| Kiểm thử tự động | **303/303 đạt** trên bản cuối `7350fa1` (chạy lại toàn bộ 03/12/2026) |
 | Kiểm kiểu · quy ước · bản dựng | Đạt |
 | Quét trang trên bản chạy chính thức, 9 vai | khoảng 4.500 địa chỉ (mỗi loại trang mở vài bản ghi đại diện): không trang nào sập; 2 loại liên kết bấm vào bị từ chối – đã sửa |
 | Quyền | Chưa đăng nhập: không trang/tệp nào trả dữ liệu. Chỉ xem, Thử nghiệm viên bị chặn ở công nợ, duyệt, người dùng, nhật ký |
@@ -66,7 +66,7 @@ Dữ liệu cũ (1 khách, 13 phiếu, 10 mẫu, 4 phiếu kết quả) **giữ 
 | Phiếu PDF, báo giá, mã QR | PDF đạt/không đạt/thay thế đọc bằng mắt; QR đúng cho phiếu hiệu lực, bổ sung, đã bị thay thế |
 | Sao lưu – khôi phục | Sao lưu, diễn tập và **khôi phục thật** đạt: 12 bảng khớp từng bản ghi, PDF khớp mã băm |
 | Giao diện từng vai | Theo yêu cầu người dùng, chỉ xem bằng mắt vai Toàn quyền và Giám đốc (Edge, khổ máy tính): không lỗi trình duyệt, không tràn ngang. Vai khác, chế độ tối, điện thoại thật và in tem **chưa xem lại** ở đợt này |
-| Tốc độ với 24.000 mẫu | ⚠ **Chưa có số đạt cho bản này.** Lần đo 02/12 (bản trước khi đổi giao diện) chậm khi máy chạy pin; lần đạt gần nhất là 28/11, cắm sạc. Hôm nay máy vẫn chạy pin nên không đo lại |
+| Tốc độ với 24.000 mẫu | **Đạt**: 20/20 phép đo dưới 1 giây, chậm nhất 784 ms (Việc của tôi – Giám đốc). Đo 03/12/2026, máy cắm sạc, cơ sở dữ liệu thử; lên máy chủ thật cần đo lại |
 
 ### Lỗi tìm thấy và đã sửa trong đợt này
 1. **Ngày thử nghiệm trên phiếu**: việc không qua mẻ thử (thuê ngoài) bị in ngày nhận mẫu làm ngày thử → nay lấy ngày ghi kết quả.
